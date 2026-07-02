@@ -1,0 +1,413 @@
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from httpx import ReadTimeout
+
+from flipradar_agent import recognition
+from flipradar_agent.recognition import (
+    DemoArtifactError,
+    DeterministicDemoRecognitionAdapter,
+    InMemoryFrameStaging,
+    PicImageSearchBingAdapter,
+    PicImageSearchGoogleImageAdapter,
+    PicImageSearchGoogleLensAdapter,
+    RecognitionPort,
+    RecognitionProviderError,
+    SerpApiGoogleLensAdapter,
+    _normalize_bing_response,
+    _normalize_serpapi_lens_titles,
+)
+
+
+ARTIFACTS = Path(recognition.__file__).with_name("artifacts")
+JPEG_FRAME = b"\xff\xd8\xff\xe0" + b"live-frame"
+
+
+class FakeLensClient:
+    def __init__(
+        self,
+        titles: list[object] | None = None,
+        error: Exception | None = None,
+        related_titles: list[object] | None = None,
+    ):
+        self._titles = titles or []
+        self._error = error
+        self._related_titles = related_titles or []
+        self.frames: list[bytes] = []
+
+    def search(self, *, file: bytes):
+        self.frames.append(file)
+        if self._error is not None:
+            raise self._error
+        return SimpleNamespace(
+            raw=[
+                SimpleNamespace(
+                    title=title,
+                    url="https://untrusted.example/result",
+                    thumbnail="data:image/jpeg;base64,untrusted",
+                )
+                for title in self._titles
+            ],
+            related_searches=[
+                SimpleNamespace(
+                    title=title,
+                    url="https://untrusted.example/related",
+                    thumbnail="data:image/jpeg;base64,untrusted",
+                )
+                for title in self._related_titles
+            ],
+        )
+
+
+class FakeFrameStaging:
+    def __init__(self) -> None:
+        self.published: list[tuple[bytes, str]] = []
+        self.cleaned: list[str] = []
+        self.url = "https://staging.example.test/api/v1/staged-frames/token"
+
+    def publish(self, frame: bytes, *, content_type: str) -> str:
+        self.published.append((frame, content_type))
+        return self.url
+
+    def cleanup(self, url: str) -> None:
+        self.cleaned.append(url)
+
+
+class FakeSerpApiClient:
+    def __init__(self, payload=None, error: Exception | None = None) -> None:
+        self.payload = payload if payload is not None else {}
+        self.error = error
+        self.urls: list[str] = []
+
+    def search(self, *, image_url: str):
+        self.urls.append(image_url)
+        if self.error is not None:
+            raise self.error
+        return self.payload
+
+
+class RecognitionTests(unittest.TestCase):
+    def test_picimagesearch_adapter_confirms_high_title_consensus(self) -> None:
+        titles = [
+            "Hot Wheels Premium Porsche 911 GT3 RS",
+            "Porsche 911 GT3 RS Hot Wheels Premium",
+            "Hot Wheels Porsche 911 GT3 RS Premium",
+            "Porsche 911 GT3 RS - Hot Wheels",
+            "Hot Wheels Premium Porsche 911 GT3 RS Carded",
+            "Hot Wheels Porsche 911 GT3 RS",
+            "Porsche 911 GT3 RS Hot Wheels",
+            "Hot Wheels Premium Porsche 911 GT3 RS New",
+            "Matchbox Ford Bronco",
+            "LEGO Technic McLaren",
+        ]
+        client = FakeLensClient(titles)
+
+        result = PicImageSearchGoogleLensAdapter(client).recognize(JPEG_FRAME)
+
+        self.assertEqual(client.frames, [JPEG_FRAME])
+        self.assertEqual(result.disposition, "confirmed")
+        self.assertEqual(result.recognition_mode, "live")
+        self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertIn("Porsche 911 GT3 RS", result.candidates[0].display_name)
+        self.assertEqual(len(result.candidates), 3)
+        self.assertNotIn("untrusted.example", repr(result))
+
+    def test_google_image_adapter_reuses_bounded_consensus_contract(self) -> None:
+        client = FakeLensClient(
+            ["Hot Wheels Premium Nissan Skyline GT-R R34"] * 8
+            + ["Matchbox Ford Bronco", "LEGO Technic McLaren"]
+        )
+
+        result = PicImageSearchGoogleImageAdapter(client).recognize(JPEG_FRAME)
+
+        self.assertEqual(result.disposition, "confirmed")
+        self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertTrue(result.candidates[0].item_id.startswith("google-image-"))
+        self.assertEqual(
+            result.adapter_id,
+            "picimagesearch-google-image-3.12.11-title-consensus-v1",
+        )
+        self.assertEqual(
+            result.artifact_id,
+            "picimagesearch-google-image-3.12.11:title-consensus-v1",
+        )
+
+    def test_bing_adapter_reuses_bounded_consensus_contract(self) -> None:
+        result = PicImageSearchBingAdapter(
+            FakeLensClient(
+                ["Hot Wheels Premium Nissan Skyline GT-R R34"] * 8
+                + ["Matchbox Ford Bronco", "LEGO Technic McLaren"]
+            )
+        ).recognize(JPEG_FRAME)
+
+        self.assertEqual(result.disposition, "confirmed")
+        self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertTrue(result.candidates[0].item_id.startswith("bing-"))
+        self.assertEqual(
+            result.adapter_id,
+            "picimagesearch-bing-3.12.11-title-consensus-v1",
+        )
+
+    def test_bing_response_normalization_is_bounded_and_discards_metadata(self) -> None:
+        response = SimpleNamespace(
+            best_guess="Hot Wheels Nissan Skyline",
+            entities=[SimpleNamespace(name="Nissan Skyline")],
+            related_searches=[
+                SimpleNamespace(
+                    text=f"Hot Wheels Nissan Skyline {index}",
+                    thumbnail="https://untrusted.example/thumb",
+                )
+                for index in range(12)
+            ],
+            pages_including=[
+                SimpleNamespace(
+                    name="Page title",
+                    url="https://untrusted.example/page",
+                )
+            ],
+            visual_search=[],
+            bcid="secret-provider-correlation",
+        )
+
+        normalized = _normalize_bing_response(response)
+
+        self.assertEqual(len(normalized.raw), 10)
+        self.assertFalse(hasattr(normalized, "bcid"))
+        self.assertNotIn("untrusted.example", repr(normalized))
+
+    def test_serpapi_adapter_confirms_visual_match_consensus_and_cleans_stage(self) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerpApiClient(
+            {
+                "search_metadata": {
+                    "status": "Success",
+                    "id": "provider-id-not-output",
+                    "json_endpoint": "https://serpapi.com/searches/redacted.json",
+                },
+                "visual_matches": [
+                    {
+                        "title": "Hot Wheels Premium Porsche 911 GT3 RS",
+                        "link": "https://untrusted.example/result",
+                        "thumbnail": "https://untrusted.example/thumb.jpg",
+                    }
+                ]
+                * 8
+                + [{"title": "LEGO Technic McLaren"}, {"title": "Matchbox Bronco"}],
+            }
+        )
+
+        result = SerpApiGoogleLensAdapter(staging=staging, client=client).recognize(
+            JPEG_FRAME
+        )
+
+        self.assertEqual(staging.published, [(JPEG_FRAME, "image/jpeg")])
+        self.assertEqual(client.urls, [staging.url])
+        self.assertEqual(staging.cleaned, [staging.url])
+        self.assertEqual(result.disposition, "confirmed")
+        self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertTrue(result.candidates[0].item_id.startswith("serpapi-lens-"))
+        self.assertEqual(
+            result.adapter_id,
+            "serpapi-google-lens-products-title-consensus-v1",
+        )
+        self.assertNotIn("untrusted.example", repr(result))
+        self.assertNotIn("provider-id-not-output", repr(result))
+
+    def test_serpapi_adapter_cleans_stage_on_provider_timeout(self) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerpApiClient(error=RecognitionProviderError("RECOGNITION_TIMEOUT"))
+
+        with self.assertRaises(RecognitionProviderError) as caught:
+            SerpApiGoogleLensAdapter(staging=staging, client=client).recognize(
+                JPEG_FRAME
+            )
+
+        self.assertEqual(caught.exception.code, "RECOGNITION_TIMEOUT")
+        self.assertEqual(staging.cleaned, [staging.url])
+
+    def test_serpapi_adapter_rejects_invalid_frame_before_staging(self) -> None:
+        staging = FakeFrameStaging()
+
+        with self.assertRaises(RecognitionProviderError) as caught:
+            SerpApiGoogleLensAdapter(
+                staging=staging,
+                client=FakeSerpApiClient(),
+            ).recognize(b"not-an-image")
+
+        self.assertEqual(caught.exception.code, "RECOGNITION_ERROR")
+        self.assertEqual(staging.published, [])
+        self.assertEqual(staging.cleaned, [])
+
+    def test_serpapi_title_normalization_is_bounded_and_discards_metadata(self) -> None:
+        titles = _normalize_serpapi_lens_titles(
+            {
+                "visual_matches": [
+                    {
+                        "title": f"\x00 Hot Wheels Nissan Skyline {index}",
+                        "link": "https://untrusted.example/product",
+                        "thumbnail": "https://untrusted.example/thumb.jpg",
+                    }
+                    for index in range(12)
+                ],
+                "products": [{"title": "Should not be read"}],
+                "search_metadata": {"id": "secret-provider-correlation"},
+            }
+        )
+
+        self.assertEqual(len(titles), 10)
+        self.assertNotIn("\x00", "".join(titles))
+        self.assertNotIn("untrusted.example", repr(titles))
+        self.assertNotIn("secret-provider-correlation", repr(titles))
+
+    def test_in_memory_frame_staging_is_single_use_and_expiring(self) -> None:
+        staging = InMemoryFrameStaging(
+            public_base_url="https://frames.example.test",
+            ttl_seconds=1,
+        )
+
+        url = staging.publish(JPEG_FRAME, content_type="image/jpeg")
+        token = url.rsplit("/", 1)[-1]
+
+        self.assertEqual(staging.pop(token), (JPEG_FRAME, "image/jpeg"))
+        self.assertIsNone(staging.pop(token))
+
+    def test_picimagesearch_adapter_abstains_on_low_consensus(self) -> None:
+        client = FakeLensClient(
+            [
+                "Hot Wheels Nissan Skyline R34",
+                "Nissan Skyline R34 Hot Wheels",
+                "Matchbox Ford Bronco",
+                "LEGO Technic McLaren",
+                "Pokemon Pikachu Card",
+            ]
+        )
+
+        result = PicImageSearchGoogleLensAdapter(client).recognize(JPEG_FRAME)
+
+        self.assertEqual(result.disposition, "uncertain")
+        self.assertLess(result.candidates[0].confidence, 0.80)
+
+    def test_picimagesearch_adapter_returns_unsupported_for_no_titles(self) -> None:
+        result = PicImageSearchGoogleLensAdapter(
+            FakeLensClient(["", None, "\x00 \n"])
+        ).recognize(JPEG_FRAME)
+
+        self.assertEqual(result.disposition, "unsupported")
+        self.assertEqual(result.candidates, ())
+
+    def test_picimagesearch_adapter_uses_bounded_related_search_fallback(self) -> None:
+        result = PicImageSearchGoogleLensAdapter(
+            FakeLensClient(
+                related_titles=["Hot Wheels Porsche 911 GT3 RS"] * 12,
+            )
+        ).recognize(JPEG_FRAME)
+
+        self.assertEqual(result.disposition, "confirmed")
+        self.assertEqual(result.candidates[0].confidence, 1.0)
+        self.assertIn("Porsche 911 GT3 RS", result.candidates[0].display_name)
+
+    def test_picimagesearch_adapter_bounds_and_sanitizes_untrusted_titles(self) -> None:
+        client = FakeLensClient(
+            ["\x00  Hot   Wheels " + ("Porsche " * 30)] * 12
+        )
+
+        result = PicImageSearchGoogleLensAdapter(client).recognize(JPEG_FRAME)
+
+        self.assertEqual(result.candidates[0].confidence, 1.0)
+        self.assertLessEqual(len(result.candidates[0].display_name), 160)
+        self.assertNotIn("\x00", result.candidates[0].display_name)
+
+    def test_picimagesearch_adapter_maps_timeout_without_retry(self) -> None:
+        client = FakeLensClient(error=ReadTimeout("timed out"))
+
+        with self.assertRaises(RecognitionProviderError) as caught:
+            PicImageSearchGoogleLensAdapter(client).recognize(JPEG_FRAME)
+
+        self.assertEqual(caught.exception.code, "RECOGNITION_TIMEOUT")
+        self.assertEqual(len(client.frames), 1)
+
+    def test_picimagesearch_adapter_rejects_invalid_frame_before_network(self) -> None:
+        client = FakeLensClient(["Hot Wheels Porsche"])
+
+        with self.assertRaises(RecognitionProviderError) as caught:
+            PicImageSearchGoogleLensAdapter(client).recognize(b"not-an-image")
+
+        self.assertEqual(caught.exception.code, "RECOGNITION_ERROR")
+        self.assertEqual(client.frames, [])
+
+    def test_adapter_satisfies_port_and_is_repeatable(self) -> None:
+        adapter: RecognitionPort = DeterministicDemoRecognitionAdapter()
+        frame = (ARTIFACTS / "demo-confirmed.fixture").read_bytes()
+
+        first = adapter.recognize(frame)
+        second = adapter.recognize(frame)
+
+        self.assertEqual(first, second)
+        self.assertEqual(first.disposition, "confirmed")
+        self.assertEqual(first.recognition_mode, "demo")
+        self.assertEqual(first.artifact_id, "demo-confirmed-v1")
+        self.assertEqual(
+            first.artifact_sha256,
+            "b4c0b88c679f988e5bb839c63344e74554b37300fe320eade744179d7d915f06",
+        )
+        self.assertEqual(len(first.candidates), 3)
+        confidences = [candidate.confidence for candidate in first.candidates]
+        self.assertEqual(confidences, sorted(confidences, reverse=True))
+        self.assertGreaterEqual(confidences[0], 0.80)
+
+    def test_checksum_pinned_uncertain_fixture_abstains(self) -> None:
+        adapter = DeterministicDemoRecognitionAdapter()
+        frame = (ARTIFACTS / "demo-uncertain.fixture").read_bytes()
+
+        result = adapter.recognize(frame)
+
+        self.assertEqual(result.disposition, "uncertain")
+        self.assertFalse(result.confirmed)
+        self.assertLess(result.candidates[0].confidence, 0.80)
+        self.assertEqual(len(result.candidates), 3)
+
+    def test_unknown_input_is_unsupported_without_candidates(self) -> None:
+        result = DeterministicDemoRecognitionAdapter().recognize(
+            b"arbitrary-unknown-frame"
+        )
+
+        self.assertEqual(result.disposition, "unsupported")
+        self.assertEqual(result.candidates, ())
+        self.assertIsNone(result.artifact_id)
+        self.assertIsNone(result.artifact_sha256)
+
+    def test_adapter_rejects_tampered_artifact(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            copied = Path(directory)
+            for path in ARTIFACTS.iterdir():
+                shutil.copyfile(path, copied / path.name)
+            (copied / "demo-confirmed.fixture").write_bytes(b"tampered")
+
+            with self.assertRaisesRegex(
+                DemoArtifactError, "failed checksum verification"
+            ):
+                DeterministicDemoRecognitionAdapter(copied)
+
+    def test_manifest_records_project_owned_cc0_checksums(self) -> None:
+        manifest = json.loads((ARTIFACTS / "manifest.json").read_text())
+
+        self.assertEqual(manifest["recognition_mode"], "demo")
+        self.assertEqual(manifest["license"], "CC0-1.0")
+        self.assertIn("Project-authored", manifest["ownership"])
+        for entry in manifest["artifacts"]:
+            path = ARTIFACTS / entry["filename"]
+            self.assertEqual(path.stat().st_size, entry["size_bytes"])
+            self.assertEqual(
+                __import__("hashlib").sha256(path.read_bytes()).hexdigest(),
+                entry["sha256"],
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

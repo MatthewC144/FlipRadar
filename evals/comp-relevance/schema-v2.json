@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flipradar.local/evals/sold-comp-relevance-v2.schema.json",
+  "title": "FlipRadar Sold Comp Two-Axis Label",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "candidate_name",
+    "listing_title",
+    "expected_candidate_match",
+    "expected_valuation_eligible"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "sold-comp-relevance-v2"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "listing_title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "expected_candidate_match": {
+      "type": "boolean"
+    },
+    "expected_valuation_eligible": {
+      "type": "boolean"
+    },
+    "label_notes": {
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "expected_valuation_eligible": {
+            "const": true
+          }
+        },
+        "required": [
+          "expected_valuation_eligible"
+        ]
+      },
+      "then": {
+        "properties": {
+          "expected_candidate_match": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
+}

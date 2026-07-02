@@ -1,0 +1,17 @@
+{
+  "schema_version": "sold-comp-v2-labeling-policy-v1",
+  "confirmed_on": "2026-07-01",
+  "candidate_match_source": "live-labeled-final.jsonl expected_relevant",
+  "candidate_match_semantics": "true means the prior final human label says the target item was found; false means it was not found",
+  "valuation_eligible_rule": {
+    "requires_candidate_match": true,
+    "listing_title_exclusions": [
+      "lot",
+      "2-pack",
+      "2-pk",
+      "pick your",
+      "choose your"
+    ],
+    "candidate_name_exception": "Do not apply a title-form exclusion when the candidate name itself explicitly declares the same form."
+  }
+}

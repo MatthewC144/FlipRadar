@@ -1,0 +1,46 @@
+{
+  "schema_version": "sold-comp-relevance-result-v1",
+  "status": "provisional_fail",
+  "dataset": "live-labeled-reviewed.jsonl",
+  "sample_count": 137,
+  "product_count": 8,
+  "human_labels": {
+    "relevant": 78,
+    "irrelevant": 59
+  },
+  "identity_threshold": "0.75",
+  "second_review": {
+    "reviewed_disagreements": 58,
+    "changed_labels": 18,
+    "unchanged_labels": 40
+  },
+  "confusion_matrix": {
+    "true_positive": 57,
+    "false_positive": 19,
+    "false_negative": 21,
+    "true_negative": 40
+  },
+  "precision": 0.75,
+  "recall": 0.7308,
+  "f1": 0.7403,
+  "label_audit": {
+    "status": "needs_policy_adjudication",
+    "policy_conflict_count": 8,
+    "reason": "Eight reviewed relevant labels still match explicit lot, multipack, loose, or protector exclusions in the single-carded-unit rubric.",
+    "case_ids": [
+      "live-6d5308347e7730a3",
+      "live-ce4c68d98434ed97",
+      "live-1a1536b35647c832",
+      "live-c30edd7edd8a25f1",
+      "live-312b963849daebdb",
+      "live-fe0295bf8921bd8b",
+      "live-aa9979f56d30789e",
+      "live-6c92cf652b8170f8"
+    ]
+  },
+  "coverage_gaps": [
+    "HRV90",
+    "HKC76"
+  ],
+  "reproducible_command": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.comp_relevance_eval evals/comp-relevance/live-labeled-reviewed.jsonl"
+}

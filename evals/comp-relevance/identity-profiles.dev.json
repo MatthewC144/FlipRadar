@@ -1,0 +1,45 @@
+{
+  "schema_version": "sold-comp-identity-profiles-v1",
+  "profiles": [
+    {
+      "candidate_name": "Hot Wheels Premium Formula 1 Mercedes-AMG Petronas W15 #44",
+      "identity_anchors": ["mercedes", "petronas"],
+      "identity_aliases": []
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Formula 1 KICK Sauber C44 Nico Hulkenberg",
+      "identity_anchors": ["kick", "sauber"],
+      "identity_aliases": []
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Formula 1 Oracle Red Bull Racing RB20 Max Verstappen",
+      "identity_anchors": ["red", "bull"],
+      "identity_aliases": ["verstappen"]
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Car Culture Lancia Stratos Zero",
+      "identity_anchors": ["lancia", "stratos", "zero"],
+      "identity_aliases": []
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Car Culture Prince Skyline GT",
+      "identity_anchors": ["prince", "skyline", "gt"],
+      "identity_aliases": []
+    },
+    {
+      "candidate_name": "Hot Wheels Boulevard Porsche 935",
+      "identity_anchors": ["porsche", "935"],
+      "identity_aliases": []
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Fast and Furious 1966 Impala Sport Coupe",
+      "identity_anchors": ["1966", "impala"],
+      "identity_aliases": ["66 impala"]
+    },
+    {
+      "candidate_name": "Hot Wheels Boulevard Meyers Manx",
+      "identity_anchors": ["meyers", "manx"],
+      "identity_aliases": ["meyer manx"]
+    }
+  ]
+}

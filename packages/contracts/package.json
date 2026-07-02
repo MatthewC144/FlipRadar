@@ -1,0 +1,21 @@
+{
+  "name": "@flipradar/contracts",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "types": "generated/typescript/contracts.ts",
+  "exports": {
+    ".": {
+      "types": "./generated/typescript/contracts.ts"
+    }
+  },
+  "scripts": {
+    "generate": "node scripts/generate-contracts.mjs",
+    "check": "node scripts/generate-contracts.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

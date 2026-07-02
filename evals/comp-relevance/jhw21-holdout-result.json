@@ -1,0 +1,79 @@
+{
+  "schema_version": "sold-comp-holdout-result-v1",
+  "status": "profile_holdout_pass_with_title_policy_finding",
+  "candidate_name": "Hot Wheels Boulevard Koenigsegg CC850",
+  "mattel_product_code": "JHW21",
+  "sample_count": 18,
+  "label_counts": {
+    "candidate_true": 17,
+    "candidate_false": 1,
+    "valuation_true": 14,
+    "valuation_false": 4,
+    "invalid_implications": 0
+  },
+  "identity_profile": {
+    "manifest": "identity-profile-jhw21.preregistered.json",
+    "pre_registered": true,
+    "profile_case_count": 18,
+    "anchors": [
+      "koenigsegg",
+      "cc850"
+    ],
+    "aliases": []
+  },
+  "profiled_result": {
+    "candidate_match": {
+      "true_positive": 17,
+      "false_positive": 0,
+      "false_negative": 0,
+      "true_negative": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "valuation_eligible": {
+      "true_positive": 14,
+      "false_positive": 1,
+      "false_negative": 0,
+      "true_negative": 3,
+      "precision": 0.9333,
+      "recall": 1.0,
+      "f1": 0.9655,
+      "false_positive_case_ids": [
+        "live-60cb62b59d37df56"
+      ]
+    }
+  },
+  "fallback_result": {
+    "candidate_match": {
+      "true_positive": 16,
+      "false_positive": 0,
+      "false_negative": 1,
+      "true_negative": 1,
+      "precision": 1.0,
+      "recall": 0.9412,
+      "f1": 0.9697
+    },
+    "valuation_eligible": {
+      "true_positive": 13,
+      "false_positive": 1,
+      "false_negative": 1,
+      "true_negative": 3,
+      "precision": 0.9286,
+      "recall": 0.9286,
+      "f1": 0.9286
+    }
+  },
+  "policy_correction": {
+    "case_id": "live-4ccf63e011ea2ffb",
+    "field": "expected_valuation_eligible",
+    "original_value": true,
+    "corrected_value": false,
+    "reason": "The listing is a lot of 2 while the candidate is a single item; this applies the previously confirmed lot exclusion."
+  },
+  "finding": {
+    "case_id": "live-60cb62b59d37df56",
+    "type": "sold_title_policy_false_positive",
+    "detail": "A five-car set is not excluded by sold-title-v2. Do not tune against this holdout; carry set/multipack handling to a future independently evaluated policy version."
+  }
+}

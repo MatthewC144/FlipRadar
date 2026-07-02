@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flipradar.local/contracts/api.schema.json",
+  "title": "FlipRadar MVP API contracts",
+  "$defs": {
+    "Money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,2})?$"
+        },
+        "currency": { "const": "USD" }
+      }
+    },
+    "Candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item_id", "display_name", "condition", "confidence"],
+      "properties": {
+        "item_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "display_name": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "condition": { "const": "carded" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "identity_anchors": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "identity_aliases": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      }
+    },
+    "PriceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_kind",
+        "price_basis",
+        "amount",
+        "source",
+        "provider_item_ref",
+        "retrieved_at",
+        "identity_match",
+        "provider_operation",
+        "provider_endpoint",
+        "marketplace"
+      ],
+      "properties": {
+        "evidence_kind": {
+          "enum": ["active_listing_proxy", "sold_transaction"]
+        },
+        "price_basis": {
+          "enum": ["active_asking", "current_bid", "sold_item_price"]
+        },
+        "amount": { "$ref": "#/$defs/Money" },
+        "source": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "provider_item_ref": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "identity_match": { "type": "number", "minimum": 0, "maximum": 1 },
+        "provider_operation": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "provider_endpoint": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "marketplace": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "sold_at": { "type": "string", "format": "date-time" },
+        "source_title": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "PriceInterval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lower", "center", "upper", "sample_count"],
+      "properties": {
+        "lower": { "$ref": "#/$defs/Money" },
+        "center": { "$ref": "#/$defs/Money" },
+        "upper": { "$ref": "#/$defs/Money" },
+        "sample_count": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "ValuationResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_kind",
+        "primary_basis",
+        "primary_interval",
+        "max_bid",
+        "overall_confidence",
+        "policy_version",
+        "effective_parameters",
+        "not_sold_history"
+      ],
+      "properties": {
+        "evidence_kind": {
+          "enum": ["active_listing_proxy", "sold_transaction"]
+        },
+        "primary_basis": {
+          "enum": ["active_asking", "sold_item_price"]
+        },
+        "primary_interval": { "$ref": "#/$defs/PriceInterval" },
+        "estimated_net_profit": {
+          "anyOf": [{ "$ref": "#/$defs/Money" }, { "type": "null" }]
+        },
+        "max_bid": { "$ref": "#/$defs/Money" },
+        "overall_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "policy_version": { "type": "string", "minLength": 1 },
+        "effective_parameters": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "boolean"] }
+        },
+        "not_sold_history": { "type": "boolean" }
+      }
+    },
+    "DomainError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": {
+          "enum": [
+            "AUTO_MODE_UNSUPPORTED",
+            "IDENTIFICATION_UNCERTAIN",
+            "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+            "RECOGNITION_TIMEOUT",
+            "RECOGNITION_ERROR",
+            "EBAY_AUTH_FAILED",
+            "COMP_AUTH_FAILED",
+            "COMP_RATE_LIMITED",
+            "COMP_TIMEOUT",
+            "COMP_PROVIDER_ERROR",
+            "COMP_RESPONSE_INVALID",
+            "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+            "INSUFFICIENT_SOLD_REFERENCES",
+            "CLIENT_DEADLINE_EXCEEDED",
+            "SERVER_DEADLINE_EXCEEDED"
+          ]
+        },
+        "message": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "StageTiming": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "duration_ms", "status"],
+      "properties": {
+        "stage": {
+          "enum": ["recognize_item", "retrieve_comps", "calculate_valuation"]
+        },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "status": { "enum": ["success", "skipped", "error"] }
+      }
+    },
+    "HealthResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "capabilities",
+        "recognition_mode",
+        "recognition_adapter"
+      ],
+      "properties": {
+        "status": { "enum": ["ready", "not_ready"] },
+        "capabilities": {
+          "type": "array",
+          "items": { "enum": ["live", "fixture"] },
+          "uniqueItems": true
+        },
+        "recognition_mode": { "enum": ["demo", "live"] },
+        "recognition_adapter": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "ScanRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scan_id", "mode", "captured_at", "execution_mode"],
+      "properties": {
+        "scan_id": { "type": "string", "format": "uuid" },
+        "mode": { "enum": ["manual", "auto"] },
+        "contemplated_bid": { "$ref": "#/$defs/Money" },
+        "captured_at": { "type": "string", "format": "date-time" },
+        "execution_mode": { "enum": ["live", "fixture"] }
+      }
+    },
+    "ScanResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scan_id",
+        "execution_mode",
+        "status",
+        "candidates",
+        "evidence",
+        "timings",
+        "recognition_mode",
+        "recognition_adapter"
+      ],
+      "properties": {
+        "scan_id": { "type": "string", "format": "uuid" },
+        "execution_mode": { "enum": ["live", "fixture"] },
+        "status": { "enum": ["complete", "degraded"] },
+        "candidates": {
+          "type": "array",
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/Candidate" }
+        },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PriceEvidence" }
+        },
+        "valuation": {
+          "anyOf": [{ "$ref": "#/$defs/ValuationResult" }, { "type": "null" }]
+        },
+        "error": {
+          "anyOf": [{ "$ref": "#/$defs/DomainError" }, { "type": "null" }]
+        },
+        "timings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/StageTiming" }
+        },
+        "recognition_mode": { "enum": ["demo", "live"] },
+        "recognition_adapter": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    }
+  }
+}

@@ -1,0 +1,435 @@
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from flipradar_agent.apify import ApifyAdapterError
+from flipradar_agent.app import create_app
+from flipradar_agent.comp import CompQuery
+from flipradar_agent.fixtures import FixtureCompAdapter
+from flipradar_agent.graph import run_fixture_scan
+from flipradar_agent import recognition
+from flipradar_agent.recognition import RecognitionProviderError, RecognitionResult
+from flipradar_contracts import Candidate, ScanRequest, ScanResult
+
+
+def metadata(
+    mode: str = "manual",
+    contemplated_bid: str | None = None,
+    execution_mode: str = "fixture",
+) -> str:
+    value = {
+        "scan_id": "550e8400-e29b-41d4-a716-446655440000",
+        "mode": mode,
+        "captured_at": "2026-06-29T12:00:00Z",
+        "execution_mode": execution_mode,
+    }
+    if contemplated_bid is not None:
+        value["contemplated_bid"] = {
+            "amount": contemplated_bid,
+            "currency": "USD",
+        }
+    return json.dumps(value)
+
+
+ARTIFACTS = Path(recognition.__file__).with_name("artifacts")
+SESSION_TOKEN = "t" * 32
+EXTENSION_ORIGIN = f"chrome-extension://{'a' * 32}"
+
+
+def demo_bytes(name: str) -> bytes:
+    return (ARTIFACTS / name).read_bytes()
+
+
+class AppTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.client = TestClient(
+            create_app(
+                session_token=SESSION_TOKEN,
+                allowed_extension_origin=EXTENSION_ORIGIN,
+                allowed_host="testserver",
+            ),
+            headers={
+                "origin": EXTENSION_ORIGIN,
+                "x-flipradar-session": SESSION_TOKEN,
+            },
+        )
+
+    def test_health_only_advertises_fixture_capability(self) -> None:
+        response = self.client.get("/api/v1/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "status": "ready",
+                "capabilities": ["fixture"],
+                "recognition_mode": "demo",
+                "recognition_adapter": "flipradar-demo-recognition-v1",
+            },
+        )
+
+    def test_injected_live_adapter_runs_bytes_to_fixture_comp_in_test(self) -> None:
+        class LiveRecognitionAdapter:
+            adapter_id = "test-live-recognition"
+            recognition_mode = "live"
+
+            def __init__(self) -> None:
+                self.frames: list[bytes] = []
+
+            def recognize(self, frame: bytes) -> RecognitionResult:
+                self.frames.append(frame)
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="lens-test",
+                            display_name="Hot Wheels Porsche 911 GT3 RS",
+                            condition="carded",
+                            confidence=0.9,
+                        ),
+                    ),
+                    disposition="confirmed",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id="test",
+                    artifact_sha256=None,
+                )
+
+        adapter = LiveRecognitionAdapter()
+        client = TestClient(
+            create_app(
+                session_token=SESSION_TOKEN,
+                allowed_extension_origin=EXTENSION_ORIGIN,
+                allowed_host="testserver",
+                recognition_adapter=adapter,
+                comp_adapter=FixtureCompAdapter(),
+            ),
+            headers={
+                "origin": EXTENSION_ORIGIN,
+                "x-flipradar-session": SESSION_TOKEN,
+            },
+        )
+        frame = b"\xff\xd8\xff\xe0live-frame"
+
+        response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata(execution_mode="live")},
+            files={"frame": ("frame.jpg", frame, "image/jpeg")},
+        )
+
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.execution_mode, "live")
+        self.assertEqual(result.recognition_mode, "live")
+        self.assertEqual(adapter.frames, [frame])
+
+    def test_missing_pairing_configuration_is_not_ready_and_fails_closed(self) -> None:
+        client = TestClient(create_app(allowed_host="testserver"))
+        self.assertEqual(
+            client.get("/api/v1/health").json()["status"],
+            "not_ready",
+        )
+        response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files={"frame": ("demo.jpg", b"fixture", "image/jpeg")},
+        )
+        self.assertEqual(response.status_code, 503)
+
+    def test_serpapi_provider_health_and_staged_frame_route_are_bounded(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_RECOGNITION_PROVIDER": "serpapi-google-lens",
+                "FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL": "https://frames.example.test",
+                "SERPAPI_API_KEY": "test-key",
+            },
+            clear=False,
+        ):
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                    comp_adapter=FixtureCompAdapter(),
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+
+        self.assertEqual(
+            client.get("/api/v1/health").json()["recognition_adapter"],
+            "serpapi-google-lens-products-title-consensus-v1",
+        )
+        self.assertEqual(
+            client.get("/api/v1/staged-frames/not-a-real-token").status_code,
+            404,
+        )
+
+    def test_scan_rejects_wrong_origin_token_and_host(self) -> None:
+        frame = {
+            "frame": (
+                "demo.fixture",
+                demo_bytes("demo-confirmed.fixture"),
+                "image/jpeg",
+            )
+        }
+        wrong_origin = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files=frame,
+            headers={"origin": f"chrome-extension://{'b' * 32}"},
+        )
+        self.assertEqual(wrong_origin.status_code, 403)
+
+        wrong_token = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files=frame,
+            headers={"x-flipradar-session": "x" * 32},
+        )
+        self.assertEqual(wrong_token.status_code, 401)
+
+        wrong_host = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files=frame,
+            headers={"host": "localhost:8765"},
+        )
+        self.assertEqual(wrong_host.status_code, 400)
+
+    def test_request_and_metadata_limits_fail_before_graph(self) -> None:
+        oversized = self.client.post(
+            "/api/v1/scans",
+            content=b"x",
+            headers={
+                "content-type": "multipart/form-data; boundary=x",
+                "content-length": str(6 * 1024 * 1024),
+            },
+        )
+        self.assertEqual(oversized.status_code, 413)
+
+        metadata_too_large = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata() + (" " * 5000)},
+            files={"frame": ("demo.jpg", b"fixture", "image/jpeg")},
+        )
+        self.assertEqual(metadata_too_large.status_code, 413)
+
+    def test_fixture_scan_runs_three_nodes_in_order(self) -> None:
+        response = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files={
+                "frame": (
+                    "demo.fixture",
+                    demo_bytes("demo-confirmed.fixture"),
+                    "image/jpeg",
+                )
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.execution_mode, "fixture")
+        self.assertEqual(result.recognition_mode, "demo")
+        self.assertEqual(
+            result.recognition_adapter, "flipradar-demo-recognition-v1"
+        )
+        self.assertEqual(len(result.candidates), 3)
+        self.assertEqual(
+            [candidate.confidence for candidate in result.candidates],
+            sorted(
+                [candidate.confidence for candidate in result.candidates],
+                reverse=True,
+            ),
+        )
+        self.assertEqual(
+            [timing.stage for timing in result.timings],
+            ["recognize_item", "retrieve_comps", "calculate_valuation"],
+        )
+        self.assertFalse(result.valuation.not_sold_history)
+        self.assertEqual(result.valuation.evidence_kind, "sold_transaction")
+        self.assertEqual(result.valuation.primary_basis, "sold_item_price")
+        self.assertEqual(
+            result.valuation.primary_interval.center.amount,
+            "40.00",
+        )
+
+    def test_uncertain_fixture_exits_after_recognition(self) -> None:
+        response = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files={
+                "frame": (
+                    "uncertain.fixture",
+                    demo_bytes("demo-uncertain.fixture"),
+                    "image/jpeg",
+                )
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(result.status, "degraded")
+        self.assertEqual(result.error.code, "IDENTIFICATION_UNCERTAIN")
+        self.assertLess(result.candidates[0].confidence, 0.80)
+        self.assertEqual(result.recognition_mode, "demo")
+        self.assertEqual([timing.stage for timing in result.timings], ["recognize_item"])
+        self.assertIsNone(result.valuation)
+
+    def test_fixture_scan_uses_optional_contemplated_bid_for_profit(self) -> None:
+        response = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata(contemplated_bid="5.00")},
+            files={
+                "frame": (
+                    "demo.fixture",
+                    demo_bytes("demo-confirmed.fixture"),
+                    "image/jpeg",
+                )
+            },
+        )
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.valuation.estimated_net_profit.amount, "16.30")
+
+    def test_unknown_bytes_are_unsupported_and_never_reach_comps(self) -> None:
+        response = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files={"frame": ("unknown.jpg", b"not-a-demo-artifact", "image/jpeg")},
+        )
+        self.assertEqual(response.status_code, 200)
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(result.status, "degraded")
+        self.assertEqual(result.error.code, "UNSUPPORTED_OR_UNRECOGNIZED_ITEM")
+        self.assertEqual(result.candidates, [])
+        self.assertEqual([timing.stage for timing in result.timings], ["recognize_item"])
+        self.assertIn("not live CV", result.error.message)
+
+    def test_auto_mode_is_explicitly_rejected(self) -> None:
+        response = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata(mode="auto")},
+            files={"frame": ("demo.jpg", b"not-read", "image/jpeg")},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["error"]["code"], "AUTO_MODE_UNSUPPORTED")
+        self.assertEqual(response.json()["recognition_mode"], "demo")
+
+    def test_graph_passes_provider_neutral_comp_query(self) -> None:
+        class RecordingCompAdapter:
+            adapter_id = "recording-comp"
+
+            def __init__(self) -> None:
+                self.query: CompQuery | None = None
+
+            def retrieve(self, query: CompQuery):
+                self.query = query
+                return FixtureCompAdapter().retrieve(query)
+
+        adapter = RecordingCompAdapter()
+        frame = demo_bytes("demo-confirmed.fixture")
+        request = ScanRequest.model_validate_json(metadata())
+
+        result = run_fixture_scan(request, frame, comps=adapter)
+
+        self.assertEqual(result.status, "complete")
+        self.assertIsNotNone(adapter.query)
+        self.assertEqual(adapter.query.frame, frame)
+        self.assertEqual(
+            adapter.query.candidate.item_id,
+            result.candidates[0].item_id,
+        )
+
+    def test_graph_degrades_when_sold_evidence_is_insufficient(self) -> None:
+        class SparseCompAdapter:
+            adapter_id = "sparse-comp"
+
+            def retrieve(self, query: CompQuery):
+                return FixtureCompAdapter().retrieve(query)[:2]
+
+        request = ScanRequest.model_validate_json(metadata())
+        result = run_fixture_scan(
+            request,
+            demo_bytes("demo-confirmed.fixture"),
+            comps=SparseCompAdapter(),
+        )
+
+        self.assertEqual(result.status, "degraded")
+        self.assertEqual(result.error.code, "INSUFFICIENT_SOLD_REFERENCES")
+        self.assertIsNone(result.valuation)
+        self.assertEqual(
+            [timing.stage for timing in result.timings],
+            ["recognize_item", "retrieve_comps", "calculate_valuation"],
+        )
+        self.assertEqual(result.timings[-1].status, "error")
+
+    def test_graph_degrades_on_provider_failure_without_valuation(self) -> None:
+        class TimeoutCompAdapter:
+            adapter_id = "timeout-comp"
+
+            def retrieve(self, _: CompQuery):
+                raise ApifyAdapterError("COMP_TIMEOUT", "provider detail")
+
+        request = ScanRequest.model_validate_json(metadata())
+        result = run_fixture_scan(
+            request,
+            demo_bytes("demo-confirmed.fixture"),
+            comps=TimeoutCompAdapter(),
+        )
+
+        self.assertEqual(result.status, "degraded")
+        self.assertEqual(result.error.code, "COMP_TIMEOUT")
+        self.assertNotIn("provider detail", result.error.message)
+        self.assertIsNone(result.valuation)
+        self.assertEqual(
+            [timing.stage for timing in result.timings],
+            ["recognize_item", "retrieve_comps"],
+        )
+        self.assertEqual(result.timings[-1].status, "error")
+
+    def test_graph_stops_before_comps_on_recognition_timeout(self) -> None:
+        class TimeoutRecognitionAdapter:
+            adapter_id = "timeout-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes):
+                raise RecognitionProviderError("RECOGNITION_TIMEOUT")
+
+        class RecordingCompAdapter:
+            adapter_id = "must-not-run"
+
+            def __init__(self) -> None:
+                self.calls = 0
+
+            def retrieve(self, query: CompQuery):
+                self.calls += 1
+                return []
+
+        comps = RecordingCompAdapter()
+        request = ScanRequest.model_validate_json(metadata(execution_mode="live"))
+
+        result = run_fixture_scan(
+            request,
+            b"\xff\xd8\xff\xe0frame",
+            recognition=TimeoutRecognitionAdapter(),
+            comps=comps,
+        )
+
+        self.assertEqual(result.status, "degraded")
+        self.assertEqual(result.error.code, "RECOGNITION_TIMEOUT")
+        self.assertEqual(result.recognition_mode, "live")
+        self.assertEqual(result.execution_mode, "live")
+        self.assertEqual(comps.calls, 0)
+        self.assertEqual([timing.stage for timing in result.timings], ["recognize_item"])
+
+
+if __name__ == "__main__":
+    unittest.main()

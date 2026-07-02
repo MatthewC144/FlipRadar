@@ -1,0 +1,15 @@
+{
+  "schema_version": "sold-comp-holdout-query-result-v1",
+  "status": "complete",
+  "mattel_product_code": "JHW21",
+  "candidate_name": "Hot Wheels Boulevard Koenigsegg CC850",
+  "authorized_maximum_charge_usd": 0.13,
+  "query_count": 1,
+  "query_error_count": 0,
+  "unique_title_count": 18,
+  "contains_prices": false,
+  "contains_token": false,
+  "contains_provider_payload": false,
+  "label_status": "complete",
+  "holdout_result": "jhw21-holdout-result.json"
+}

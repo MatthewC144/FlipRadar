@@ -1,0 +1,155 @@
+schema_version: "1.0"
+dossier_id: "manual-scan-valuation-poc-model-catalog"
+feature: "manual-scan-valuation-poc"
+task: 1
+generated_at: "2026-06-29"
+generated_by_role: "backend"
+overall_status: "BLOCKED_FAIL"
+approval:
+  security:
+    owner: "security"
+    status: "PENDING"
+    reviewed_at: null
+    signature_or_record: null
+  catalog_rights:
+    owner: "data steward (user-designated)"
+    status: "PENDING"
+    reviewed_at: null
+    signature_or_record: null
+blocking_reasons:
+  - "The candidate model is cryptographically identifiable, but its model card says deployed use is currently out of scope and requires thorough in-domain testing for constrained image search."
+  - "The LAION-5B publisher says dataset metadata is CC-BY-4.0 while source images remain under their respective copyrights; this dossier does not infer a commercial/deployment right from the repository's MIT label."
+  - "No licensed, immutable, data-only carded Hot Wheels reference catalog artifact has been supplied or identified."
+  - "Security has not signed the candidate model or catalog."
+
+policy:
+  runtime_network_downloads: "PROHIBITED"
+  floating_revisions_or_tags: "PROHIBITED"
+  executable_or_object_deserialization:
+    pickle: "PROHIBITED"
+    joblib: "PROHIBITED"
+    torch_load: "PROHIBITED"
+  permitted_weight_container: "safetensors only, loaded with a safetensors API after digest verification"
+  permitted_catalog_container: "data-only safetensors plus separately digest-verified declarative metadata; no executable fields"
+  provisioning:
+    rule: "An approved build/provisioning process may fetch only the exact immutable URL, then MUST verify size and SHA-256 before installing into the offline runtime image."
+    runtime_rule: "The Agent and recognition worker MUST fail closed if an artifact is absent or has a digest mismatch; neither may contact Hugging Face or another model/catalog host."
+
+artifacts:
+  - artifact_id: "openclip-vit-b-32-laion2b-s34b-b79k-candidate"
+    role: "recognition_model_weights"
+    status: "CANDIDATE_NOT_APPROVED"
+    publisher: "LAION e.V. Hugging Face organization; training credited by the model card to Romain Beaumont"
+    canonical_repository: "https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K"
+    immutable_revision: "08f73555f1b2fb7c82058aebbd492887a94968ef"
+    exact_filename: "open_clip_pytorch_model.safetensors"
+    immutable_resolve_url: "https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K/resolve/08f73555f1b2fb7c82058aebbd492887a94968ef/open_clip_pytorch_model.safetensors"
+    media_type: "application/octet-stream (safetensors)"
+    expected_size_bytes: 605143316
+    sha256: "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6"
+    sha256_provenance:
+      method: "Git LFS oid recorded by the publisher repository at the immutable commit"
+      primary_source: "https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K/commit/08f73555f1b2fb7c82058aebbd492887a94968ef"
+      local_verification_command: "shasum -a 256 open_clip_pytorch_model.safetensors"
+      acceptance_rule: "Output MUST exactly equal the manifest sha256 and file size MUST equal expected_size_bytes before installation."
+      verification_performed: false
+      reason_not_performed: "Task 1 intentionally did not download or introduce the 605 MB artifact."
+    licenses:
+      code:
+        expression: "MIT"
+        source: "https://github.com/mlfoundations/open_clip/blob/main/LICENSE"
+        scope_note: "OpenCLIP implementation license; runtime package/version pinning remains a later toolchain task."
+      weights:
+        expression: "MIT (repository/model-card label; legal scope requires review)"
+        source: "https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K/blob/08f73555f1b2fb7c82058aebbd492887a94968ef/README.md"
+        scope_note: "Recorded as the publisher's repository assertion, not as an independent legal conclusion."
+      training_data:
+        expression: "LAION-5B metadata: CC-BY-4.0; source images: copyright remains with respective owners"
+        source: "https://laion.ai/blog/laion-5b/"
+        scope_note: "The model used the English LAION-2B subset according to its model card."
+    usage_and_redistribution:
+      permitted_claims:
+        - "The OpenCLIP code license grants MIT permissions subject to preservation of copyright and permission notices."
+        - "The model repository labels the model MIT."
+      restrictions_and_warnings:
+        - "The model card calls deployed use, commercial or non-commercial, out of scope."
+        - "The model card does not recommend constrained image search without thorough in-domain testing against a fixed taxonomy."
+        - "The model is intended for English-language use; surveillance and facial recognition are out of scope."
+        - "LAION recommends the training dataset for research and does not recommend it for ready-to-go industrial products."
+        - "Training-data metadata licensing does not grant rights in source images."
+      redistribution_decision: "PENDING legal/data-steward and security review; no redistribution authorized by this dossier"
+    review:
+      prepared_by: "backend"
+      prepared_at: "2026-06-29"
+      security_owner: "security"
+      security_status: "PENDING"
+      security_reviewed_at: null
+      rights_owner: "data steward (user-designated)"
+      rights_status: "PENDING"
+      rights_reviewed_at: null
+    primary_sources:
+      - "https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K/commit/08f73555f1b2fb7c82058aebbd492887a94968ef"
+      - "https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K"
+      - "https://github.com/mlfoundations/open_clip/blob/main/LICENSE"
+      - "https://laion.ai/blog/laion-5b/"
+
+  - artifact_id: "carded-hot-wheels-reference-catalog"
+    role: "reference_catalog"
+    status: "MISSING_BLOCKER"
+    publisher: null
+    canonical_repository: null
+    immutable_revision: null
+    exact_filename: null
+    expected_format: "data-only .safetensors embeddings plus digest-verified declarative item metadata"
+    sha256: null
+    sha256_provenance:
+      method: null
+      primary_source: null
+      local_verification_command: "shasum -a 256 <approved-catalog-file.safetensors>"
+      verification_performed: false
+      reason_not_performed: "No catalog artifact exists in scope."
+    licenses:
+      code:
+        expression: "N/A"
+        source: null
+        scope_note: "Catalog must contain no executable code."
+      weights:
+        expression: "N/A"
+        source: null
+        scope_note: "Catalog is embeddings/metadata, not model weights."
+      data:
+        expression: "UNKNOWN"
+        source: null
+        scope_note: "Every source image, label, stable item identifier, derived embedding, and metadata field needs documented use and redistribution rights."
+    usage_and_redistribution:
+      restrictions_and_warnings:
+        - "Do not scrape or copy marketplace/manufacturer/collector images or labels without documented rights."
+        - "Do not derive a catalog from golden evaluation frames; catalog and evaluation splits must remain independent."
+        - "Do not commit an artifact until rights, retention, visibility, deletion, and redistribution terms are approved."
+      redistribution_decision: "NOT AUTHORIZED"
+    acceptance_requirements:
+      - "Publisher and canonical repository or controlled artifact store identified."
+      - "Full immutable revision and exact .safetensors filename recorded."
+      - "SHA-256 and byte size independently verified."
+      - "Source/data license and consent cover embedding, inference, repository visibility, and redistribution."
+      - "Stable item IDs and declarative metadata schema are versioned."
+      - "Security and user-designated data steward sign off."
+    review:
+      prepared_by: "backend"
+      prepared_at: "2026-06-29"
+      security_owner: "security"
+      security_status: "PENDING"
+      security_reviewed_at: null
+      rights_owner: "data steward (user-designated)"
+      rights_status: "PENDING"
+      rights_reviewed_at: null
+
+task_1_gate:
+  verdict: "FAIL"
+  rationale: "A model candidate is pinned, but neither it nor a reference catalog has the required completed approvals; the catalog itself is absent."
+  next_actions:
+    - "Security reviews the model candidate, loader restrictions, provenance, and deployment risk."
+    - "The user designates a data steward and supplies or commissions a rights-cleared carded Hot Wheels catalog."
+    - "Rights owner determines whether the model-card deployment warning and training-data provenance are acceptable for this PoC."
+    - "After an approved catalog exists, record its immutable identity, exact filename, size, SHA-256, and license/rights evidence."
+    - "Only then may security add an explicit signed approval record and Task 1 be reconsidered."

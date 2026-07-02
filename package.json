@@ -1,0 +1,16 @@
+{
+  "name": "flipradar",
+  "private": true,
+  "packageManager": "pnpm@10.15.1",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "pnpm contracts:check && pnpm --filter @flipradar/contracts typecheck && pnpm --filter @flipradar/extension build",
+    "typecheck": "pnpm --filter @flipradar/contracts typecheck && pnpm --filter @flipradar/extension typecheck",
+    "test": "pnpm --filter @flipradar/contracts test && pnpm --filter @flipradar/extension test && pnpm agent:test",
+    "contracts:generate": "pnpm --filter @flipradar/contracts generate",
+    "contracts:check": "pnpm --filter @flipradar/contracts check",
+    "agent:test": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests"
+  }
+}

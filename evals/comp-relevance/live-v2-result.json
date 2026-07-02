@@ -1,0 +1,50 @@
+{
+  "schema_version": "sold-comp-relevance-v2",
+  "status": "provisional_fail",
+  "dataset": "live-labeled-v2.jsonl",
+  "sample_count": 137,
+  "product_count": 8,
+  "labeling_policy": "v2-labeling-policy.json",
+  "labels": {
+    "candidate_match": {
+      "true": 75,
+      "false": 62
+    },
+    "valuation_eligible": {
+      "true": 74,
+      "false": 63
+    },
+    "title_rule_matches": 17,
+    "incremental_valuation_exclusions": 1,
+    "invalid_implications": 0
+  },
+  "identity_threshold": "0.75",
+  "title_filter_version": "sold-title-v2",
+  "candidate_match": {
+    "confusion_matrix": {
+      "true_positive": 60,
+      "false_positive": 24,
+      "false_negative": 15,
+      "true_negative": 38
+    },
+    "precision": 0.7143,
+    "recall": 0.8,
+    "f1": 0.7547
+  },
+  "valuation_eligible": {
+    "confusion_matrix": {
+      "true_positive": 60,
+      "false_positive": 16,
+      "false_negative": 14,
+      "true_negative": 47
+    },
+    "precision": 0.7895,
+    "recall": 0.8108,
+    "f1": 0.8
+  },
+  "coverage_gaps": [
+    "HRV90",
+    "HKC76"
+  ],
+  "reproducible_command": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.comp_relevance_eval_v2 evals/comp-relevance/live-labeled-v2.jsonl"
+}

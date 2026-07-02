@@ -1,0 +1,25 @@
+{
+  "schema_version": "sold-comp-holdout-retry-v1",
+  "status": "partial",
+  "authorized_maximum_total_charge_usd": 0.26,
+  "query_count": 2,
+  "successful_products": [
+    {
+      "mattel_product_code": "HRV90",
+      "candidate_name": "Hot Wheels Premium Car Culture Hummer H1",
+      "unique_title_count": 27,
+      "label_status": "complete"
+    }
+  ],
+  "failed_products": [
+    {
+      "mattel_product_code": "HKC76",
+      "candidate_name": "Hot Wheels Premium Car Culture Exotic Envy Lamborghini Reventon Roadster",
+      "error_code": "COMP_TIMEOUT"
+    }
+  ],
+  "contains_prices": false,
+  "contains_token": false,
+  "contains_provider_payload": false,
+  "holdout_result": "hrv90-holdout-result.json"
+}

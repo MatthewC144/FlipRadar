@@ -1,0 +1,10 @@
+{
+  "schema_version": "sold-comp-identity-profiles-v1",
+  "profiles": [
+    {
+      "candidate_name": "Hot Wheels Boulevard Koenigsegg CC850",
+      "identity_anchors": ["koenigsegg", "cc850"],
+      "identity_aliases": []
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": "1",
+  "artifact_set_id": "flipradar-demo-recognition-v1",
+  "recognition_mode": "demo",
+  "ownership": "Project-authored synthetic bytes; no third-party image, trademark artwork, marketplace data, or personal data is included.",
+  "license": "CC0-1.0",
+  "license_statement": "The project dedicates these synthetic fixture bytes and this manifest to the public domain under CC0-1.0.",
+  "artifacts": [
+    {
+      "artifact_id": "demo-confirmed-v1",
+      "filename": "demo-confirmed.fixture",
+      "size_bytes": 56,
+      "sha256": "b4c0b88c679f988e5bb839c63344e74554b37300fe320eade744179d7d915f06",
+      "disposition": "confirmed",
+      "candidates": [
+        {
+          "item_id": "hw-demo-001",
+          "display_name": "Synthetic Demo Carded Car",
+          "condition": "carded",
+          "confidence": 0.94
+        },
+        {
+          "item_id": "hw-demo-002",
+          "display_name": "Synthetic Demo Alternate A",
+          "condition": "carded",
+          "confidence": 0.31
+        },
+        {
+          "item_id": "hw-demo-003",
+          "display_name": "Synthetic Demo Alternate B",
+          "condition": "carded",
+          "confidence": 0.12
+        }
+      ]
+    },
+    {
+      "artifact_id": "demo-uncertain-v1",
+      "filename": "demo-uncertain.fixture",
+      "size_bytes": 56,
+      "sha256": "ec4e140875a3551fbf28a61cd47595f4a36ddd79f12decdd082d2b9112fa0310",
+      "disposition": "uncertain",
+      "candidates": [
+        {
+          "item_id": "hw-demo-unknown-a",
+          "display_name": "Synthetic Demo Candidate A",
+          "condition": "carded",
+          "confidence": 0.62
+        },
+        {
+          "item_id": "hw-demo-unknown-b",
+          "display_name": "Synthetic Demo Candidate B",
+          "condition": "carded",
+          "confidence": 0.41
+        },
+        {
+          "item_id": "hw-demo-unknown-c",
+          "display_name": "Synthetic Demo Candidate C",
+          "condition": "carded",
+          "confidence": 0.2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": "sold-comp-candidates-v1",
+  "items": [
+    {
+      "candidate_name": "Hot Wheels Premium Car Culture Hummer H1",
+      "mattel_product_code": "HRV90",
+      "official_source": "https://shop.mattel.com/pt-br/products/hot-wheels-collector-veiculo-de-brinquedo-hummer-h1-hrv90-pt-br"
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Car Culture Exotic Envy Lamborghini Reventon Roadster",
+      "mattel_product_code": "HKC76",
+      "official_source": "https://shop.mattel.com/en-ca/products/hot-wheels-car-culture-circuit-legends-vehicles-for-3-years-old-up-hkc76-en-ca"
+    }
+  ]
+}

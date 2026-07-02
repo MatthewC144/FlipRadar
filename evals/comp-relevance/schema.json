@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flipradar.local/evals/sold-comp-relevance-v1.schema.json",
+  "title": "FlipRadar Sold Comp Relevance Label",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "candidate_name",
+    "listing_title",
+    "expected_relevant"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "sold-comp-relevance-v1"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "listing_title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "expected_relevant": {
+      "type": "boolean"
+    },
+    "label_notes": {
+      "type": "string",
+      "maxLength": 500
+    }
+  }
+}

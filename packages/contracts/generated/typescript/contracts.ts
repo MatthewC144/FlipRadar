@@ -1,0 +1,90 @@
+// Generated from schema/api.schema.json. Do not edit.
+
+export interface Money {
+  amount: string;
+  currency: "USD";
+}
+
+export interface Candidate {
+  item_id: string;
+  display_name: string;
+  condition: "carded";
+  confidence: number;
+  identity_anchors?: Array<string>;
+  identity_aliases?: Array<string>;
+}
+
+export interface PriceEvidence {
+  evidence_kind: "active_listing_proxy" | "sold_transaction";
+  price_basis: "active_asking" | "current_bid" | "sold_item_price";
+  amount: Money;
+  source: string;
+  provider_item_ref: string;
+  retrieved_at: string;
+  identity_match: number;
+  provider_operation: string;
+  provider_endpoint: string;
+  marketplace: string;
+  sold_at?: string;
+  source_title?: string;
+}
+
+export interface PriceInterval {
+  lower: Money;
+  center: Money;
+  upper: Money;
+  sample_count: number;
+}
+
+export interface ValuationResult {
+  evidence_kind: "active_listing_proxy" | "sold_transaction";
+  primary_basis: "active_asking" | "sold_item_price";
+  primary_interval: PriceInterval;
+  estimated_net_profit?: Money | null;
+  max_bid: Money;
+  overall_confidence: number;
+  policy_version: string;
+  effective_parameters: Record<string, string | number | boolean>;
+  not_sold_history: boolean;
+}
+
+export interface DomainError {
+  code: "AUTO_MODE_UNSUPPORTED" | "IDENTIFICATION_UNCERTAIN" | "UNSUPPORTED_OR_UNRECOGNIZED_ITEM" | "RECOGNITION_TIMEOUT" | "RECOGNITION_ERROR" | "EBAY_AUTH_FAILED" | "COMP_AUTH_FAILED" | "COMP_RATE_LIMITED" | "COMP_TIMEOUT" | "COMP_PROVIDER_ERROR" | "COMP_RESPONSE_INVALID" | "INSUFFICIENT_ACTIVE_LISTING_REFERENCES" | "INSUFFICIENT_SOLD_REFERENCES" | "CLIENT_DEADLINE_EXCEEDED" | "SERVER_DEADLINE_EXCEEDED";
+  message: string;
+  retryable: boolean;
+}
+
+export interface StageTiming {
+  stage: "recognize_item" | "retrieve_comps" | "calculate_valuation";
+  duration_ms: number;
+  status: "success" | "skipped" | "error";
+}
+
+export interface HealthResponse {
+  status: "ready" | "not_ready";
+  capabilities: Array<"live" | "fixture">;
+  recognition_mode: "demo" | "live";
+  recognition_adapter: string;
+}
+
+export interface ScanRequest {
+  scan_id: string;
+  mode: "manual" | "auto";
+  contemplated_bid?: Money;
+  captured_at: string;
+  execution_mode: "live" | "fixture";
+}
+
+export interface ScanResult {
+  scan_id: string;
+  execution_mode: "live" | "fixture";
+  status: "complete" | "degraded";
+  candidates: Array<Candidate>;
+  evidence: Array<PriceEvidence>;
+  valuation?: ValuationResult | null;
+  error?: DomainError | null;
+  timings: Array<StageTiming>;
+  recognition_mode: "demo" | "live";
+  recognition_adapter: string;
+}
+

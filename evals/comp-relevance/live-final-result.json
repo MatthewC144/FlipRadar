@@ -1,0 +1,54 @@
+{
+  "schema_version": "sold-comp-relevance-result-v1",
+  "status": "provisional_fail",
+  "dataset": "live-labeled-final.jsonl",
+  "sample_count": 137,
+  "product_count": 8,
+  "human_labels": {
+    "relevant": 75,
+    "irrelevant": 62
+  },
+  "identity_threshold": "0.75",
+  "review_history": {
+    "blind_disagreements_reviewed": 58,
+    "blind_review_changed_labels": 18,
+    "policy_conflicts_adjudicated": 8,
+    "policy_adjudication_changed_labels": 3
+  },
+  "policy_adjudication": {
+    "true": 5,
+    "false": 3,
+    "true_exceptions_missing_rationale": 0,
+    "false_case_ids": [
+      "live-6d5308347e7730a3",
+      "live-1a1536b35647c832",
+      "live-c30edd7edd8a25f1"
+    ],
+    "true_case_ids": [
+      "live-ce4c68d98434ed97",
+      "live-312b963849daebdb",
+      "live-fe0295bf8921bd8b",
+      "live-aa9979f56d30789e",
+      "live-6c92cf652b8170f8"
+    ]
+  },
+  "confusion_matrix": {
+    "true_positive": 56,
+    "false_positive": 20,
+    "false_negative": 19,
+    "true_negative": 42
+  },
+  "precision": 0.7368,
+  "recall": 0.7467,
+  "f1": 0.7417,
+  "label_audit": {
+    "status": "adjudicated_with_rationale",
+    "reason": "All eight policy conflicts have explicit decisions and every true exception has a reviewer rationale.",
+    "taxonomy_finding": "Reviewer rationales distinguish candidate presence in a search result from direct sold-price comparability; the current single expected_relevant label conflates these two decisions."
+  },
+  "coverage_gaps": [
+    "HRV90",
+    "HKC76"
+  ],
+  "reproducible_command": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.comp_relevance_eval evals/comp-relevance/live-labeled-final.jsonl"
+}

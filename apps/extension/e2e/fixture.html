@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-flipradar-e2e="true">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FlipRadar Fixture Livestream</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0f172a;
+        color: #e2e8f0;
+        font: 16px/1.5 system-ui;
+      }
+      main {
+        width: min(900px, calc(100% - 48px));
+        margin: 32px auto;
+      }
+      video {
+        display: block;
+        width: 640px;
+        max-width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #020617;
+        border: 1px solid #334155;
+      }
+      canvas {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Fixture livestream</h1>
+      <p id="fixture-status">Preparing video…</p>
+      <video id="livestream" autoplay muted loop playsinline></video>
+      <canvas id="source" width="640" height="360"></canvas>
+    </main>
+    <script>
+      globalThis.chrome = {
+        runtime: {
+          sendMessage: async (message) => {
+            const response = await fetch("/runtime-message", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(message),
+            });
+            return response.json();
+          },
+        },
+      };
+
+      async function prepareFixtureVideo() {
+        const canvas = document.querySelector("#source");
+        const context = canvas.getContext("2d");
+        const stream = canvas.captureStream(12);
+        const recorder = new MediaRecorder(stream, {
+          mimeType: "video/webm",
+        });
+        const chunks = [];
+        recorder.addEventListener("dataavailable", (event) => {
+          if (event.data.size) chunks.push(event.data);
+        });
+        const finished = new Promise((resolve) =>
+          recorder.addEventListener("stop", resolve, { once: true }),
+        );
+        recorder.start();
+        for (let frame = 0; frame < 12; frame += 1) {
+          context.fillStyle = frame % 2 ? "#ea580c" : "#1d4ed8";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.fillStyle = "#fff";
+          context.font = "bold 36px system-ui";
+          context.fillText("FlipRadar carded car fixture", 52, 170);
+          context.font = "24px system-ui";
+          context.fillText(`Frame ${frame + 1}`, 52, 215);
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        recorder.stop();
+        await finished;
+        stream.getTracks().forEach((track) => track.stop());
+
+        const video = document.querySelector("#livestream");
+        video.src = URL.createObjectURL(
+          new Blob(chunks, { type: "video/webm" }),
+        );
+        await video.play();
+        document.querySelector("#fixture-status").textContent =
+          "Fixture video ready";
+      }
+
+      void prepareFixtureVideo();
+    </script>
+    <script>
+      if (new URLSearchParams(location.search).has("standalone")) {
+        const contentScript = document.createElement("script");
+        contentScript.src = "/content-script.js";
+        document.body.append(contentScript);
+      }
+    </script>
+  </body>
+</html>

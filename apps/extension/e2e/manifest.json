@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "FlipRadar MVP — E2E Fixture",
+  "version": "0.0.0",
+  "description": "Explicit local-only unpacked fixture build; never use for live browsing.",
+  "action": {
+    "default_title": "FlipRadar E2E"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:8877/*"
+      ],
+      "js": [
+        "content-script.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8877/*"
+  ]
+}

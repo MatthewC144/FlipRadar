@@ -1,0 +1,55 @@
+{
+  "schema_version": "sold-comp-relevance-v2",
+  "status": "fallback_pass_profile_not_run",
+  "dataset": "hrv90-holdout-v2.jsonl",
+  "product": {
+    "mattel_product_code": "HRV90",
+    "candidate_name": "Hot Wheels Premium Car Culture Hummer H1"
+  },
+  "sample_count": 27,
+  "labels": {
+    "candidate_match": {
+      "true": 6,
+      "false": 21
+    },
+    "valuation_eligible": {
+      "true": 6,
+      "false": 21
+    },
+    "invalid_implications": 0
+  },
+  "identity_profile_case_count": 0,
+  "identity_threshold": "0.75",
+  "title_filter_version": "sold-title-v2",
+  "candidate_match": {
+    "confusion_matrix": {
+      "true_positive": 5,
+      "false_positive": 0,
+      "false_negative": 1,
+      "true_negative": 21
+    },
+    "precision": 1.0,
+    "recall": 0.8333,
+    "f1": 0.9091
+  },
+  "valuation_eligible": {
+    "confusion_matrix": {
+      "true_positive": 5,
+      "false_positive": 0,
+      "false_negative": 1,
+      "true_negative": 21
+    },
+    "precision": 1.0,
+    "recall": 0.8333,
+    "f1": 0.9091
+  },
+  "false_negative_case_ids": [
+    "live-ac1d0471033e3cbb"
+  ],
+  "limitations": [
+    "HRV90 had no pre-registered structured identity profile, so this evaluates the frozen token-overlap fallback and sold-title-v2 only.",
+    "HKC76 remained unavailable after the single authorized retry, leaving total coverage at nine of ten products.",
+    "One human-positive title did not explicitly mention Hummer H1 and was missed by the frozen matcher."
+  ],
+  "reproducible_command": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.comp_relevance_eval_v2 evals/comp-relevance/hrv90-holdout-v2.jsonl"
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": "sold-comp-candidates-v1",
+  "items": [
+    {
+      "candidate_name": "Hot Wheels Premium Formula 1 Mercedes-AMG Petronas W15 #44",
+      "mattel_product_code": "JBM16",
+      "official_source": "https://shop.mattel.com/es-mx/products/hot-wheels-collector-vehiculo-de-juguete-hot-wheels-premium-f1-mercedes-w15-44-1-64-coleccionistas-jbm16-es-mx"
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Formula 1 KICK Sauber C44 Nico Hulkenberg",
+      "mattel_product_code": "JKD84",
+      "official_source": "https://shop.mattel.com/es-mx/products/hot-wheels-collector-vehiculo-de-coleccion-equipo-kick-sauber-formula-1-nico-hulkenberg-jkd84-es-mx"
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Formula 1 Oracle Red Bull Racing RB20 Max Verstappen",
+      "mattel_product_code": "JKD83",
+      "official_source": "https://shop.mattel.com/es-mx/products/hot-wheels-collector-vehiculo-de-coleccion-equipo-oracle-red-bull-racing-formula-1-max-verstappen-jkd83-es-mx"
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Car Culture Lancia Stratos Zero",
+      "mattel_product_code": "HRV77",
+      "official_source": "https://shop.mattel.com/es-mx/products/hot-wheels-collector-vehiculo-de-coleccion-lancia-stratos-zero-hrv77-es-mx"
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Car Culture Hummer H1",
+      "mattel_product_code": "HRV90",
+      "official_source": "https://shop.mattel.com/pt-br/products/hot-wheels-collector-veiculo-de-brinquedo-hummer-h1-hrv90-pt-br"
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Car Culture Prince Skyline GT",
+      "mattel_product_code": "HRV70",
+      "official_source": "https://shop.mattel.com/es-mx/products/hot-wheels-collector-vehiculo-de-coleccion-prince-skyline-gt-hrv70-es-mx"
+    },
+    {
+      "candidate_name": "Hot Wheels Boulevard Porsche 935",
+      "mattel_product_code": "JBL17",
+      "official_source": "https://shop.mattel.com/pt-br/products/hot-wheels-collector-veiculo-de-brinquedo-porsche-935-jbl17-pt-br"
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Car Culture Exotic Envy Lamborghini Reventon Roadster",
+      "mattel_product_code": "HKC76",
+      "official_source": "https://shop.mattel.com/en-ca/products/hot-wheels-car-culture-circuit-legends-vehicles-for-3-years-old-up-hkc76-en-ca"
+    },
+    {
+      "candidate_name": "Hot Wheels Premium Fast and Furious 1966 Impala Sport Coupe",
+      "mattel_product_code": "JBL95",
+      "official_source": "https://shop.mattel.com/es-mx/products/hot-wheels-collector-vehiculo-de-coleccion-66-impala-sport-coupe-jbl95-es-mx"
+    },
+    {
+      "candidate_name": "Hot Wheels Boulevard Meyers Manx",
+      "mattel_product_code": "HRT57",
+      "official_source": "https://shop.mattel.com/products/hot-wheels-boulevard-meyers-manx-hrt57"
+    }
+  ]
+}

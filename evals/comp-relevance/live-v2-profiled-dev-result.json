@@ -1,0 +1,40 @@
+{
+  "schema_version": "sold-comp-relevance-v2",
+  "status": "development_only_not_holdout",
+  "dataset": "live-labeled-v2.jsonl",
+  "identity_profiles": "identity-profiles.dev.json",
+  "sample_count": 137,
+  "product_count": 8,
+  "profile_count": 8,
+  "profile_case_count": 137,
+  "identity_threshold": "0.75",
+  "title_filter_version": "sold-title-v2",
+  "candidate_match": {
+    "confusion_matrix": {
+      "true_positive": 73,
+      "false_positive": 20,
+      "false_negative": 2,
+      "true_negative": 42
+    },
+    "precision": 0.7849,
+    "recall": 0.9733,
+    "f1": 0.869
+  },
+  "valuation_eligible": {
+    "confusion_matrix": {
+      "true_positive": 72,
+      "false_positive": 15,
+      "false_negative": 2,
+      "true_negative": 48
+    },
+    "precision": 0.8276,
+    "recall": 0.973,
+    "f1": 0.8944
+  },
+  "limitations": [
+    "Profiles were authored while inspecting this same eight-product dataset; these metrics are development evidence, not holdout evidence.",
+    "HRV90 and HKC76 have no sampled titles.",
+    "Mercedes, Sauber, and Meyers Manx labels retain product-variant ambiguity."
+  ],
+  "reproducible_command": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.comp_relevance_eval_v2 evals/comp-relevance/live-labeled-v2.jsonl --identity-profiles evals/comp-relevance/identity-profiles.dev.json"
+}

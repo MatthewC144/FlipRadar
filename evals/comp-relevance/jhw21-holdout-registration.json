@@ -1,0 +1,23 @@
+{
+  "schema_version": "sold-comp-holdout-registration-v1",
+  "status": "evaluation_complete",
+  "frozen_at_utc": "2026-07-01T18:21:13Z",
+  "candidate_manifest": {
+    "path": "candidate-replacement-holdout.json",
+    "sha256": "8c0f1a1926b1ad097bf8d16e38d09788b34004f6bfffbfb28e0ac3021b7502da"
+  },
+  "identity_profile_manifest": {
+    "path": "identity-profile-jhw21.preregistered.json",
+    "sha256": "fb5ccad4f072a69f4b51b80e526f6d42ba353ed05e0aa5af00f4334d7ecce413"
+  },
+  "pre_query_assertions": {
+    "query_executed": false,
+    "label_data_seen": false,
+    "authorized_maximum_charge_usd": 0.0
+  },
+  "query_executed": true,
+  "label_data_seen": true,
+  "authorized_maximum_charge_usd": 0.13,
+  "query_result": "jhw21-holdout-query-result.json",
+  "holdout_result": "jhw21-holdout-result.json"
+}

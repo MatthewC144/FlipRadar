@@ -1,0 +1,38 @@
+{
+  "schema_version": "sold-comp-relevance-coverage-v1",
+  "status": "coverage_complete",
+  "sample_count": 182,
+  "product_count": 10,
+  "minimum_sample_requirement": 100,
+  "minimum_product_requirement": 10,
+  "datasets": [
+    {
+      "path": "live-labeled-v2.jsonl",
+      "sample_count": 137,
+      "product_count": 8,
+      "role": "development"
+    },
+    {
+      "path": "hrv90-holdout-v2.jsonl",
+      "sample_count": 27,
+      "product_count": 1,
+      "role": "no-profile fallback holdout"
+    },
+    {
+      "path": "jhw21-holdout-v2.jsonl",
+      "sample_count": 18,
+      "product_count": 1,
+      "role": "pre-registered profile holdout"
+    }
+  ],
+  "jhw21_profile_holdout": {
+    "candidate_f1": 1.0,
+    "valuation_f1": 0.9655
+  },
+  "g3_verdict": "fail",
+  "g3_remaining_blockers": [
+    "live recognition is still demo-only",
+    "live Apify cold latency has an observed timeout",
+    "real carded Hot Wheels frame golden evaluation is not run"
+  ]
+}

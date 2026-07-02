@@ -1,0 +1,814 @@
+# FlipRadar Project Log
+
+> 最後更新：2026-07-01  
+> 對應 commit：N/A（依 repository steering，repo 尚未初始化 Git）
+
+## 2026-06-28 — Phase 0 Steering / G0
+
+### 做了什麼
+
+- 從 `FlipRadar_PRD.md` 與使用者決策建立並確認：
+  - [Product steering](../.ai-rules/product.md)
+  - [Technical steering](../.ai-rules/tech.md)
+  - [Repository structure steering](../.ai-rules/structure.md)
+- 確認 Chrome-first monorepo、單一本機 Python Agent service、LangGraph 三節點、carded Hot Wheels Manual Scan 與 `<10s` cold E2E 目標。
+- 確認 PoC 使用 eBay Browse `search_by_image` active-listing proxy；不得把 asking/current bid 稱為 sold price，crawler 不在 PoC。
+- 使用者表示 `reference_project` 已移除；steering 記錄先前暴露過的 credential 仍須由擁有者在 provider 端確認撤銷／輪替，專案文件不宣稱外部處置已完成。
+
+### 為什麼
+
+- 將產品範圍、技術信任邊界與 repo 模組責任固化，避免 Phase 1/2 偷渡交易能力、crawler、Spring Boot、MCP、Redis 或 production infra。
+
+### 狀態
+
+- `.ai-rules/` 三檔齊全且使用者確認。
+- **G0：PASS（限首個 PoC 範圍）**。
+
+### 留下的債
+
+- 長期合法 sold-data provider、production auth/tenant、auto mode、其他品類與完整 eval/observability 均未定案，不能由下游自行擴張。
+
+## 2026-06-28 — Phase 1 Requirements
+
+### 做了什麼
+
+- 建立 [requirements.md](../specs/manual-scan-valuation-poc/requirements.md)，包含 R1–R38 與 B1–B11。
+- 將 Manual Scan、recognition、provider-neutral comp、active-listing proxy、valuation、UI、安全／資料治理、telemetry、cold latency 與 golden seed 寫成可驗收 contract。
+- 使用者於 2026-06-28 確認整份 requirements。
+
+### 為什麼
+
+- 讓每條需求可由單一主要測試驗收，並明確保留「非 sold history」、不交易、低信心 abstain 與無證據不估值的邊界。
+
+### 狀態
+
+- Requirements：**CONFIRMED**。
+
+### 留下的債
+
+- eBay access/quota、model/catalog license、CPU cold latency、frame capture 可行性與 golden rights 仍是 Build 前置驗證，不得被 requirements 確認誤解為已通過。
+
+## 2026-06-29 — Phase 1 Design r4
+
+### 做了什麼
+
+- 建立並修訂 [design.md](../specs/manual-scan-valuation-poc/design.md) 至 r4。
+- 根據 architect findings 補強：
+  - provider-neutral `PriceEvidence` 與 future sold adapter 邊界；
+  - asking primary／current-bid supplemental，禁止 raw pooling；
+  - MV3 capture context、ROI 與 fail-closed；
+  - JSON Schema single source、deadline、dataset leakage 與 frame disposal。
+- 根據 security findings 補強 canonical loopback/pairing、model supply chain、image parser、capture、OAuth、UI、golden governance、capability gates、Chrome-owned integrity surface、pre-body ASGI guard、stateless CORS 與 isolated worker hygiene。
+- 使用者於 2026-06-29 確認 design r4、DC1–DC6、CV proposal、capture fallback、pairing、tooling 與 B11 precondition。
+- `architect`：**APPROVE**。
+- `security`：**APPROVE**，0 Critical／High／Medium blocker；nonblocking clarifications 必須進入 tasks 並保留證據。
+- 建立 [G1 decision record](decisions/manual-scan-valuation-poc.md)，策展 Accepted ADR-001–005、取捨、10x 壓力點、最可能失敗點與六維評分。
+
+### 為什麼
+
+- 在 Build 前封閉架構、證據語義、安全邊界與 failure routing，並讓未來 sold-data adapter 可替換而不改 graph/base contract。
+
+### 狀態
+
+- Design：**CONFIRMED / APPROVED**。
+- Architect/Security 雙簽：**完成**。
+- 未建立任何測試、security、performance、provider、model 或 golden-data 的通過 evidence。
+
+### 留下的債
+
+- Design §14 的 Build preconditions 尚未執行。
+- Security nonblocking clarifications 尚待依 tasks 實作並保存測試證據。
+
+## 2026-06-29 — Phase 1 Tasks / G1
+
+### 做了什麼
+
+- [tasks.md](../specs/manual-scan-valuation-poc/tasks.md) 已建立 33 個原子 tasks，回指 R1–R38。
+- Task 1–7 被定義為阻擋性 Build preconditions；任一 FAIL 必須停止相依工作並回 Phase 1。
+- 使用者於 2026-06-29 確認 tasks 的範圍、順序、agent 指派、驗收標準與 Task 1–7 的阻擋性。
+
+### 狀態
+
+- Tasks：**CONFIRMED — 2026-06-29**。
+- Requirements、design、tasks 已逐份確認；design 已取得 architect/security 雙簽，且 decisions record 已建立。
+- **G1：PASS**。
+- Phase 2 可從 Task 1 開始；Task 1 尚未執行，沒有任何 Build precondition 或 evidence 被標為通過。
+- Task 1–7 全部 PASS 前，Task 8 之後的產品實作仍未解鎖。
+
+### 下一步
+
+1. 進入 Phase 2，依已確認順序從 Task 1 開始。
+2. 每項只在實際證據存在時勾選，不得建立假 evidence。
+3. Task 1–7 任一 FAIL 時停止相依工作並回 Phase 1，不得以 waiver、crawler 或降低門檻繞過。
+
+## 2026-06-29 — Workflow Mode Switch
+
+### 做了什麼
+
+- 使用者明確將開發流程由 **Full Spec Mode** 切換為 **Lightweight Industrial MVP Mode（Lean Industrial）**。
+- 新增 [MVP brief](../specs/manual-scan-valuation-poc/mvp-brief.md)，以 M1–M10 作為精簡交付順序；原 requirements、design 與 33-task 清單保留作完整追溯與 post-MVP backlog。
+- 新增精簡 [MVP decision record](decisions/fliper.md) 與 [MVP evidence log](evidence/fliper-mvp.md)。
+
+### 為什麼
+
+- 保留 Requirements、Design、API Contract、前後端分層、QA 與文件，同時降低 MVP 前的多方重複審查、完整 dossier 與效能矩陣成本。
+
+### 驗證方式
+
+- 本輪只比對新版 `AGENTS.md`、`spec-dev-loop`、`doc_curator.toml`、既有 confirmed decision record 與 `mvp-brief.md`。
+- 未執行 build、typecheck、test、manual flow 或 live provider smoke。
+
+### 狀態與留下的債
+
+- MVP 執行入口：`mvp-brief.md` M1–M10。
+- Fixture-first vertical slice 可先行；live eBay、live recognition 與 live frame capture 各自仍受 brief 中的 capability precondition 約束。
+- Full Industrial 的完整 artifact dossier、threat suite、capture matrix、30-frame golden eval、p50/p95/max benchmark與多輪 architect/security/performance review皆為 **deferred**，不是已完成或取消。
+- 目前沒有 MVP build/test evidence；既有 Full Spec 文件與 model manifest 不等於 MVP PASS。
+
+### 下一步
+
+1. 由 `task_executor` 依 `mvp-brief.md` 從 M1 開始。
+2. 實際命令與結果產生後，由 `qa` 判定 PASS/FAIL。
+3. `doc_curator` 只把可追溯結果寫入 `docs/evidence/fliper-mvp.md`。
+
+## 2026-06-29 — Lean MVP M1
+
+### 做了什麼
+
+- 完成並勾選 [MVP brief M1](../specs/manual-scan-valuation-poc/mvp-brief.md)：workspace、lockfiles與 authored API schemas。
+- M2 尚未開始。
+
+### 為什麼
+
+- 先建立 Extension／Agent 的可建置骨架與 contract source，作為後續 FastAPI、LangGraph與 UI vertical slice 的共同邊界。
+
+### 驗證方式與結果
+
+- `pnpm build`：**PASS**。
+- `pnpm typecheck`：**PASS**。
+- `pnpm test`：**PASS**；包含 contract drift 1、Vitest 1、Python unittest 1。
+- `uv build services/agent`：**PASS**；產生 wheel 與 sdist。
+- 詳見 [MVP evidence log](evidence/fliper-mvp.md)。
+
+### 留下的債
+
+- 尚未執行 lint。
+- M2 尚未開始；FastAPI scan flow、fixture adapters、三節點 LangGraph、Agent integration、Chrome E2E、manual flow、live eBay與 cold latency均未驗證。
+- M1 PASS 不代表 MVP、G2或 G3* 已通過。
+
+### 下一步
+
+1. 依 `mvp-brief.md` 開始 M2。
+2. 保留 fixture/live mode區分，不得以 M1 package或 contract tests宣稱核心 flow完成。
+
+## 2026-06-30 — Lean MVP M2
+
+### 做了什麼
+
+- 完成並勾選 [MVP brief M2](../specs/manual-scan-valuation-poc/mvp-brief.md)。
+- 建立 FastAPI fixture health/scan paths。
+- 建立 fixture recognition、comp與valuation adapters。
+- 建立 `recognize_item → retrieve_comps → calculate_valuation` 三節點 LangGraph skeleton。
+- 覆蓋 complete、degraded與 `mode=auto` backend paths。
+- M3 尚未完成。
+
+### 為什麼
+
+- 先以 deterministic fixtures驗證 Agent API、ports、graph routing與結果 contract，讓前端 vertical slice不依賴尚未就緒的 live CV或 eBay credential。
+
+### 驗證方式與結果
+
+- Backend unittest：**5 PASS**，涵蓋 fixture health/scan、adapters、三節點 graph與 complete/degraded/auto paths。
+- `pnpm build`：**PASS**。
+- `pnpm typecheck`：**PASS**。
+- `pnpm test`：**PASS**。
+- 詳見 [MVP evidence log](evidence/fliper-mvp.md)。
+
+### 留下的債
+
+- M3 尚未完成。
+- Live CV、live eBay、Chrome E2E、manual flow與 representative cold run均為 **NOT RUN**。
+- M2 fixture backend PASS 不代表完整 vertical slice、MVP、G2或 G3* 已通過。
+
+### 下一步
+
+1. 依 `mvp-brief.md` 完成 M3 Chrome Manual Scan vertical slice。
+2. 保持 fixture/live mode標示，直到相應 live capability有獨立證據。
+
+## 2026-06-30 — Lean MVP M3
+
+### 做了什麼
+
+- 完成並勾選 [MVP brief M3](../specs/manual-scan-valuation-poc/mvp-brief.md)。
+- 建立 Chrome MV3 content script與service worker。
+- 建立 trusted click觸發、唯一 playing/visible video選擇與 direct-canvas單幀擷取。
+- 建立 fixture multipart transport及 basic loading/error/success panel。
+- Build產物 `dist` 包含 manifest；content script與service worker為 self-contained bundle，無 shared import。
+
+### 為什麼
+
+- 接通 Manual Scan 的前端 vertical slice骨架，並先以 fixture transport驗證 Extension 邊界，不依賴尚未完成的 live CV/eBay。
+
+### 驗證方式與結果
+
+- Frontend tests：**8 PASS**。
+- `pnpm build`：**PASS**。
+- `pnpm typecheck`：**PASS**。
+- `pnpm test`：**PASS**。
+- Build artifact inspection：`dist` 含 manifest；content script/service worker self-contained且無 shared import。
+- 詳見 [MVP evidence log](evidence/fliper-mvp.md)。
+
+### 留下的債
+
+- Chrome E2E與真實 Whatnot/live page manual flow均為 **NOT RUN**。
+- Live CV與live eBay尚未實作或驗證。
+- M3 unit/build PASS 不代表瀏覽器整合、完整 MVP、G2或 G3* 已通過。
+
+### 下一步
+
+1. 依 `mvp-brief.md` 進入 M4。
+2. 在 E2E／manual flow產生真實證據前，不把 fixture transport稱為完整瀏覽器流程。
+
+## 2026-06-30 — Lean MVP M4
+
+### 做了什麼
+
+- 完成並勾選 [MVP brief M4](../specs/manual-scan-valuation-poc/mvp-brief.md)。
+- 建立 provider-neutral `RecognitionPort`。
+- 建立 checksum-pinned、project-authored CC0 synthetic demo adapter。
+- 覆蓋 known confirmed／uncertain fixtures、unknown unsupported與 artifact tamper reject。
+- API與health response要求 `recognition_mode=demo` 及 adapter ID，不把 demo recognition冒充 live model。
+- Agent wheel包含 manifest與demo artifacts。
+
+### 為什麼
+
+- 在外部 model/catalog尚未核准時，以合法、可重複且明確標記的 synthetic demo path推進 vertical slice，同時保留未來替換 live adapter的 port。
+
+### 驗證方式與結果
+
+- Backend tests：**11 PASS**。
+- Frontend tests：**8 PASS**。
+- Contract drift：**PASS**。
+- `pnpm build`：**PASS**。
+- `pnpm typecheck`：**PASS**。
+- `pnpm test`：**PASS**。
+- Wheel inspection：manifest與demo artifacts存在。
+- 詳見 [MVP evidence log](evidence/fliper-mvp.md)。
+
+### 留下的債
+
+- Live CV/model仍為 **NOT RUN / deferred**。
+- Chrome E2E、真實頁面 manual flow、live eBay與 cold run仍未驗證。
+- M4 demo adapter PASS 不代表 live recognition capability或完整 MVP通過。
+
+### 下一步
+
+1. 依 `mvp-brief.md` 進入 M5。
+2. 持續在 API、health與 UI區分 demo/live capability。
+
+## 2026-06-30 — Lean MVP M5
+
+### 做了什麼
+
+- 完成並勾選 [MVP brief M5](../specs/manual-scan-valuation-poc/mvp-brief.md)。
+- 建立 provider-neutral `CompProviderPort`。
+- 建立 eBay production OAuth client-credentials client；credentials只從 server environment讀取。
+- 建立 token cache與一次性的 401 refresh/replay。
+- 建立官方 `search_by_image` image Base64 payload與marketplace header。
+- 將 provider response正規化為 `active_asking`／`current_bid`，並保留 provider provenance。
+
+### 為什麼
+
+- 讓 graph只依賴 normalized comp evidence，同時以 mock完整驗證 OAuth與provider錯誤路徑；在沒有 credential時不阻塞 fixture-first開發，也不冒充 live eBay。
+
+### 驗證方式與結果
+
+- Backend tests：**18 PASS**；涵蓋 token/cache、401 refresh once、429、timeout、malformed、no-data與 missing credentials。
+- Frontend tests：**8 PASS**。
+- Contract drift：**PASS**。
+- `pnpm build`：**PASS**。
+- `pnpm typecheck`：**PASS**。
+- `pnpm test`：**PASS**。
+- 詳見 [MVP evidence log](evidence/fliper-mvp.md)。
+
+### 留下的債
+
+- 未提供 eBay credential，因此 live eBay smoke為 **NOT RUN**，不得宣稱 live provider capability。
+- Live CV/model、Chrome E2E、真實頁面 manual flow與 cold run仍未驗證。
+- M5 mock PASS 不代表 production access、quota、marketplace資料品質或 live latency已通過。
+
+### 下一步
+
+1. 依 `mvp-brief.md` 進入 M6。
+2. 取得 credential後，另行執行並記錄 live eBay smoke；在此之前保持 fixture/demo標示。
+
+## 2026-06-30 — Lean MVP M5A：Apify experimental sold provider
+
+### 做了什麼
+
+- 因eBay Developer application遭拒，依使用者確認新增Apify Community Actor sold-listings adapter。
+- 擴充authored/generated contract，加入`sold_transaction`、`sold_item_price`、optional`sold_at`及`COMP_AUTH_FAILED`。
+- 新增`ApifySoldListingsAdapter`：只上傳bounded candidate keyword，不上傳frame；token只從`APIFY_API_TOKEN`讀取並放Bearer header。
+- 排除Best Offer、non-USD與invalid items；限制30筆、8秒client budget及1MB response。
+- 回寫requirements/design/tasks與MVP brief，保留eBay adapter但標記access blocked。
+
+### 驗證方式與結果
+
+- Backend tests：**27 PASS**，包含LangGraph傳遞provider-neutral `CompQuery`與Apify費用硬上限。
+- Frontend tests：**8 PASS**。
+- Contract drift：**PASS**。
+- Contracts與Extension typecheck：**PASS**。
+- Extension production build：**PASS**。
+- Live Apify Actor：首個8秒attempt於8,129ms回`COMP_TIMEOUT`；60秒diagnostic budget重跑於5,292ms PASS，取得9筆normalized sold evidence。
+- Live價格範圍US$1.99–49.00；connectivity PASS，但data-quality NOT READY。
+
+### 留下的債
+
+- Community Actor不代表eBay官方授權；cold latency已有失敗證據，持續availability、準確度與合規狀態尚未驗證。
+- Best Offer資料因actual accepted price未揭露而排除。
+- M6尚需將valuation primary basis由active listing改為至少3筆通過identity、loose/lot及outlier controls的sold evidence。
+
+### 下一步
+
+1. 進入M6，實作identity threshold、loose/lot排除、IQR與不足3筆時的degraded path。
+2. 將8秒cold timeout視為真實瓶頸，不以第二次較快結果覆蓋。
+
+## 2026-06-30 — Lean MVP M6：Sold-basis valuation
+
+### 做了什麼
+
+- 將`ValuationResult`改為provider-neutral `evidence_kind`、`primary_basis`與`primary_interval`。
+- 新增版本化`SoldTransactionValuationPolicy v1`。
+- Eligibility要求USD sold transaction、sale time與identity match≥0.75，並排除loose/lot/bundle等title。
+- 4筆以上使用Tukey 1.5×IQR，filter後少於3筆回`INSUFFICIENT_SOLD_REFERENCES`。
+- 沿用已確認fee/shipping/tax/target-profit公式；sold median不套active proxy haircut。
+- LangGraph現在處理provider failure與insufficient evidence degraded routing，不留下數字估值。
+
+### 驗證方式與結果
+
+- Backend tests：**35 PASS**。
+- Frontend tests：**8 PASS**。
+- Contract drift與兩端typecheck：**PASS**。
+- Extension production build：**PASS**。
+- Policy tests涵蓋determinism、linear quantiles、IQR outlier、quality filters、profit、max bid、optional bid與0.90 confidence cap。
+
+### 留下的債
+
+- 尚未建立人工標註的live comp relevance set，identity/title filters的precision/recall仍未知。
+- Apify cold attempt曾超過8秒；完整`<10s` E2E尚未通過。
+- M7 UI仍只顯示candidate，尚未呈現sold interval、profit、max bid、provider與assumptions。
+
+### 下一步
+
+1. 進入M7，完成sold decision panel及所有complete/degraded文案。
+2. UI固定顯示experimental third-party provenance，不把Community Actor稱為eBay官方API。
+
+## 2026-06-30 — Lean MVP M7：Sold decision panel
+
+### 做了什麼
+
+- 新增選填 contemplated bid USD輸入、格式驗證與ScanRequest傳遞。
+- Decision panel顯示Top-3、sold range/median/sample count、net profit、max bid、overall confidence、policy與effective assumptions。
+- Apify evidence固定標示`Experimental third-party sold evidence`與`not official eBay API`；fixture結果分開標示。
+- Degraded/uncertain結果固定顯示所有金額unavailable，Scan開始與error時清除舊結果。
+- 使用generation gate禁止late response覆蓋較新的request state。
+- Provider文字只透過`textContent`呈現，不render第三方HTML或raw title。
+
+### 驗證方式與結果
+
+- Frontend tests：**12 PASS**。
+- Backend tests：**36 PASS**，包含bid→estimated profit API整合。
+- Contract drift、兩端typecheck與Extension production build：**PASS**。
+- Bundle：content script 6.32kB，service worker 0.93kB。
+
+### 留下的債
+
+- 尚未以unpacked Chrome執行M9 E2E與真實Whatnot頁面manual flow。
+- 面板仍是fixture execution mode；live CV與完整Apify-in-graph runtime尚未宣稱完成。
+- Accessibility與Chrome-owned integrity完整矩陣仍依MVP brief deferred。
+
+### 下一步
+
+1. 進入M8，補localhost/session、body limits、secret/permission/network與no-transaction gates。
+2. M8通過後再進M9 unpacked Chrome E2E。
+
+## 2026-06-30 — Lean MVP M8：Security and reliability gates
+
+### 做了什麼
+
+- FastAPI scan endpoint在pairing未設定時回503 fail closed。
+- Body parse前驗證固定Host、精確Chrome Extension Origin、constant-time session token與總request大小。
+- 保留metadata 4KiB、frame 5MiB及JPEG/WebP獨立限制。
+- Extension service worker從`chrome.storage.session`取得per-launch pairing token並送`X-FlipRadar-Session`；provider token從不進Chrome。
+- Manifest權限固定為`storage`，host permissions只有Whatnot與`127.0.0.1:8765`。
+- 新增repo secret shape、network URL allowlist、provider token URL、no transaction與no repo crawler gates。
+- 新增[local pairing runbook](runbooks/local-agent-pairing.md)。
+
+### 驗證方式與結果
+
+- Backend/security tests：**45 PASS**。
+- Frontend tests：**13 PASS**。
+- Contract drift、兩端typecheck與Extension production build：**PASS**。
+- Secret gate未讀取ignored `.env`內容，也未輸出任何實際token。
+
+### 留下的債
+
+- 完整DNS rebinding、CSRF、slowloris與parser fuzz矩陣仍依Lean brief deferred。
+- Pairing目前需由service-worker DevTools人工寫入`chrome.storage.session`；production onboarding UX尚未建立。
+- Security controls PASS不等於獨立security agent或外部滲透測試簽核。
+
+### 下一步
+
+1. 進入M9，依runbook設定配對後執行unpacked Chrome fixture E2E。
+2. 記錄代表性cold latency，保留Apify首個8秒timeout證據。
+
+## 2026-06-30 — Lean MVP M9 partial：Browser fixture E2E
+
+### 做了什麼
+
+- 補上並鎖定Uvicorn 0.49.0，Agent現在可由固定loopback ASGI server啟動。
+- 修正Extension build驗證位置：unpacked artifact必須從`apps/extension/`執行Vite build，避免誤用root `dist/`舊產物。
+- 建立本機fixture livestream頁與runtime-message proxy。
+- Fixture頁實際產生並播放WebM，content script擷取JPEG；proxy確認capture message後才換成checksum-pinned demo bytes呼叫Agent。
+- E2E-only標記允許open Shadow DOM、測試手勢與UI內部elapsed；一般Whatnot頁仍維持closed Shadow DOM與native trusted-click要求。
+
+### 瀏覽器結果
+
+- Browser fixture vertical slice：**PASS**。
+- 輸入bid：US$5.00。
+- 顯示sold range：US$35.00–45.00；median US$40.00／3 comps。
+- 顯示net profit：US$16.30；max bid：US$10.83；confidence：82%。
+- Agent restart後UI內部click→final：**34.6ms**（fixture-only）。
+- Browser console error/warning：0。
+
+### 回歸結果
+
+- Backend/security tests：**45 PASS**。
+- Frontend tests：**13 PASS**。
+- Contract drift、typecheck、Extension build與Agent wheel/sdist：**PASS**。
+
+### 未完成／不得放行
+
+- 執行環境只有Codex內建瀏覽器，沒有Chrome connector；無法安裝或控制unpacked extension。
+- 因此M9保持未勾選，unpacked Chrome E2E與真實Whatnot manual flow為**NOT RUN**。
+- 34.6ms不得外推至live CV或Apify；Apify首個8秒timeout仍是有效cold failure evidence。
+
+### 下一步
+
+1. 在具Chrome connector的環境載入`apps/extension/dist/`並依pairing runbook重跑同一fixture。
+2. Chrome-specific PASS前不得產生PASS verdict；可先產生M10 FAIL review以保存阻擋與回退路徑。
+
+## 2026-07-01 — Lean MVP M10：QA review（FAIL）
+
+### 做了什麼
+
+- 對照R1–R38與RA1–RA8建立[Lean MVP QA review](../specs/manual-scan-valuation-poc/review.md)。
+- 明確區分fixture browser PASS、unpacked Chrome NOT RUN、live Apify connectivity PASS及cold/data-quality FAIL。
+- 記錄「M10文件完成不豁免M9」決策，保留全有或全無G3閘門。
+
+### 驗證方式與結果
+
+- Contract drift：**1 PASS**。
+- Frontend：**13 PASS**；backend/security：**45 PASS**。
+- Contracts與Extension typecheck、Python offline lock check：**PASS**。
+- 從`apps/extension/`執行Vite production build：**PASS**。
+- Agent wheel檢查：模組、demo artifacts與`uvicorn==0.49.0` metadata皆存在。
+
+### Verdict與回退
+
+- M1–M8 PASS；M9 incomplete；M10文件產出PASS。
+- **G3 / MVP acceptance：FAIL**。
+- 回Phase 3／M9補unpacked Chrome trusted-click E2E；live latency與comp relevance回Phase 2／M5A–M6；真實recognition rights/golden evidence回Phase 1後再建置。
+
+## 2026-07-01 — Post-review remediation：Sold-comp relevance harness
+
+### 做了什麼
+
+- 將Apify production token-overlap identity與valuation title exclusion抽成可共用判定，既有行為不變。
+- 新增strict JSONL schema與離線runner，輸出confusion matrix、precision、recall、F1及錯誤case IDs。
+- 新增4筆明確標示的synthetic fixture，刻意放入一筆高token-overlap hard negative，避免「測試只會通過」的假安全感。
+- 新增[AI eval evidence](evidence/ai-evals/sold-comp-relevance.md)與Task 40追蹤。
+
+### 驗證方式與結果
+
+- Targeted backend/eval tests：**17 PASS**。
+- Full backend/security/eval tests：**48 PASS**；frontend：**13 PASS**。
+- Contract drift、兩端typecheck、Python compileall與eval schema JSON parse：**PASS**。
+- 本輪shell沒有`uv` executable，故offline lock check未重跑；依賴未變，沿用M10已記錄的上一輪PASS，不宣稱本輪執行。
+- Synthetic report：precision 0.5、recall 1.0、1個預期false positive；只證明runner能揭露heuristic弱點。
+
+### 未完成
+
+- 至少100筆／10品項的人工標註live set尚未建立，Task 40維持未勾選。
+- Precision／recall acceptance threshold尚未經產品確認，不得以synthetic數字調production threshold或宣稱資料品質PASS。
+- M9 unpacked Chrome gate仍未完成；G3 verdict不變。
+
+## 2026-07-01 — M9 progress：Unpacked Chrome live-frame degraded path
+
+### 實際結果
+
+- 使用者載入`apps/extension/dist/`並完成per-launch session pairing；Agent health為`ready`，capability明示`fixture/demo`。
+- 在真實Whatnot播放中直播頁以native click觸發Scan。
+- Chrome成功擷取frame、經service worker送至Agent；Agent回HTTP 200。
+- UI顯示`UNSUPPORTED_OR_UNRECOGNIZED_ITEM`及所有金額unavailable，沒有把live frame冒充synthetic demo item。
+
+### 判定與後續
+
+- Chrome trusted-click、capture、direct loopback pairing與degraded UI：**PASS**。
+- 完整candidate→sold comps→valuation仍未通過，Task 38保持未勾選。
+- 新增production隔離的`dist-e2e` build設計；下一次人工Chrome run將以local fixture proxy驗證完整估值面板。
+- Build isolation驗證PASS：production bundle沒有8877 fixture permission/proxy；`dist-e2e`才包含local-only manifest。
+- 回歸為frontend **14 PASS**、backend/security/eval **48 PASS**。
+
+## 2026-07-01 — M9 progress：Unpacked Chrome fixture complete（warm）
+
+- `dist-e2e`以native click擷取播放中的local fixture video，經extension service worker與fixture proxy進入Agent。
+- UI state=`complete`；bid US$5.00、sold range US$35–45、median US$40／3 comps、net profit US$16.30、max bid US$10.83、confidence 82%。
+- Chrome UI click→final elapsed為**529.4ms**，但Agent已處理過先前請求，故只記為warm evidence。
+- Task 38仍差一次Agent重啟後第一掃的cold elapsed；不得把529.4ms改稱cold。
+
+## 2026-07-01 — M9 complete：Unpacked Chrome cold fixture E2E
+
+- 停止並重啟Agent與fixture server，輪替per-launch session後執行第一個Scan。
+- Chrome UI state=`complete`；cold click→final為**241.0ms**。
+- 完整結果：bid US$5.00、sold range US$35–45、median US$40／3 comps、net profit US$16.30、max bid US$10.83、confidence 82%。
+- M9／Task 38在fixture scope正式PASS；真實Whatnot live frame仍只通過誠實degraded path。
+- G3仍FAIL：live CV、Apify cold/data quality與人工golden relevance eval尚未通過。
+
+## 2026-07-01 — Task 40 partial：Live relevance labeling queue
+
+### 做了什麼
+
+- 以Mattel官方商品頁建立10個精確carded/premium候選manifest，保留product code與source URL。
+- 新增bounded Apify採樣器；10次query的程式費用硬上限合計US$1.30。
+- 只保存stable case ID、candidate、Mattel code與listing title；不保存價格、provider ID、token、frame或完整response。
+- 產生具`true/false`下拉、完成度公式與來源頁的Excel人工標註工作簿。
+
+### 結果
+
+- 8/10 queries成功，取得137筆去重title；HRV90與HKC76為`COMP_TIMEOUT`，未追加付費重試。
+- Queue結構、case ID去重與敏感欄位scan PASS。
+- Backend/security/eval **51 PASS**；frontend **14 PASS**；typecheck PASS。
+- Workbook公式error scan與三頁視覺QA PASS。
+
+### 未完成
+
+- 人工標註為0/137，precision／recall尚不可計算。
+- 目前只有8/10品項；兩個timeout品項仍需在追加預算後補採樣。
+- Task 40與G3保持未通過。
+
+## 2026-07-01 — Task 40：First human-labeled eval（FAIL）
+
+### 匯入驗證
+
+- Artifact-tool重新讀取Excel；137/137 labels存在，Excel布林`1/0`正規化為true/false。
+- 96 relevant、41 irrelevant；8個品項；case ID唯一且candidate/code/title皆與原始TSV逐列一致。
+- 產生strict`live-labeled.jsonl`與可重跑`live-result.json`。
+
+### Production metrics
+
+- TP 57、FP 19、FN 39、TN 22。
+- Precision **0.7500**、recall **0.5938**、F1 **0.6628**。
+- Verdict：**FAIL**；現行token overlap＋title exclusion不可直接支援production max-bid。
+
+### Label quality與coverage
+
+- Spot-check發現#44候選將#63、lot/2-pack與mainline標為relevant，與exact-product rubric有衝突；需第二次人工audit。
+- HRV90與HKC76仍缺samples，只有8/10品項。
+- 不調低0.75 threshold、不以有疑義labels訓練matcher；Task 40與G3維持FAIL。
+
+## 2026-07-01 — Task 40：Blind disagreement review prepared
+
+- 將首輪19 FP＋39 FN完整轉為58筆二審queue。
+- 二審工作簿不顯示model prediction、identity score或error class，避免reviewer被模型答案引導。
+- Rubric明確要求same casting/model、series/tier、driver/team/number或named variant，並排除lot、2-pack、bundle、loose、accessory與mainline/premium mismatch。
+- Summary與Review Queue公式、下拉、壓縮檔及視覺QA PASS；0/58待人工複審。
+- Backend/security/eval tests：**52 PASS**。
+
+## 2026-07-01 — Task 40：Second review imported；policy adjudication pending
+
+### 二審匯入與結果
+
+- Artifact-tool重新讀取58筆blind disagreement review；58/58完整，受保護欄位與來源逐列一致，case ID無重複。
+- 18筆labels變更、40筆維持；合併後dataset共137筆、8個品項。
+- Production metrics更新為TP 57、FP 19、FN 21、TN 40；precision **0.7500**、recall **0.7308**、F1 **0.7403**。
+- Backend/security/eval完整回歸：**52 PASS**；敏感字串scan未發現token、價格、provider reference或frame內容。
+
+### 尚未凍結ground truth
+
+- 8筆reviewed relevant labels仍直接命中single-carded-unit排除語意：2個lot、2個multipack、1個loose、3個protector。
+- 已產生只含這8筆的policy conflict adjudication工作簿；不顯示model prediction或identity score。
+- HRV90與HKC76仍缺samples，因此目前只有8/10品項。
+- Task 40與G3維持**FAIL / 未完成**；不得以recall改善取代precision、政策一致性與coverage gate。
+
+## 2026-07-01 — Task 40：Policy adjudication imported（仍 FAIL）
+
+### 匯入與驗證
+
+- Artifact-tool讀取8筆policy conflict裁決；Excel的`1/0`正規化為boolean，8/8完整。
+- 受保護欄位與reviewed dataset逐列一致，case ID無重複；3筆改false、5筆維持true。
+- 5筆true政策例外未填Notes；保留人工裁決，但明確記錄為缺少rationale。
+- 產生strict`live-labeled-final.jsonl`與可重跑`live-final-result.json`。
+
+### Final provisional metrics
+
+- TP 56、FP 20、FN 19、TN 42。
+- Precision **0.7368**、recall **0.7467**、F1 **0.7417**。
+- Backend/security/eval **52 PASS**；XLSX壓縮完整性、137行JSONL與敏感字串scan PASS。
+
+### Gate
+
+- HRV90與HKC76仍缺samples，只有8/10品項。
+- 5筆true policy exceptions缺少理由；ground truth尚不可視為完全凍結。
+- Task 40與G3維持**FAIL / 未完成**。
+
+## 2026-07-01 — Task 40：Policy rationale completed；taxonomy finding
+
+- 重新匯入裁決工作簿；5/5個true policy exceptions皆已補Notes，8/8裁決具理由。
+- 受保護欄位一致、case ID無重複、Summary為8/8與100%；公式error scan及視覺QA PASS。
+- Metrics不變：precision **0.7368**、recall **0.7467**、F1 **0.7417**；backend/security/eval **52 PASS**。
+- Notes揭露核心taxonomy問題：`candidate_match`（搜尋結果是否包含候選商品）與`valuation_eligible`（成交價是否可直接比較）被單一`expected_relevant`混用。
+- 下一輪應拆成兩軸label與兩段filter；在此之前，lot／multipack／loose即使包含candidate，也不得自動成為max-bid估值證據。
+- HRV90與HKC76仍缺samples；Task 40與G3維持**FAIL / 未完成**。
+
+## 2026-07-01 — Task 41 partial：Two-axis eval harness與label queue
+
+### Spec與實作
+
+- 新增RA9／RA10，明確拆分`candidate_match`與`valuation_eligible`。
+- 新增strict v2 JSON schema與獨立runner；保留v1資料／runner作歷史證據。
+- Runner直接使用production identity threshold與sold-title exclusion函式，分別輸出兩軸confusion matrix、precision、recall、F1與錯誤case IDs。
+- Strict loader拒絕unknown fields、non-boolean、duplicate ID與`valuation=true/candidate=false`。
+
+### 驗證
+
+- 4筆synthetic fixture：candidate precision 0.6667／recall 1.0／F1 0.8；valuation precision 0.5／recall 1.0／F1 0.6667。
+- 3個v2專屬tests PASS；完整backend/security/eval **55 PASS**。
+- 產生137筆blind雙軸工作簿；不顯示prediction、score或v1 label。
+- Summary初始0/137、invalid implication 0；公式error scan、兩頁視覺QA與XLSX壓縮完整性PASS。
+
+### Gate
+
+- 人工雙軸標註目前0/137；Task 41未完成。
+- HRV90與HKC76仍缺samples；未執行需額外付費的Apify重試。
+- Task 40、Task 41與G3維持**FAIL / 未完成**。
+
+## 2026-07-01 — Task 41 complete：Confirmed-rule two-axis labels
+
+- 使用者確認Candidate Match複用final human labels；75 true／62 false。
+- Valuation Eligible要求candidate=true，並排除listing title的lot、2-pack/2-pk、pick your、choose your；candidate name明示相同型態時例外。
+- 17筆title命中排除詞；16筆candidate本已false，實際額外排除1筆2-PK。Valuation labels為74 true／63 false，invalid implication 0。
+- Live v2 candidate metrics：TP 60／FP 24／FN 15／TN 38；precision 0.7143、recall 0.8、F1 0.7547。
+- Live v2 valuation metrics：TP 56／FP 20／FN 18／TN 43；precision 0.7368、recall 0.7568、F1 0.7467。
+- 完整backend/security/eval **55 PASS**；137行strict JSONL、workbook公式／視覺／壓縮完整性及敏感資料scan PASS。
+- Task 41技術交付勾選完成；Task 40與G3仍因live quality不足及HRV90／HKC76 coverage gap維持**FAIL**。
+
+## 2026-07-01 — Task 42 complete：sold-title-v2
+
+- Error analysis確認production v1 title policy與使用者confirmed valuation labels不一致；先修正policy，不調低0.75 identity threshold。
+- 新增版本化sold-title-v2：lot、2-pack/2-pk、2-car pack、pick/choose your，並支援candidate同型態例外。
+- sold-title-v1保留供v1歷史eval；production valuation與v2 evaluator共用v2。
+- 137筆valuation metrics由P/R/F1 0.7368/0.7568/0.7467改善為**0.7895/0.8108/0.8000**；TP60／FP16／FN14／TN47。
+- Candidate metrics維持P/R/F1 0.7143/0.8/0.7547；Prince Skyline／Meyers Manx缺variant anchor，Impala／Sauber缺alias profile，未以8品項資料硬調threshold。
+- 完整backend/security/eval **56 PASS**；Task 42完成。
+- Task 40與G3仍因identity quality及HRV90／HKC76 coverage gap維持**FAIL**。
+
+## 2026-07-01 — Task 43 complete：Structured identity profiles
+
+- Candidate contract新增optional identity anchors/aliases；schema與runtime皆bounded為12項×64字元。
+- Profile matcher要求全部anchors或任一完整alias；profile存在但miss時回0.0，不退回generic overlap；無profile維持原0.75 fallback。
+- Apify normalization與v2 evaluator共用matcher；新增strict 8品項development profile manifest。
+- Dev結果：candidate P/R/F1 **0.7849/0.9733/0.8690**；valuation **0.8276/0.9730/0.8944**。
+- Contract drift **1 PASS**、frontend **14 PASS**、backend/security/eval **59 PASS**、contracts與extension typecheck PASS。
+- pnpm wrapper因non-TTY modules purge／registry metadata check失敗，改以既有本機依賴直接執行等價測試與typecheck；未下載或修改依賴。
+- Profile由同一137筆／8品項資料設計，僅為development evidence；不是holdout或G3 PASS。
+- HRV90／HKC76仍缺samples，Task 40與G3維持**FAIL**。
+
+## 2026-07-01 — Task 44 partial：Bounded holdout retry
+
+- 使用者授權HRV90、HKC76各一次Apify retry，總費用硬上限US$0.26。
+- Sampler摘要依實際candidate數計算charge cap；新增測試後backend/security/eval共60 tests。
+- HRV90成功取得27筆去重titles；HKC76再次`COMP_TIMEOUT`，未追加未授權重試。
+- 產物不含價格、token、provider payload或frame；敏感字串scan PASS。
+- 產生27筆HRV90 blind雙軸工作簿；prediction、score、dev profile與舊labels皆隱藏。公式、兩頁視覺QA及XLSX完整性PASS。
+- Coverage提升至9/10；holdout labels目前0/27，Task 44與G3維持**FAIL / 未完成**。
+
+## 2026-07-01 — Task 44 partial：HRV90 labels與fallback holdout
+
+- Artifact-tool重新讀取HRV90工作簿；27/27兩軸labels完整，6 true／21 false，invalid implication 0。
+- Candidate、Mattel code、listing title與case ID逐列符合採樣TSV；無重複ID。
+- Frozen fallback＋sold-title-v2兩軸皆TP5／FP0／FN1／TN21；precision **1.0**、recall **0.8333**、F1 **0.9091**。
+- 唯一FN未明示Hummer H1；未因單一case調低threshold或修改matcher。
+- HRV90沒有pre-registered structured profile，故只宣稱fallback holdout PASS；profile泛化NOT RUN。
+- HKC76仍缺資料，coverage 9/10；Task 44與G3維持**FAIL / 未完成**。
+
+## 2026-07-01 — Task 45 partial：JHW21 replacement holdout pre-registration
+
+- 因HKC76連續兩次`COMP_TIMEOUT`，選定Mattel官方Hot Wheels Boulevard Koenigsegg CC850（JHW21）補足第10品項。
+- 在任何Apify查詢或label data出現前，凍結candidate manifest與identity profile；profile anchors固定為`koenigsegg`、`cc850`，不設alias。
+- Freeze registration保存UTC時間與兩份SHA-256；兩份manifest均通過strict loader。
+- Registration保留freeze當下尚未查詢、未看labels、授權US$0.00的pre-query assertions。
+- 使用者另行授權單次最高US$0.13後，Apify查詢成功取得18筆去重titles、0 errors；無價格、token或provider payload落地。
+- Blind雙軸工作簿已產生並隱藏prediction、score與profile；人工labels目前0/18。Task 45停在標注閘門，G3仍為**FAIL**。
+
+## 2026-07-01 — Task 40／45 complete：JHW21 pre-registered profile holdout
+
+- Artifact-tool匯入18/18 labels並驗證protected fields；Candidate為17 true／1 false，Valuation為14 true／4 false，invalid implication 0。
+- 發現`Sealed Lot of 2`被誤標valuation true；依使用者先前confirmed lot exclusion校正為false，Candidate維持true，並在工作簿留下Note。
+- Query前凍結的`koenigsegg`＋`cc850` profile涵蓋18/18 cases。Candidate TP17／FP0／FN0／TN1，P/R/F1全1.0；Valuation TP14／FP1／FN0／TN3，P/R/F1 0.9333/1.0/0.9655。
+- 唯一valuation FP為五車`Set`；不以本holdout立即修改sold-title policy，避免污染測試。
+- 137 development＋27 HRV90 fallback holdout＋18 JHW21 profile holdout合計182筆／10品項，Task 40 coverage與Task 45完成；HRV90 Task 44以誠實NOT RUN裁定並由Task 45替代profile驗證目的。
+- 專案虛擬環境完整backend/security/eval **60 PASS**；系統Python曾因缺少`langgraph`出現環境型ImportError，不計為產品回歸失敗。
+- G3仍因live recognition demo-only、Apify cold timeout及真實frame golden eval維持**FAIL**；下一步停止重複人工comp標注，回到live recognition／latency blockers。
+
+## 2026-07-01 — Task 46 partial：Live recognition readiness
+
+- 盤點確認`RecognitionPort`與demo routing已存在，但本機沒有已安裝的vision inference runtime/model。
+- OpenCLIP candidate仍未核准，rights-cleared reference catalog與recognition golden set皆不存在；未下載任何模型或圖片。
+- 外部Vision API可繞過reference-image catalog並較快驗證frame→商品名稱，但會新增frame disclosure、provider retention、credential、成本與timeout邊界；屬需使用者明確核准的架構/安全選擇。
+- Task 46停在「外部Vision API」或「本機模型＋rights-cleared catalog」決策閘門；選定前不實作live adapter，G3維持**FAIL**。
+
+## 2026-07-01 — Task 46／47 complete：PicImageSearch adapter
+
+- 使用者選擇`kitUIN/PicImageSearch`，並明確不要建立reference catalog；Task 46 provider decision gate關閉。
+- Exact-pin `PicImageSearch==3.12.11`及uv hashes；adapter只傳Manual Scan的bounded in-memory bytes至固定Google Lens endpoint，不接受image URL、不持久化frame、不輸出provider URL／thumbnail／HTML。
+- 新增`title-consensus-v1`：最多10筆、title控制字元／空白／160字元正規化、deterministic token clustering；confidence只代表cluster support，非Google confidence，低於0.80 abstain。
+- `FLIPRADAR_RECOGNITION_PROVIDER=picimagesearch`啟用live adapter並接既有Apify sold comp；預設仍為demo。Timeout／malformed結果安全降級且不進comp。
+- 修正Extension原先寫死fixture的mode mismatch：production build固定`live`，隔離E2E build固定`fixture`；service worker雙向驗mode，避免live Agent收到fixture request或接受錯誤mode response。
+- Agent **68 PASS**、contract drift/typecheck PASS、Extension **14 PASS**＋typecheck/build PASS、Agent wheel build PASS。
+- 本輪所有provider response皆為fake；未送出真實frame。Task 48與G3仍因live smoke、golden recognition及既有Apify cold timeout維持**NOT RUN／FAIL**。
+
+## 2026-07-01 — Task 48 partial：Live runtime readiness
+
+- `.env`新增`FLIPRADAR_RECOGNITION_PROVIDER=picimagesearch`；既有Apify token、session token與Extension origin均保持server-side設定。
+- 以project `PYTHONPATH`及venv Python啟動Agent於`127.0.0.1:8765`；health HTTP 200，回報`capabilities=["live"]`、`recognition_mode="live"`與預期adapter ID。
+- Production `dist/`已驗證為live mode；repo與`/tmp`未找到真實JPEG／WebP frame，因此未送圖至Google Lens、未呼叫Apify、未產生費用。
+- Task 48停在真實直播frame的Manual Scan；runtime readiness PASS不等於provider smoke、golden eval或G3 PASS。
+
+## 2026-07-01 — Task 48 partial：First PicImageSearch live frame
+
+- Extension pairing完成（session token length 64）；三次Manual Scan均到達Agent並回HTTP 200。
+- 使用者回報`UNSUPPORTED_OR_UNRECOGNIZED_ITEM`、0 candidates；代表capture／pairing／live transport與provider request完成，但PicImageSearch `raw`未提供可用title。Graph安全停止，未呼叫Apify、未顯示估值。
+- 發現degraded panel在live且0 evidence時誤標fixture provenance；修正為live recognition／sold evidence unavailable。
+- Adapter新增PicImageSearch `related_searches` bounded fallback，仍共用最多10筆、160字元清洗、deterministic consensus與0.80 abstention。
+- Agent **69 PASS**、Extension **15 PASS**＋typecheck/build PASS；Agent已重啟套用修正。等待live重測，G3維持FAIL。
+
+## 2026-07-01 — Task 48 provider verdict：PicImageSearch FAIL
+
+- 使用者以真實直播frame重測`related_searches` fallback，仍為0 candidates與`UNSUPPORTED_OR_UNRECOGNIZED_ITEM`；UI舊fixture provenance來自尚未reload的舊Extension bundle，不影響backend verdict。
+- PicImageSearch upstream pinned/open issue #341（2026-03-03）描述Google Lens demo圖片／結果為空，且目前無關聯development branch／PR。
+- 停止對同一frame重複送圖；不降低confidence、不把空結果送Apify、不以fixture資料偽裝live成功。
+- Task 48與G3維持FAIL，回Phase 1重新選擇vision provider。下一候選應優先是具結構化response與明確SLA的Vision API，或可直接輸出商品名稱的multimodal model，而非另一個未維護的Lens HTML selector wrapper。
+
+## 2026-07-02 — Task 49 complete：Google Image fallback FAIL
+
+- 依使用者指出的多engine能力，新增獨立`PicImageSearch.Google` adapter；只允許單次bytes upload，停用thumbnail補抓與pagination，沿用bounded title consensus。
+- `.env`切換`picimagesearch-google`；health確認`picimagesearch-google-image-3.12.11-title-consensus-v1`，Agent 70 tests PASS。
+- 真實直播frame到達新Agent並回HTTP 200，但仍為0 candidates／`UNSUPPORTED_OR_UNRECOGNIZED_ITEM`；未進Apify。
+- Task 49實驗本身完成但provider verdict FAIL。Bing／Yandex／Baidu等其他engine會新增第三方frame disclosure，不在未核准情況自動fan-out。
+
+## 2026-07-02 — Task 50 partial：Bing bounded adapter
+
+- 使用者明確授權繼續Bing；新增`picimagesearch-bing`選擇與獨立adapter，不自動串接其他engine。
+- PicImageSearch Bing upload＋insights共用client並受3秒整體deadline；destination固定HTTPS `www.bing.com`。
+- 只正規化best guess、entity name、related query及result titles，最多10筆；BCID、URL、thumbnail、description與raw JSON不離開boundary。
+- Agent 72 tests PASS；runtime health確認Bing adapter。等待真實Manual Scan裁定Task 50。
+
+## 2026-07-02 — Task 51 complete：Custom Search API verdict
+
+- 使用者要求依參考文章確認Google Custom Search API能否替代目前失效的reverse-image recognition層。
+- 依Google官方文件，Custom Search JSON API／Programmable Search Engine的`cse.list`是文字query搜尋API：HTTP GET、request body必須為空，`searchType=image`只代表用文字query取得圖片搜尋結果，不支援上傳captured frame bytes做反向圖片搜尋。
+- 官方亦標示Custom Search JSON API已對新客戶關閉，既有客戶需於2027-01-01前轉移；因此不適合作為PoC新的recognition provider。
+- 已回寫RA21與Task 51；下一個官方API候選收斂為Google Cloud Vision Web Detection＋Text Detection，不採用需要catalog的Product Search。Task 52等待使用者核准Google Cloud frame disclosure與完成Google Cloud credentials設定。
+
+## 2026-07-02 — Task 53 complete：SerpApi／Scrapeless Lens provider review
+
+- 使用者要求額外確認SerpApi Google Lens API與Scrapeless Google Lens方案。
+- SerpApi官方文件確認`engine=google_lens`，可回傳Google Lens visual matches、products、exact matches等結果；這比Custom Search更接近frame→candidate需求。但必填輸入是image `url`，不是直接bytes upload。
+- 因目前Extension／Agent設計是Manual Scan bounded bytes-only，若導入SerpApi需先新增server-side短TTL frame staging URL；該URL不可寫repo／log／ScanResult，scan後需刪除或自動過期。
+- Scrapeless公開產品頁宣稱Deep SerpApi支援Google Lens API、structured JSON、內建proxy/CAPTCHA與1–2秒平均回應；但本輪可檢索API reference未直接暴露Google Lens request/response schema，採用前需用官方playground/API docs確認參數與欄位。
+- 已回寫RA23／RA24、Task 53／54。決策排序：若可接受staging URL且想最快驗證Lens品質，SerpApi優先；若不想新增staging與SERP scraping供應商風險，仍建議Google Cloud Vision Web/Text Detection。
+
+## 2026-07-02 — Task 55 complete：Ephemeral staging與search-by-image repo review
+
+- 使用者要求先把圖片暫存URL方案記錄為備選，並研究`dessant/search-by-image`是否有參考價值。
+- Staging URL正式定義為single-scan ephemeral cache shim，不是本機圖片保存：預設TTL≤60秒，success／timeout／error皆在`finally`嘗試cleanup；staged bytes與URL不得進repo、瀏覽器storage、一般log、ScanResult或UI。
+- 延遲需拆成`staging_ms`、`provider_ms`與`total_ms`；預估staging publish與provider fetch會增加約1–4秒，因此Task 54需量測是否仍守住PoC `<10秒`目標。
+- `dessant/search-by-image`是GPL-3.0-only、多瀏覽器reverse-image-search extension，README與wiki顯示支援30+ engines及Select URL／Select image／Capture／Browse／URL等模式。Google Lens engine實作走瀏覽器DOM與file input upload，不是穩定server JSON API。
+- 裁定：該repo有UX／engine registry／upload flow參考價值，但不直接導入、不複製source、不當作`RecognitionPort` backend。已回寫RA25／RA26與Task 55。
+
+## 2026-07-02 — Task 54 partial：SerpApi Google Lens adapter built
+
+- 使用者選擇先執行SerpApi方案；初始實作SerpApi Lens adapter並新增`FLIPRADAR_RECOGNITION_PROVIDER=serpapi-google-lens`；後續已對齊Products API adapter ID。
+- 新增`InMemoryFrameStaging`與`/api/v1/staged-frames/{token}`：staged frame只留在Agent記憶體、token不可猜、single-use、`Cache-Control: no-store`；SerpApi call的success／timeout／error皆走`finally cleanup`。
+- SerpApi request使用`POST https://serpapi.com/search`，將`api_key`放form body而非URL；後續依使用者指定Products API改為`engine=google_lens`、`type=products`、`safe=active`、`auto_crop=true`、`no_cache=true`、`output=json`。
+- Normalizer優先讀Products API的`visual_matches`中的`title`／`name`，最多10筆，丟棄provider link、thumbnail、image、search metadata與raw JSON，再進既有`title-consensus-v1`與0.80 abstention。
+- `.env.example`與runbook已新增SerpApi設定。Agent unittest discover **78 PASS**。
+- Live smoke尚未執行：SerpApi無法抓`127.0.0.1`，需設定`FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL=https://<public-tunnel>`。
+
+## 2026-07-02 — Task 54 update：SerpApi Products API alignment
+
+- 使用者指出應參考`https://serpapi.com/google-lens-products-api`；官方文件確認仍使用`https://serpapi.com/search?engine=google_lens`，但Search Type需設為`type=products`，Products API結果主要在`visual_matches`並包含title、source、price、rating、in_stock等欄位。
+- Adapter改為`serpapi-google-lens-products-title-consensus-v1`，request使用`type=products`；normalizer優先讀`visual_matches[].title/name`，`products`與`exact_matches`僅作備援。`price`欄位不進valuation，不取代eBay sold comp。
+- `.env`已偵測到`SERPAPI_API_KEY`；Agent SerpApi/app/security tests **41 PASS**，Agent full unittest discover **78 PASS**。
+- Live smoke仍未執行：`.env`尚未設定`FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL`，SerpApi無法抓取`127.0.0.1`，需先啟動HTTPS public tunnel指向`127.0.0.1:8765`。

@@ -1,0 +1,736 @@
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import inspect
+import json
+import os
+import re
+import secrets
+import time
+import unicodedata
+from dataclasses import dataclass
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, Literal, Protocol
+from urllib.parse import urlparse
+
+from flipradar_contracts import Candidate
+
+
+RecognitionDisposition = Literal["confirmed", "uncertain", "unsupported"]
+RecognitionMode = Literal["demo", "live"]
+MAX_LIVE_FRAME_BYTES = 5 * 1024 * 1024
+MAX_PROVIDER_RESULTS = 10
+MAX_TITLE_CHARS = 160
+CONFIRMATION_THRESHOLD = 0.80
+DEFAULT_STAGING_TTL_SECONDS = 60
+_CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+_TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
+_GENERIC_RESULT_TOKENS = {
+    "amazon",
+    "boxed",
+    "buy",
+    "carded",
+    "car",
+    "diecast",
+    "ebay",
+    "hot",
+    "model",
+    "new",
+    "official",
+    "sale",
+    "scale",
+    "shop",
+    "toy",
+    "vehicle",
+    "wheels",
+}
+
+
+@dataclass(frozen=True)
+class RecognitionResult:
+    candidates: tuple[Candidate, ...]
+    disposition: RecognitionDisposition
+    recognition_mode: RecognitionMode
+    adapter_id: str
+    artifact_id: str | None
+    artifact_sha256: str | None
+
+    @property
+    def confirmed(self) -> bool:
+        return self.disposition == "confirmed"
+
+
+class RecognitionPort(Protocol):
+    """Provider-neutral boundary for recognition implementations."""
+
+    adapter_id: str
+    recognition_mode: RecognitionMode
+
+    def recognize(self, frame: bytes) -> RecognitionResult:
+        """Return a deterministic result without mutating or retaining frame bytes."""
+        ...
+
+
+class LensSearchClient(Protocol):
+    """Narrow PicImageSearch seam used by the live adapter and offline fakes."""
+
+    def search(self, *, file: bytes) -> Any:
+        ...
+
+
+class FrameStagingPort(Protocol):
+    """Single-scan image URL bridge for URL-only managed Lens providers."""
+
+    def publish(self, frame: bytes, *, content_type: str) -> str:
+        """Return an unguessable, short-lived URL for provider fetch."""
+        ...
+
+    def cleanup(self, url: str) -> None:
+        """Delete or invalidate a previously staged URL."""
+        ...
+
+
+class RecognitionProviderError(RuntimeError):
+    def __init__(self, code: Literal["RECOGNITION_TIMEOUT", "RECOGNITION_ERROR"]):
+        super().__init__(code)
+        self.code = code
+
+
+class InMemoryFrameStaging:
+    """Ephemeral single-process staging; bytes are never written to disk."""
+
+    def __init__(
+        self,
+        *,
+        public_base_url: str,
+        ttl_seconds: int = DEFAULT_STAGING_TTL_SECONDS,
+    ) -> None:
+        parsed = urlparse(public_base_url)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise ValueError("Frame staging public base URL must be an HTTPS URL.")
+        if ttl_seconds <= 0 or ttl_seconds > DEFAULT_STAGING_TTL_SECONDS:
+            raise ValueError("Frame staging TTL must be between 1 and 60 seconds.")
+        self.public_base_url = public_base_url.rstrip("/")
+        self.ttl_seconds = ttl_seconds
+        self._entries: dict[str, tuple[bytes, str, float]] = {}
+
+    def publish(self, frame: bytes, *, content_type: str) -> str:
+        token = secrets.token_urlsafe(32)
+        expires_at = time.monotonic() + self.ttl_seconds
+        self._entries[token] = (bytes(frame), content_type, expires_at)
+        return f"{self.public_base_url}/api/v1/staged-frames/{token}"
+
+    def pop(self, token: str) -> tuple[bytes, str] | None:
+        entry = self._entries.pop(token, None)
+        if entry is None:
+            return None
+        frame, content_type, expires_at = entry
+        if time.monotonic() > expires_at:
+            return None
+        return frame, content_type
+
+    def cleanup(self, url: str) -> None:
+        token = url.rstrip("/").rsplit("/", 1)[-1]
+        self._entries.pop(token, None)
+
+
+def _ensure_live_frame(frame: bytes) -> str:
+    if not frame or len(frame) > MAX_LIVE_FRAME_BYTES:
+        raise RecognitionProviderError("RECOGNITION_ERROR")
+    is_jpeg = frame.startswith(b"\xff\xd8\xff")
+    is_webp = (
+        len(frame) >= 12 and frame.startswith(b"RIFF") and frame[8:12] == b"WEBP"
+    )
+    if is_jpeg:
+        return "image/jpeg"
+    if is_webp:
+        return "image/webp"
+    raise RecognitionProviderError("RECOGNITION_ERROR")
+
+
+def _default_lens_client() -> LensSearchClient:
+    return _PicImageSearchClient()
+
+
+class _PicImageSearchClient:
+    """Own the HTTP lifecycle while reusing PicImageSearch's engine and parser."""
+
+    _ALLOWED_HOSTS = {"lens.google.com", "www.google.com"}
+
+    def search(self, *, file: bytes) -> Any:
+        async def execute() -> Any:
+            import httpx
+            from PicImageSearch import GoogleLens
+
+            async def enforce_destination(request: httpx.Request) -> None:
+                if (
+                    request.url.scheme != "https"
+                    or request.url.host not in self._ALLOWED_HOSTS
+                ):
+                    raise RecognitionProviderError("RECOGNITION_ERROR")
+
+            async with httpx.AsyncClient(
+                timeout=3.0,
+                verify=True,
+                http2=True,
+                follow_redirects=True,
+                trust_env=False,
+                event_hooks={"request": [enforce_destination]},
+            ) as client:
+                engine = GoogleLens(
+                    client=client,
+                    base_url="https://lens.google.com",
+                    search_url="https://www.google.com",
+                    search_type="all",
+                    hl="en",
+                    country="US",
+                )
+                return await engine.search(file=file)
+
+        return asyncio.run(execute())
+
+
+class _PicImageSearchGoogleImageClient:
+    """Run PicImageSearch's classic Google Image parser without thumbnail retries."""
+
+    _ALLOWED_HOSTS = {"www.google.com", "lens.google.com"}
+
+    def search(self, *, file: bytes) -> Any:
+        async def execute() -> Any:
+            import httpx
+            from PicImageSearch import Google
+
+            class TitleOnlyGoogle(Google):
+                async def _ensure_thumbnail_data(self, response: Any) -> Any:
+                    return response
+
+            async def enforce_destination(request: httpx.Request) -> None:
+                if (
+                    request.url.scheme != "https"
+                    or request.url.host not in self._ALLOWED_HOSTS
+                ):
+                    raise RecognitionProviderError("RECOGNITION_ERROR")
+
+            async with httpx.AsyncClient(
+                timeout=3.0,
+                verify=True,
+                http2=True,
+                follow_redirects=True,
+                trust_env=False,
+                event_hooks={"request": [enforce_destination]},
+            ) as client:
+                engine = TitleOnlyGoogle(
+                    client=client,
+                    base_url="https://www.google.com",
+                )
+                return await engine.search(file=file)
+
+        return asyncio.run(execute())
+
+
+def _normalize_bing_response(response: Any) -> Any:
+    titles: list[str] = []
+
+    def append(value: object) -> None:
+        if len(titles) < MAX_PROVIDER_RESULTS and isinstance(value, str):
+            titles.append(value)
+
+    append(getattr(response, "best_guess", None))
+    for item in getattr(response, "entities", ()) or ():
+        append(getattr(item, "name", None))
+    for item in getattr(response, "related_searches", ()) or ():
+        append(getattr(item, "text", None))
+    for collection_name in ("pages_including", "visual_search"):
+        for item in getattr(response, collection_name, ()) or ():
+            append(getattr(item, "name", None))
+
+    return SimpleNamespace(
+        raw=[SimpleNamespace(title=title) for title in titles],
+        related_searches=(),
+    )
+
+
+class _PicImageSearchBingClient:
+    """Normalize bounded Bing insight fields without exposing provider metadata."""
+
+    _ALLOWED_HOSTS = {"www.bing.com"}
+
+    def search(self, *, file: bytes) -> Any:
+        async def execute() -> Any:
+            import httpx
+            from PicImageSearch import Bing
+
+            async def enforce_destination(request: httpx.Request) -> None:
+                if (
+                    request.url.scheme != "https"
+                    or request.url.host not in self._ALLOWED_HOSTS
+                ):
+                    raise RecognitionProviderError("RECOGNITION_ERROR")
+
+            async with httpx.AsyncClient(
+                timeout=3.0,
+                verify=True,
+                http2=True,
+                follow_redirects=False,
+                trust_env=False,
+                event_hooks={"request": [enforce_destination]},
+            ) as client:
+                response = await asyncio.wait_for(
+                    Bing(client=client).search(file=file),
+                    timeout=3.0,
+                )
+
+            return _normalize_bing_response(response)
+
+        return asyncio.run(execute())
+
+
+def _sanitize_title(value: object) -> str:
+    if not isinstance(value, str):
+        return ""
+    normalized = unicodedata.normalize("NFKC", value)
+    normalized = _CONTROL_CHARACTERS.sub(" ", normalized)
+    return " ".join(normalized.split())[:MAX_TITLE_CHARS].strip()
+
+
+def _identity_tokens(title: str) -> frozenset[str]:
+    tokens = {
+        token.casefold()
+        for token in _TOKEN.findall(unicodedata.normalize("NFKC", title))
+    }
+    return frozenset(token for token in tokens if token not in _GENERIC_RESULT_TOKENS)
+
+
+def _titles_match(left: frozenset[str], right: frozenset[str]) -> bool:
+    if not left or not right:
+        return False
+    shared = len(left & right)
+    union = len(left | right)
+    overlap = shared / min(len(left), len(right))
+    jaccard = shared / union
+    return jaccard >= 0.60 or (shared >= 3 and overlap >= 0.80)
+
+
+def _cluster_titles(titles: list[str]) -> list[list[int]]:
+    parents = list(range(len(titles)))
+    token_sets = [_identity_tokens(title) for title in titles]
+
+    def find(index: int) -> int:
+        while parents[index] != index:
+            parents[index] = parents[parents[index]]
+            index = parents[index]
+        return index
+
+    def union(left: int, right: int) -> None:
+        left_root = find(left)
+        right_root = find(right)
+        if left_root != right_root:
+            parents[right_root] = left_root
+
+    for left in range(len(titles)):
+        for right in range(left + 1, len(titles)):
+            if _titles_match(token_sets[left], token_sets[right]):
+                union(left, right)
+
+    clusters: dict[int, list[int]] = {}
+    for index in range(len(titles)):
+        clusters.setdefault(find(index), []).append(index)
+    return list(clusters.values())
+
+
+def _representative_title(titles: list[str], cluster: list[int]) -> str:
+    token_sets = [_identity_tokens(titles[index]) for index in cluster]
+
+    def rank(position: int) -> tuple[float, int, str]:
+        current = token_sets[position]
+        similarity = sum(
+            len(current & other) / max(1, len(current | other))
+            for other in token_sets
+        )
+        title = titles[cluster[position]]
+        return (-similarity, len(title), title.casefold())
+
+    return titles[cluster[min(range(len(cluster)), key=rank)]]
+
+
+def _recognition_from_titles(
+    *,
+    titles: list[str],
+    adapter_id: str,
+    artifact_id: str,
+    item_id_prefix: str,
+) -> RecognitionResult:
+    if not titles:
+        return RecognitionResult(
+            candidates=(),
+            disposition="unsupported",
+            recognition_mode="live",
+            adapter_id=adapter_id,
+            artifact_id=None,
+            artifact_sha256=None,
+        )
+
+    clusters = _cluster_titles(titles)
+    ranked_clusters = sorted(
+        clusters,
+        key=lambda cluster: (
+            -len(cluster),
+            _representative_title(titles, cluster).casefold(),
+        ),
+    )
+    candidates: list[Candidate] = []
+    for cluster in ranked_clusters[:3]:
+        display_name = _representative_title(titles, cluster)
+        confidence = round(len(cluster) / len(titles), 4)
+        identity = " ".join(sorted(_identity_tokens(display_name)))
+        item_id = (
+            f"{item_id_prefix}-"
+            f"{hashlib.sha256(identity.encode()).hexdigest()[:16]}"
+        )
+        candidates.append(
+            Candidate(
+                item_id=item_id,
+                display_name=display_name,
+                condition="carded",
+                confidence=confidence,
+            )
+        )
+
+    disposition: RecognitionDisposition = (
+        "confirmed"
+        if candidates[0].confidence >= CONFIRMATION_THRESHOLD
+        else "uncertain"
+    )
+    return RecognitionResult(
+        candidates=tuple(candidates),
+        disposition=disposition,
+        recognition_mode="live",
+        adapter_id=adapter_id,
+        artifact_id=artifact_id,
+        artifact_sha256=None,
+    )
+
+
+class PicImageSearchGoogleLensAdapter:
+    """Experimental bytes-only Google Lens adapter with deterministic abstention."""
+
+    adapter_id = "picimagesearch-google-lens-3.12.11-title-consensus-v1"
+    artifact_id = "picimagesearch-google-lens-3.12.11:title-consensus-v1"
+    item_id_prefix = "lens"
+    recognition_mode: Literal["live"] = "live"
+
+    def __init__(self, client: LensSearchClient | None = None) -> None:
+        self._client = client or _default_lens_client()
+
+    def recognize(self, frame: bytes) -> RecognitionResult:
+        _ensure_live_frame(frame)
+
+        try:
+            response = self._client.search(file=frame)
+            if inspect.isawaitable(response):
+                if inspect.iscoroutine(response):
+                    response.close()
+                raise RuntimeError("Synchronous search client used inside an event loop.")
+        except (TimeoutError,) as error:
+            raise RecognitionProviderError("RECOGNITION_TIMEOUT") from error
+        except RecognitionProviderError:
+            raise
+        except Exception as error:
+            try:
+                from httpx import TimeoutException
+
+                is_timeout = isinstance(error, TimeoutException)
+            except ImportError:
+                is_timeout = False
+            code = "RECOGNITION_TIMEOUT" if is_timeout else "RECOGNITION_ERROR"
+            raise RecognitionProviderError(code) from error
+
+        raw = getattr(response, "raw", None)
+        related = getattr(response, "related_searches", ())
+        if not isinstance(raw, (list, tuple)) or not isinstance(
+            related, (list, tuple)
+        ):
+            raise RecognitionProviderError("RECOGNITION_ERROR")
+        titles: list[str] = []
+        for items in (raw, related):
+            for item in items:
+                title = _sanitize_title(getattr(item, "title", None))
+                if title:
+                    titles.append(title)
+                if len(titles) == MAX_PROVIDER_RESULTS:
+                    break
+                if len(titles) == MAX_PROVIDER_RESULTS:
+                    break
+
+        return _recognition_from_titles(
+            titles=titles,
+            adapter_id=self.adapter_id,
+            artifact_id=self.artifact_id,
+            item_id_prefix=self.item_id_prefix,
+        )
+
+
+class PicImageSearchGoogleImageAdapter(PicImageSearchGoogleLensAdapter):
+    """Experimental classic Google Image reverse-search adapter."""
+
+    adapter_id = "picimagesearch-google-image-3.12.11-title-consensus-v1"
+    artifact_id = "picimagesearch-google-image-3.12.11:title-consensus-v1"
+    item_id_prefix = "google-image"
+
+    def __init__(self, client: LensSearchClient | None = None) -> None:
+        self._client = client or _PicImageSearchGoogleImageClient()
+
+
+class PicImageSearchBingAdapter(PicImageSearchGoogleLensAdapter):
+    """Experimental Bing visual-search adapter with a total request deadline."""
+
+    adapter_id = "picimagesearch-bing-3.12.11-title-consensus-v1"
+    artifact_id = "picimagesearch-bing-3.12.11:title-consensus-v1"
+    item_id_prefix = "bing"
+
+    def __init__(self, client: LensSearchClient | None = None) -> None:
+        self._client = client or _PicImageSearchBingClient()
+
+
+class SerpApiGoogleLensClient:
+    """Call SerpApi Google Lens JSON API without leaking key in URLs/logs."""
+
+    _ENDPOINT = "https://serpapi.com/search"
+
+    def __init__(self, *, api_key: str, timeout_seconds: float = 8.0) -> None:
+        if not api_key:
+            raise ValueError("SERPAPI_API_KEY is required.")
+        self._api_key = api_key
+        self._timeout_seconds = timeout_seconds
+
+    def search(self, *, image_url: str) -> dict[str, Any]:
+        import httpx
+
+        try:
+            response = httpx.post(
+                self._ENDPOINT,
+                data={
+                    "engine": "google_lens",
+                    "url": image_url,
+                    "type": "products",
+                    "hl": "en",
+                    "country": "us",
+                    "safe": "active",
+                    "auto_crop": "true",
+                    "no_cache": "true",
+                    "async": "false",
+                    "output": "json",
+                    "api_key": self._api_key,
+                },
+                timeout=self._timeout_seconds,
+                follow_redirects=False,
+            )
+            response.raise_for_status()
+            payload = response.json()
+        except httpx.TimeoutException as error:
+            raise RecognitionProviderError("RECOGNITION_TIMEOUT") from error
+        except (httpx.HTTPError, ValueError) as error:
+            raise RecognitionProviderError("RECOGNITION_ERROR") from error
+        if not isinstance(payload, dict):
+            raise RecognitionProviderError("RECOGNITION_ERROR")
+        return payload
+
+
+class SerpApiGoogleLensAdapter:
+    """Managed Google Lens SERP adapter using ephemeral image URL staging."""
+
+    adapter_id = "serpapi-google-lens-products-title-consensus-v1"
+    artifact_id = "serpapi-google-lens-products:title-consensus-v1"
+    item_id_prefix = "serpapi-lens"
+    recognition_mode: Literal["live"] = "live"
+
+    def __init__(
+        self,
+        *,
+        staging: FrameStagingPort,
+        client: SerpApiGoogleLensClient | Any,
+    ) -> None:
+        self._staging = staging
+        self._client = client
+
+    @classmethod
+    def from_environment(cls, *, staging: FrameStagingPort) -> "SerpApiGoogleLensAdapter":
+        api_key = (
+            os.getenv("SERPAPI_API_KEY")
+            or os.getenv("SERP_API_KEY")
+            or os.getenv("SERPAPI_KEY")
+            or ""
+        )
+        return cls(staging=staging, client=SerpApiGoogleLensClient(api_key=api_key))
+
+    def recognize(self, frame: bytes) -> RecognitionResult:
+        content_type = _ensure_live_frame(frame)
+        staged_url = self._staging.publish(frame, content_type=content_type)
+        try:
+            payload = self._client.search(image_url=staged_url)
+        except RecognitionProviderError:
+            raise
+        except Exception as error:
+            raise RecognitionProviderError("RECOGNITION_ERROR") from error
+        finally:
+            self._staging.cleanup(staged_url)
+
+        error = payload.get("error")
+        metadata = payload.get("search_metadata")
+        if isinstance(error, str) and error:
+            raise RecognitionProviderError("RECOGNITION_ERROR")
+        if isinstance(metadata, dict) and metadata.get("status") == "Error":
+            raise RecognitionProviderError("RECOGNITION_ERROR")
+
+        titles = _normalize_serpapi_lens_titles(payload)
+        return _recognition_from_titles(
+            titles=titles,
+            adapter_id=self.adapter_id,
+            artifact_id=self.artifact_id,
+            item_id_prefix=self.item_id_prefix,
+        )
+
+
+def _normalize_serpapi_lens_titles(payload: dict[str, Any]) -> list[str]:
+    titles: list[str] = []
+
+    def append(value: object) -> None:
+        if len(titles) >= MAX_PROVIDER_RESULTS:
+            return
+        title = _sanitize_title(value)
+        if title:
+            titles.append(title)
+
+    for collection_name in ("visual_matches", "products", "exact_matches"):
+        collection = payload.get(collection_name)
+        if not isinstance(collection, list):
+            continue
+        for item in collection:
+            if not isinstance(item, dict):
+                continue
+            append(item.get("title"))
+            append(item.get("name"))
+            if len(titles) >= MAX_PROVIDER_RESULTS:
+                break
+        if len(titles) >= MAX_PROVIDER_RESULTS:
+            break
+    return titles
+
+
+class DemoArtifactError(RuntimeError):
+    pass
+
+
+class DeterministicDemoRecognitionAdapter:
+    """Recognizes only checksum-pinned, project-authored synthetic demo bytes."""
+
+    recognition_mode: Literal["demo"] = "demo"
+
+    def __init__(self, artifact_dir: Path | None = None) -> None:
+        self._artifact_dir = artifact_dir or Path(__file__).with_name("artifacts")
+        manifest_path = self._artifact_dir / "manifest.json"
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise DemoArtifactError("Demo recognition manifest is unavailable.") from error
+
+        if (
+            manifest.get("recognition_mode") != "demo"
+            or manifest.get("license") != "CC0-1.0"
+            or not str(manifest.get("ownership", "")).startswith("Project-authored")
+        ):
+            raise DemoArtifactError("Demo recognition rights metadata is invalid.")
+
+        self.adapter_id = str(manifest.get("artifact_set_id", ""))
+        if not self.adapter_id:
+            raise DemoArtifactError("Demo recognition adapter ID is missing.")
+
+        entries_by_digest: dict[str, dict[str, object]] = {}
+        for raw_entry in manifest.get("artifacts", []):
+            if not isinstance(raw_entry, dict):
+                raise DemoArtifactError("Demo recognition artifact entry is invalid.")
+            filename = raw_entry.get("filename")
+            expected_digest = raw_entry.get("sha256")
+            expected_size = raw_entry.get("size_bytes")
+            if (
+                not isinstance(filename, str)
+                or filename != Path(filename).name
+                or not isinstance(expected_digest, str)
+                or len(expected_digest) != 64
+                or not isinstance(expected_size, int)
+            ):
+                raise DemoArtifactError("Demo recognition artifact identity is invalid.")
+            try:
+                artifact_bytes = (self._artifact_dir / filename).read_bytes()
+            except OSError as error:
+                raise DemoArtifactError(
+                    f"Demo recognition artifact {filename!r} is unavailable."
+                ) from error
+            actual_digest = hashlib.sha256(artifact_bytes).hexdigest()
+            if len(artifact_bytes) != expected_size or actual_digest != expected_digest:
+                raise DemoArtifactError(
+                    f"Demo recognition artifact {filename!r} failed checksum verification."
+                )
+            self._validate_entry(raw_entry)
+            if expected_digest in entries_by_digest:
+                raise DemoArtifactError("Duplicate demo recognition checksum.")
+            entries_by_digest[expected_digest] = raw_entry
+
+        if not entries_by_digest:
+            raise DemoArtifactError("Demo recognition manifest has no artifacts.")
+        self._entries_by_digest = entries_by_digest
+
+    @staticmethod
+    def _validate_entry(entry: dict[str, object]) -> None:
+        disposition = entry.get("disposition")
+        raw_candidates = entry.get("candidates")
+        if disposition not in {"confirmed", "uncertain"} or not isinstance(
+            raw_candidates, list
+        ):
+            raise DemoArtifactError("Demo recognition result metadata is invalid.")
+        try:
+            candidates = tuple(Candidate.model_validate(item) for item in raw_candidates)
+        except Exception as error:
+            raise DemoArtifactError("Demo recognition candidate is invalid.") from error
+        confidences = [candidate.confidence for candidate in candidates]
+        if (
+            not 1 <= len(candidates) <= 3
+            or any(confidence < 0 or confidence > 1 for confidence in confidences)
+            or confidences != sorted(confidences, reverse=True)
+            or len({candidate.item_id for candidate in candidates}) != len(candidates)
+        ):
+            raise DemoArtifactError(
+                "Demo candidates must be unique Top-3 in descending confidence order."
+            )
+        top_confidence = confidences[0]
+        if (disposition == "confirmed") != (top_confidence >= 0.80):
+            raise DemoArtifactError("Demo abstention metadata violates the 0.80 threshold.")
+        if not isinstance(entry.get("artifact_id"), str) or not entry["artifact_id"]:
+            raise DemoArtifactError("Demo recognition artifact ID is missing.")
+
+    def recognize(self, frame: bytes) -> RecognitionResult:
+        digest = hashlib.sha256(frame).hexdigest()
+        entry = self._entries_by_digest.get(digest)
+        if entry is None:
+            return RecognitionResult(
+                candidates=(),
+                disposition="unsupported",
+                recognition_mode="demo",
+                adapter_id=self.adapter_id,
+                artifact_id=None,
+                artifact_sha256=None,
+            )
+
+        candidates = tuple(
+            Candidate.model_validate(candidate) for candidate in entry["candidates"]
+        )
+        return RecognitionResult(
+            candidates=candidates,
+            disposition=entry["disposition"],
+            recognition_mode="demo",
+            adapter_id=self.adapter_id,
+            artifact_id=str(entry["artifact_id"]),
+            artifact_sha256=digest,
+        )
