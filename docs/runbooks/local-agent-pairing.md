@@ -37,6 +37,14 @@ With PicImageSearch enabled, health reports `capabilities: ["live"]` and the `pi
 
 With SerpApi enabled, health reports `serpapi-google-lens-products-title-consensus-v1`. The adapter uses SerpApi Google Lens Products API semantics (`engine=google_lens`, `type=products`) and reads bounded product-oriented titles from `visual_matches`. SerpApi requires an HTTPS provider-fetchable image URL, so `FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL` must point to an HTTPS public tunnel or controlled public Agent base URL that forwards to this local Agent. The staging route is `/api/v1/staged-frames/{unguessable-token}`; frames are kept only in Agent memory, are single-use/short-lived, return `Cache-Control: no-store`, and are cleaned in the provider call's `finally` path. A plain `127.0.0.1` URL will not work because SerpApi cannot fetch your local loopback address.
 
+For local SerpApi smoke, Cloudflare Tunnel can replace ngrok:
+
+```sh
+cloudflared tunnel --protocol http2 --edge-ip-version 4 --url http://127.0.0.1:8765
+```
+
+Use the printed `https://*.trycloudflare.com` URL as `FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL`, then start the Agent with `FLIPRADAR_RECOGNITION_PROVIDER=serpapi-google-lens`. The `--protocol http2 --edge-ip-version 4` flags avoid common quick-tunnel QUIC/IPv6 instability. Account-less quick tunnels are temporary; update the environment value whenever cloudflared prints a new URL.
+
 ## Rotation
 
 - Generate a new value on each Agent restart.
@@ -54,6 +62,7 @@ With SerpApi enabled, health reports `serpapi-google-lens-products-title-consens
 | HTTP 400 invalid host | Request used `localhost` or another host | Use exactly `127.0.0.1:8765` |
 | HTTP 413 | Missing/invalid length or oversized body/frame/metadata | Retry one bounded JPEG/WebP frame |
 | Agent startup fails for SerpApi | Missing key or missing HTTPS staging public base URL | Set `SERPAPI_API_KEY` and `FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL=https://<public-tunnel>` |
+| Cloudflare URL returns NXDOMAIN | Account-less quick tunnel hostname was not published or tunnel disconnected | Restart `cloudflared tunnel --protocol http2 --edge-ip-version 4 --url http://127.0.0.1:8765` and update the staging base URL |
 | HTTP 409 mode mismatch | Agent and Extension use different demo/live modes | Use production `dist/` with a live provider, or `dist-e2e/` with demo mode; restart/reload both |
 | `RECOGNITION_TIMEOUT` | Google Lens did not finish inside the request budget | Retry manually once later; do not loop or enable auto scan |
 | `IDENTIFICATION_UNCERTAIN` | Reverse-image titles did not reach 0.80 consensus | Treat as abstention; do not value or bid from the result |

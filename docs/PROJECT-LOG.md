@@ -812,3 +812,11 @@
 - Adapter改為`serpapi-google-lens-products-title-consensus-v1`，request使用`type=products`；normalizer優先讀`visual_matches[].title/name`，`products`與`exact_matches`僅作備援。`price`欄位不進valuation，不取代eBay sold comp。
 - `.env`已偵測到`SERPAPI_API_KEY`；Agent SerpApi/app/security tests **41 PASS**，Agent full unittest discover **78 PASS**。
 - Live smoke仍未執行：`.env`尚未設定`FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL`，SerpApi無法抓取`127.0.0.1`，需先啟動HTTPS public tunnel指向`127.0.0.1:8765`。
+
+## 2026-07-02 — Cloudflared tunnel replaces ngrok for staging URL
+
+- 使用者要求改用cloudflared；透過Homebrew安裝`cloudflared 2026.6.1`。
+- 首兩次account-less quick tunnel因QUIC／hostname發布問題失敗：一個hostname為NXDOMAIN，另一個後續回`Unauthorized: Tunnel not found`。
+- 改用`cloudflared tunnel --protocol http2 --edge-ip-version 4 --url http://127.0.0.1:8765`後成功建立quick tunnel：`https://solomon-sets-jazz-basic.trycloudflare.com`。
+- Agent以`FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL=https://solomon-sets-jazz-basic.trycloudflare.com`與`FLIPRADAR_RECOGNITION_PROVIDER=serpapi-google-lens`重啟，local與public health皆回`serpapi-google-lens-products-title-consensus-v1`、`status=ready`。
+- Runbook已補cloudflared命令與NXDOMAIN處理；quick tunnel URL為臨時值，重啟cloudflared後需更新`.env`或啟動命令中的staging base URL。
