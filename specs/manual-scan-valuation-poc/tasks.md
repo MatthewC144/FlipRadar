@@ -395,7 +395,7 @@
   - **變更檔案**：staging service／recognition adapter／app env selection／tests／runbook／live evidence。
   - **驗收標準**：staging URL不寫repo/log/ScanResult、scan後刪除或TTL過期；provider response只取最多10筆title-like fields；timeout/error fail-closed；一次有權使用live frame smoke完成。
   - **指派 agent**：主流程依Lean backend＋QA執行；staging URL觸發security controls。
-  - **目前結果**：SerpApi Products API provider selection、in-memory single-use staging route、`serpapi-google-lens` env selection、`type=products` request、bounded `visual_matches` title normalization與cleanup tests已完成；Agent unittest discover **78 PASS**。`.env`已偵測到`SERPAPI_API_KEY`；尚未完成live smoke，仍需`FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL=https://<public-tunnel>`讓SerpApi能抓取staged frame。
+  - **目前結果**：SerpApi Products API provider selection、in-memory short-TTL staging route、`serpapi-google-lens` env selection、`type=products` GET request、bounded `visual_matches` title normalization與cleanup tests已完成。Google/SerpApi會在同一scan內重抓staged frame，因此staging由single-use調整為「TTL內可fetch、adapter finally cleanup」。已新增local-only debug capture：保存frame與NDJSON事件、記錄staging/provider/adapter狀態、bounded normalized titles與candidate summaries，並redact API key與完整temporary URL。ngrok staging live path已跑通：SerpApi HTTP 200、`visual_matches_count=59`，但top consensus僅0.20–0.30。2026-07-03依使用者要求，confirmed threshold降為0.60，且低於0.60時仍查價／估值但回傳高風險warning；空候選、timeout、provider error仍fail-closed且不查comp。Agent full unittest **80 PASS**，Extension tests **16 PASS**，contract drift/typecheck PASS。
 
 - [x] 55. 記錄ephemeral frame staging備選與`dessant/search-by-image`參考價值 _(→RA25,RA26)_
   - **依賴**：Task 53的URL-only Lens provider finding；使用者要求先記錄備選並研究repo。
@@ -403,3 +403,10 @@
   - **驗收標準**：staging方案明確記錄不落本機硬碟、不進log/ScanResult、TTL與finally cleanup；延遲需拆分staging/provider；repo研究需裁定是否可直接導入、授權風險與可參考模組。
   - **指派 agent**：主流程依Lean planning/doc執行。
   - **完成結果**：staging定位為single-scan ephemeral cache shim，TTL≤60秒且success/timeout/error皆cleanup；解決本機圖片負擔但不保證第三方無內部cache。`dessant/search-by-image`裁定為reference-only：可借鑑capture/upload UX與engine registry，不直接複製GPL-3.0 source，也不視為backend recognition provider。
+
+- [x] 56. 調整低信心 recognition 的估值策略與風險提示 _(→R8,R9,RA16,RA23)
+  - **依賴**：Task 54 live debug確認transport/API OK但identity consensus偏低；使用者明確要求將閾值降至60%，且低於60%仍查價但提示風險。
+  - **變更檔案**：contracts schema/generated TS/Python、recognition threshold、LangGraph routing、Extension panel、tests、requirements/design/evidence/project log。
+  - **驗收標準**：`CONFIRMATION_THRESHOLD=0.60`；有候選時即使低於0.60也會進入comp與valuation；低於0.60的完整結果必須包含warning並在UI顯示；unsupported／timeout／provider error仍不查comp；contract drift與前後端測試通過。
+  - **指派 agent**：主流程依Lean backend＋frontend＋QA＋doc執行。
+  - **完成結果**：`ScanResult.warnings`加入contract；Graph對低信心候選繼續`retrieve_comps → calculate_valuation`並加入高風險warning；Extension complete/degraded panel皆可顯示warnings。Regression：Agent full unittest **80 PASS**、Extension **16 PASS**、contract check PASS、contracts/extension typecheck PASS。

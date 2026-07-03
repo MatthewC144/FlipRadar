@@ -820,3 +820,21 @@
 - 改用`cloudflared tunnel --protocol http2 --edge-ip-version 4 --url http://127.0.0.1:8765`後成功建立quick tunnel：`https://solomon-sets-jazz-basic.trycloudflare.com`。
 - Agent以`FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL=https://solomon-sets-jazz-basic.trycloudflare.com`與`FLIPRADAR_RECOGNITION_PROVIDER=serpapi-google-lens`重啟，local與public health皆回`serpapi-google-lens-products-title-consensus-v1`、`status=ready`。
 - Runbook已補cloudflared命令與NXDOMAIN處理；quick tunnel URL為臨時值，重啟cloudflared後需更新`.env`或啟動命令中的staging base URL。
+
+## 2026-07-03 — Task 54 update：SerpApi live transport OK, identity uncertain
+
+- 切換至ngrok HTTPS staging URL後，Manual Scan已成功走完frame capture → in-memory staging → SerpApi Google Lens Products API call → title consensus路徑。
+- Debug evidence顯示frame保存於ignored `debug-captures/serpapi/`，staged image被外部provider成功fetch，SerpApi回HTTP 200、`search_metadata.status=Success`、`visual_matches_count=59`。
+- 初始staging single-use假設不符合provider行為；Google/SerpApi可能同一scan fetch同一URL多次。已改為TTL內可重抓、adapter `finally` cleanup，避免第二次fetch 404。
+- 新增local-only SerpApi debug log：記錄frame/staging/provider/adapter事件、bounded normalized titles與candidate summaries；API key與完整temporary staging URL不寫入debug log。
+- 當時低信心結果不是transport/API錯誤，而是identity consensus未達0.80：top candidate僅0.20–0.30，graph回`IDENTIFICATION_UNCERTAIN`並停止valuation。此硬阻斷策略已由後續Task 56依使用者要求改為60%確認門檻＋低於60%仍估值但顯示高風險warning。
+- 回歸：Agent recognition/app/security unittest **43 PASS**；live Agent已以`serpapi-google-lens-products-title-consensus-v1`重啟並health ready。
+
+## 2026-07-03 — Task 56 complete：Lower confidence gate to 60% and warn-risk valuation
+
+- 使用者明確要求將商品身份確認閾值降為60%，且低於60%仍查詢價格但顯示風險提示。
+- `CONFIRMATION_THRESHOLD`改為0.60；`RecognitionResult.confirmed`仍表示候選達到確認門檻，但LangGraph不再因有候選的uncertain結果停止comp lookup。
+- 新增`ScanResult.warnings` contract欄位；Top-1 `<0.60` 且有候選時，Graph繼續`retrieve_comps → calculate_valuation`，並加入「低信心、高風險、需人工核對」warning。空候選、unsupported、timeout與provider error仍fail-closed且不查comp。
+- Extension panel在complete與degraded結果都會顯示warnings；低信心估值仍保留價格、淨利與max bid，但使用者會看到風險提示。
+- 規格已回寫R9/B8/RA16與design graph/error handling；Task 54現況更新，新增Task 56完成紀錄。
+- 回歸：Agent full unittest **80 PASS**；Extension **16 PASS**；contract drift check PASS；contracts與extension typecheck PASS。

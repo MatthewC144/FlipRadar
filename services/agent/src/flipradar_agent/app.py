@@ -27,6 +27,7 @@ from .recognition import (
     PicImageSearchGoogleImageAdapter,
     PicImageSearchGoogleLensAdapter,
     RecognitionPort,
+    SerpApiDebugLog,
     SerpApiGoogleLensAdapter,
 )
 
@@ -58,8 +59,15 @@ def create_app(
         recognition = PicImageSearchBingAdapter()
     elif os.getenv("FLIPRADAR_RECOGNITION_PROVIDER") == "serpapi-google-lens":
         public_base_url = os.getenv("FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL", "")
-        staging = InMemoryFrameStaging(public_base_url=public_base_url)
-        recognition = SerpApiGoogleLensAdapter.from_environment(staging=staging)
+        debug_log = SerpApiDebugLog.from_environment()
+        staging = InMemoryFrameStaging(
+            public_base_url=public_base_url,
+            debug_log=debug_log,
+        )
+        recognition = SerpApiGoogleLensAdapter.from_environment(
+            staging=staging,
+            debug_log=debug_log,
+        )
     elif os.getenv("FLIPRADAR_RECOGNITION_PROVIDER") in {None, "", "demo"}:
         recognition = DeterministicDemoRecognitionAdapter()
     else:
@@ -134,7 +142,7 @@ def create_app(
     def staged_frame(token: str) -> Response:
         if staging is None:
             raise HTTPException(status_code=404, detail="Frame staging is disabled.")
-        entry = staging.pop(token)
+        entry = staging.get(token)
         if entry is None:
             raise HTTPException(status_code=404, detail="Staged frame is unavailable.")
         frame_bytes, content_type = entry
@@ -172,6 +180,7 @@ def create_app(
                     message="Auto mode is outside the MVP.",
                     retryable=False,
                 ),
+                warnings=[],
                 timings=[],
                 recognition_mode=recognition.recognition_mode,
                 recognition_adapter=recognition.adapter_id,

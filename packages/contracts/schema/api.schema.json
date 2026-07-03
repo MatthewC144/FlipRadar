@@ -219,6 +219,11 @@
         "error": {
           "anyOf": [{ "$ref": "#/$defs/DomainError" }, { "type": "null" }]
         },
+        "warnings": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+        },
         "timings": {
           "type": "array",
           "items": { "$ref": "#/$defs/StageTiming" }

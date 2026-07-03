@@ -44,7 +44,7 @@
           "item_id": "hw-demo-unknown-a",
           "display_name": "Synthetic Demo Candidate A",
           "condition": "carded",
-          "confidence": 0.62
+          "confidence": 0.52
         },
         {
           "item_id": "hw-demo-unknown-b",

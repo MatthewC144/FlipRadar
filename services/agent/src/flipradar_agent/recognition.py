@@ -23,7 +23,7 @@ RecognitionMode = Literal["demo", "live"]
 MAX_LIVE_FRAME_BYTES = 5 * 1024 * 1024
 MAX_PROVIDER_RESULTS = 10
 MAX_TITLE_CHARS = 160
-CONFIRMATION_THRESHOLD = 0.80
+CONFIRMATION_THRESHOLD = 0.60
 DEFAULT_STAGING_TTL_SECONDS = 60
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 _TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
@@ -98,6 +98,62 @@ class RecognitionProviderError(RuntimeError):
         self.code = code
 
 
+class SerpApiDebugLog:
+    """Local-only NDJSON debug log for one-off live recognition diagnosis."""
+
+    def __init__(self, directory: Path) -> None:
+        self._directory = directory
+        self._directory.mkdir(parents=True, exist_ok=True)
+
+    @classmethod
+    def from_environment(cls) -> "SerpApiDebugLog | None":
+        raw = os.getenv("FLIPRADAR_DEBUG_CAPTURE_DIR", "").strip()
+        if not raw:
+            return None
+        return cls(Path(raw).expanduser())
+
+    def new_attempt_id(self) -> str:
+        return f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(4)}"
+
+    def record(self, attempt_id: str, event: str, **fields: object) -> None:
+        safe_fields = {
+            key: value
+            for key, value in fields.items()
+            if "api_key" not in key.lower()
+            and "token" not in key.lower()
+            and not key.lower().endswith("_url")
+        }
+        payload = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "attempt_id": attempt_id,
+            "event": event,
+            **safe_fields,
+        }
+        path = self._directory / f"{attempt_id}.ndjson"
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(payload, sort_keys=True) + "\n")
+
+    def save_frame(
+        self,
+        attempt_id: str,
+        frame: bytes,
+        *,
+        content_type: str,
+    ) -> str:
+        suffix = ".webp" if content_type == "image/webp" else ".jpg"
+        path = self._directory / f"{attempt_id}-frame{suffix}"
+        path.write_bytes(frame)
+        self.record(
+            attempt_id,
+            "frame_saved",
+            path=str(path),
+            size_bytes=len(frame),
+            content_type=content_type,
+            sha256=hashlib.sha256(frame).hexdigest(),
+        )
+        return str(path)
+
+
 class InMemoryFrameStaging:
     """Ephemeral single-process staging; bytes are never written to disk."""
 
@@ -106,6 +162,7 @@ class InMemoryFrameStaging:
         *,
         public_base_url: str,
         ttl_seconds: int = DEFAULT_STAGING_TTL_SECONDS,
+        debug_log: SerpApiDebugLog | None = None,
     ) -> None:
         parsed = urlparse(public_base_url)
         if parsed.scheme != "https" or not parsed.netloc:
@@ -114,26 +171,71 @@ class InMemoryFrameStaging:
             raise ValueError("Frame staging TTL must be between 1 and 60 seconds.")
         self.public_base_url = public_base_url.rstrip("/")
         self.ttl_seconds = ttl_seconds
-        self._entries: dict[str, tuple[bytes, str, float]] = {}
+        self._debug_log = debug_log
+        self._entries: dict[str, tuple[bytes, str, float, str | None]] = {}
 
-    def publish(self, frame: bytes, *, content_type: str) -> str:
+    def publish(
+        self,
+        frame: bytes,
+        *,
+        content_type: str,
+        debug_attempt_id: str | None = None,
+    ) -> str:
         token = secrets.token_urlsafe(32)
         expires_at = time.monotonic() + self.ttl_seconds
-        self._entries[token] = (bytes(frame), content_type, expires_at)
-        return f"{self.public_base_url}/api/v1/staged-frames/{token}"
+        self._entries[token] = (bytes(frame), content_type, expires_at, debug_attempt_id)
+        staged_url = f"{self.public_base_url}/api/v1/staged-frames/{token}"
+        if self._debug_log is not None and debug_attempt_id is not None:
+            parsed = urlparse(staged_url)
+            self._debug_log.record(
+                debug_attempt_id,
+                "staging_publish",
+                staged_url_host=parsed.netloc,
+                staged_url_route="/api/v1/staged-frames/{redacted}",
+                token_sha256=hashlib.sha256(token.encode()).hexdigest(),
+                ttl_seconds=self.ttl_seconds,
+                size_bytes=len(frame),
+                content_type=content_type,
+            )
+        return staged_url
 
-    def pop(self, token: str) -> tuple[bytes, str] | None:
-        entry = self._entries.pop(token, None)
+    def get(self, token: str) -> tuple[bytes, str] | None:
+        entry = self._entries.get(token)
         if entry is None:
             return None
-        frame, content_type, expires_at = entry
+        frame, content_type, expires_at, debug_attempt_id = entry
         if time.monotonic() > expires_at:
+            self._entries.pop(token, None)
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "staging_fetch",
+                    hit=False,
+                    expired=True,
+                    token_sha256=hashlib.sha256(token.encode()).hexdigest(),
+                )
             return None
+        if self._debug_log is not None and debug_attempt_id is not None:
+            self._debug_log.record(
+                debug_attempt_id,
+                "staging_fetch",
+                hit=True,
+                expired=False,
+                token_sha256=hashlib.sha256(token.encode()).hexdigest(),
+                size_bytes=len(frame),
+                content_type=content_type,
+            )
         return frame, content_type
 
     def cleanup(self, url: str) -> None:
         token = url.rstrip("/").rsplit("/", 1)[-1]
-        self._entries.pop(token, None)
+        entry = self._entries.pop(token, None)
+        if self._debug_log is not None and entry is not None and entry[3] is not None:
+            self._debug_log.record(
+                entry[3],
+                "staging_cleanup",
+                token_sha256=hashlib.sha256(token.encode()).hexdigest(),
+            )
 
 
 def _ensure_live_frame(frame: bytes) -> str:
@@ -499,19 +601,39 @@ class SerpApiGoogleLensClient:
 
     _ENDPOINT = "https://serpapi.com/search"
 
-    def __init__(self, *, api_key: str, timeout_seconds: float = 8.0) -> None:
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        timeout_seconds: float = 8.0,
+        debug_log: SerpApiDebugLog | None = None,
+    ) -> None:
         if not api_key:
             raise ValueError("SERPAPI_API_KEY is required.")
         self._api_key = api_key
         self._timeout_seconds = timeout_seconds
+        self._debug_log = debug_log
 
-    def search(self, *, image_url: str) -> dict[str, Any]:
+    def search(self, *, image_url: str, debug_attempt_id: str | None = None) -> dict[str, Any]:
         import httpx
 
+        request_started = time.monotonic()
         try:
-            response = httpx.post(
+            if self._debug_log is not None and debug_attempt_id is not None:
+                parsed = urlparse(image_url)
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "serpapi_request",
+                    method="GET",
+                    endpoint=self._ENDPOINT,
+                    image_url_host=parsed.netloc,
+                    image_url_route="/api/v1/staged-frames/{redacted}",
+                    query_type="products",
+                    timeout_seconds=self._timeout_seconds,
+                )
+            response = httpx.get(
                 self._ENDPOINT,
-                data={
+                params={
                     "engine": "google_lens",
                     "url": image_url,
                     "type": "products",
@@ -530,11 +652,59 @@ class SerpApiGoogleLensClient:
             response.raise_for_status()
             payload = response.json()
         except httpx.TimeoutException as error:
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "serpapi_exception",
+                    error_class=type(error).__name__,
+                    elapsed_ms=round((time.monotonic() - request_started) * 1000, 1),
+                    mapped_code="RECOGNITION_TIMEOUT",
+                )
             raise RecognitionProviderError("RECOGNITION_TIMEOUT") from error
         except (httpx.HTTPError, ValueError) as error:
+            status_code = (
+                error.response.status_code
+                if isinstance(error, httpx.HTTPStatusError)
+                else None
+            )
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "serpapi_exception",
+                    error_class=type(error).__name__,
+                    http_status=status_code,
+                    elapsed_ms=round((time.monotonic() - request_started) * 1000, 1),
+                    mapped_code="RECOGNITION_ERROR",
+                )
             raise RecognitionProviderError("RECOGNITION_ERROR") from error
         if not isinstance(payload, dict):
             raise RecognitionProviderError("RECOGNITION_ERROR")
+        if self._debug_log is not None and debug_attempt_id is not None:
+            metadata = payload.get("search_metadata")
+            self._debug_log.record(
+                debug_attempt_id,
+                "serpapi_response",
+                http_status=response.status_code,
+                elapsed_ms=round((time.monotonic() - request_started) * 1000, 1),
+                payload_keys=sorted(str(key) for key in payload.keys())[:20],
+                search_status=metadata.get("status") if isinstance(metadata, dict) else None,
+                error_present=isinstance(payload.get("error"), str),
+                visual_matches_count=(
+                    len(payload["visual_matches"])
+                    if isinstance(payload.get("visual_matches"), list)
+                    else 0
+                ),
+                products_count=(
+                    len(payload["products"])
+                    if isinstance(payload.get("products"), list)
+                    else 0
+                ),
+                exact_matches_count=(
+                    len(payload["exact_matches"])
+                    if isinstance(payload.get("exact_matches"), list)
+                    else 0
+                ),
+            )
         return payload
 
 
@@ -551,28 +721,85 @@ class SerpApiGoogleLensAdapter:
         *,
         staging: FrameStagingPort,
         client: SerpApiGoogleLensClient | Any,
+        debug_log: SerpApiDebugLog | None = None,
     ) -> None:
         self._staging = staging
         self._client = client
+        self._debug_log = debug_log
 
     @classmethod
-    def from_environment(cls, *, staging: FrameStagingPort) -> "SerpApiGoogleLensAdapter":
+    def from_environment(
+        cls,
+        *,
+        staging: FrameStagingPort,
+        debug_log: SerpApiDebugLog | None = None,
+    ) -> "SerpApiGoogleLensAdapter":
         api_key = (
             os.getenv("SERPAPI_API_KEY")
             or os.getenv("SERP_API_KEY")
             or os.getenv("SERPAPI_KEY")
             or ""
         )
-        return cls(staging=staging, client=SerpApiGoogleLensClient(api_key=api_key))
+        return cls(
+            staging=staging,
+            client=SerpApiGoogleLensClient(api_key=api_key, debug_log=debug_log),
+            debug_log=debug_log,
+        )
 
     def recognize(self, frame: bytes) -> RecognitionResult:
+        started = time.monotonic()
+        debug_attempt_id = (
+            self._debug_log.new_attempt_id() if self._debug_log is not None else None
+        )
         content_type = _ensure_live_frame(frame)
-        staged_url = self._staging.publish(frame, content_type=content_type)
+        if self._debug_log is not None and debug_attempt_id is not None:
+            self._debug_log.record(
+                debug_attempt_id,
+                "frame_received",
+                size_bytes=len(frame),
+                content_type=content_type,
+                sha256=hashlib.sha256(frame).hexdigest(),
+            )
+            self._debug_log.save_frame(
+                debug_attempt_id,
+                frame,
+                content_type=content_type,
+            )
+        publish = getattr(self._staging, "publish")
         try:
-            payload = self._client.search(image_url=staged_url)
+            staged_url = publish(
+                frame,
+                content_type=content_type,
+                debug_attempt_id=debug_attempt_id,
+            )
+        except TypeError:
+            staged_url = publish(frame, content_type=content_type)
+        try:
+            try:
+                payload = self._client.search(
+                    image_url=staged_url,
+                    debug_attempt_id=debug_attempt_id,
+                )
+            except TypeError:
+                payload = self._client.search(image_url=staged_url)
         except RecognitionProviderError:
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "adapter_error",
+                    stage="provider_call",
+                    elapsed_ms=round((time.monotonic() - started) * 1000, 1),
+                )
             raise
         except Exception as error:
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "adapter_error",
+                    stage="provider_call",
+                    error_class=type(error).__name__,
+                    elapsed_ms=round((time.monotonic() - started) * 1000, 1),
+                )
             raise RecognitionProviderError("RECOGNITION_ERROR") from error
         finally:
             self._staging.cleanup(staged_url)
@@ -580,17 +807,54 @@ class SerpApiGoogleLensAdapter:
         error = payload.get("error")
         metadata = payload.get("search_metadata")
         if isinstance(error, str) and error:
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "adapter_error",
+                    stage="provider_payload",
+                    error_message=error[:240],
+                    elapsed_ms=round((time.monotonic() - started) * 1000, 1),
+                )
             raise RecognitionProviderError("RECOGNITION_ERROR")
         if isinstance(metadata, dict) and metadata.get("status") == "Error":
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "adapter_error",
+                    stage="provider_metadata",
+                    search_status=metadata.get("status"),
+                    elapsed_ms=round((time.monotonic() - started) * 1000, 1),
+                )
             raise RecognitionProviderError("RECOGNITION_ERROR")
 
         titles = _normalize_serpapi_lens_titles(payload)
-        return _recognition_from_titles(
+        result = _recognition_from_titles(
             titles=titles,
             adapter_id=self.adapter_id,
             artifact_id=self.artifact_id,
             item_id_prefix=self.item_id_prefix,
         )
+        if self._debug_log is not None and debug_attempt_id is not None:
+            self._debug_log.record(
+                debug_attempt_id,
+                "adapter_result",
+                disposition=result.disposition,
+                candidate_count=len(result.candidates),
+                normalized_title_count=len(titles),
+                normalized_titles=titles[:MAX_PROVIDER_RESULTS],
+                candidates=[
+                    {
+                        "display_name": candidate.display_name,
+                        "confidence": candidate.confidence,
+                    }
+                    for candidate in result.candidates
+                ],
+                top_confidence=(
+                    result.candidates[0].confidence if result.candidates else None
+                ),
+                elapsed_ms=round((time.monotonic() - started) * 1000, 1),
+            )
+        return result
 
 
 def _normalize_serpapi_lens_titles(payload: dict[str, Any]) -> list[str]:
@@ -705,8 +969,12 @@ class DeterministicDemoRecognitionAdapter:
                 "Demo candidates must be unique Top-3 in descending confidence order."
             )
         top_confidence = confidences[0]
-        if (disposition == "confirmed") != (top_confidence >= 0.80):
-            raise DemoArtifactError("Demo abstention metadata violates the 0.80 threshold.")
+        if (disposition == "confirmed") != (
+            top_confidence >= CONFIRMATION_THRESHOLD
+        ):
+            raise DemoArtifactError(
+                "Demo abstention metadata violates the confirmation threshold."
+            )
         if not isinstance(entry.get("artifact_id"), str) or not entry["artifact_id"]:
             raise DemoArtifactError("Demo recognition artifact ID is missing.")
 

@@ -89,6 +89,7 @@ class ScanResult(BaseModel):
     evidence: list[PriceEvidence]
     valuation: ValuationResult | None = None
     error: DomainError | None = None
+    warnings: list[str] | None = None
     timings: list[StageTiming]
     recognition_mode: Literal["demo", "live"]
     recognition_adapter: str

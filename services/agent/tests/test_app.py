@@ -262,7 +262,7 @@ class AppTests(unittest.TestCase):
             "40.00",
         )
 
-    def test_uncertain_fixture_exits_after_recognition(self) -> None:
+    def test_low_confidence_fixture_still_values_with_warning(self) -> None:
         response = self.client.post(
             "/api/v1/scans",
             data={"metadata": metadata()},
@@ -276,12 +276,18 @@ class AppTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         result = ScanResult.model_validate(response.json())
-        self.assertEqual(result.status, "degraded")
-        self.assertEqual(result.error.code, "IDENTIFICATION_UNCERTAIN")
-        self.assertLess(result.candidates[0].confidence, 0.80)
+        self.assertEqual(result.status, "complete")
+        self.assertIsNone(result.error)
+        self.assertLess(result.candidates[0].confidence, 0.60)
         self.assertEqual(result.recognition_mode, "demo")
-        self.assertEqual([timing.stage for timing in result.timings], ["recognize_item"])
-        self.assertIsNone(result.valuation)
+        self.assertEqual(
+            [timing.stage for timing in result.timings],
+            ["recognize_item", "retrieve_comps", "calculate_valuation"],
+        )
+        self.assertIsNotNone(result.valuation)
+        self.assertEqual(len(result.warnings), 1)
+        self.assertIn("below 60%", result.warnings[0])
+        self.assertIn("high-risk", result.warnings[0])
 
     def test_fixture_scan_uses_optional_contemplated_bid_for_profit(self) -> None:
         response = self.client.post(

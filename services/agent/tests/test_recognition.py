@@ -6,7 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
+import httpx
 from httpx import ReadTimeout
 
 from flipradar_agent import recognition
@@ -19,6 +21,8 @@ from flipradar_agent.recognition import (
     PicImageSearchGoogleLensAdapter,
     RecognitionPort,
     RecognitionProviderError,
+    SerpApiDebugLog,
+    SerpApiGoogleLensClient,
     SerpApiGoogleLensAdapter,
     _normalize_bing_response,
     _normalize_serpapi_lens_titles,
@@ -265,7 +269,33 @@ class RecognitionTests(unittest.TestCase):
         self.assertNotIn("untrusted.example", repr(titles))
         self.assertNotIn("secret-provider-correlation", repr(titles))
 
-    def test_in_memory_frame_staging_is_single_use_and_expiring(self) -> None:
+    def test_serpapi_client_uses_products_get_without_key_in_endpoint(self) -> None:
+        request = httpx.Request("GET", "https://serpapi.com/search")
+        response = httpx.Response(
+            200,
+            request=request,
+            json={"search_metadata": {"status": "Success"}, "visual_matches": []},
+        )
+        calls = []
+
+        def fake_get(url: str, **kwargs):
+            calls.append((url, kwargs))
+            return response
+
+        with patch("httpx.get", fake_get):
+            payload = SerpApiGoogleLensClient(api_key="secret-test-key").search(
+                image_url="https://frames.example.test/api/v1/staged-frames/token"
+            )
+
+        self.assertEqual(payload["search_metadata"]["status"], "Success")
+        self.assertEqual(calls[0][0], "https://serpapi.com/search")
+        self.assertNotIn("secret-test-key", calls[0][0])
+        params = calls[0][1]["params"]
+        self.assertEqual(params["engine"], "google_lens")
+        self.assertEqual(params["type"], "products")
+        self.assertEqual(params["api_key"], "secret-test-key")
+
+    def test_in_memory_frame_staging_allows_provider_refetch_until_cleanup(self) -> None:
         staging = InMemoryFrameStaging(
             public_base_url="https://frames.example.test",
             ttl_seconds=1,
@@ -274,8 +304,66 @@ class RecognitionTests(unittest.TestCase):
         url = staging.publish(JPEG_FRAME, content_type="image/jpeg")
         token = url.rsplit("/", 1)[-1]
 
-        self.assertEqual(staging.pop(token), (JPEG_FRAME, "image/jpeg"))
-        self.assertIsNone(staging.pop(token))
+        self.assertEqual(staging.get(token), (JPEG_FRAME, "image/jpeg"))
+        self.assertEqual(staging.get(token), (JPEG_FRAME, "image/jpeg"))
+        staging.cleanup(url)
+        self.assertIsNone(staging.get(token))
+
+    def test_serpapi_debug_log_records_frame_staging_and_provider_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            debug_log = SerpApiDebugLog(Path(directory))
+            staging = InMemoryFrameStaging(
+                public_base_url="https://frames.example.test",
+                debug_log=debug_log,
+            )
+            client = FakeSerpApiClient(
+                {
+                    "search_metadata": {"status": "Success"},
+                    "visual_matches": [
+                        {"title": "Hot Wheels Premium Porsche 911 GT3 RS"}
+                    ]
+                    * 8,
+                }
+            )
+
+            result = SerpApiGoogleLensAdapter(
+                staging=staging,
+                client=client,
+                debug_log=debug_log,
+            ).recognize(JPEG_FRAME)
+
+            self.assertEqual(result.disposition, "confirmed")
+            event_files = list(Path(directory).glob("*.ndjson"))
+            frame_files = list(Path(directory).glob("*-frame.jpg"))
+            self.assertEqual(len(event_files), 1)
+            self.assertEqual(len(frame_files), 1)
+            self.assertEqual(frame_files[0].read_bytes(), JPEG_FRAME)
+            events = [
+                json.loads(line)
+                for line in event_files[0].read_text(encoding="utf-8").splitlines()
+            ]
+            event_names = [event["event"] for event in events]
+            self.assertIn("frame_received", event_names)
+            self.assertIn("frame_saved", event_names)
+            self.assertIn("staging_publish", event_names)
+            self.assertIn("staging_cleanup", event_names)
+            self.assertIn("adapter_result", event_names)
+            debug_text = event_files[0].read_text(encoding="utf-8")
+            self.assertNotIn("secret", debug_text)
+            self.assertNotIn("api_key", debug_text)
+            self.assertNotIn("https://frames.example.test/api/v1/staged-frames/", debug_text)
+            self.assertNotIn("/api/v1/staged-frames/token", debug_text)
+            adapter_result = next(
+                event for event in events if event["event"] == "adapter_result"
+            )
+            self.assertEqual(
+                adapter_result["normalized_titles"][0],
+                "Hot Wheels Premium Porsche 911 GT3 RS",
+            )
+            self.assertEqual(
+                adapter_result["candidates"][0]["display_name"],
+                "Hot Wheels Premium Porsche 911 GT3 RS",
+            )
 
     def test_picimagesearch_adapter_abstains_on_low_consensus(self) -> None:
         client = FakeLensClient(
@@ -359,9 +447,9 @@ class RecognitionTests(unittest.TestCase):
         self.assertEqual(len(first.candidates), 3)
         confidences = [candidate.confidence for candidate in first.candidates]
         self.assertEqual(confidences, sorted(confidences, reverse=True))
-        self.assertGreaterEqual(confidences[0], 0.80)
+        self.assertGreaterEqual(confidences[0], 0.60)
 
-    def test_checksum_pinned_uncertain_fixture_abstains(self) -> None:
+    def test_checksum_pinned_low_confidence_fixture_is_uncertain(self) -> None:
         adapter = DeterministicDemoRecognitionAdapter()
         frame = (ARTIFACTS / "demo-uncertain.fixture").read_bytes()
 
@@ -369,7 +457,7 @@ class RecognitionTests(unittest.TestCase):
 
         self.assertEqual(result.disposition, "uncertain")
         self.assertFalse(result.confirmed)
-        self.assertLess(result.candidates[0].confidence, 0.80)
+        self.assertLess(result.candidates[0].confidence, 0.60)
         self.assertEqual(len(result.candidates), 3)
 
     def test_unknown_input_is_unsupported_without_candidates(self) -> None:

@@ -169,7 +169,8 @@ Extension **不能自行啟動、下載或安裝 Python service**，也不使用
    - 驗證 frame；
    - 呼叫 `RecognitionPort`；
    - 排序 Top-3；
-   - 若 Top-1 `<0.80` 或 unsupported，路由到 degraded end。
+   - 若無可用候選或 unsupported，路由到 degraded end；
+   - 若 Top-1 `<0.60` 但仍有候選，保留候選並加上低信心高風險 warning，繼續查 comp／valuation。
 2. `retrieve_comps`
    - 建立 provider-neutral `CompQuery` 並呼叫 `CompProviderPort.retrieve(query, deadline)`；
    - port 回 `CompResult<PriceEvidence>`；PoC eBay adapter 內部才取得 Application token、呼叫 Browse API、正規化 active listings；
@@ -197,7 +198,7 @@ PoC 使用「授權 reference catalog + image embedding nearest-neighbor」：
 
 Golden evaluation frames 不得直接成為其自身 nearest-neighbor reference；catalog 與 eval split 必須在 manifest 分離，避免資料洩漏。若 Top-1 accuracy／Top-3 recall 不達 R38，回 Phase 1 檢討模型、索引或可行性，不得調低已確認門檻。（R7–R11、R31、R37–R38）
 
-此方案的 `0.80` 是 PoC calibration score，不可在未做 calibration error report 前宣稱為真實機率。
+目前 live reverse-image PoC 的 confirmed threshold 為 `0.60`。此分數是 PoC calibration／consensus score，不可宣稱為真實機率；低於 `0.60` 仍允許查價，但 UI 必須顯示高風險提示。
 
 ### 3.5 eBay adapter
 
@@ -604,7 +605,8 @@ overall_confidence = min(raw_confidence, 0.75)
 | 無 video／ROI 不可證明／stale layout／fullscreen 或 video switch／capture 失敗 | `FRAME_CAPTURE_FAILED`；stop stream、清 buffer、不送 Agent | 使用者重新 Scan |
 | Page panel被移除/隱藏/覆蓋或geometry/message integrity失敗 | abort、清 page結果，Chrome-owned surface顯示 `UI_INTEGRITY_FAILURE` | 使用者恢復頁面後重新 Scan |
 | `mode=auto` | `AUTO_MODE_UNSUPPORTED`；不執行 graph | 否 |
-| Top-1 <0.80 | 候選 Top-3 + `IDENTIFICATION_UNCERTAIN` | 換角度再 Scan |
+| Top-1 <0.60 且有候選 | 繼續查價與估值，但在結果中顯示低信心／高風險 warning；不得宣稱確定品項 | 使用者人工核對候選與價格 |
+| 無可用候選 | `UNSUPPORTED_OR_UNRECOGNIZED_ITEM` | 換角度再 Scan |
 | 非 carded Hot Wheels | `UNSUPPORTED_OR_UNRECOGNIZED_ITEM` | 否 |
 | CV timeout／malformed | recognition error；不呼叫 eBay | 至多 adapter 內 1 次，受 deadline 限制 |
 | OAuth credential 缺失／無效 | `EBAY_AUTH_FAILED` | 不對同一 request retry |
@@ -1000,7 +1002,7 @@ Candidate contract新增optional `identity_anchors`與`identity_aliases`；每�
 - 選用 exact-pinned `PicImageSearch==3.12.11` 的 Google Lens engine，包在既有 `RecognitionPort` 後；此為非官方 HTML parser／reverse-image integration，不是 Google 官方 API。
 - adapter 只接受 in-memory JPEG／WebP bytes，使用 library 固定 Google Lens upload endpoint；不接受使用者提供的 URL／endpoint，不建立 public image URL，不寫 frame、HTML、thumbnail 或 provider result URL。
 - 不建立或維護 catalog。候選名稱來自最多前 10 筆 bounded result titles，經控制字元移除、空白正規化與 160 字元上限。
-- `title-consensus-v1` 對 normalized title token sets 作 deterministic clustering；cluster support 除以有效結果數為 FlipRadar confidence。它只表示搜尋結果一致性，不是 provider／模型 confidence。Top-1 `<0.80` 時 abstain。
+- `title-consensus-v1` 對 normalized title token sets 作 deterministic clustering；cluster support 除以有效結果數為 FlipRadar confidence。它只表示搜尋結果一致性，不是 provider／模型 confidence。Top-1 `<0.60` 時仍可 valuation，但結果必須帶低信心高風險 warning。
 - provider timeout 固定受 recognition budget 約束且不做 CAPTCHA bypass；timeout 映射 `RECOGNITION_TIMEOUT`，其他 transport／parser／shape failure 映射 `RECOGNITION_ERROR`，兩者均直接離開 graph 且不查 comp。
 - dependency import 延後到 live adapter 建構，demo／離線測試不需 provider network。client 以 protocol 注入，單元測試不得呼叫外網。
 - live adapter 初始不作為 default app adapter；先完成離線 contract tests，再以明確 live configuration 啟用。真實 frame spike 與 golden eval 完成前，G3 保持 FAIL。
@@ -1018,7 +1020,7 @@ Candidate contract新增optional `identity_anchors`與`identity_aliases`；每�
 - Environment值`picimagesearch-bing`選擇`PicImageSearch.Bing`；不與Google engines自動fan-out。
 - PicImageSearch所需的upload＋insights兩個requests共用同一in-memory client，並由`asyncio.wait_for`施加3秒整體deadline；只允許HTTPS `www.bing.com`。
 - Normalizer只讀`best_guess`、`entities[].name`、`related_searches[].text`、`pages_including[].name`與`visual_search[].name`，最多10筆；BCID、URL、thumbnail、description與raw JSON不離開client boundary。
-- 上述titles仍使用`title-consensus-v1`與0.80 abstention；Bing best guess不被人工複製加權。
+- 上述titles仍使用`title-consensus-v1`與0.60 confirmed threshold；低於門檻時帶warning繼續valuation，Bing best guess不被人工複製加權。
 
 #### Custom Search API decision
 
@@ -1031,7 +1033,7 @@ Candidate contract新增optional `identity_anchors`與`identity_aliases`；每�
 - 下一個官方API候選是Google Cloud Vision `images:annotate`，使用`WEB_DETECTION`與`TEXT_DETECTION`直接處理bounded JPEG／WebP bytes；它不需要catalog，符合使用者「商品太繁雜、不建catalog」的約束。
 - Adapter仍掛在`RecognitionPort`後，輸入只接受Manual Scan captured bytes；credentials只從server environment／ADC讀取，Extension不持有任何Google credential。
 - Normalizer只讀bounded文字欄位：`webDetection.bestGuessLabels[].label`、`webDetection.webEntities[].description`、必要時OCR text snippets；page URLs、matching image URLs、full OCR payload與raw JSON不得離開provider client boundary。
-- Candidate consensus沿用`title-consensus-v1`或後續版本化`vision-text-consensus-v1`，並保留0.80 abstention／recognition failure不查comp的fail-closed graph語義。
+- Candidate consensus沿用`title-consensus-v1`或後續版本化`vision-text-consensus-v1`，並保留0.60 confirmed threshold與低信心warning；recognition failure或空候選仍不查comp。
 - Google Cloud Vision Product Search不採用，因其需要product set／reference catalog，與目前PoC約束相反。
 
 #### Managed Google Lens SERP providers: SerpApi / Scrapeless

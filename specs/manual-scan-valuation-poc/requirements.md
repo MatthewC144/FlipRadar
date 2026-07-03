@@ -51,9 +51,9 @@ WHEN `recognize_item` 執行，THE SYSTEM SHALL 只透過 provider-neutral recog
 WHEN recognition 成功，THE SYSTEM SHALL 回傳排序後的 carded Hot Wheels 候選清單，且每個候選具有穩定識別欄位與介於 0 到 1 的 identification confidence。  
 驗收測試：對一張已標註 golden frame 執行 recognition，斷言候選依 confidence 非遞增排列、欄位完整且所有分數位於 `[0,1]`。
 
-**R9 — 候選數與 abstain 門檻**  
-IF 沒有候選達到使用者確認的最低 confidence 門檻，THEN THE SYSTEM SHALL 回傳 `IDENTIFICATION_UNCERTAIN` 與至多 Top-K 候選，而不宣稱已確定品項。  
-驗收測試：令所有候選低於 B8 確認門檻，斷言狀態為 uncertain、候選數不超過 B8 的 K，且沒有 confirmed item。
+**R9 — 候選數、確認門檻與低信心風險提示**
+IF recognition 回傳至少一個候選，THEN THE SYSTEM SHALL 以至多 Top-K 候選繼續 comp／valuation；IF Top-1 未達使用者確認的 confidence 門檻，THEN THE SYSTEM SHALL 不宣稱已確定品項，且必須在結果中顯示低信心 valuation risk warning。
+驗收測試：令 Top-1 低於 B8 確認門檻但仍有候選，斷言系統仍查詢 comp 並產生 valuation，同時回傳 warning；令 recognition 無候選時仍降級為 unsupported 且不查 comp。
 
 **R10 — 非 PoC 品類降級**  
 IF frame 無法辨識為 PoC 範圍內的 carded Hot Wheels，THEN THE SYSTEM SHALL 回傳 `UNSUPPORTED_OR_UNRECOGNIZED_ITEM`，且不得產生估值。  
@@ -194,7 +194,7 @@ WHEN 在 golden seed 上評估 recognition，THE SYSTEM SHALL 達到 B8 確認�
 | B5 | **需求已確認；預設待 design 確認** | 目標利潤規則必須是 valuation policy 的版本化配置。 |
 | B6 | **需求已確認；預設待 design 確認** | Active-listing proxy 的風險折減必須是 valuation policy 的版本化配置。 |
 | B7 | **需求已確認；預設待 design 確認** | Overall confidence 的權重、子分數及 active-listing proxy 上限必須是 valuation policy 的版本化配置。 |
-| B8 | **已確認** | Top-K=`3`；confirmed threshold=`0.80`；Top-1 accuracy ≥70%、Top-3 recall ≥90%，且低於門檻必須 abstain。 |
+| B8 | **已確認；2026-07-03 調整** | Top-K=`3`；confirmed threshold=`0.60`；Top-1 accuracy ≥70%、Top-3 recall ≥90%。低於 0.60 不阻斷估值，但必須顯示低信心／高風險提示，且不得把候選宣稱為確定品項。 |
 | B9 | **已確認** | 至少 30 幀、10 個 distinct carded Hot Wheels items、每 item 至少 3 個不同 frame，涵蓋清晰／反光／傾斜三種品質。 |
 | B10 | **已確認** | 固定一台開發機與 Chrome 版本；Agent process 每個樣本重啟、無 app result cache；跑完整 B9 seed；從 Scan click 計到 final UI；所有樣本 `<10s`。 |
 
@@ -287,9 +287,9 @@ WHEN 使用者以 Manual Scan 提交 live frame，THE SYSTEM SHALL 只把 bounde
 WHEN PicImageSearch 回傳結果，THE SYSTEM SHALL 最多讀取前 10 筆具非空 title 的結果，移除控制字元、正規化空白、將每個 title 限制為 160 字元，且不得把 provider HTML、result URL 或 thumbnail 寫入 ScanResult／log。  
 驗收測試：以超量、控制字元、空 title 與惡意 URL fixture 驗證 bounded candidate normalization 與無 URL 洩漏。
 
-**RA16 — Consensus confidence and abstention**  
-WHEN adapter 形成候選，THE SYSTEM SHALL 以版本化、deterministic 的 title-token consensus 計算 FlipRadar 自有 identification confidence；該分數只表示結果一致性，不是 Google confidence。Top-1 未達 0.80 時必須 abstain 且不得查 comp。  
-驗收測試：高一致、低一致及空結果 fixtures 分別產生 confirmed、uncertain 與 unsupported，候選排序與分數可重複。
+**RA16 — Consensus confidence and low-confidence valuation warning**
+WHEN adapter 形成候選，THE SYSTEM SHALL 以版本化、deterministic 的 title-token consensus 計算 FlipRadar 自有 identification confidence；該分數只表示結果一致性，不是 Google confidence。Top-1 未達 0.60 時仍可查 comp／valuation，但必須回傳低信心高風險 warning；空結果仍不得查 comp。
+驗收測試：高一致、低一致及空結果 fixtures 分別產生 confirmed、warning valuation 與 unsupported，候選排序與分數可重複。
 
 **RA17 — Timeout and safe degradation**  
 IF PicImageSearch／Google Lens timeout、network error、parser error或 malformed response，THEN THE SYSTEM SHALL 映射為 `RECOGNITION_TIMEOUT` 或 `RECOGNITION_ERROR`，不得查 comp、不得繞過 CAPTCHA、不得在同一次 scan 無限重試。  
@@ -301,11 +301,11 @@ WHEN PoC 宣稱 live recognition 可用，THE SYSTEM SHALL 以使用者有權提
 
 **RA19 — Google Image engine fallback**  
 IF PicImageSearch Google Lens engine在live frame持續回傳0 candidates，THEN THE SYSTEM SHALL 可在相同`RecognitionPort`下改用PicImageSearch `Google` engine的bytes upload，且只執行單次bounded search、不載入thumbnail／pagination、不接受caller URL，並沿用RA15–RA18 normalization、consensus、abstention與provider-volatility gates。  
-驗收測試：fake Google response驗證Top-3與0.80 abstention；destination只允許Google HTTPS hosts；live spike須與Lens結果分開記錄。
+驗收測試：fake Google response驗證Top-3、0.60 confirmed threshold與低信心warning；destination只允許Google HTTPS hosts；live spike須與Lens結果分開記錄。
 
 **RA20 — Bing engine bounded spike**  
 IF Google Lens與Google Image engines皆在live spike回傳0 candidates且使用者明確授權Bing frame disclosure，THEN THE SYSTEM SHALL 可選用PicImageSearch `Bing` engine的upload＋insights流程，整體hard deadline為3秒、destination只允許`www.bing.com`、不接受caller URL、不輸出BCID／result URL／thumbnail，並只以best guess、entity、related query與result title形成bounded consensus。  
-驗收測試：fake Bing response驗證欄位映射、最多10 titles、0.80 abstention、timeout/error與無敏感provider metadata輸出。
+驗收測試：fake Bing response驗證欄位映射、最多10 titles、0.60 confirmed threshold、低信心warning、timeout/error與無敏感provider metadata輸出。
 
 **RA21 — Custom Search API non-replacement decision**  
 IF Google Custom Search JSON API／Programmable Search Engine被評估為recognition provider，THEN THE SYSTEM SHALL 不得把它視為frame-to-product-name替代方案，因其`cse.list`只接受文字`q`查詢且request body必須為空；`searchType=image`僅代表回傳文字查詢的圖片結果，不代表reverse-image upload。  
@@ -317,7 +317,7 @@ IF PicImageSearch engines無法從live frame產生usable candidates且使用者�
 
 **RA23 — Managed Lens SERP provider spike**  
 IF 使用者選擇SerpApi或Scrapeless Google Lens API作為recognition provider，THEN THE SYSTEM SHALL 先經`RecognitionPort`包裝為單一明確provider，不得與PicImageSearch／Cloud Vision自動fan-out；API key只從server environment讀取，且只讀bounded visual/product match titles與必要價格文字，不輸出provider URLs、thumbnails、raw JSON或search archive IDs。  
-驗收測試：fake SerpApi／Scrapeless response驗證visual/product match normalization、最多10筆candidate text、0.80 abstention、timeout/error fail-closed與comp call count為零。
+驗收測試：fake SerpApi／Scrapeless response驗證visual/product match normalization、最多10筆candidate text、0.60 confirmed threshold、低信心warning、timeout/error fail-closed與空候選時comp call count為零。
 
 **RA24 — Frame staging URL gate**  
 IF selected Lens SERP provider只接受image URL而不接受直接bytes upload，THEN THE SYSTEM SHALL 不得把Extension frame寫入repo、public bucket或長期可存取URL；必須先實作TTL短、不可列目錄、scan後刪除或自動過期的server-side staging URL，且staging host與provider destination皆需allowlist。  

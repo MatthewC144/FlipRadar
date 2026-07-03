@@ -58,6 +58,7 @@ class SecurityGateTests(unittest.TestCase):
                 "SERPAPI_API_KEY",
                 "FLIPRADAR_RECOGNITION_PROVIDER",
                 "FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL",
+                "FLIPRADAR_DEBUG_CAPTURE_DIR",
                 "FLIPRADAR_SESSION_TOKEN",
                 "FLIPRADAR_EXTENSION_ORIGIN",
                 "EBAY_CLIENT_ID",

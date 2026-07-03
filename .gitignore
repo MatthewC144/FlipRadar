@@ -11,3 +11,5 @@ __pycache__/
 .DS_Store
 .pnpm-store/
 ~$*
+debug-captures/
+flipradar-debug/

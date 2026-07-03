@@ -153,6 +153,23 @@ describe("manual scan", () => {
     expect(panel).toContain("Never auto-bids or places orders");
   });
 
+  it("formats low-confidence valuation warnings without hiding prices", () => {
+    const result: ScanResult = {
+      ...completeDecisionResult(),
+      warnings: [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+      ],
+    };
+
+    const panel = formatDecisionPanel(result);
+
+    expect(panel).toContain("Warnings:");
+    expect(panel).toContain("below 60%");
+    expect(panel).toContain("high-risk");
+    expect(panel).toContain("Recent sold range: $35.00 – $45.00");
+    expect(panel).toContain("Suggested max bid: $10.83");
+  });
+
   it("formats degraded results without stale monetary values", () => {
     const degraded: ScanResult = {
       ...completeDecisionResult(),

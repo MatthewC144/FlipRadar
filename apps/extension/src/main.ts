@@ -83,17 +83,23 @@ export function formatDecisionPanel(scan: ScanResult): string {
     : scan.execution_mode === "live"
       ? "Live recognition attempt; sold evidence was not requested or unavailable"
       : "Recorded fixture sold evidence (not a live provider result)";
+  const warnings = scan.warnings?.length
+    ? `Warnings:\n${scan.warnings.map((warning) => `- ${warning}`).join("\n")}`
+    : "";
 
   if (scan.status !== "complete" || !scan.valuation) {
     return [
       `Status: degraded`,
       `Candidates:\n${candidates}`,
+      warnings,
       `Reason: ${scan.error?.code ?? "UNKNOWN"} — ${scan.error?.message ?? "Valuation unavailable."}`,
       "Sold range: unavailable",
       "Estimated net profit: unavailable",
       "Suggested max bid: unavailable",
       provenance,
-    ].join("\n");
+    ]
+      .filter(Boolean)
+      .join("\n");
   }
 
   const valuation = scan.valuation;
@@ -102,6 +108,7 @@ export function formatDecisionPanel(scan: ScanResult): string {
   return [
     `Status: complete (${scan.execution_mode} / ${scan.recognition_mode} recognition)`,
     `Candidates:\n${candidates}`,
+    warnings,
     `Recent sold range: ${usd(interval.lower.amount)} – ${usd(interval.upper.amount)}`,
     `Sold median: ${usd(interval.center.amount)} (${interval.sample_count} comps)`,
     `Estimated net profit: ${
@@ -115,7 +122,9 @@ export function formatDecisionPanel(scan: ScanResult): string {
     `Assumptions: seller fee ${parameters.seller_fee_rate ?? "n/a"}, outbound shipping ${parameters.outbound_shipping ?? "n/a"}, inbound shipping ${parameters.inbound_shipping ?? "n/a"}, purchase tax ${parameters.purchase_tax_rate ?? "n/a"}, target profit max(${parameters.target_profit_fixed ?? "n/a"}, ${parameters.target_profit_rate ?? "n/a"} × sold median), identity threshold ${parameters.identity_match_threshold ?? "n/a"}`,
     provenance,
     "Decision support only. Never auto-bids or places orders.",
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function isVisible(video: HTMLVideoElement): boolean {

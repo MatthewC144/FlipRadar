@@ -83,6 +83,7 @@ export interface ScanResult {
   evidence: Array<PriceEvidence>;
   valuation?: ValuationResult | null;
   error?: DomainError | null;
+  warnings?: Array<string>;
   timings: Array<StageTiming>;
   recognition_mode: "demo" | "live";
   recognition_adapter: string;

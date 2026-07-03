@@ -65,4 +65,5 @@ Use the printed `https://*.trycloudflare.com` URL as `FLIPRADAR_FRAME_STAGING_PU
 | Cloudflare URL returns NXDOMAIN | Account-less quick tunnel hostname was not published or tunnel disconnected | Restart `cloudflared tunnel --protocol http2 --edge-ip-version 4 --url http://127.0.0.1:8765` and update the staging base URL |
 | HTTP 409 mode mismatch | Agent and Extension use different demo/live modes | Use production `dist/` with a live provider, or `dist-e2e/` with demo mode; restart/reload both |
 | `RECOGNITION_TIMEOUT` | Google Lens did not finish inside the request budget | Retry manually once later; do not loop or enable auto scan |
-| `IDENTIFICATION_UNCERTAIN` | Reverse-image titles did not reach 0.80 consensus | Treat as abstention; do not value or bid from the result |
+| Low-confidence warning | Reverse-image titles did not reach 0.60 consensus, but candidates existed | Treat valuation as high-risk reference only; manually verify candidate identity and sold evidence before bidding |
+| `UNSUPPORTED_OR_UNRECOGNIZED_ITEM` | Reverse-image provider returned no usable product candidates | Retry with a clearer frame; no valuation is attempted |

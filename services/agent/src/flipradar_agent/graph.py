@@ -19,6 +19,7 @@ from .comp import CompProviderPort, CompQuery
 from .fixtures import FixtureCompAdapter
 from .recognition import (
     DeterministicDemoRecognitionAdapter,
+    CONFIRMATION_THRESHOLD,
     RecognitionPort,
     RecognitionProviderError,
 )
@@ -36,6 +37,7 @@ class GraphState(TypedDict):
     evidence: list[PriceEvidence]
     valuation: ValuationResult | None
     error: DomainError | None
+    warnings: list[str]
     timings: list[StageTiming]
 
 
@@ -105,29 +107,18 @@ def build_fixture_graph(
                     _timing("recognize_item", started, "error"),
                 ],
             }
-        if not output.confirmed:
-            message = (
-                "Demo recognition confidence is below 0.80; this is not live CV."
-                if output.recognition_mode == "demo"
-                else (
-                    "Reverse-image result consensus is below 0.80; "
-                    "no valuation was attempted."
+        warnings = list(state["warnings"])
+        if not output.confirmed and output.candidates:
+            warnings.append(
+                (
+                    "Product identity confidence is below "
+                    f"{int(CONFIRMATION_THRESHOLD * 100)}%; pricing was still "
+                    "retrieved, but valuation is high-risk and should be manually verified."
                 )
             )
-            return {
-                "candidates": list(output.candidates),
-                "error": DomainError(
-                    code="IDENTIFICATION_UNCERTAIN",
-                    message=message,
-                    retryable=True,
-                ),
-                "timings": [
-                    *state["timings"],
-                    _timing("recognize_item", started, "error"),
-                ],
-            }
         return {
             "candidates": list(output.candidates),
+            "warnings": warnings,
             "timings": [
                 *state["timings"],
                 _timing("recognize_item", started, "success"),
@@ -266,6 +257,7 @@ def run_fixture_scan(
         "evidence": [],
         "valuation": None,
         "error": None,
+        "warnings": [],
         "timings": [],
     }
     final = build_fixture_graph(
@@ -282,6 +274,7 @@ def run_fixture_scan(
         evidence=final.get("evidence", []),
         valuation=None if degraded else final.get("valuation"),
         error=final.get("error"),
+        warnings=final.get("warnings", []),
         timings=final.get("timings", []),
         recognition_mode=recognition.recognition_mode,
         recognition_adapter=recognition.adapter_id,
