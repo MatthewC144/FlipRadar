@@ -611,6 +611,17 @@ export async function runTrustedProgressiveManualScan(
   }
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function applyPanelPosition(panel: HTMLElement, x: number, y: number): void {
+  panel.style.left = `${x}px`;
+  panel.style.top = `${y}px`;
+  panel.style.right = "auto";
+  panel.style.bottom = "auto";
+}
+
 export function mountManualScanUi(
   documentRef: Document = document,
   transport?: FrameTransport,
@@ -631,28 +642,168 @@ export function mountManualScanUi(
         ? "open"
         : "closed",
   });
+
+  const style = documentRef.createElement("style");
   const panel = documentRef.createElement("section");
-  const scanButton = documentRef.createElement("button");
+  const header = documentRef.createElement("header");
+  const brand = documentRef.createElement("div");
+  const icon = documentRef.createElement("span");
+  const titleWrap = documentRef.createElement("div");
+  const title = documentRef.createElement("h2");
+  const subtitle = documentRef.createElement("p");
+  const actions = documentRef.createElement("div");
+  const minimizeButton = documentRef.createElement("button");
+  const content = documentRef.createElement("div");
+  const form = documentRef.createElement("div");
   const bidLabel = documentRef.createElement("label");
+  const bidHelp = documentRef.createElement("span");
   const bidInput = documentRef.createElement("input");
+  const scanButton = documentRef.createElement("button");
   const status = documentRef.createElement("p");
   const result = documentRef.createElement("pre");
-  const style = documentRef.createElement("style");
   const requestGate = new LatestRequestGate();
   const e2eMode =
     documentRef.documentElement.dataset.flipradarE2e === "true";
 
-  style.textContent =
-    ":host{all:initial}section{position:fixed;right:16px;bottom:16px;z-index:2147483647;width:340px;max-height:80vh;overflow:auto;padding:12px;border-radius:10px;background:#111827;color:#f9fafb;font:14px/1.4 system-ui;box-shadow:0 8px 30px #0008}label{display:block;margin-bottom:8px}input{box-sizing:border-box;width:100%;margin-top:4px;padding:7px;border:1px solid #4b5563;border-radius:6px;background:#1f2937;color:#fff}button{border:0;border-radius:7px;padding:8px 14px;background:#f97316;color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}p{margin:8px 0 0}pre{margin:8px 0 0;white-space:pre-wrap;font:12px/1.45 system-ui;color:#e5e7eb}";
-  scanButton.type = "button";
-  scanButton.textContent = "Scan";
-  bidLabel.textContent = "Contemplated bid (USD, optional)";
+  style.textContent = `
+    :host{all:initial;color-scheme:dark;--fr-bg:rgba(9,13,26,.92);--fr-card:rgba(255,255,255,.08);--fr-card-strong:rgba(255,255,255,.13);--fr-border:rgba(255,255,255,.18);--fr-text:#f8fafc;--fr-muted:#a8b3c7;--fr-accent:#fb923c;--fr-accent-strong:#f97316;--fr-good:#34d399;--fr-danger:#fb7185;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *,*::before,*::after{box-sizing:border-box}
+    .panel{position:fixed;right:18px;bottom:18px;z-index:2147483647;width:min(380px,calc(100vw - 24px));max-height:min(82vh,720px);overflow:hidden;border:1px solid var(--fr-border);border-radius:24px;background:linear-gradient(145deg,rgba(15,23,42,.96),rgba(17,24,39,.9));color:var(--fr-text);box-shadow:0 24px 80px rgba(0,0,0,.42),0 8px 28px rgba(15,23,42,.42),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(18px) saturate(1.35)}
+    .panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 18% 0%,rgba(251,146,60,.24),transparent 36%),radial-gradient(circle at 92% 12%,rgba(56,189,248,.16),transparent 30%)}
+    .panel.is-minimized{width:min(286px,calc(100vw - 24px));max-height:none;border-radius:999px}
+    .drag-handle{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 14px 12px;cursor:grab;user-select:none;touch-action:none}
+    .drag-handle:active{cursor:grabbing}
+    .brand{display:flex;min-width:0;align-items:center;gap:11px}
+    .icon{display:inline-grid;width:36px;height:36px;flex:0 0 auto;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--fr-accent),#f43f5e);box-shadow:0 12px 26px rgba(249,115,22,.32);font-size:18px;font-weight:900;color:white}
+    h2{margin:0;color:var(--fr-text);font:800 15px/1.1 inherit;letter-spacing:-.01em}
+    .subtitle{margin:3px 0 0;color:var(--fr-muted);font:500 11px/1.2 inherit;letter-spacing:.02em;text-transform:uppercase}
+    .actions{display:flex;gap:8px;align-items:center}
+    button{appearance:none;border:0;font:800 13px/1 inherit;cursor:pointer}
+    .icon-button{display:grid;width:34px;height:34px;place-items:center;border:1px solid var(--fr-border);border-radius:12px;background:rgba(255,255,255,.08);color:var(--fr-text);transition:transform .16s ease,background .16s ease,border-color .16s ease}
+    .icon-button:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+    .content{position:relative;display:grid;gap:12px;padding:0 14px 14px}
+    .panel.is-minimized .content,.panel.is-minimized .subtitle{display:none}
+    .panel.is-minimized .drag-handle{padding:10px 10px 10px 12px}
+    .form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;padding:12px;border:1px solid var(--fr-border);border-radius:18px;background:rgba(15,23,42,.52)}
+    label{display:grid;gap:6px;color:var(--fr-text);font:750 12px/1.2 inherit}
+    .help{color:var(--fr-muted);font:500 11px/1.2 inherit}
+    input{width:100%;min-width:0;border:1px solid rgba(148,163,184,.24);border-radius:13px;background:rgba(2,6,23,.62);color:white;padding:10px 11px;font:700 14px/1.1 inherit;outline:none;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+    input:focus{border-color:rgba(251,146,60,.8);box-shadow:0 0 0 4px rgba(251,146,60,.16);background:rgba(2,6,23,.76)}
+    .scan-button{min-height:40px;border-radius:14px;padding:0 16px;background:linear-gradient(135deg,var(--fr-accent),var(--fr-accent-strong));color:white;box-shadow:0 12px 24px rgba(249,115,22,.25);transition:transform .16s ease,filter .16s ease,opacity .16s ease}
+    .scan-button:hover:not(:disabled){transform:translateY(-1px);filter:saturate(1.08)}
+    .scan-button:disabled{opacity:.62;cursor:wait;box-shadow:none}
+    .status{display:flex;align-items:center;gap:8px;margin:0;color:var(--fr-muted);font:700 12px/1.35 inherit}
+    .status::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--fr-good);box-shadow:0 0 0 4px rgba(52,211,153,.12)}
+    .status[data-state="busy"]::before{background:var(--fr-accent);animation:pulse 1.1s ease-in-out infinite}
+    .status[data-state="error"]::before{background:var(--fr-danger);box-shadow:0 0 0 4px rgba(251,113,133,.14)}
+    .result{max-height:44vh;margin:0;overflow:auto;white-space:pre-wrap;border:1px solid rgba(148,163,184,.18);border-radius:18px;background:rgba(2,6,23,.5);color:#dbe7ff;padding:12px;font:500 12px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
+    .result:empty{display:none}
+    @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.58}}
+    @media (max-width:480px){.panel{right:12px;bottom:12px;width:calc(100vw - 24px)}.form{grid-template-columns:1fr}.scan-button{width:100%}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  `;
+
+  panel.className = "panel";
+  panel.setAttribute("aria-label", "FlipRadar manual scan panel");
+  header.className = "drag-handle";
+  header.setAttribute("aria-label", "Drag FlipRadar panel");
+  brand.className = "brand";
+  icon.className = "icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "↯";
+  title.textContent = "FlipRadar";
+  subtitle.className = "subtitle";
+  subtitle.textContent = "Live pricing radar";
+  actions.className = "actions";
+  minimizeButton.type = "button";
+  minimizeButton.className = "icon-button";
+  minimizeButton.setAttribute("aria-label", "Minimize FlipRadar panel");
+  minimizeButton.setAttribute("aria-expanded", "true");
+  minimizeButton.textContent = "–";
+  content.className = "content";
+  form.className = "form";
+  bidLabel.textContent = "Contemplated bid";
+  bidHelp.className = "help";
+  bidHelp.textContent = "Optional USD amount";
   bidInput.type = "number";
   bidInput.min = "0";
   bidInput.step = "0.01";
   bidInput.inputMode = "decimal";
-  bidLabel.append(bidInput);
+  bidInput.placeholder = "0.00";
+  bidInput.setAttribute("aria-describedby", "flipradar-bid-help");
+  bidHelp.id = "flipradar-bid-help";
+  scanButton.type = "button";
+  scanButton.className = "scan-button";
+  scanButton.textContent = "Scan";
+  status.className = "status";
+  status.setAttribute("aria-live", "polite");
   status.textContent = "Manual scan ready";
+  result.className = "result";
+  result.setAttribute("aria-live", "polite");
+
+  titleWrap.append(title, subtitle);
+  brand.append(icon, titleWrap);
+  actions.append(minimizeButton);
+  header.append(brand, actions);
+  bidLabel.append(bidHelp, bidInput);
+  form.append(bidLabel, scanButton);
+  content.append(form, status, result);
+  panel.append(header, content);
+
+  let isMinimized = false;
+  minimizeButton.addEventListener("click", () => {
+    isMinimized = !isMinimized;
+    panel.classList.toggle("is-minimized", isMinimized);
+    minimizeButton.textContent = isMinimized ? "+" : "–";
+    minimizeButton.setAttribute(
+      "aria-label",
+      isMinimized ? "Expand FlipRadar panel" : "Minimize FlipRadar panel",
+    );
+    minimizeButton.setAttribute("aria-expanded", String(!isMinimized));
+  });
+
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
+  let isDragging = false;
+
+  header.addEventListener("pointerdown", (event) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("button,input")) {
+      return;
+    }
+    const rect = panel.getBoundingClientRect();
+    dragOffsetX = event.clientX - rect.left;
+    dragOffsetY = event.clientY - rect.top;
+    isDragging = true;
+    header.setPointerCapture(event.pointerId);
+  });
+
+  header.addEventListener("pointermove", (event) => {
+    if (!isDragging) {
+      return;
+    }
+    const rect = panel.getBoundingClientRect();
+    const margin = 8;
+    const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
+    const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
+    applyPanelPosition(
+      panel,
+      clamp(event.clientX - dragOffsetX, margin, maxX),
+      clamp(event.clientY - dragOffsetY, margin, maxY),
+    );
+  });
+
+  const stopDragging = (event: PointerEvent) => {
+    if (!isDragging) {
+      return;
+    }
+    isDragging = false;
+    if (header.hasPointerCapture(event.pointerId)) {
+      header.releasePointerCapture(event.pointerId);
+    }
+  };
+  header.addEventListener("pointerup", stopDragging);
+  header.addEventListener("pointercancel", stopDragging);
 
   scanButton.addEventListener("click", async (event) => {
     const generation = requestGate.begin();
@@ -662,7 +813,8 @@ export function mountManualScanUi(
       host.dataset.e2eState = "scanning";
     }
     scanButton.disabled = true;
-    status.textContent = "Scanning…";
+    status.dataset.state = "busy";
+    status.textContent = "Scanning current livestream frame…";
     result.textContent = "";
     try {
       parseContemplatedBid(bidInput.value);
@@ -676,6 +828,7 @@ export function mountManualScanUi(
               return;
             }
             if (update.accepted) {
+              status.dataset.state = "busy";
               status.textContent = "Manual scan accepted";
               result.textContent = [
                 `Progress: ${update.accepted.state} (sequence ${update.accepted.sequence})`,
@@ -689,6 +842,7 @@ export function mountManualScanUi(
               ].join("\n");
             }
             if (update.progress) {
+              status.dataset.state = "busy";
               status.textContent = `Manual scan ${update.progress.state}`;
               result.textContent = formatProgressPanel(update.progress);
             }
@@ -697,6 +851,7 @@ export function mountManualScanUi(
         if (!requestGate.isCurrent(generation)) {
           return;
         }
+        status.dataset.state = "ready";
         status.textContent =
           progress.state === "completed"
             ? "Manual scan complete"
@@ -715,6 +870,7 @@ export function mountManualScanUi(
       if (!requestGate.isCurrent(generation)) {
         return;
       }
+      status.dataset.state = "ready";
       status.textContent =
         scan.status === "complete" ? "Manual scan complete" : "Manual scan degraded";
       result.textContent = formatDecisionPanel(scan);
@@ -725,8 +881,8 @@ export function mountManualScanUi(
       if (!requestGate.isCurrent(generation)) {
         return;
       }
+      status.dataset.state = "error";
       status.textContent = "Scan failed";
-      result.textContent = "";
       result.textContent =
         error instanceof Error ? error.message : "Unexpected scan error.";
       if (e2eMode) {
@@ -744,7 +900,6 @@ export function mountManualScanUi(
     }
   });
 
-  panel.append(bidLabel, scanButton, status, result);
   shadow.append(style, panel);
   (documentRef.body ?? documentRef.documentElement).append(host);
 }
