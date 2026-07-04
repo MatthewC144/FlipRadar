@@ -1,21 +1,37 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { ScanResult } from "@flipradar/contracts";
+import type {
+  ScanAccepted,
+  ScanProgressResult,
+  ScanResult,
+} from "@flipradar/contracts";
 import {
+  AGENT_ASYNC_SCAN_URL,
   AGENT_SCAN_URL,
   FrameCaptureError,
+  LatestProgressSequenceGate,
   LatestRequestGate,
   captureVideoFrame,
   createManualScanRequest,
   formatDecisionPanel,
+  formatProgressPanel,
+  getScanProgress,
   parseContemplatedBid,
+  pollScanProgress,
   postManualScan,
+  postManualScanAsync,
+  runTrustedProgressiveManualScan,
   runTrustedManualScan,
+  scanProgressUrl,
   selectSingleActiveVideo,
 } from "../src/main";
 import {
+  ASYNC_MANUAL_SCAN_MESSAGE,
   MANUAL_SCAN_MESSAGE,
+  SCAN_PROGRESS_MESSAGE,
+  handleAsyncManualScanMessage,
   handleManualScanMessage,
+  handleScanProgressMessage,
 } from "../src/service-worker";
 
 function fakeVideo(overrides: Partial<HTMLVideoElement> = {}): HTMLVideoElement {
@@ -94,6 +110,30 @@ function completeDecisionResult(scanId = "scan-1"): ScanResult {
   };
 }
 
+function progressResult(
+  scanId = "scan-1",
+  sequence = 1,
+): ScanProgressResult {
+  return {
+    ...completeDecisionResult(scanId),
+    state: "completed",
+    sequence,
+    warnings: [],
+    updated_at: "2026-07-03T00:00:00Z",
+  };
+}
+
+function acceptedResult(scanId = "scan-1"): ScanAccepted {
+  return {
+    scan_id: scanId,
+    execution_mode: "fixture",
+    state: "captured",
+    sequence: 0,
+    poll_url: `/api/v1/scans/${scanId}`,
+    poll_after_ms: 100,
+  };
+}
+
 function canvasReturning(blob: Blob | null): HTMLCanvasElement {
   return {
     width: 0,
@@ -143,11 +183,15 @@ describe("manual scan", () => {
 
   it("formats complete sold valuation with provenance and assumptions", () => {
     const panel = formatDecisionPanel(completeDecisionResult());
-    expect(panel).toContain("Recent sold range: $35.00 – $45.00");
+    expect(panel).toContain("Recognition");
+    expect(panel).toContain("Sold Listings");
+    expect(panel).toContain("Active Listings");
+    expect(panel).toContain("Sold range: $35.00 – $45.00");
     expect(panel).toContain("Sold median: $40.00 (3 comps)");
     expect(panel).toContain("Estimated net profit: $16.30");
-    expect(panel).toContain("Suggested max bid: $10.83");
-    expect(panel).toContain("Overall confidence: 82%");
+    expect(panel).toContain("Final max bid: $10.83");
+    expect(panel).toContain("Confidence: 82%");
+    expect(panel).toContain("Active Listings\nStatus: unavailable");
     expect(panel).toContain("not official eBay API");
     expect(panel).toContain("seller fee 0.15");
     expect(panel).toContain("Never auto-bids or places orders");
@@ -166,8 +210,55 @@ describe("manual scan", () => {
     expect(panel).toContain("Warnings:");
     expect(panel).toContain("below 60%");
     expect(panel).toContain("high-risk");
-    expect(panel).toContain("Recent sold range: $35.00 – $45.00");
-    expect(panel).toContain("Suggested max bid: $10.83");
+    expect(panel).toContain("Sold range: $35.00 – $45.00");
+    expect(panel).toContain("Final max bid: $10.83");
+  });
+
+  it("formats active-only proxy valuation in a separate non-sold section", () => {
+    const activeOnly: ScanResult = {
+      ...completeDecisionResult(),
+      evidence: [
+        {
+          evidence_kind: "active_listing_proxy",
+          price_basis: "active_asking",
+          amount: { amount: "55.00", currency: "USD" },
+          source: "active_provider_fixture",
+          provider_item_ref: "active-1",
+          retrieved_at: "2026-06-30T00:00:00Z",
+          identity_match: 0.82,
+          provider_operation: "active-search",
+          provider_endpoint: "/active/listings",
+          marketplace: "ebay.com",
+        },
+      ],
+      valuation: {
+        ...completeDecisionResult().valuation!,
+        evidence_kind: "active_listing_proxy",
+        primary_basis: "active_asking",
+        primary_interval: {
+          lower: { amount: "45.00", currency: "USD" },
+          center: { amount: "52.00", currency: "USD" },
+          upper: { amount: "65.00", currency: "USD" },
+          sample_count: 5,
+        },
+        max_bid: { amount: "14.25", currency: "USD" },
+        overall_confidence: 0.52,
+        policy_version: "active-asking-proxy-v1",
+        not_sold_history: true,
+      },
+    };
+
+    const panel = formatDecisionPanel(activeOnly);
+
+    expect(panel).toContain("Sold Listings\nStatus: unavailable");
+    expect(panel).toContain("Active Listings\nStatus: available");
+    expect(panel).toContain("Asking range: $45.00 – $65.00");
+    expect(panel).toContain("Conservative asking proxy: $52.00 (5 listings)");
+    expect(panel).toContain("Approximate max bid: $14.25");
+    expect(panel).toContain("seller asking prices, not sold market value");
+    expect(panel).toContain("Active listing proxy evidence");
+    expect(panel).toContain("not sold history");
+    expect(panel).not.toContain("Active Listings\nStatus: available\nSold range");
   });
 
   it("formats degraded results without stale monetary values", () => {
@@ -185,7 +276,8 @@ describe("manual scan", () => {
     expect(panel).toContain("Status: degraded");
     expect(panel).toContain("INSUFFICIENT_SOLD_REFERENCES");
     expect(panel).toContain("Sold range: unavailable");
-    expect(panel).toContain("Suggested max bid: unavailable");
+    expect(panel).toContain("Final max bid: unavailable");
+    expect(panel).toContain("Active Listings\nStatus: unavailable");
     expect(panel).not.toContain("$35.00");
     expect(panel).not.toContain("$10.83");
   });
@@ -217,6 +309,139 @@ describe("manual scan", () => {
     const second = gate.begin();
     expect(gate.isCurrent(first)).toBe(false);
     expect(gate.isCurrent(second)).toBe(true);
+  });
+
+  it("guards stale progressive snapshots by scan id and sequence", () => {
+    const gate = new LatestProgressSequenceGate();
+
+    expect(gate.accept({ scan_id: "scan-1", sequence: 1 })).toBe(true);
+    expect(gate.accept({ scan_id: "scan-1", sequence: 3 })).toBe(true);
+    expect(gate.accept({ scan_id: "scan-1", sequence: 2 })).toBe(false);
+    expect(gate.accept({ scan_id: "scan-2", sequence: 1 })).toBe(true);
+  });
+
+  it("formats nonterminal progressive snapshots with pending valuation sections", () => {
+    const progress: ScanProgressResult = {
+      ...progressResult("scan-progress", 1),
+      state: "recognized",
+      valuation: null,
+      evidence: [],
+    };
+
+    const panel = formatProgressPanel(progress);
+
+    expect(panel).toContain("Progress: recognized (sequence 1)");
+    expect(panel).toContain("Fixture Hot Wheels");
+    expect(panel).toContain("Sold Listings\nStatus: pending");
+    expect(panel).toContain("Sold range: pending");
+    expect(panel).toContain("Active Listings\nStatus: pending");
+    expect(panel).toContain("Approximate max bid: pending");
+    expect(panel).toContain("Never auto-bids or places orders");
+  });
+
+  it("polls progressive scan snapshots until a terminal result", async () => {
+    const recognized: ScanProgressResult = {
+      ...progressResult("scan-1", 1),
+      state: "recognized",
+      valuation: null,
+      evidence: [],
+    };
+    const completed = progressResult("scan-1", 2);
+    const progressTransport = vi
+      .fn()
+      .mockResolvedValueOnce(recognized)
+      .mockResolvedValueOnce(completed);
+    const wait = vi.fn(async () => undefined);
+    const updates: ScanProgressResult[] = [];
+
+    await expect(
+      pollScanProgress(acceptedResult("scan-1"), {
+        progressTransport,
+        wait,
+        onProgress: (progress) => updates.push(progress),
+      }),
+    ).resolves.toMatchObject({ state: "completed", sequence: 2 });
+
+    expect(progressTransport).toHaveBeenCalledTimes(2);
+    expect(wait).toHaveBeenCalledWith(100);
+    expect(updates.map((update) => update.state)).toEqual([
+      "recognized",
+      "completed",
+    ]);
+  });
+
+  it("keeps polling long enough for live provider timeout degradation", async () => {
+    const captured: ScanProgressResult = {
+      ...progressResult("scan-slow", 0),
+      state: "captured",
+      valuation: null,
+      evidence: [],
+    };
+    const degraded: ScanProgressResult = {
+      ...progressResult("scan-slow", 1),
+      state: "degraded",
+      valuation: null,
+      evidence: [],
+      error: {
+        code: "RECOGNITION_TIMEOUT",
+        message: "The recognition provider could not identify this frame.",
+        retryable: true,
+      },
+    };
+    const progressTransport = vi.fn(async () =>
+      progressTransport.mock.calls.length < 90 ? captured : degraded,
+    );
+    const wait = vi.fn(async () => undefined);
+
+    await expect(
+      pollScanProgress(acceptedResult("scan-slow"), {
+        progressTransport,
+        wait,
+      }),
+    ).resolves.toMatchObject({
+      state: "degraded",
+      error: { code: "RECOGNITION_TIMEOUT" },
+    });
+
+    expect(progressTransport).toHaveBeenCalledTimes(90);
+  });
+
+  it("runs trusted progressive manual scan through async transport and polling", async () => {
+    const updates: Array<"accepted" | string> = [];
+    const asyncTransport = vi.fn(async (frame: Blob, metadata) => {
+      expect(frame.type).toBe("image/jpeg");
+      expect(metadata.scan_id).toBe("scan-1");
+      return acceptedResult(metadata.scan_id);
+    });
+    const progressTransport = vi.fn(async () => progressResult("scan-1", 2));
+
+    await expect(
+      runTrustedProgressiveManualScan(
+        { isTrusted: true },
+        {
+          videos: [fakeVideo()],
+          visible: () => true,
+          createCanvas: () =>
+            canvasReturning(new Blob(["jpeg"], { type: "image/jpeg" })),
+          asyncTransport,
+          progressTransport,
+          scanId: "scan-1",
+          wait: vi.fn(async () => undefined),
+          onUpdate: (update) => {
+            if (update.accepted) {
+              updates.push("accepted");
+            }
+            if (update.progress) {
+              updates.push(update.progress.state);
+            }
+          },
+        },
+      ),
+    ).resolves.toMatchObject({ state: "completed", sequence: 2 });
+
+    expect(asyncTransport).toHaveBeenCalledOnce();
+    expect(progressTransport).toHaveBeenCalledWith("scan-1");
+    expect(updates).toEqual(["accepted", "completed"]);
   });
 
   it("rejects an untrusted click before capture or transport", async () => {
@@ -285,6 +510,91 @@ describe("manual scan", () => {
     );
   });
 
+  it("posts async metadata and one frame then validates acceptance", async () => {
+    const fetchImpl = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const form = init?.body as FormData;
+      expect(JSON.parse(String(form.get("metadata")))).toEqual({
+        scan_id: "scan-1",
+        mode: "manual",
+        execution_mode: "fixture",
+        captured_at: "2026-06-30T00:00:00.000Z",
+      });
+      expect(form.get("frame")).toBeInstanceOf(Blob);
+      expect(init?.headers).toEqual({
+        "X-FlipRadar-Session": "t".repeat(32),
+      });
+      return new Response(JSON.stringify(acceptedResult()), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+
+    await expect(
+      postManualScanAsync(new Blob(["jpeg"], { type: "image/jpeg" }), {
+        fetchImpl: fetchImpl as typeof fetch,
+        scanId: "scan-1",
+        capturedAt: "2026-06-30T00:00:00.000Z",
+        sessionToken: "t".repeat(32),
+      }),
+    ).resolves.toMatchObject({ state: "captured", sequence: 0 });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      AGENT_ASYNC_SCAN_URL,
+      expect.objectContaining({ method: "POST", body: expect.any(FormData) }),
+    );
+  });
+
+  it("rejects malformed async scan acceptance", async () => {
+    const malformed = vi.fn(async () =>
+      new Response(JSON.stringify({ ...acceptedResult(), scan_id: "other" })),
+    );
+
+    await expect(
+      postManualScanAsync(new Blob(["jpeg"], { type: "image/jpeg" }), {
+        fetchImpl: malformed as typeof fetch,
+        scanId: "scan-1",
+      }),
+    ).rejects.toThrow("invalid async scan acceptance");
+  });
+
+  it("fetches scan progress with session header and validates the snapshot", async () => {
+    const fetchImpl = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      expect(String(url)).toBe(`${AGENT_SCAN_URL}/scan-1`);
+      expect(init).toEqual({
+        method: "GET",
+        headers: { "X-FlipRadar-Session": "t".repeat(32) },
+      });
+      return new Response(JSON.stringify(progressResult()), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+
+    await expect(
+      getScanProgress("scan-1", {
+        fetchImpl: fetchImpl as typeof fetch,
+        sessionToken: "t".repeat(32),
+      }),
+    ).resolves.toMatchObject({ state: "completed", sequence: 1 });
+  });
+
+  it("encodes scan progress URLs and rejects malformed progress", async () => {
+    expect(scanProgressUrl("scan/with space")).toBe(
+      `${AGENT_SCAN_URL}/scan%2Fwith%20space`,
+    );
+
+    const malformed = vi.fn(async () =>
+      new Response(JSON.stringify({ ...progressResult(), scan_id: "other" })),
+    );
+    await expect(
+      getScanProgress("scan-1", { fetchImpl: malformed as typeof fetch }),
+    ).rejects.toThrow("invalid scan progress result");
+
+    const unavailable = vi.fn(async () => new Response("", { status: 404 }));
+    await expect(
+      getScanProgress("scan-1", { fetchImpl: unavailable as typeof fetch }),
+    ).rejects.toThrow("404");
+  });
+
   it("has the service worker build the loopback multipart request", async () => {
     const fetchImpl = vi.fn(
       async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -319,6 +629,122 @@ describe("manual scan", () => {
         headers: { "X-FlipRadar-Session": "t".repeat(32) },
       }),
     );
+  });
+
+  it("has the service worker build the async loopback multipart request", async () => {
+    const fetchImpl = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).startsWith("data:")) {
+          return new Response(new Blob(["jpeg"], { type: "image/jpeg" }));
+        }
+        const form = init?.body as FormData;
+        expect(String(input)).toBe(AGENT_ASYNC_SCAN_URL);
+        expect(JSON.parse(String(form.get("metadata"))).mode).toBe("manual");
+        expect(form.get("frame")).toBeInstanceOf(Blob);
+        return new Response(JSON.stringify(acceptedResult()), { status: 200 });
+      },
+    );
+
+    await expect(
+      handleAsyncManualScanMessage(
+        {
+          type: ASYNC_MANUAL_SCAN_MESSAGE,
+          metadata: createManualScanRequest("scan-1"),
+          frameDataUrl: "data:image/jpeg;base64,anBlZw==",
+        },
+        fetchImpl as typeof fetch,
+        async () => "t".repeat(32),
+      ),
+    ).resolves.toMatchObject({
+      ok: true,
+      accepted: { state: "captured", sequence: 0 },
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchImpl).toHaveBeenLastCalledWith(
+      AGENT_ASYNC_SCAN_URL,
+      expect.objectContaining({
+        headers: { "X-FlipRadar-Session": "t".repeat(32) },
+      }),
+    );
+  });
+
+  it("fails closed for malformed service worker async acceptance", async () => {
+    const malformed = vi.fn(
+      async (input: RequestInfo | URL) =>
+        String(input).startsWith("data:")
+          ? new Response(new Blob(["jpeg"], { type: "image/jpeg" }))
+          : new Response(JSON.stringify({ ...acceptedResult(), scan_id: "other" })),
+    );
+
+    await expect(
+      handleAsyncManualScanMessage(
+        {
+          type: ASYNC_MANUAL_SCAN_MESSAGE,
+          metadata: createManualScanRequest("scan-1"),
+          frameDataUrl: "data:image/jpeg;base64,anBlZw==",
+        },
+        malformed as typeof fetch,
+        async () => "t".repeat(32),
+      ),
+    ).resolves.toEqual({
+      ok: false,
+      error: "Agent returned an invalid async scan acceptance.",
+    });
+  });
+
+  it("has the service worker poll scan progress with the paired session", async () => {
+    const fetchImpl = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        expect(String(input)).toBe(`${AGENT_SCAN_URL}/scan-1`);
+        expect(init).toEqual({
+          method: "GET",
+          headers: { "X-FlipRadar-Session": "t".repeat(32) },
+        });
+        return new Response(JSON.stringify(progressResult()), { status: 200 });
+      },
+    );
+
+    await expect(
+      handleScanProgressMessage(
+        { type: SCAN_PROGRESS_MESSAGE, scanId: "scan-1" },
+        fetchImpl as typeof fetch,
+        async () => "t".repeat(32),
+      ),
+    ).resolves.toMatchObject({
+      ok: true,
+      progress: { state: "completed", sequence: 1 },
+    });
+  });
+
+  it("fails closed for unpaired or malformed service worker progress polling", async () => {
+    const fetchImpl = vi.fn();
+    await expect(
+      handleScanProgressMessage(
+        { type: SCAN_PROGRESS_MESSAGE, scanId: "scan-1" },
+        fetchImpl as typeof fetch,
+        async () => {
+          throw new Error("Agent session is not paired.");
+        },
+      ),
+    ).resolves.toEqual({
+      ok: false,
+      error: "Agent session is not paired.",
+    });
+    expect(fetchImpl).not.toHaveBeenCalled();
+
+    const malformed = vi.fn(async () =>
+      new Response(JSON.stringify({ ...progressResult(), scan_id: "other" })),
+    );
+    await expect(
+      handleScanProgressMessage(
+        { type: SCAN_PROGRESS_MESSAGE, scanId: "scan-1" },
+        malformed as typeof fetch,
+        async () => "t".repeat(32),
+      ),
+    ).resolves.toEqual({
+      ok: false,
+      error: "Agent returned an invalid scan progress result.",
+    });
   });
 
   it("uses the explicit E2E proxy without changing production transport", async () => {

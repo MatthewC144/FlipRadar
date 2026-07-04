@@ -323,6 +323,45 @@ IF 使用者選擇SerpApi或Scrapeless Google Lens API作為recognition provider
 IF selected Lens SERP provider只接受image URL而不接受直接bytes upload，THEN THE SYSTEM SHALL 不得把Extension frame寫入repo、public bucket或長期可存取URL；必須先實作TTL短、不可列目錄、scan後刪除或自動過期的server-side staging URL，且staging host與provider destination皆需allowlist。  
 驗收測試：unit/integration fake staging service驗證TTL、single-scan scope、cleanup、URL不進ScanResult/log；缺少staging設定時adapter啟動失敗而非降級為不受控public URL。
 
+**RA25 — Provider fallback chain evaluation hold**
+IF recognition provider fallback chain is proposed, THEN THE SYSTEM SHALL treat it as an evaluation-only backlog item and SHALL NOT automatically fan out or sequentially disclose the same frame to multiple providers in the current PoC.
+Future implementation requires a separate decision record covering provider order, per-scan call limits, added latency budget, per-provider cost, frame disclosure/retention terms, user-visible consent or configuration, and failure semantics.
+驗收測試：設計文件必須記錄fallback chain暫緩；任何新增自動fallback/fan-out adapter或同一scan多provider frame disclosure的實作，若缺少獨立ADR與使用者確認，應被review阻擋。
+
+## 13. 2026-07-03 PRD v2 speed-first amendment（已確認方向）
+
+本節承接 `FlipRadar Product Requirements Document.pdf` v2.0 與使用者後續確認；目標是從「等待單一完整結果」演進為「直播競標期間先交付可用決策，再逐步補強證據」。本節不取消既有不交易、不自動出價與資料最小化邊界。
+
+**RA26 — Sold listings and active listings evidence separation**
+WHEN 系統同時或分別取得 sold listings 與 active listings，THE SYSTEM SHALL 將兩者分成不同 evidence lane、不同 UI section 與不同 confidence；不得混池、不得把 active listing 稱為 sold comp、market value 或歷史成交。
+驗收測試：固定 response 同時含 sold 與 active evidence 時，schema／UI 分別顯示 Sold Listings 與 Active Listings；禁詞測試確認 active 區塊沒有 market value／sold comp／成交價文案。
+
+**RA27 — Sold-first valuation fallback rule**
+IF sold listings 足以支援估值，THEN THE SYSTEM SHALL 以 sold listings 產生 primary valuation；即使 recognition confidence 低於 0.60，也可輸出估值，但必須顯示商品身份低信心 warning。
+IF sold listings 不足但 active listings 足夠，THEN THE SYSTEM SHALL 只輸出 fast estimate／asking proxy／approximate bid，並顯示 active-listing risk warning；不得稱為 final valuation 或 market value。
+IF sold listings 與 active listings 都不足但 recognition 有候選，THEN THE SYSTEM SHALL 只顯示 recognition candidates 與 confidence，不輸出 max bid。
+驗收測試：三組 fixture 分別覆蓋 sold-available、active-only、recognition-only；斷言金額欄位、label、warning 與 confidence lane 符合上述規則。
+
+**RA28 — Progressive result contract**
+WHEN scan 被建立，THE SYSTEM SHALL 支援 progressive result model，使前端能在 recognition、fast estimate、sold valuation 等階段逐步更新 UI，而不是等待全部 provider 完成後才顯示第一個有用結果。
+驗收測試：fake slow sold provider 情境下，前端先收到 recognized 或 fast_priced 狀態並顯示候選／active proxy；sold provider 完成後再更新 Sold Listings 區塊，且 late response 不覆蓋較新的 scan。
+
+**RA29 — Session cache is temporary, not a catalog**
+WHEN session cache 被導入，THE SYSTEM SHALL 將其限制為直播 session 內的短TTL快取；cache key 可包含 perceptual image hash、recognition result 與 normalized keyword，cache content 可包含 recognition result、sold listings、active listings、fast estimate、final valuation與provider latency；不得把它擴張為長期商品資料庫或catalog。
+驗收測試：cache TTL、manual invalidation、no-repo persistence、no-cross-session leakage 與 provider latency metadata 均有測試；過期後必須重新查詢provider。
+
+**RA30 — Speed-first latency tiers**
+WHEN progressive architecture enabled，THE SYSTEM SHALL 以 Initial Decision `<2s`、Fast Estimate `<4s`、Complete Valuation `<8s` 作為 PRD v2 目標；未達標時仍需回傳可解釋的 partial/degraded state。
+驗收測試：以 fake provider latency 執行 E2E，斷言 recognized/initial decision、fast estimate 與 final valuation 各自落在目標budget或誠實降級。
+
+**RA31 — Managed shopping active-price provider candidates**
+IF active listings provider使用SerpApi Google Shopping Light API或Serper Shopping API，THEN THE SYSTEM SHALL 將其視為`active_listing_proxy`來源，只能用於Active Listings lane與asking proxy／approximate bid，不得與Sold Listings混池，也不得稱為sold price、market value或歷史成交。
+驗收測試：fake SerpApi Shopping Light與Serper Shopping response皆正規化為`active_listing_proxy/active_asking` evidence；UI只填Active Listings區塊，且禁詞測試確認沒有sold／market-value文案。
+
+**RA32 — Lens-to-shopping chained provider boundary**
+IF 系統使用Lens/Image Lens先取得候選商品名稱再呼叫Shopping API查active price，THEN THE SYSTEM SHALL 將兩次provider call視為同一scan內的明確chain，最多使用Top-1或少量bounded候選query，記錄各階段latency與provenance，且不得自動fan-out到多個recognition providers或多個shopping providers；URL-only Lens仍必須遵守RA24 staging gate。
+驗收測試：fake chain驗證Top-N query cap、provider call count、separate recognition/active evidence provenance、timeout partial degradation與staging cleanup；低信心候選仍可查active proxy但必須顯示identity warning。
+
 **RA25 — Ephemeral staging cleanup and latency budget**  
 WHEN URL-only Lens provider path啟用，THE SYSTEM SHALL 將staged frame視為single-scan ephemeral cache：不得落本機硬碟、不得寫入瀏覽器storage／repo／log／ScanResult，TTL預設不得超過60秒，provider request完成、timeout或error時皆必須在`finally`路徑嘗試立即清除，且metrics需分開記錄staging latency與provider latency。  
 驗收測試：fake provider success、timeout與exception皆觸發cleanup；assert staged bytes與URL未進任何API response/log fixture；performance evidence輸出staging_ms、provider_ms與total_ms。

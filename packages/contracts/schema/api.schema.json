@@ -162,7 +162,8 @@
         "status",
         "capabilities",
         "recognition_mode",
-        "recognition_adapter"
+        "recognition_adapter",
+        "active_price_provider"
       ],
       "properties": {
         "status": { "enum": ["ready", "not_ready"] },
@@ -172,7 +173,8 @@
           "uniqueItems": true
         },
         "recognition_mode": { "enum": ["demo", "live"] },
-        "recognition_adapter": { "type": "string", "minLength": 1, "maxLength": 128 }
+        "recognition_adapter": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "active_price_provider": { "type": "string", "minLength": 1, "maxLength": 160 }
       }
     },
     "ScanRequest": {
@@ -230,6 +232,85 @@
         },
         "recognition_mode": { "enum": ["demo", "live"] },
         "recognition_adapter": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "ScanAccepted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scan_id",
+        "execution_mode",
+        "state",
+        "sequence",
+        "poll_url",
+        "poll_after_ms"
+      ],
+      "properties": {
+        "scan_id": { "type": "string", "format": "uuid" },
+        "execution_mode": { "enum": ["live", "fixture"] },
+        "state": { "const": "captured" },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "poll_url": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "poll_after_ms": { "type": "integer", "minimum": 0, "maximum": 5000 }
+      }
+    },
+    "ScanProgressResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scan_id",
+        "execution_mode",
+        "state",
+        "sequence",
+        "candidates",
+        "evidence",
+        "warnings",
+        "timings",
+        "recognition_mode",
+        "recognition_adapter",
+        "updated_at"
+      ],
+      "properties": {
+        "scan_id": { "type": "string", "format": "uuid" },
+        "execution_mode": { "enum": ["live", "fixture"] },
+        "state": {
+          "enum": [
+            "captured",
+            "recognized",
+            "fast_priced",
+            "sold_priced",
+            "completed",
+            "degraded"
+          ]
+        },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "candidates": {
+          "type": "array",
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/Candidate" }
+        },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PriceEvidence" }
+        },
+        "valuation": {
+          "anyOf": [{ "$ref": "#/$defs/ValuationResult" }, { "type": "null" }]
+        },
+        "error": {
+          "anyOf": [{ "$ref": "#/$defs/DomainError" }, { "type": "null" }]
+        },
+        "warnings": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+        },
+        "timings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/StageTiming" }
+        },
+        "recognition_mode": { "enum": ["demo", "live"] },
+        "recognition_adapter": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updated_at": { "type": "string", "format": "date-time" }
       }
     }
   }

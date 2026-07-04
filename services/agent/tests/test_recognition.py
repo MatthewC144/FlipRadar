@@ -24,7 +24,11 @@ from flipradar_agent.recognition import (
     SerpApiDebugLog,
     SerpApiGoogleLensClient,
     SerpApiGoogleLensAdapter,
+    SerperGoogleLensAdapter,
+    SerperGoogleLensClient,
+    SerperLensCredentials,
     _normalize_bing_response,
+    _normalize_serper_lens_titles,
     _normalize_serpapi_lens_titles,
 )
 
@@ -94,6 +98,10 @@ class FakeSerpApiClient:
         if self.error is not None:
             raise self.error
         return self.payload
+
+
+class FakeSerperLensClient(FakeSerpApiClient):
+    pass
 
 
 class RecognitionTests(unittest.TestCase):
@@ -235,6 +243,37 @@ class RecognitionTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "RECOGNITION_TIMEOUT")
         self.assertEqual(staging.cleaned, [staging.url])
 
+    def test_serper_adapter_confirms_lens_consensus_and_cleans_stage(self) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {
+                        "title": "Hot Wheels Premium Porsche 911 GT3 RS",
+                        "link": "https://untrusted.example/result",
+                        "imageUrl": "https://untrusted.example/image.jpg",
+                    }
+                ]
+                * 8
+                + [{"title": "LEGO Technic McLaren"}, {"title": "Matchbox Bronco"}],
+                "searchParameters": {"q": "secret-provider-correlation"},
+            }
+        )
+
+        result = SerperGoogleLensAdapter(staging=staging, client=client).recognize(
+            JPEG_FRAME
+        )
+
+        self.assertEqual(staging.published, [(JPEG_FRAME, "image/jpeg")])
+        self.assertEqual(client.urls, [staging.url])
+        self.assertEqual(staging.cleaned, [staging.url])
+        self.assertEqual(result.disposition, "confirmed")
+        self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertTrue(result.candidates[0].item_id.startswith("serper-lens-"))
+        self.assertEqual(result.adapter_id, "serper-google-lens-title-consensus-v1")
+        self.assertNotIn("untrusted.example", repr(result))
+        self.assertNotIn("secret-provider-correlation", repr(result))
+
     def test_serpapi_adapter_rejects_invalid_frame_before_staging(self) -> None:
         staging = FakeFrameStaging()
 
@@ -269,6 +308,53 @@ class RecognitionTests(unittest.TestCase):
         self.assertNotIn("untrusted.example", repr(titles))
         self.assertNotIn("secret-provider-correlation", repr(titles))
 
+    def test_serper_lens_title_normalization_is_bounded_and_discards_metadata(self) -> None:
+        titles = _normalize_serper_lens_titles(
+            {
+                "organic": [
+                    {
+                        "title": f"\x00 Hot Wheels Cadillac Cien {index}",
+                        "source": "eBay",
+                        "displayedLink": "www.ebay.com",
+                        "link": "https://untrusted.example/product",
+                        "imageUrl": "https://untrusted.example/thumb.jpg",
+                    }
+                    for index in range(12)
+                ],
+                "searchParameters": {"url": "https://frames.example.test/secret"},
+            }
+        )
+
+        self.assertEqual(len(titles), 10)
+        self.assertNotIn("\x00", "".join(titles))
+        self.assertNotIn("eBay", titles)
+        self.assertNotIn("www.ebay.com", titles)
+        self.assertNotIn("untrusted.example", repr(titles))
+        self.assertNotIn("frames.example.test", repr(titles))
+
+    def test_serper_lens_title_normalization_ignores_platform_sources(self) -> None:
+        titles = _normalize_serper_lens_titles(
+            {
+                "organic": [
+                    {
+                        "source": "eBay",
+                        "displayedLink": "www.ebay.com",
+                    },
+                    {
+                        "title": 'DC Multiverse Batman Endless Winter 7" Action Figure',
+                        "source": "Amazon.com",
+                        "displayedLink": "www.amazon.com",
+                    },
+                ],
+                "credits": 3,
+            }
+        )
+
+        self.assertEqual(
+            titles,
+            ['DC Multiverse Batman Endless Winter 7" Action Figure'],
+        )
+
     def test_serpapi_client_uses_products_get_without_key_in_endpoint(self) -> None:
         request = httpx.Request("GET", "https://serpapi.com/search")
         response = httpx.Response(
@@ -294,6 +380,58 @@ class RecognitionTests(unittest.TestCase):
         self.assertEqual(params["engine"], "google_lens")
         self.assertEqual(params["type"], "products")
         self.assertEqual(params["api_key"], "secret-test-key")
+        self.assertIsNone(calls[0][1]["timeout"])
+
+    def test_serper_client_uses_lens_post_without_key_in_endpoint(self) -> None:
+        request = httpx.Request("POST", "https://google.serper.dev/lens")
+        response = httpx.Response(
+            200,
+            request=request,
+            json={"organic": [{"title": "Hot Wheels Cadillac Cien"}]},
+        )
+        calls = []
+
+        def fake_post(url: str, **kwargs):
+            calls.append((url, kwargs))
+            return response
+
+        with patch("httpx.post", fake_post):
+            payload = SerperGoogleLensClient(
+                SerperLensCredentials("secret-test-key")
+            ).search(
+                image_url="https://frames.example.test/api/v1/staged-frames/token"
+            )
+
+        self.assertEqual(payload["organic"][0]["title"], "Hot Wheels Cadillac Cien")
+        self.assertEqual(calls[0][0], "https://google.serper.dev/lens")
+        self.assertNotIn("secret-test-key", calls[0][0])
+        self.assertEqual(calls[0][1]["headers"]["X-API-KEY"], "secret-test-key")
+        self.assertEqual(
+            calls[0][1]["json"],
+            {
+                "url": "https://frames.example.test/api/v1/staged-frames/token",
+                "gl": "us",
+                "hl": "en",
+                "num": 10,
+            },
+        )
+        self.assertIsNone(calls[0][1]["timeout"])
+
+    def test_serpapi_client_timeout_can_be_enabled_by_environment(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "SERPAPI_API_KEY": "secret-test-key",
+                "FLIPRADAR_SERPAPI_LENS_TIMEOUT_SECONDS": "15",
+            },
+            clear=False,
+        ):
+            client = SerpApiGoogleLensAdapter.from_environment(
+                staging=FakeFrameStaging(),
+                debug_log=None,
+            )._client
+
+        self.assertEqual(client._timeout_seconds, 15.0)
 
     def test_in_memory_frame_staging_allows_provider_refetch_until_cleanup(self) -> None:
         staging = InMemoryFrameStaging(
@@ -307,7 +445,7 @@ class RecognitionTests(unittest.TestCase):
         self.assertEqual(staging.get(token), (JPEG_FRAME, "image/jpeg"))
         self.assertEqual(staging.get(token), (JPEG_FRAME, "image/jpeg"))
         staging.cleanup(url)
-        self.assertIsNone(staging.get(token))
+        self.assertEqual(staging.get(token), (JPEG_FRAME, "image/jpeg"))
 
     def test_serpapi_debug_log_records_frame_staging_and_provider_summary(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -333,10 +471,16 @@ class RecognitionTests(unittest.TestCase):
             ).recognize(JPEG_FRAME)
 
             self.assertEqual(result.disposition, "confirmed")
-            event_files = list(Path(directory).glob("*.ndjson"))
+            event_files = [
+                path
+                for path in Path(directory).glob("*.ndjson")
+                if path.name != "stage-timings.ndjson"
+            ]
             frame_files = list(Path(directory).glob("*-frame.jpg"))
             self.assertEqual(len(event_files), 1)
             self.assertEqual(len(frame_files), 1)
+            timing_summary = Path(directory) / "stage-timings.ndjson"
+            self.assertTrue(timing_summary.exists())
             self.assertEqual(frame_files[0].read_bytes(), JPEG_FRAME)
             events = [
                 json.loads(line)
@@ -364,6 +508,13 @@ class RecognitionTests(unittest.TestCase):
                 adapter_result["candidates"][0]["display_name"],
                 "Hot Wheels Premium Porsche 911 GT3 RS",
             )
+            timing_events = [
+                json.loads(line)
+                for line in timing_summary.read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(timing_events[0]["result"], "confirmed")
+            self.assertEqual(timing_events[0]["frame_bytes"], len(JPEG_FRAME))
+            self.assertEqual(timing_events[0]["candidate_count"], 1)
 
     def test_picimagesearch_adapter_abstains_on_low_consensus(self) -> None:
         client = FakeLensClient(

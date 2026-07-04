@@ -133,6 +133,22 @@ class SerpApiDebugLog:
         with path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(payload, sort_keys=True) + "\n")
 
+    def record_timing_summary(self, **fields: object) -> None:
+        safe_fields = {
+            key: value
+            for key, value in fields.items()
+            if "api_key" not in key.lower()
+            and "token" not in key.lower()
+            and not key.lower().endswith("_url")
+        }
+        payload = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            **safe_fields,
+        }
+        path = self._directory / "stage-timings.ndjson"
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(payload, sort_keys=True) + "\n")
+
     def save_frame(
         self,
         attempt_id: str,
@@ -174,6 +190,16 @@ class InMemoryFrameStaging:
         self._debug_log = debug_log
         self._entries: dict[str, tuple[bytes, str, float, str | None]] = {}
 
+    def _clear_expired(self) -> None:
+        now = time.monotonic()
+        expired_tokens = [
+            token
+            for token, (_, _, expires_at, _) in self._entries.items()
+            if now > expires_at
+        ]
+        for token in expired_tokens:
+            self._entries.pop(token, None)
+
     def publish(
         self,
         frame: bytes,
@@ -181,6 +207,7 @@ class InMemoryFrameStaging:
         content_type: str,
         debug_attempt_id: str | None = None,
     ) -> str:
+        self._clear_expired()
         token = secrets.token_urlsafe(32)
         expires_at = time.monotonic() + self.ttl_seconds
         self._entries[token] = (bytes(frame), content_type, expires_at, debug_attempt_id)
@@ -229,12 +256,13 @@ class InMemoryFrameStaging:
 
     def cleanup(self, url: str) -> None:
         token = url.rstrip("/").rsplit("/", 1)[-1]
-        entry = self._entries.pop(token, None)
+        entry = self._entries.get(token)
         if self._debug_log is not None and entry is not None and entry[3] is not None:
             self._debug_log.record(
                 entry[3],
                 "staging_cleanup",
                 token_sha256=hashlib.sha256(token.encode()).hexdigest(),
+                deferred_until_ttl=True,
             )
 
 
@@ -537,7 +565,7 @@ class PicImageSearchGoogleLensAdapter:
                 raise RuntimeError("Synchronous search client used inside an event loop.")
         except (TimeoutError,) as error:
             raise RecognitionProviderError("RECOGNITION_TIMEOUT") from error
-        except RecognitionProviderError:
+        except RecognitionProviderError as error:
             raise
         except Exception as error:
             try:
@@ -605,7 +633,7 @@ class SerpApiGoogleLensClient:
         self,
         *,
         api_key: str,
-        timeout_seconds: float = 8.0,
+        timeout_seconds: float | None = None,
         debug_log: SerpApiDebugLog | None = None,
     ) -> None:
         if not api_key:
@@ -613,6 +641,7 @@ class SerpApiGoogleLensClient:
         self._api_key = api_key
         self._timeout_seconds = timeout_seconds
         self._debug_log = debug_log
+        self.last_elapsed_ms: float | None = None
 
     def search(self, *, image_url: str, debug_attempt_id: str | None = None) -> dict[str, Any]:
         import httpx
@@ -651,17 +680,20 @@ class SerpApiGoogleLensClient:
             )
             response.raise_for_status()
             payload = response.json()
+            self.last_elapsed_ms = round((time.monotonic() - request_started) * 1000, 1)
         except httpx.TimeoutException as error:
+            self.last_elapsed_ms = round((time.monotonic() - request_started) * 1000, 1)
             if self._debug_log is not None and debug_attempt_id is not None:
                 self._debug_log.record(
                     debug_attempt_id,
                     "serpapi_exception",
                     error_class=type(error).__name__,
-                    elapsed_ms=round((time.monotonic() - request_started) * 1000, 1),
+                    elapsed_ms=self.last_elapsed_ms,
                     mapped_code="RECOGNITION_TIMEOUT",
                 )
             raise RecognitionProviderError("RECOGNITION_TIMEOUT") from error
         except (httpx.HTTPError, ValueError) as error:
+            self.last_elapsed_ms = round((time.monotonic() - request_started) * 1000, 1)
             status_code = (
                 error.response.status_code
                 if isinstance(error, httpx.HTTPStatusError)
@@ -673,7 +705,7 @@ class SerpApiGoogleLensClient:
                     "serpapi_exception",
                     error_class=type(error).__name__,
                     http_status=status_code,
-                    elapsed_ms=round((time.monotonic() - request_started) * 1000, 1),
+                    elapsed_ms=self.last_elapsed_ms,
                     mapped_code="RECOGNITION_ERROR",
                 )
             raise RecognitionProviderError("RECOGNITION_ERROR") from error
@@ -685,7 +717,7 @@ class SerpApiGoogleLensClient:
                 debug_attempt_id,
                 "serpapi_response",
                 http_status=response.status_code,
-                elapsed_ms=round((time.monotonic() - request_started) * 1000, 1),
+                elapsed_ms=self.last_elapsed_ms,
                 payload_keys=sorted(str(key) for key in payload.keys())[:20],
                 search_status=metadata.get("status") if isinstance(metadata, dict) else None,
                 error_present=isinstance(payload.get("error"), str),
@@ -706,6 +738,159 @@ class SerpApiGoogleLensClient:
                 ),
             )
         return payload
+
+
+SERPER_LENS_ENDPOINT = "https://google.serper.dev/lens"
+SERPER_LENS_DEFAULT_GL = "us"
+SERPER_LENS_DEFAULT_HL = "en"
+SERPER_LENS_DEFAULT_NUM = 10
+
+
+@dataclass(frozen=True)
+class SerperLensCredentials:
+    api_key: str
+
+    @classmethod
+    def from_environment(cls) -> "SerperLensCredentials | None":
+        api_key = (
+            os.getenv("X_API_KEY")
+            or os.getenv("SERPER_API_KEY")
+            or os.getenv("SERPER_DEV_API_KEY")
+        )
+        if not api_key:
+            return None
+        return cls(api_key=api_key)
+
+
+class SerperGoogleLensClient:
+    """Call Serper Google Lens API with staged image URLs."""
+
+    _ENDPOINT = SERPER_LENS_ENDPOINT
+
+    def __init__(
+        self,
+        credentials: SerperLensCredentials | None,
+        *,
+        timeout_seconds: float | None = None,
+        debug_log: SerpApiDebugLog | None = None,
+    ) -> None:
+        if credentials is None:
+            raise ValueError("X_API_KEY or SERPER_API_KEY is required.")
+        self._credentials = credentials
+        self._timeout_seconds = timeout_seconds
+        self._debug_log = debug_log
+        self.last_elapsed_ms: float | None = None
+
+    def search(
+        self,
+        *,
+        image_url: str,
+        debug_attempt_id: str | None = None,
+    ) -> dict[str, Any]:
+        import httpx
+
+        request_started = time.monotonic()
+        try:
+            if self._debug_log is not None and debug_attempt_id is not None:
+                parsed = urlparse(image_url)
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "serper_request",
+                    method="POST",
+                    endpoint=self._ENDPOINT,
+                    image_url_host=parsed.netloc,
+                    image_url_route="/api/v1/staged-frames/{redacted}",
+                    gl=SERPER_LENS_DEFAULT_GL,
+                    hl=SERPER_LENS_DEFAULT_HL,
+                    num=SERPER_LENS_DEFAULT_NUM,
+                    timeout_seconds=self._timeout_seconds,
+                )
+            response = httpx.post(
+                self._ENDPOINT,
+                json={
+                    "url": image_url,
+                    "gl": SERPER_LENS_DEFAULT_GL,
+                    "hl": SERPER_LENS_DEFAULT_HL,
+                    "num": SERPER_LENS_DEFAULT_NUM,
+                },
+                headers={
+                    "X-API-KEY": self._credentials.api_key,
+                    "Content-Type": "application/json",
+                },
+                timeout=self._timeout_seconds,
+                follow_redirects=False,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            self.last_elapsed_ms = round((time.monotonic() - request_started) * 1000, 1)
+        except httpx.TimeoutException as error:
+            self.last_elapsed_ms = round((time.monotonic() - request_started) * 1000, 1)
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "serper_exception",
+                    error_class=type(error).__name__,
+                    elapsed_ms=self.last_elapsed_ms,
+                    mapped_code="RECOGNITION_TIMEOUT",
+                )
+            raise RecognitionProviderError("RECOGNITION_TIMEOUT") from error
+        except (httpx.HTTPError, ValueError) as error:
+            self.last_elapsed_ms = round((time.monotonic() - request_started) * 1000, 1)
+            status_code = (
+                error.response.status_code
+                if isinstance(error, httpx.HTTPStatusError)
+                else None
+            )
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "serper_exception",
+                    error_class=type(error).__name__,
+                    http_status=status_code,
+                    elapsed_ms=self.last_elapsed_ms,
+                    mapped_code="RECOGNITION_ERROR",
+                )
+            raise RecognitionProviderError("RECOGNITION_ERROR") from error
+        if not isinstance(payload, dict):
+            raise RecognitionProviderError("RECOGNITION_ERROR")
+        if self._debug_log is not None and debug_attempt_id is not None:
+            self._debug_log.record(
+                debug_attempt_id,
+                "serper_response",
+                http_status=response.status_code,
+                elapsed_ms=self.last_elapsed_ms,
+                payload_keys=sorted(str(key) for key in payload.keys())[:20],
+                result_counts=_serper_lens_collection_counts(payload),
+                credits=payload.get("credits") if isinstance(payload.get("credits"), int) else None,
+                error_present=isinstance(payload.get("error"), str),
+            )
+        return payload
+
+
+def _serpapi_lens_timeout_from_environment() -> float | None:
+    raw = os.getenv("FLIPRADAR_SERPAPI_LENS_TIMEOUT_SECONDS", "").strip().lower()
+    if raw in {"", "none", "off", "0"}:
+        return None
+    try:
+        value = float(raw)
+    except ValueError as error:
+        raise ValueError("FLIPRADAR_SERPAPI_LENS_TIMEOUT_SECONDS must be positive or empty.") from error
+    if value <= 0:
+        return None
+    return value
+
+
+def _serper_lens_timeout_from_environment() -> float | None:
+    raw = os.getenv("FLIPRADAR_SERPER_LENS_TIMEOUT_SECONDS", "").strip().lower()
+    if raw in {"", "none", "off", "0"}:
+        return None
+    try:
+        value = float(raw)
+    except ValueError as error:
+        raise ValueError("FLIPRADAR_SERPER_LENS_TIMEOUT_SECONDS must be positive or empty.") from error
+    if value <= 0:
+        return None
+    return value
 
 
 class SerpApiGoogleLensAdapter:
@@ -742,7 +927,11 @@ class SerpApiGoogleLensAdapter:
         )
         return cls(
             staging=staging,
-            client=SerpApiGoogleLensClient(api_key=api_key, debug_log=debug_log),
+            client=SerpApiGoogleLensClient(
+                api_key=api_key,
+                timeout_seconds=_serpapi_lens_timeout_from_environment(),
+                debug_log=debug_log,
+            ),
             debug_log=debug_log,
         )
 
@@ -752,6 +941,7 @@ class SerpApiGoogleLensAdapter:
             self._debug_log.new_attempt_id() if self._debug_log is not None else None
         )
         content_type = _ensure_live_frame(frame)
+        staging_publish_ms: float | None = None
         if self._debug_log is not None and debug_attempt_id is not None:
             self._debug_log.record(
                 debug_attempt_id,
@@ -766,6 +956,7 @@ class SerpApiGoogleLensAdapter:
                 content_type=content_type,
             )
         publish = getattr(self._staging, "publish")
+        publish_started = time.monotonic()
         try:
             staged_url = publish(
                 frame,
@@ -774,6 +965,7 @@ class SerpApiGoogleLensAdapter:
             )
         except TypeError:
             staged_url = publish(frame, content_type=content_type)
+        staging_publish_ms = round((time.monotonic() - publish_started) * 1000, 1)
         try:
             try:
                 payload = self._client.search(
@@ -782,23 +974,45 @@ class SerpApiGoogleLensAdapter:
                 )
             except TypeError:
                 payload = self._client.search(image_url=staged_url)
-        except RecognitionProviderError:
+        except RecognitionProviderError as error:
+            elapsed_ms = round((time.monotonic() - started) * 1000, 1)
             if self._debug_log is not None and debug_attempt_id is not None:
                 self._debug_log.record(
                     debug_attempt_id,
                     "adapter_error",
                     stage="provider_call",
-                    elapsed_ms=round((time.monotonic() - started) * 1000, 1),
+                    elapsed_ms=elapsed_ms,
+                )
+                self._debug_log.record_timing_summary(
+                    attempt_id=debug_attempt_id,
+                    adapter_id=self.adapter_id,
+                    result="error",
+                    error_code=error.code,
+                    frame_bytes=len(frame),
+                    staging_publish_ms=staging_publish_ms,
+                    serpapi_elapsed_ms=getattr(self._client, "last_elapsed_ms", None),
+                    adapter_total_ms=elapsed_ms,
                 )
             raise
         except Exception as error:
+            elapsed_ms = round((time.monotonic() - started) * 1000, 1)
             if self._debug_log is not None and debug_attempt_id is not None:
                 self._debug_log.record(
                     debug_attempt_id,
                     "adapter_error",
                     stage="provider_call",
                     error_class=type(error).__name__,
-                    elapsed_ms=round((time.monotonic() - started) * 1000, 1),
+                    elapsed_ms=elapsed_ms,
+                )
+                self._debug_log.record_timing_summary(
+                    attempt_id=debug_attempt_id,
+                    adapter_id=self.adapter_id,
+                    result="error",
+                    error_code="RECOGNITION_ERROR",
+                    frame_bytes=len(frame),
+                    staging_publish_ms=staging_publish_ms,
+                    serpapi_elapsed_ms=getattr(self._client, "last_elapsed_ms", None),
+                    adapter_total_ms=elapsed_ms,
                 )
             raise RecognitionProviderError("RECOGNITION_ERROR") from error
         finally:
@@ -854,6 +1068,202 @@ class SerpApiGoogleLensAdapter:
                 ),
                 elapsed_ms=round((time.monotonic() - started) * 1000, 1),
             )
+            self._debug_log.record_timing_summary(
+                attempt_id=debug_attempt_id,
+                adapter_id=self.adapter_id,
+                result=result.disposition,
+                frame_bytes=len(frame),
+                staging_publish_ms=staging_publish_ms,
+                serpapi_elapsed_ms=getattr(self._client, "last_elapsed_ms", None),
+                adapter_total_ms=round((time.monotonic() - started) * 1000, 1),
+                candidate_count=len(result.candidates),
+                normalized_title_count=len(titles),
+                top_confidence=(
+                    result.candidates[0].confidence if result.candidates else None
+                ),
+            )
+        return result
+
+
+class SerperGoogleLensAdapter:
+    """Managed Google Lens adapter via Serper Lens API and image URL staging."""
+
+    adapter_id = "serper-google-lens-title-consensus-v1"
+    artifact_id = "serper-google-lens:title-consensus-v1"
+    item_id_prefix = "serper-lens"
+    recognition_mode: Literal["live"] = "live"
+
+    def __init__(
+        self,
+        *,
+        staging: FrameStagingPort,
+        client: SerperGoogleLensClient | Any,
+        debug_log: SerpApiDebugLog | None = None,
+    ) -> None:
+        self._staging = staging
+        self._client = client
+        self._debug_log = debug_log
+
+    @classmethod
+    def from_environment(
+        cls,
+        *,
+        staging: FrameStagingPort,
+        debug_log: SerpApiDebugLog | None = None,
+    ) -> "SerperGoogleLensAdapter":
+        return cls(
+            staging=staging,
+            client=SerperGoogleLensClient(
+                SerperLensCredentials.from_environment(),
+                timeout_seconds=_serper_lens_timeout_from_environment(),
+                debug_log=debug_log,
+            ),
+            debug_log=debug_log,
+        )
+
+    def recognize(self, frame: bytes) -> RecognitionResult:
+        started = time.monotonic()
+        debug_attempt_id = (
+            self._debug_log.new_attempt_id() if self._debug_log is not None else None
+        )
+        content_type = _ensure_live_frame(frame)
+        if self._debug_log is not None and debug_attempt_id is not None:
+            self._debug_log.record(
+                debug_attempt_id,
+                "frame_received",
+                size_bytes=len(frame),
+                content_type=content_type,
+                sha256=hashlib.sha256(frame).hexdigest(),
+            )
+            self._debug_log.save_frame(
+                debug_attempt_id,
+                frame,
+                content_type=content_type,
+            )
+        publish = getattr(self._staging, "publish")
+        publish_started = time.monotonic()
+        try:
+            staged_url = publish(
+                frame,
+                content_type=content_type,
+                debug_attempt_id=debug_attempt_id,
+            )
+        except TypeError:
+            staged_url = publish(frame, content_type=content_type)
+        staging_publish_ms = round((time.monotonic() - publish_started) * 1000, 1)
+        try:
+            try:
+                payload = self._client.search(
+                    image_url=staged_url,
+                    debug_attempt_id=debug_attempt_id,
+                )
+            except TypeError:
+                payload = self._client.search(image_url=staged_url)
+        except RecognitionProviderError as error:
+            elapsed_ms = round((time.monotonic() - started) * 1000, 1)
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "adapter_error",
+                    stage="provider_call",
+                    elapsed_ms=elapsed_ms,
+                )
+                provider_elapsed_ms = getattr(self._client, "last_elapsed_ms", None)
+                self._debug_log.record_timing_summary(
+                    attempt_id=debug_attempt_id,
+                    adapter_id=self.adapter_id,
+                    provider="serper",
+                    result="error",
+                    error_code=error.code,
+                    frame_bytes=len(frame),
+                    staging_publish_ms=staging_publish_ms,
+                    provider_elapsed_ms=provider_elapsed_ms,
+                    serper_elapsed_ms=provider_elapsed_ms,
+                    adapter_total_ms=elapsed_ms,
+                )
+            raise
+        except Exception as error:
+            elapsed_ms = round((time.monotonic() - started) * 1000, 1)
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "adapter_error",
+                    stage="provider_call",
+                    error_class=type(error).__name__,
+                    elapsed_ms=elapsed_ms,
+                )
+                provider_elapsed_ms = getattr(self._client, "last_elapsed_ms", None)
+                self._debug_log.record_timing_summary(
+                    attempt_id=debug_attempt_id,
+                    adapter_id=self.adapter_id,
+                    provider="serper",
+                    result="error",
+                    error_code="RECOGNITION_ERROR",
+                    frame_bytes=len(frame),
+                    staging_publish_ms=staging_publish_ms,
+                    provider_elapsed_ms=provider_elapsed_ms,
+                    serper_elapsed_ms=provider_elapsed_ms,
+                    adapter_total_ms=elapsed_ms,
+                )
+            raise RecognitionProviderError("RECOGNITION_ERROR") from error
+        finally:
+            self._staging.cleanup(staged_url)
+
+        if isinstance(payload.get("error"), str) and payload["error"]:
+            if self._debug_log is not None and debug_attempt_id is not None:
+                self._debug_log.record(
+                    debug_attempt_id,
+                    "adapter_error",
+                    stage="provider_payload",
+                    error_message=payload["error"][:240],
+                    elapsed_ms=round((time.monotonic() - started) * 1000, 1),
+                )
+            raise RecognitionProviderError("RECOGNITION_ERROR")
+
+        titles = _normalize_serper_lens_titles(payload)
+        result = _recognition_from_titles(
+            titles=titles,
+            adapter_id=self.adapter_id,
+            artifact_id=self.artifact_id,
+            item_id_prefix=self.item_id_prefix,
+        )
+        if self._debug_log is not None and debug_attempt_id is not None:
+            self._debug_log.record(
+                debug_attempt_id,
+                "adapter_result",
+                disposition=result.disposition,
+                candidate_count=len(result.candidates),
+                normalized_title_count=len(titles),
+                normalized_titles=titles[:MAX_PROVIDER_RESULTS],
+                candidates=[
+                    {
+                        "display_name": candidate.display_name,
+                        "confidence": candidate.confidence,
+                    }
+                    for candidate in result.candidates
+                ],
+                top_confidence=(
+                    result.candidates[0].confidence if result.candidates else None
+                ),
+                elapsed_ms=round((time.monotonic() - started) * 1000, 1),
+            )
+            provider_elapsed_ms = getattr(self._client, "last_elapsed_ms", None)
+            self._debug_log.record_timing_summary(
+                attempt_id=debug_attempt_id,
+                adapter_id=self.adapter_id,
+                provider="serper",
+                result=result.disposition,
+                frame_bytes=len(frame),
+                staging_publish_ms=staging_publish_ms,
+                provider_elapsed_ms=provider_elapsed_ms,
+                serper_elapsed_ms=provider_elapsed_ms,
+                adapter_total_ms=round((time.monotonic() - started) * 1000, 1),
+                candidate_count=len(result.candidates),
+                normalized_title_count=len(titles),
+                top_confidence=(
+                    result.candidates[0].confidence if result.candidates else None
+                ),
+            )
         return result
 
 
@@ -881,6 +1291,81 @@ def _normalize_serpapi_lens_titles(payload: dict[str, Any]) -> list[str]:
         if len(titles) >= MAX_PROVIDER_RESULTS:
             break
     return titles
+
+
+def _serper_lens_collection_counts(payload: dict[str, Any]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for collection_name in (
+        "organic",
+        "images",
+        "imageResults",
+        "visualMatches",
+        "visual_matches",
+        "products",
+        "exactMatches",
+        "exact_matches",
+    ):
+        collection = payload.get(collection_name)
+        if isinstance(collection, list):
+            counts[collection_name] = len(collection)
+    return counts
+
+
+def _normalize_serper_lens_titles(payload: dict[str, Any]) -> list[str]:
+    titles: list[str] = []
+
+    def append(value: object) -> None:
+        if len(titles) >= MAX_PROVIDER_RESULTS:
+            return
+        title = _sanitize_title(value)
+        if title:
+            titles.append(title)
+
+    def append_from_item(item: object) -> None:
+        if len(titles) >= MAX_PROVIDER_RESULTS or not isinstance(item, dict):
+            return
+        for field_name in (
+            "title",
+            "name",
+            "snippet",
+        ):
+            append(item.get(field_name))
+        nested = item.get("richSnippet")
+        if isinstance(nested, dict):
+            append(nested.get("title"))
+            append(nested.get("name"))
+
+    for collection_name in (
+        "organic",
+        "images",
+        "imageResults",
+        "visualMatches",
+        "visual_matches",
+        "products",
+        "exactMatches",
+        "exact_matches",
+    ):
+        collection = payload.get(collection_name)
+        if not isinstance(collection, list):
+            continue
+        for item in collection:
+            append_from_item(item)
+            if len(titles) >= MAX_PROVIDER_RESULTS:
+                break
+        if len(titles) >= MAX_PROVIDER_RESULTS:
+            break
+
+    knowledge_graph = payload.get("knowledgeGraph")
+    if len(titles) < MAX_PROVIDER_RESULTS and isinstance(knowledge_graph, dict):
+        append(knowledge_graph.get("title"))
+        append(knowledge_graph.get("type"))
+
+    answer_box = payload.get("answerBox")
+    if len(titles) < MAX_PROVIDER_RESULTS and isinstance(answer_box, dict):
+        append(answer_box.get("title"))
+        append(answer_box.get("answer"))
+
+    return titles[:MAX_PROVIDER_RESULTS]
 
 
 class DemoArtifactError(RuntimeError):

@@ -1,0 +1,454 @@
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from decimal import Decimal, InvalidOperation
+from typing import Any
+
+import httpx
+
+from flipradar_contracts import Money, PriceEvidence
+
+from .apify import title_identity_match
+from .comp import CompProviderPort, CompQuery
+
+
+SERPAPI_SHOPPING_ENDPOINT = "https://serpapi.com/search"
+SERPER_SHOPPING_ENDPOINT = "https://google.serper.dev/shopping"
+_CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
+_WHITESPACE = re.compile(r"\s+")
+_PRICE = re.compile(r"(?<!\d)(\d+(?:,\d{3})*(?:\.\d{1,2})?)(?!\d)")
+
+
+@dataclass(frozen=True)
+class SerpApiShoppingCredentials:
+    api_key: str
+
+    @classmethod
+    def from_environment(cls) -> SerpApiShoppingCredentials | None:
+        api_key = (
+            os.getenv("SERPAPI_API_KEY")
+            or os.getenv("SERP_API_KEY")
+            or os.getenv("SERPAPI_KEY")
+        )
+        if not api_key:
+            return None
+        return cls(api_key=api_key)
+
+
+class SerpApiShoppingError(RuntimeError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+@dataclass(frozen=True)
+class SerperShoppingCredentials:
+    api_key: str
+
+    @classmethod
+    def from_environment(cls) -> SerperShoppingCredentials | None:
+        api_key = os.getenv("SERPER_API_KEY") or os.getenv("SERPER_DEV_API_KEY")
+        if not api_key:
+            return None
+        return cls(api_key=api_key)
+
+
+class SerperShoppingError(RuntimeError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class SerpApiGoogleShoppingLightAdapter(CompProviderPort):
+    """Active asking-price proxy via SerpApi Google Shopping Light."""
+
+    adapter_id = "serpapi-google-shopping-light-active-v1"
+
+    def __init__(
+        self,
+        credentials: SerpApiShoppingCredentials | None,
+        *,
+        client: httpx.Client | None = None,
+        endpoint: str = SERPAPI_SHOPPING_ENDPOINT,
+        timeout_seconds: float = 4.0,
+        result_count: int = 40,
+        max_response_bytes: int = 1_000_000,
+        google_domain: str = "google.com",
+        gl: str = "us",
+        hl: str = "en",
+    ) -> None:
+        if not 3 <= result_count <= 40:
+            raise ValueError("result_count must be between 3 and 40")
+        self._credentials = credentials
+        self._client = client or httpx.Client(
+            timeout=timeout_seconds,
+            follow_redirects=False,
+            trust_env=False,
+        )
+        self._endpoint = endpoint
+        self._timeout_seconds = timeout_seconds
+        self._result_count = result_count
+        self._max_response_bytes = max_response_bytes
+        self._google_domain = google_domain
+        self._gl = gl
+        self._hl = hl
+
+    def retrieve(self, query: CompQuery) -> list[PriceEvidence]:
+        if self._credentials is None:
+            raise SerpApiShoppingError(
+                "COMP_AUTH_FAILED",
+                "SerpApi API key is not configured; active provider is unavailable.",
+            )
+        keyword = self._keyword(query)
+        try:
+            response = self._client.get(
+                self._endpoint,
+                params={
+                    "engine": "google_shopping_light",
+                    "q": keyword,
+                    "google_domain": self._google_domain,
+                    "gl": self._gl,
+                    "hl": self._hl,
+                    "num": self._result_count,
+                    "output": "json",
+                    "api_key": self._credentials.api_key,
+                },
+            )
+        except httpx.TimeoutException as error:
+            raise SerpApiShoppingError(
+                "COMP_TIMEOUT", "SerpApi Google Shopping Light request timed out."
+            ) from error
+        except httpx.HTTPError as error:
+            raise SerpApiShoppingError(
+                "COMP_PROVIDER_ERROR",
+                "SerpApi Google Shopping Light request failed.",
+            ) from error
+
+        self._raise_for_status(response)
+        if len(response.content) > self._max_response_bytes:
+            raise SerpApiShoppingError(
+                "COMP_RESPONSE_INVALID", "SerpApi response exceeded the size limit."
+            )
+        return self._normalize(response, query=query)
+
+    @staticmethod
+    def _keyword(query: CompQuery) -> str:
+        value = _CONTROL_CHARACTERS.sub(" ", query.candidate.display_name)
+        value = _WHITESPACE.sub(" ", value).strip()
+        if not value:
+            raise SerpApiShoppingError(
+                "COMP_RESPONSE_INVALID", "Recognition produced an empty search term."
+            )
+        return value[:160]
+
+    @staticmethod
+    def _raise_for_status(response: httpx.Response) -> None:
+        if response.status_code in {401, 403}:
+            raise SerpApiShoppingError(
+                "COMP_AUTH_FAILED", "SerpApi authentication failed."
+            )
+        if response.status_code == 408:
+            raise SerpApiShoppingError(
+                "COMP_TIMEOUT", "SerpApi Google Shopping Light request timed out."
+            )
+        if response.status_code == 429:
+            raise SerpApiShoppingError(
+                "COMP_RATE_LIMITED", "SerpApi rate limit was reached."
+            )
+        if response.status_code >= 400:
+            raise SerpApiShoppingError(
+                "COMP_PROVIDER_ERROR",
+                "SerpApi Google Shopping Light returned an error.",
+            )
+
+    def _normalize(
+        self,
+        response: httpx.Response,
+        *,
+        query: CompQuery,
+    ) -> list[PriceEvidence]:
+        try:
+            payload = response.json()
+        except ValueError as error:
+            raise SerpApiShoppingError(
+                "COMP_RESPONSE_INVALID", "SerpApi response is not valid JSON."
+            ) from error
+        if not isinstance(payload, dict):
+            raise SerpApiShoppingError(
+                "COMP_RESPONSE_INVALID", "SerpApi response must be a JSON object."
+            )
+
+        retrieved_at = datetime.now(UTC).isoformat()
+        evidence: list[PriceEvidence] = []
+        for item in _shopping_items(payload)[: self._result_count]:
+            normalized = self._normalize_item(
+                item,
+                query=query,
+                retrieved_at=retrieved_at,
+            )
+            if normalized is not None:
+                evidence.append(normalized)
+        return evidence
+
+    def _normalize_item(
+        self,
+        item: object,
+        *,
+        query: CompQuery,
+        retrieved_at: str,
+    ) -> PriceEvidence | None:
+        if not isinstance(item, dict):
+            return None
+        title = item.get("title")
+        if not isinstance(title, str) or not title.strip():
+            return None
+        amount = _extract_usd_amount(item)
+        if amount is None or amount <= 0:
+            return None
+        provider_ref = _provider_ref(item)
+        if provider_ref is None:
+            return None
+
+        return PriceEvidence(
+            evidence_kind="active_listing_proxy",
+            price_basis="active_asking",
+            amount=Money(amount=f"{amount:.2f}", currency="USD"),
+            source="serpapi_google_shopping_light",
+            provider_item_ref=provider_ref,
+            retrieved_at=retrieved_at,
+            identity_match=title_identity_match(
+                query.candidate.display_name,
+                title,
+                identity_anchors=query.candidate.identity_anchors,
+                identity_aliases=query.candidate.identity_aliases,
+            ),
+            provider_operation="google_shopping_light",
+            provider_endpoint="/search?engine=google_shopping_light",
+            marketplace="google.com/shopping",
+            source_title=title[:512],
+        )
+
+
+class SerperGoogleShoppingAdapter(CompProviderPort):
+    """Active asking-price proxy via Serper Google Shopping API."""
+
+    adapter_id = "serper-google-shopping-active-v1"
+
+    def __init__(
+        self,
+        credentials: SerperShoppingCredentials | None,
+        *,
+        client: httpx.Client | None = None,
+        endpoint: str = SERPER_SHOPPING_ENDPOINT,
+        timeout_seconds: float = 4.0,
+        result_count: int = 40,
+        max_response_bytes: int = 1_000_000,
+        gl: str = "us",
+        hl: str = "en",
+    ) -> None:
+        if not 3 <= result_count <= 40:
+            raise ValueError("result_count must be between 3 and 40")
+        self._credentials = credentials
+        self._client = client or httpx.Client(
+            timeout=timeout_seconds,
+            follow_redirects=False,
+            trust_env=False,
+        )
+        self._endpoint = endpoint
+        self._result_count = result_count
+        self._max_response_bytes = max_response_bytes
+        self._gl = gl
+        self._hl = hl
+
+    def retrieve(self, query: CompQuery) -> list[PriceEvidence]:
+        if self._credentials is None:
+            raise SerperShoppingError(
+                "COMP_AUTH_FAILED",
+                "Serper API key is not configured; active provider is unavailable.",
+            )
+        keyword = SerpApiGoogleShoppingLightAdapter._keyword(query)
+        try:
+            response = self._client.post(
+                self._endpoint,
+                json={
+                    "q": keyword,
+                    "gl": self._gl,
+                    "hl": self._hl,
+                    "num": self._result_count,
+                },
+                headers={
+                    "X-API-KEY": self._credentials.api_key,
+                    "Content-Type": "application/json",
+                },
+            )
+        except httpx.TimeoutException as error:
+            raise SerperShoppingError(
+                "COMP_TIMEOUT", "Serper Shopping request timed out."
+            ) from error
+        except httpx.HTTPError as error:
+            raise SerperShoppingError(
+                "COMP_PROVIDER_ERROR", "Serper Shopping request failed."
+            ) from error
+
+        self._raise_for_status(response)
+        if len(response.content) > self._max_response_bytes:
+            raise SerperShoppingError(
+                "COMP_RESPONSE_INVALID", "Serper response exceeded the size limit."
+            )
+        return self._normalize(response, query=query)
+
+    @staticmethod
+    def _raise_for_status(response: httpx.Response) -> None:
+        if response.status_code in {401, 403}:
+            raise SerperShoppingError(
+                "COMP_AUTH_FAILED", "Serper authentication failed."
+            )
+        if response.status_code == 408:
+            raise SerperShoppingError(
+                "COMP_TIMEOUT", "Serper Shopping request timed out."
+            )
+        if response.status_code == 429:
+            raise SerperShoppingError(
+                "COMP_RATE_LIMITED", "Serper rate limit was reached."
+            )
+        if response.status_code >= 400:
+            raise SerperShoppingError(
+                "COMP_PROVIDER_ERROR", "Serper Shopping returned an error."
+            )
+
+    def _normalize(
+        self,
+        response: httpx.Response,
+        *,
+        query: CompQuery,
+    ) -> list[PriceEvidence]:
+        try:
+            payload = response.json()
+        except ValueError as error:
+            raise SerperShoppingError(
+                "COMP_RESPONSE_INVALID", "Serper response is not valid JSON."
+            ) from error
+        if not isinstance(payload, dict):
+            raise SerperShoppingError(
+                "COMP_RESPONSE_INVALID", "Serper response must be a JSON object."
+            )
+
+        retrieved_at = datetime.now(UTC).isoformat()
+        evidence: list[PriceEvidence] = []
+        for item in _serper_shopping_items(payload)[: self._result_count]:
+            normalized = _normalize_active_item(
+                item,
+                query=query,
+                retrieved_at=retrieved_at,
+                source="serper_google_shopping",
+                provider_operation="shopping",
+                provider_endpoint="/shopping",
+                marketplace="google.serper.dev/shopping",
+                fallback_ref_prefix="serper-shopping-position",
+            )
+            if normalized is not None:
+                evidence.append(normalized)
+        return evidence
+
+
+def _shopping_items(payload: dict[str, Any]) -> list[object]:
+    items: list[object] = []
+    for key in ("shopping_results", "inline_shopping_results"):
+        value = payload.get(key)
+        if isinstance(value, list):
+            items.extend(value)
+    return items
+
+
+def _serper_shopping_items(payload: dict[str, Any]) -> list[object]:
+    items: list[object] = []
+    for key in ("shopping", "shopping_results", "inline_shopping_results"):
+        value = payload.get(key)
+        if isinstance(value, list):
+            items.extend(value)
+    return items
+
+
+def _extract_usd_amount(item: dict[str, Any]) -> Decimal | None:
+    for key in ("extracted_price", "extractedPrice"):
+        extracted = item.get(key)
+        if isinstance(extracted, int | float | str):
+            try:
+                amount = Decimal(str(extracted).replace(",", ""))
+                return amount if amount > 0 else None
+            except InvalidOperation:
+                pass
+
+    price = item.get("price")
+    if not isinstance(price, str) or "$" not in price:
+        return None
+    match = _PRICE.search(price)
+    if match is None:
+        return None
+    try:
+        amount = Decimal(match.group(1).replace(",", ""))
+    except InvalidOperation:
+        return None
+    return amount if amount > 0 else None
+
+
+def _provider_ref(
+    item: dict[str, Any],
+    *,
+    fallback_ref_prefix: str = "shopping-position",
+) -> str | None:
+    for key in ("product_id", "serpapi_product_id", "productId"):
+        value = item.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()[:256]
+    position = item.get("position")
+    title = item.get("title")
+    if isinstance(position, int) and isinstance(title, str) and title.strip():
+        return f"{fallback_ref_prefix}-{position}"
+    return None
+
+
+def _normalize_active_item(
+    item: object,
+    *,
+    query: CompQuery,
+    retrieved_at: str,
+    source: str,
+    provider_operation: str,
+    provider_endpoint: str,
+    marketplace: str,
+    fallback_ref_prefix: str = "shopping-position",
+) -> PriceEvidence | None:
+    if not isinstance(item, dict):
+        return None
+    title = item.get("title")
+    if not isinstance(title, str) or not title.strip():
+        return None
+    amount = _extract_usd_amount(item)
+    if amount is None or amount <= 0:
+        return None
+    provider_ref = _provider_ref(item, fallback_ref_prefix=fallback_ref_prefix)
+    if provider_ref is None:
+        return None
+
+    return PriceEvidence(
+        evidence_kind="active_listing_proxy",
+        price_basis="active_asking",
+        amount=Money(amount=f"{amount:.2f}", currency="USD"),
+        source=source,
+        provider_item_ref=provider_ref,
+        retrieved_at=retrieved_at,
+        identity_match=title_identity_match(
+            query.candidate.display_name,
+            title,
+            identity_anchors=query.candidate.identity_anchors,
+            identity_aliases=query.candidate.identity_aliases,
+        ),
+        provider_operation=provider_operation,
+        provider_endpoint=provider_endpoint,
+        marketplace=marketplace,
+        source_title=title[:512],
+    )

@@ -65,6 +65,7 @@ export interface HealthResponse {
   capabilities: Array<"live" | "fixture">;
   recognition_mode: "demo" | "live";
   recognition_adapter: string;
+  active_price_provider: string;
 }
 
 export interface ScanRequest {
@@ -87,5 +88,30 @@ export interface ScanResult {
   timings: Array<StageTiming>;
   recognition_mode: "demo" | "live";
   recognition_adapter: string;
+}
+
+export interface ScanAccepted {
+  scan_id: string;
+  execution_mode: "live" | "fixture";
+  state: "captured";
+  sequence: number;
+  poll_url: string;
+  poll_after_ms: number;
+}
+
+export interface ScanProgressResult {
+  scan_id: string;
+  execution_mode: "live" | "fixture";
+  state: "captured" | "recognized" | "fast_priced" | "sold_priced" | "completed" | "degraded";
+  sequence: number;
+  candidates: Array<Candidate>;
+  evidence: Array<PriceEvidence>;
+  valuation?: ValuationResult | null;
+  error?: DomainError | null;
+  warnings: Array<string>;
+  timings: Array<StageTiming>;
+  recognition_mode: "demo" | "live";
+  recognition_adapter: string;
+  updated_at: string;
 }
 

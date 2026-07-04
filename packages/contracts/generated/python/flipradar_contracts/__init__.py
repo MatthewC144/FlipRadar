@@ -71,6 +71,7 @@ class HealthResponse(BaseModel):
     capabilities: list[Literal["live", "fixture"]]
     recognition_mode: Literal["demo", "live"]
     recognition_adapter: str
+    active_price_provider: str
 
 class ScanRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -94,4 +95,29 @@ class ScanResult(BaseModel):
     recognition_mode: Literal["demo", "live"]
     recognition_adapter: str
 
-__all__ = ["Money", "Candidate", "PriceEvidence", "PriceInterval", "ValuationResult", "DomainError", "StageTiming", "HealthResponse", "ScanRequest", "ScanResult"]
+class ScanAccepted(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scan_id: str
+    execution_mode: Literal["live", "fixture"]
+    state: Literal["captured"]
+    sequence: int
+    poll_url: str
+    poll_after_ms: int
+
+class ScanProgressResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scan_id: str
+    execution_mode: Literal["live", "fixture"]
+    state: Literal["captured", "recognized", "fast_priced", "sold_priced", "completed", "degraded"]
+    sequence: int
+    candidates: list[Candidate]
+    evidence: list[PriceEvidence]
+    valuation: ValuationResult | None = None
+    error: DomainError | None = None
+    warnings: list[str]
+    timings: list[StageTiming]
+    recognition_mode: Literal["demo", "live"]
+    recognition_adapter: str
+    updated_at: str
+
+__all__ = ["Money", "Candidate", "PriceEvidence", "PriceInterval", "ValuationResult", "DomainError", "StageTiming", "HealthResponse", "ScanRequest", "ScanResult", "ScanAccepted", "ScanProgressResult"]

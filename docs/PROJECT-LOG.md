@@ -838,3 +838,203 @@
 - Extension panel在complete與degraded結果都會顯示warnings；低信心估值仍保留價格、淨利與max bid，但使用者會看到風險提示。
 - 規格已回寫R9/B8/RA16與design graph/error handling；Task 54現況更新，新增Task 56完成紀錄。
 - 回歸：Agent full unittest **80 PASS**；Extension **16 PASS**；contract drift check PASS；contracts與extension typecheck PASS。
+
+## 2026-07-03 — Task 57 complete：Provider fallback chain evaluation hold
+
+- PRD提出recognition provider unavailable時可用fallback provider chain；使用者確認此點目前先保留評估。
+- 已新增RA25與design note：近期PoC不得在同一次Manual Scan中自動fan-out或依序把同一frame送往多個recognition providers。
+- 保留原因：多provider會擴大frame disclosure、provider retention不確定性、成本、延遲與debug複雜度；這會和speed-first及privacy controls衝突。
+- 未來若要實作fallback chain，必須另立ADR／spec amendment，定義provider順序、最大fallback次數、總timeout、每provider成本、使用者可見／可選、retention條款與結果衝突裁決。
+- 近期允許的形式仍是顯式切換單一provider做bounded spike，例如SerpApi或未來Google Cloud Vision；不做默默串接。
+
+## 2026-07-03 — Task 58 complete：PRD v2 speed-first roadmap captured
+
+- 使用者確認Sold Listings與Active Listings應在UI分成兩個格子；Sold為primary evidence，Active為fallback/proxy evidence。
+- 已記錄決策規則：有sold listings時可給正式估值；無sold但有active listings時可給asking proxy／approximate bid並顯示風險提示；只有recognition時不給formal max bid。
+- PRD v2的speed-first目標已寫入requirements/design：Initial Decision `<2s`、Fast Estimate `<4s`、Complete Valuation `<8s`；後續架構應支援progressive result而非只等待單一完整response。
+- Session cache被定義為短TTL livestream helper，不是catalog；允許暫存recognition、sold、active、fast estimate、final valuation與provider latency，TTL目標5–30分鐘。
+- 後續tasks排序：Task 59三區塊UI、Task 60 progressive scan contract、Task 61 session cache seam、Task 62 Active Listings proxy lane。Provider fallback chain仍保留評估，不進近期實作。
+
+## 2026-07-03 — Task 59 complete：Three-section decision panel
+
+- Extension decision panel formatter已重構為三個穩定區塊：Recognition、Sold Listings、Active Listings。
+- Recognition區顯示候選、confidence與低信心warnings；Sold Listings區顯示sold range、median、estimated net profit、final max bid與confidence；Active Listings區目前在sold-only結果顯示unavailable placeholder。
+- 新增active-only proxy fixture測試，確認Active區使用`Asking range`、`Conservative asking proxy`與`Approximate max bid`文案，並提示active listings是seller asking prices、不是sold market value。
+- 回歸：Extension tests **17 PASS**、Extension typecheck PASS、production build PASS。
+
+## 2026-07-03 — Task 60 complete：Progressive scan contract baseline
+
+- 第一階段progressive API選擇polling而非SSE，原因是MV3＋loopback local Agent下更容易保護、測試與debug。
+- 新增`ScanAccepted` contract：future async POST path可回`scan_id`、`state=captured`、`sequence`、`poll_url`與`poll_after_ms`。
+- 新增`ScanProgressResult` contract：polling path回`state`、monotonic `sequence`、candidates、evidence、valuation、error、warnings、timings、recognition metadata與`updated_at`。
+- 狀態列為`captured`、`recognized`、`fast_priced`、`sold_priced`、`completed`、`degraded`；client以`scan_id + sequence`忽略late/stale progress response。
+- Design補充degraded partial語義：partial degraded仍可保留有用section資料，只清理受影響的stale section。
+- 回歸：contract generation／drift check PASS，contracts與extension typecheck PASS。
+
+## 2026-07-03 — Task 61 complete：Short TTL session cache seam
+
+- 新增`flipradar_agent.session_cache` in-memory cache seam，供後續progressive/session API接入；目前未改變既有manual scan pipeline行為。
+- `SessionCacheKey`只接受derived identity components：perceptual hash、recognition fingerprint與normalized keyword；空key會fail fast，文字會去控制字元、壓縮空白、lowercase並限制長度。
+- `SessionCacheValue`分離candidates、sold evidence、active evidence、valuation、provider latency與warnings，避免sold/active混池。
+- TTL限制為5–30分鐘，預設10分鐘；cache存在於單一Agent process，重啟即清空，無repo/disk/browser/cross-session persistence。
+- Telemetry目前只暴露hit/miss/set/expired/entry counts，不含frame bytes、staged URL、API key或raw provider payload。
+- Runbook已補session cache操作邊界。回歸：`test_session_cache.py` **5 PASS**。
+
+## 2026-07-03 — Task 62 complete：Active Listings proxy evidence lane
+
+- 新增`ActiveListingProxyValuationPolicy`，只接受`active_listing_proxy/active_asking` USD evidence，至少3筆合格reference；`current_bid`不參與primary interval、不補足估值門檻。
+- 新增`SoldFirstValuationPolicy`並設為graph預設：sold references足夠時仍回`sold_transaction`正式估值；只有sold不足時才fallback到active asking proxy。
+- Active proxy沿用PoC fee/shipping/tax/target profit公式，對asking median先套20% proxy haircut，輸出`active-asking-proxy-v1`、`not_sold_history=true`、approximate max bid與低信心上限`0.75`。
+- Graph在active-only complete result中追加warning：「使用active listing asking prices，不是sold market value」；若active asking不足則回`INSUFFICIENT_ACTIVE_LISTING_REFERENCES`。
+- Extension provenance補`Active listing proxy evidence (seller asking prices; not sold history)`，避免active-only結果被誤讀為sold evidence。
+- 回歸：Agent full unittest **90 PASS**、Extension tests **17 PASS**、Extension typecheck PASS。
+
+## 2026-07-03 — Task 63 complete：Progressive polling final snapshot seam
+
+- 新增process-local scan progress store；現有`POST /api/v1/scans`仍回同步`ScanResult`以維持Extension相容，但scan完成後會保存對應`ScanProgressResult` final snapshot。
+- 新增`GET /api/v1/scans/{scan_id}`，回傳`state=completed`或`state=degraded`、`sequence=1`、candidates/evidence/valuation/error/warnings/timings/recognition metadata與`updated_at`。
+- Poll endpoint套用與POST相同的Host、Origin與`X-FlipRadar-Session` pairing保護；GET不要求body length，missing scan回404且不洩漏其他內容。
+- 此步不保存frame bytes，也尚未引入background worker或中間`recognized`／`fast_priced`更新；它是後續真正progressive async execution的可測API seam。
+- 回歸：Agent app tests **18 PASS**。
+
+## 2026-07-03 — Task 64 complete：Extension progressive polling transport seam
+
+- Extension shared transport新增`scanProgressUrl`與`getScanProgress`，可呼叫`GET /api/v1/scans/{scan_id}`並選擇性帶`X-FlipRadar-Session`。
+- 新增`LatestProgressSequenceGate`，以`scan_id + sequence`拒收同一scan較舊progress response，對齊Task 60 late response suppression設計。
+- `getScanProgress`會驗證scan id、sequence、candidates與warnings基本shape；HTTP錯誤與malformed progress都fail closed。
+- 現有Manual Scan UI仍使用同步`ScanResult`，避免在server尚無中間states前增加UI節奏複雜度；真正progressive rendering留待下一階段。
+- 回歸：Extension tests **20 PASS**、Extension typecheck PASS。
+
+## 2026-07-03 — Task 65 complete：Service Worker progressive polling bridge
+
+- 新增`FLIPRADAR_SCAN_PROGRESS` runtime message與`handleScanProgressMessage`，讓content未來可透過service worker查詢`GET /api/v1/scans/{scan_id}`。
+- Service worker沿用`flipradarSessionToken`，在polling request帶`X-FlipRadar-Session`；content script不直接讀`chrome.storage.session`，維持和manual scan相同的token boundary。
+- 新增content seam `sendProgressRequestToServiceWorker`，供後續progressive panel rendering接入。
+- Progress polling對未配對session、HTTP錯誤與malformed response皆fail closed；目前仍不改現有同步Manual Scan UI。
+- 回歸：Extension tests **22 PASS**、Extension typecheck PASS。
+
+## 2026-07-03 — Task 66 complete：Agent graph intermediate progress snapshots
+
+- 新增`ProgressSink` callback seam；`run_fixture_scan`在LangGraph節點完成後可emit `ScanProgressResult`。
+- Snapshot sequence現在具備單調遞增語義：recognition後`recognized/1`，comp retrieval後`fast_priced/2`，valuation成功後`completed/3`，任一節點錯誤則emit對應序列的`degraded`。
+- Agent app把progress sink接到process-local `progress_store`，因此`GET /api/v1/scans/{scan_id}`會保留最高序列snapshot；完整成功scan final snapshot sequence由1更新為3。
+- 此步仍不保存frame bytes，也不改同步`POST /api/v1/scans`回傳；它為下一步background execution／真正concurrent polling鋪路。
+- 回歸：Agent app tests **19 PASS**。
+
+## 2026-07-03 — Task 67 complete：Opt-in async scan endpoint
+
+- 新增`POST /api/v1/scans/async`，不破壞既有同步`POST /api/v1/scans → ScanResult`行為。
+- Async endpoint套用相同pairing、metadata、execution mode、frame type與size validation；accepted後先寫入`captured/0` progress snapshot，回`ScanAccepted`、`poll_url`與`poll_after_ms=100`。
+- Accepted scan透過FastAPI background task執行既有LangGraph與`ProgressSink`，後續polling可看到`recognized/1`、`fast_priced/2`、`completed/3`或`degraded`。
+- Frame bytes只留在request/background task記憶體生命週期，不落disk/repo；progress store仍只保存normalized candidates/evidence/valuation/error/warnings/timings。
+- 回歸：Agent app tests **20 PASS**。
+
+## 2026-07-03 — Task 68 complete：Extension async manual scan transport seam
+
+- 新增shared transport `postManualScanAsync`，可送multipart metadata/frame到`POST /api/v1/scans/async`並驗證`ScanAccepted(captured/0)`。
+- Service worker新增`FLIPRADAR_ASYNC_MANUAL_SCAN`與`handleAsyncManualScanMessage`，沿用`flipradarSessionToken`帶`X-FlipRadar-Session`呼叫async endpoint。
+- Content新增`sendAsyncFrameToServiceWorker` seam；未來progressive UI可先送async scan取得accepted，再透過既有`FLIPRADAR_SCAN_PROGRESS` polling bridge更新面板。
+- Malformed acceptance與HTTP錯誤fail closed；現有Manual Scan UI仍走同步transport，避免未測UX節奏變更。
+
+## 2026-07-04 — Task 69 complete：Extension visible progressive Manual Scan UI
+
+- Manual Scan panel在content提供progressive transports時改走`POST /api/v1/scans/async → ScanAccepted`，再透過`GET /api/v1/scans/{scan_id}` polling渲染progress snapshots。
+- UI會先顯示accepted/pending，再顯示nonterminal `recognized`／`fast_priced`等pending sections，terminal `completed`／`degraded`則復用Recognition／Sold Listings／Active Listings三區塊decision panel。
+- 保留兩層stale guard：click generation防止舊請求覆蓋新點擊，`scan_id + sequence`防止較舊progress snapshot倒灌。
+- 同步`ScanResult` transport仍保留為fallback；content script已接上`FLIPRADAR_ASYNC_MANUAL_SCAN`與`FLIPRADAR_SCAN_PROGRESS`。
+
+## 2026-07-04 — Active price provider candidates：SerpApi Shopping Light / Serper Shopping
+
+- 使用者提出兩個active price候選：SerpApi Google Shopping Light API與Serper playground內建Shopping／Image Lens API。
+- SerpApi官方文件確認`google_shopping_light`是文字query到Google Shopping結果的fast/light API，回傳shopping result price fields；此路徑適合做`active_listing_proxy`，不適合替代sold price。
+- Serper playground public bundle確認`https://google.serper.dev/{type}`支援`shopping`與`lens`；`lens`輸入為public image URL，因此若作reverse-image仍需沿用短TTL staging URL gate。
+- 決策：近期不做provider fallback chain；先新增Task 70，以既有SerpApi secret plumbing實作單一`serpapi-google-shopping-light-active` spike。Serper保留為第二候選，等需要比較品質/延遲/成本時再接。
+- 已回寫RA31／RA32、design provider candidates與Task 70。
+- 回歸：Extension tests **26 PASS**、Extension typecheck PASS。
+
+## 2026-07-04 — Task 70 complete：SerpApi Google Shopping Light active-price provider
+
+- 新增`SerpApiGoogleShoppingLightAdapter`，以recognition Top-1 normalized商品名稱查SerpApi `engine=google_shopping_light`，只產出`active_listing_proxy`／`active_asking` evidence。
+- Adapter只讀bounded title/price-like fields；`product_link`、thumbnail、raw provider JSON與search archive metadata不會進入`ScanResult`。
+- 新增`CompositeCompProvider`讓live comp可同時取得Apify sold與SerpApi active evidence。設定`FLIPRADAR_ACTIVE_PRICE_PROVIDER=serpapi-google-shopping-light`時啟用；若sold provider缺token或失敗但active provider回到足夠evidence，仍可輸出Active Listings asking proxy。
+- `.env.example`與local pairing runbook已補active provider開關與語義限制：active price不是sold price、market value或歷史成交。
+- 回歸：Agent full unittest **102 PASS**；Extension tests **29 PASS**；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-04 — Task 71 complete：Serper Shopping active-price provider candidate
+
+- 新增`SerperGoogleShoppingAdapter`，可透過`FLIPRADAR_ACTIVE_PRICE_PROVIDER=serper-shopping`顯式切換；API key只讀server-side `SERPER_API_KEY`。
+- Adapter使用recognition Top-1 normalized商品名稱POST到`https://google.serper.dev/shopping`，只產出`active_listing_proxy`／`active_asking` evidence。
+- Normalizer支援Serper `shopping` response與price/extractedPrice-like欄位；link、imageUrl、raw provider JSON與provider archive metadata不會進入`ScanResult`。
+- Serper Shopping不替代目前SerpApi Lens image→商品名稱路徑；Serper Lens仍保留為URL-only reverse-image候選，需要另走staging gate與獨立task。
+- 回歸：Agent full unittest **105 PASS**；Extension tests **29 PASS**；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-04 — Active provider decision：SerpApi primary, Serper backup
+
+- 使用者決策：先使用`serpapi-google-shopping-light`作Active Listings／active asking price provider；`serper-shopping`先擱置為備用。
+- 文件已收斂：`.env.example`與runbook標示SerpApi Shopping Light為目前推薦；Serper保持已實作但backup-only，不進近期實機驗證主路徑。
+- 新增Task 72，下一步聚焦SerpApi Shopping Light live smoke：確認文字query→active evidence normalization、Active Listings UI語義、latency與safe unavailable原因。
+
+## 2026-07-04 — Task 72 complete：SerpApi Shopping Light active provider smoke
+
+- `.env`已加入`FLIPRADAR_ACTIVE_PRICE_PROVIDER=serpapi-google-shopping-light`；`SERPAPI_API_KEY`存在且未輸出。
+- 第一次adapter smoke因強制`no_cache=true`，8秒內timeout，安全映射為`COMP_TIMEOUT`。
+- 診斷請求移除provider no-cache後，SerpApi Shopping Light以文字query約218ms回HTTP 200，payload含`shopping_results_count=40`。
+- Adapter已改為不強制`no_cache`，以符合speed-first active asking proxy目標；修正後正式smoke約92ms，正規化10筆`active_listing_proxy/active_asking` evidence。request只含文字query，不含frame bytes；輸出不含links、thumbnails或raw JSON。
+- 回歸：Agent full unittest **105 PASS**；Extension tests **29 PASS**；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-04 — Task 73 complete：Health exposes active provider status
+
+- `HealthResponse`新增非敏感`active_price_provider`欄位，用於確認Agent重啟後是否真的載入active price provider。
+- Fixture/default回`none`；測試注入comp回`injected`；SerpApi active path會回`serpapi-google-shopping-light-active-v1`。
+- Runbook已新增health檢查：若仍是`none`，代表`.env`未被Agent process載入或需要重啟。
+- 回歸：contract drift PASS；Agent full unittest **105 PASS**；Extension tests **29 PASS**；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-04 — Live config switch：SerpApi Lens + SerpApi Shopping Light
+
+- `.env`已切換為`FLIPRADAR_RECOGNITION_PROVIDER=serpapi-google-lens`與`FLIPRADAR_ACTIVE_PRICE_PROVIDER=serpapi-google-shopping-light`。
+- 目前ngrok staging URL為`https://thrower-dutiful-amendable.ngrok-free.dev`，已寫入`FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL`；該URL由ngrok process提供，重啟ngrok後需重新更新。
+- Agent已重啟並通過health確認：`recognition_adapter=serpapi-google-lens-products-title-consensus-v1`，`active_price_provider=serpapi-google-shopping-light-active-v1`。
+- Extension production build已重建；下一步需在Chrome `chrome://extensions` reload unpacked extension並刷新Whatnot頁面後再按Scan。
+
+## 2026-07-04 — Task 74 complete：Fix progress polling 403 in MV3
+
+- 使用者實機回報`Scan failed / Agent progress request failed (403)`。
+- 根因：MV3 service worker的progress GET只帶`X-FlipRadar-Session`，簡單GET可能不帶`Origin`；Agent middleware此前對所有`/api/v1/scans/*`都強制Origin，因此async accepted後polling被403擋住。
+- 修正：POST/async scan creation仍要求exact Origin、Host與session token；`GET /api/v1/scans/{scan_id}`允許缺Origin，但仍要求exact Host與valid session token。錯token仍401、missing scan仍404。
+
+## 2026-07-04 — Task 75 complete：Fix live polling timeout and Lens staged-frame refetch
+
+- 使用者實機回報`Scan failed / Agent progress polling did not complete in time`。
+- 根因一：Extension預設只poll 30次；目前Agent回`poll_after_ms=100`，等於約3秒，但SerpApi Lens recognition timeout budget是8秒，導致前端常在後端寫入terminal degraded前先放棄。
+- 根因二：SerpApi／Google Lens會在同一次scan多次fetch staged frame；舊`finally cleanup`會立刻invalidate URL，log中可見前幾次fetch 200、後續refetch 404。
+- 修正：Extension progress polling預設提高到150次，約15秒；足以拿到`RECOGNITION_TIMEOUT`等terminal degraded結果。`InMemoryFrameStaging.cleanup()`改為記錄cleanup intent但保留frame到TTL過期／下一次publish清expired entries，避免同scan refetch 404；frame仍只在Agent記憶體短TTL存在，不落disk/repo/browser storage/API response/UI。
+- 回歸：Agent full unittest **105 PASS**；Extension tests **30 PASS**；Extension typecheck PASS；Extension production build PASS；`git diff --check` PASS。
+
+## 2026-07-04 — Task 76 complete：SerpApi Lens no-timeout diagnostic timing log
+
+- 使用者要求暫時不要限制SerpApi timeout，讓Lens完整跑完，並建立檔案記錄每個環節耗時以便計算平均。
+- `SerpApiGoogleLensClient`預設改為`timeout=None`；`FLIPRADAR_SERPAPI_LENS_TIMEOUT_SECONDS`為空、`0`、`none`或`off`皆代表不設client-side timeout，正數可恢復硬上限。
+- Extension progressive polling預設不再以attempt count截斷，會等Agent回terminal `completed`／`degraded` snapshot。
+- Debug capture啟用時，除每次scan的frame與attempt NDJSON外，會append `debug-captures/serpapi/stage-timings.ndjson`，欄位包含`attempt_id`、`frame_bytes`、`staging_publish_ms`、`serpapi_elapsed_ms`、`adapter_total_ms`、`result/error_code`、candidate與title counts。
+- 回歸：Agent full unittest **106 PASS**；Extension tests **30 PASS**；Extension typecheck PASS；Extension production build PASS；`git diff --check` PASS。
+
+## 2026-07-04 — Task 77 complete：Apify sold-listings Actor filters updated
+
+- 使用者提供第六步Apify eBay Sold Listings Actor基線，要求`daysToScrape=10`、`count=20`、`minPrice=0`、`maxPrice`無上限。
+- `ApifySoldListingsAdapter`預設改為10天、20筆；Actor payload新增`minPrice: 0`，不送`maxPrice`，並將`itemCondition`改為`any`。
+- Apify run params `maxItems`同步20；預設`maxTotalChargeUsd`依既有公式由0.13降為0.09。
+- 測試新增payload斷言：`daysToScrape=10`、`count=20`、`minPrice=0`、`maxPrice`缺席、`itemCondition=any`。
+
+## 2026-07-04 — Task 78 complete：Serper Lens recognition provider
+
+- 使用者要求把目前SerpApi Lens API改為Serper API Images Search／Lens API，並提供`POST https://google.serper.dev/lens`與`X-API-KEY` template；`X_API_KEY`已在`.env`。
+- 新增`SerperGoogleLensClient`：只用server-side `X_API_KEY`／`SERPER_API_KEY`／`SERPER_DEV_API_KEY`，POST JSON body為`{"url": staged_url}`，不把API key放URL。
+- 新增`SerperGoogleLensAdapter`，adapter id為`serper-google-lens-title-consensus-v1`，沿用短TTL staged frame、bounded title consensus、debug capture與stage timing summary。
+- Agent新增`FLIPRADAR_RECOGNITION_PROVIDER=serper-lens`顯式provider selection；不啟用provider fan-out或fallback chain。
+- 測試覆蓋Serper POST header/body、bounded title normalization、staging cleanup與health adapter id；SerpApi debug error path也修正為正確捕捉`RecognitionProviderError.code`。
+
+## 2026-07-04 — Task 78 follow-up：Serper Lens request/parser hardening
+
+- 依使用者提供的Serper playground Lens實際回傳，確認`/lens`主要結果位於`organic[]`，每筆包含`title`、`source`、`link`、`imageUrl`、`thumbnailUrl`與可能的`credits`。
+- Serper Lens request body補入bounded search parameters：`gl=us`、`hl=en`、`num=10`，仍只傳短TTL staged image URL，不傳本機frame path或raw image bytes。
+- Serper Lens candidate normalization改為忽略`source`與`displayedLink`，避免`eBay`、`Amazon.com`、`Mercari`等平台名污染商品名稱consensus；debug response summary只記result counts與credits，不保存raw JSON。

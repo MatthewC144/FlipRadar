@@ -14,7 +14,15 @@ from flipradar_agent.fixtures import FixtureCompAdapter
 from flipradar_agent.graph import run_fixture_scan
 from flipradar_agent import recognition
 from flipradar_agent.recognition import RecognitionProviderError, RecognitionResult
-from flipradar_contracts import Candidate, ScanRequest, ScanResult
+from flipradar_contracts import (
+    Candidate,
+    Money,
+    PriceEvidence,
+    ScanAccepted,
+    ScanProgressResult,
+    ScanRequest,
+    ScanResult,
+)
 
 
 def metadata(
@@ -69,6 +77,7 @@ class AppTests(unittest.TestCase):
                 "capabilities": ["fixture"],
                 "recognition_mode": "demo",
                 "recognition_adapter": "flipradar-demo-recognition-v1",
+                "active_price_provider": "none",
             },
         )
 
@@ -127,6 +136,113 @@ class AppTests(unittest.TestCase):
         self.assertEqual(result.recognition_mode, "live")
         self.assertEqual(adapter.frames, [frame])
 
+    def test_live_active_price_provider_can_supply_active_proxy_when_sold_unavailable(self) -> None:
+        class LiveRecognitionAdapter:
+            adapter_id = "test-live-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes) -> RecognitionResult:
+                del frame
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="lens-test",
+                            display_name="Hot Wheels Porsche 911 GT3 RS",
+                            condition="carded",
+                            confidence=0.9,
+                        ),
+                    ),
+                    disposition="confirmed",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id="test",
+                    artifact_sha256=None,
+                )
+
+        class FakeSerpApiActiveProvider:
+            adapter_id = "fake-serpapi-active"
+
+            def __init__(self, credentials) -> None:
+                del credentials
+
+            def retrieve(self, query: CompQuery):
+                del query
+                return [
+                    PriceEvidence(
+                        evidence_kind="active_listing_proxy",
+                        price_basis="active_asking",
+                        amount=Money(amount=amount, currency="USD"),
+                        source="serpapi_google_shopping_light",
+                        provider_item_ref=reference,
+                        retrieved_at="2026-07-04T00:00:00Z",
+                        identity_match=0.95,
+                        provider_operation="google_shopping_light",
+                        provider_endpoint="/search?engine=google_shopping_light",
+                        marketplace="google.com/shopping",
+                        source_title="Hot Wheels Porsche 911 GT3 RS",
+                    )
+                    for reference, amount in [
+                        ("active-one", "50.00"),
+                        ("active-two", "60.00"),
+                        ("active-three", "70.00"),
+                    ]
+                ]
+
+        with (
+            patch.dict(
+                "os.environ",
+                {
+                    "APIFY_API_TOKEN": "",
+                    "FLIPRADAR_ACTIVE_PRICE_PROVIDER": (
+                        "serpapi-google-shopping-light"
+                    ),
+                },
+                clear=False,
+            ),
+            patch(
+                "flipradar_agent.app.SerpApiGoogleShoppingLightAdapter",
+                FakeSerpApiActiveProvider,
+            ),
+        ):
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                    recognition_adapter=LiveRecognitionAdapter(),
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+
+        response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata(execution_mode="live")},
+            files={
+                "frame": (
+                    "frame.jpg",
+                    b"\xff\xd8\xff\xe0live-frame",
+                    "image/jpeg",
+                )
+            },
+        )
+
+        self.assertEqual(
+            client.get("/api/v1/health").json()["active_price_provider"],
+            "fake-serpapi-active",
+        )
+        self.assertEqual(response.status_code, 200)
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.execution_mode, "live")
+        self.assertEqual(result.valuation.evidence_kind, "active_listing_proxy")
+        self.assertTrue(result.valuation.not_sold_history)
+        self.assertEqual(result.valuation.primary_interval.center.amount, "60.00")
+        self.assertEqual(result.evidence[0].source, "serpapi_google_shopping_light")
+        self.assertIn("active listing asking prices", result.warnings[-1])
+
     def test_missing_pairing_configuration_is_not_ready_and_fails_closed(self) -> None:
         client = TestClient(create_app(allowed_host="testserver"))
         self.assertEqual(
@@ -172,6 +288,38 @@ class AppTests(unittest.TestCase):
             404,
         )
 
+    def test_serper_lens_provider_health_and_staged_frame_route_are_bounded(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_RECOGNITION_PROVIDER": "serper-lens",
+                "FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL": "https://frames.example.test",
+                "X_API_KEY": "test-key",
+            },
+            clear=False,
+        ):
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                    comp_adapter=FixtureCompAdapter(),
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+
+        self.assertEqual(
+            client.get("/api/v1/health").json()["recognition_adapter"],
+            "serper-google-lens-title-consensus-v1",
+        )
+        self.assertEqual(
+            client.get("/api/v1/staged-frames/not-a-real-token").status_code,
+            404,
+        )
+
     def test_scan_rejects_wrong_origin_token_and_host(self) -> None:
         frame = {
             "frame": (
@@ -187,6 +335,14 @@ class AppTests(unittest.TestCase):
             headers={"origin": f"chrome-extension://{'b' * 32}"},
         )
         self.assertEqual(wrong_origin.status_code, 403)
+
+        missing_origin = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files=frame,
+            headers={"origin": ""},
+        )
+        self.assertEqual(missing_origin.status_code, 403)
 
         wrong_token = self.client.post(
             "/api/v1/scans",
@@ -261,6 +417,74 @@ class AppTests(unittest.TestCase):
             result.valuation.primary_interval.center.amount,
             "40.00",
         )
+
+    def test_scan_progress_can_be_polled_after_manual_scan(self) -> None:
+        scan_id = "550e8400-e29b-41d4-a716-446655440000"
+        response = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files={
+                "frame": (
+                    "demo.fixture",
+                    demo_bytes("demo-confirmed.fixture"),
+                    "image/jpeg",
+                )
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+
+        progress_response = self.client.get(f"/api/v1/scans/{scan_id}")
+
+        self.assertEqual(progress_response.status_code, 200)
+        progress = ScanProgressResult.model_validate(progress_response.json())
+        self.assertEqual(progress.scan_id, scan_id)
+        self.assertEqual(progress.state, "completed")
+        self.assertEqual(progress.sequence, 3)
+        self.assertEqual(progress.execution_mode, "fixture")
+        self.assertEqual(progress.valuation.evidence_kind, "sold_transaction")
+        self.assertEqual(progress.timings[-1].stage, "calculate_valuation")
+        self.assertRegex(progress.updated_at, r"^\d{4}-\d{2}-\d{2}T")
+
+    def test_async_scan_accepts_then_updates_polling_snapshot(self) -> None:
+        scan_id = "550e8400-e29b-41d4-a716-446655440000"
+        response = self.client.post(
+            "/api/v1/scans/async",
+            data={"metadata": metadata()},
+            files={
+                "frame": (
+                    "demo.fixture",
+                    demo_bytes("demo-confirmed.fixture"),
+                    "image/jpeg",
+                )
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        accepted = ScanAccepted.model_validate(response.json())
+        self.assertEqual(accepted.scan_id, scan_id)
+        self.assertEqual(accepted.state, "captured")
+        self.assertEqual(accepted.sequence, 0)
+        self.assertEqual(accepted.poll_url, f"/api/v1/scans/{scan_id}")
+        self.assertEqual(accepted.poll_after_ms, 100)
+
+        progress_response = self.client.get(f"/api/v1/scans/{scan_id}")
+        progress = ScanProgressResult.model_validate(progress_response.json())
+        self.assertEqual(progress.state, "completed")
+        self.assertEqual(progress.sequence, 3)
+        self.assertEqual(progress.valuation.evidence_kind, "sold_transaction")
+
+    def test_scan_progress_is_pairing_protected_and_404_for_missing_scan(self) -> None:
+        missing = self.client.get(
+            "/api/v1/scans/550e8400-e29b-41d4-a716-446655440001",
+            headers={"origin": ""},
+        )
+        self.assertEqual(missing.status_code, 404)
+
+        wrong_token = self.client.get(
+            "/api/v1/scans/550e8400-e29b-41d4-a716-446655440000",
+            headers={"x-flipradar-session": "x" * 32},
+        )
+        self.assertEqual(wrong_token.status_code, 401)
 
     def test_low_confidence_fixture_still_values_with_warning(self) -> None:
         response = self.client.post(
@@ -354,6 +578,26 @@ class AppTests(unittest.TestCase):
             result.candidates[0].item_id,
         )
 
+    def test_graph_emits_progressive_snapshots_after_each_node(self) -> None:
+        request = ScanRequest.model_validate_json(metadata())
+        progress: list[ScanProgressResult] = []
+
+        result = run_fixture_scan(
+            request,
+            demo_bytes("demo-confirmed.fixture"),
+            progress_sink=progress.append,
+        )
+
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(
+            [(item.state, item.sequence) for item in progress],
+            [("recognized", 1), ("fast_priced", 2), ("completed", 3)],
+        )
+        self.assertEqual(progress[0].candidates[0].display_name, "Synthetic Demo Carded Car")
+        self.assertEqual(progress[1].evidence[0].evidence_kind, "sold_transaction")
+        self.assertEqual(progress[2].valuation.evidence_kind, "sold_transaction")
+        self.assertEqual(progress[2].timings[-1].stage, "calculate_valuation")
+
     def test_graph_degrades_when_sold_evidence_is_insufficient(self) -> None:
         class SparseCompAdapter:
             adapter_id = "sparse-comp"
@@ -376,6 +620,51 @@ class AppTests(unittest.TestCase):
             ["recognize_item", "retrieve_comps", "calculate_valuation"],
         )
         self.assertEqual(result.timings[-1].status, "error")
+
+    def test_graph_returns_active_proxy_when_sold_is_unavailable(self) -> None:
+        class ActiveOnlyCompAdapter:
+            adapter_id = "active-only-comp"
+
+            def retrieve(self, query: CompQuery):
+                return [
+                    PriceEvidence(
+                        evidence_kind="active_listing_proxy",
+                        price_basis="active_asking",
+                        amount=Money(amount=amount, currency="USD"),
+                        source="active_provider_fixture",
+                        provider_item_ref=reference,
+                        retrieved_at="2026-07-03T00:00:00Z",
+                        identity_match=0.95,
+                        provider_operation="active-search",
+                        provider_endpoint="/active/listings",
+                        marketplace="ebay.com",
+                    )
+                    for reference, amount in [
+                        ("active-one", "50.00"),
+                        ("active-two", "60.00"),
+                        ("active-three", "70.00"),
+                    ]
+                ]
+
+        request = ScanRequest.model_validate_json(metadata())
+        result = run_fixture_scan(
+            request,
+            demo_bytes("demo-confirmed.fixture"),
+            comps=ActiveOnlyCompAdapter(),
+        )
+
+        self.assertEqual(result.status, "complete")
+        self.assertIsNone(result.error)
+        self.assertEqual(result.valuation.evidence_kind, "active_listing_proxy")
+        self.assertEqual(result.valuation.primary_basis, "active_asking")
+        self.assertTrue(result.valuation.not_sold_history)
+        self.assertEqual(result.valuation.primary_interval.center.amount, "60.00")
+        self.assertEqual(result.valuation.max_bid.amount, "17.13")
+        self.assertIn("active listing asking prices", result.warnings[-1])
+        self.assertEqual(
+            [timing.stage for timing in result.timings],
+            ["recognize_item", "retrieve_comps", "calculate_valuation"],
+        )
 
     def test_graph_degrades_on_provider_failure_without_valuation(self) -> None:
         class TimeoutCompAdapter:

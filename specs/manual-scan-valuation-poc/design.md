@@ -914,7 +914,7 @@ confirmed Candidate.display_name
   → PriceEvidence[sold_transaction]
 ```
 
-Adapter使用canonical`/v2/actors/`路徑、Bearer header、8秒client budget、`maxItems=30`與`count=30`。原始frame不離開Agent；Actor只收到keyword與固定filters。
+Adapter使用canonical`/v2/actors/`路徑、Bearer header、8秒client budget與bounded `maxItems`。2026-07-04現行sold-listing查詢filters為`daysToScrape=10`、`count=20`、`minPrice=0`、不送`maxPrice`、`ebaySite=ebay.com`、`sortOrder=endedRecently`、`itemLocation=default`、`itemCondition=any`。原始frame不離開Agent；Actor只收到keyword與固定filters。
 
 ### Data model
 
@@ -1036,17 +1036,71 @@ Candidate contract新增optional `identity_anchors`與`identity_aliases`；每�
 - Candidate consensus沿用`title-consensus-v1`或後續版本化`vision-text-consensus-v1`，並保留0.60 confirmed threshold與低信心warning；recognition failure或空候選仍不查comp。
 - Google Cloud Vision Product Search不採用，因其需要product set／reference catalog，與目前PoC約束相反。
 
-#### Managed Google Lens SERP providers: SerpApi / Scrapeless
+#### Managed Google Lens SERP providers: SerpApi / Serper / Scrapeless
 
 - SerpApi Google Lens Products API比Custom Search更貼近需求：它使用`engine=google_lens`且`type=products`，可回傳產品導向的`visual_matches`，欄位包含`title`、`source`、`price`、`rating`與`in_stock`等；但官方參數仍要求`url`為image URL，而非直接上傳captured frame bytes。
 - SerpApi可作bounded spike，但需要新增server-side frame staging：Manual Scan bytes先放到短TTL、不可列目錄、scan完成即刪或自動過期的私有URL，再把該URL交給SerpApi。這會新增一個資料外洩面，因此不能直接複用目前bytes-only adapter。
+- Serper Lens API使用`POST https://google.serper.dev/lens`、`X-API-KEY` header與JSON body。2026-07-04依使用者要求新增`serper-lens`顯式recognition provider，沿用同一短TTL staged image URL，body只送staged URL與bounded search parameters：`{"url": staged_url, "gl": "us", "hl": "en", "num": 10}`；adapter只讀bounded title-like fields，且不把`source`／`displayedLink`等平台或URL metadata納入候選名稱，不輸出link、image URL、raw JSON或provider metadata。`X_API_KEY`、`SERPER_API_KEY`或`SERPER_DEV_API_KEY`只允許server environment。
 - Scrapeless Deep SerpApi／Google Lens方向也可列入同一類managed Lens SERP provider。其公開產品頁宣稱支援Google Lens API與structured JSON、內建proxy/CAPTCHA能力，但可檢索文件主要描述Deep SerpApi與API token；採用前需以其官方API reference或playground確認Google Lens參數、是否只接受URL、回傳schema與計費。
 - 兩者都不是Google官方Vision API；它們本質上是代管SERP/Lens scraping服務。若選用，adapter必須只讀bounded product title-like fields，丟棄link、thumbnail、image URL、raw JSON與search archive metadata，並清楚標記provider provenance。Products API中的`price`只可作debug evidence候選，不可取代後續eBay sold comp valuation。
-- 在目前PoC下，優先排序建議為：若想最快驗證Lens結果品質且可接受staging URL，先試SerpApi；若想避免staging URL與SERP scraping供應商風險，選Google Cloud Vision Web/Text Detection。
+- 2026-07-04診斷模式：為量測SerpApi Lens完整耗時，SerpApi Lens client預設不設HTTP client-side timeout；可用`FLIPRADAR_SERPAPI_LENS_TIMEOUT_SECONDS=<positive>`恢復硬上限。Extension progressive polling在診斷模式下不以attempt count截斷，等待Agent terminal snapshot。Debug capture啟用時，除per-attempt NDJSON與frame外，另append `stage-timings.ndjson`摘要，用於計算staging publish、SerpApi elapsed與adapter total平均值。
+- 在目前PoC下，優先排序建議為：先以Serper Lens與SerpApi Lens做單provider顯式切換比較；若想避免staging URL與SERP scraping供應商風險，選Google Cloud Vision Web/Text Detection。
+
+#### Provider fallback chain evaluation hold
+
+- Provider fallback chain目前只保留為評估項，不進近期PoC實作。系統不得在同一次Manual Scan中自動fan-out或依序把同一frame送往多個recognition providers。
+- 原因：每增加一個provider都會增加frame disclosure面、provider retention不確定性、單次成本、延遲與debug複雜度；這與PRD的speed-first目標和目前privacy controls互相拉扯。
+- 若未來要導入fallback chain，必須先新增獨立ADR／spec amendment，至少定義provider順序、最大fallback次數、單次scan總timeout、每provider成本、使用者是否可見／可選、provider資料保存條款、以及不同provider結果衝突時的裁決規則。
+- 允許的近期行為是「顯式切換單一provider並做bounded spike」，例如`serpapi-google-lens`、`serper-lens`或未來`google-cloud-vision-web-text`；不允許默默同時呼叫SerpApi、Serper、Bing、Google Vision等多個provider。
+
+#### Managed active-price provider candidates: SerpApi Shopping Light / Serper Shopping
+
+- SerpApi Google Shopping Light API是文字query到Google Shopping結果的managed SERP API，endpoint為`https://serpapi.com/search?engine=google_shopping_light`，必填`q`，可用`gl=us`、`hl=en`等localization參數。文件顯示其回傳`shopping_results`／`inline_shopping_results`，欄位包含`title`、`price`、`extracted_price`、`source`、`product_link`與`product_id`等。PoC只能讀取title/source/price-like fields形成`active_listing_proxy` evidence；`product_link`、thumbnail、完整raw JSON與archive metadata不得進ScanResult或log。
+- Serper playground公開bundle顯示Google endpoint模式為`https://google.serper.dev/{type}`，`type=shopping`使用POST JSON body，header為`X-API-KEY`；`type=lens`接受`url`、`location`、`gl`、`hl`、`tbs`。因此已新增`serper-google-shopping-active-v1`作文字query→active asking provider。`serper-lens`仍只是URL-only reverse-image候選來源；若未來啟用，仍需使用RA24短TTL staging URL，不能直接暴露本機frame path。
+- 第一個active provider spike已採用`serpapi-google-shopping-light-active-v1`，因目前已有SerpApi key/secret plumbing與provider debug習慣；這是目前推薦使用的active provider。第二個active provider spike已採用`serper-google-shopping-active-v1`，但依使用者決策先擱置為備用，不進近期實機驗證主路徑。兩者輸入都只使用recognition Top-1 normalized display name，輸出只進Active Listings lane。
+- Agent live comp wiring現在可選用`CompositeCompProvider`：預設仍只有Apify sold provider；設定`FLIPRADAR_ACTIVE_PRICE_PROVIDER=serpapi-google-shopping-light`時，會依序嘗試Apify sold與SerpApi Shopping Light active provider；設定`FLIPRADAR_ACTIVE_PRICE_PROVIDER=serper-shopping`時，會依序嘗試Apify sold與Serper Shopping active provider，但Serper path目前只作backup。不同evidence lanes合併後交給`SoldFirstValuationPolicy`。若其中一個provider失敗但另一個已有evidence，scan可partial成功；若全部provider失敗，才回報第一個provider error。
+- 這不是provider fallback chain。一次scan只能選定一個active provider；若未來要在SerpApi與Serper間fallback，需先補ADR與明確成本／延遲／資料揭露規則。
+- Active provider成功不代表sold market value。若sold evidence不足，active asking proxy可以產生Fast Estimate／Approximate Bid與risk warning；若sold evidence後續完成，Sold Listings仍覆蓋為primary valuation。
+- SerpApi Shopping Light live smoke顯示強制`no_cache=true`會導致cold lookup超過8秒並timeout；移除no-cache後同一文字query約218ms回HTTP 200，adapter正式smoke約92ms正規化10筆active evidence。因此active asking proxy provider預設不強制provider cold/no-cache，以符合speed-first `<4s`目標；這是active proxy取捨，不適用於image staging cleanup或sold evidence語義。
+- Agent health response now includes non-sensitive `active_price_provider`, allowing local smoke checks to confirm whether the restarted Agent actually loaded `serpapi-google-shopping-light-active-v1`, `serper-google-shopping-active-v1`, `none` or an injected test adapter. The field must never contain API keys, full provider URLs, staged URLs or raw provider payloads.
+
+#### PRD v2 speed-first roadmap
+
+- Product priority changes from "one complete answer" to "useful decision before auction ends". Target tiers are Initial Decision `<2s`, Fast Estimate `<4s`, Complete Valuation `<8s`.
+- Current synchronous `POST /api/v1/scans → ScanResult` remains valid for the existing PoC, but the next architecture target is a scan session model:
+  1. `POST /api/v1/scans` accepts the frame and returns a `scan_id` plus first available state when possible.
+  2. First implementation uses polling via `GET /api/v1/scans/{scan_id}` rather than SSE, because loopback polling is simpler to secure, test and debug in the MV3/local-Agent PoC.
+  3. `GET /api/v1/scans/{scan_id}` returns progressive states such as `captured`, `recognized`, `fast_priced`, `sold_priced`, `completed`, `degraded`.
+  4. Extension renders partial results immediately and updates only the affected section; late responses remain guarded by `scan_id` plus monotonic `sequence`.
+- Progressive contract baseline:
+  - `ScanAccepted`: returned by future async POST path, containing `scan_id`, `execution_mode`, initial `state=captured`, `sequence`, `poll_url` and `poll_after_ms`.
+  - `ScanProgressResult`: returned by polling, containing `state`, monotonic `sequence`, candidates, evidence, valuation, error, warnings, timings, recognition metadata and `updated_at`.
+  - Clients must ignore any progress response whose `sequence` is lower than the latest rendered sequence for the same `scan_id`.
+  - Degraded partial states may still contain useful candidates, warnings, evidence or section-specific unavailable reasons; UI must clear only the affected stale section rather than erasing newer sections.
+- First implementation seam keeps `POST /api/v1/scans` synchronous for compatibility, then writes a process-local final snapshot that `GET /api/v1/scans/{scan_id}` returns as `ScanProgressResult`. This endpoint uses the same exact Host and session-token pairing as POST and stores no frame bytes. MV3 service-worker simple GET polling may omit the browser `Origin` header, so Origin remains mandatory for POST/async scan creation but is not required for GET progress polling. GET still fails closed without the session token. It is intentionally a final-snapshot polling seam; background execution and intermediate `recognized` / `fast_priced` updates remain a later task.
+- Agent graph now has a `ProgressSink` seam. During the still-synchronous scan, node completions emit monotonic snapshots: `recognized` after recognition, `fast_priced` after comp retrieval, and `completed` / `degraded` after valuation or failure. The app stores the latest snapshot in the process-local progress store, so a concurrent poll can observe intermediate state once the server is later moved to background execution.
+- Agent exposes an opt-in async path at `POST /api/v1/scans/async`. It validates the same pairing, metadata, frame type and size rules as synchronous scan, writes a `captured/0` snapshot, returns `ScanAccepted` with a poll URL, then runs the existing graph in a background task. The original `POST /api/v1/scans` remains synchronous for backward compatibility.
+- Extension transport now has a matching polling seam: it can construct encoded progress URLs, pass the existing session token header, validate the basic `ScanProgressResult` shape and suppress lower `sequence` updates per `scan_id`. The visible manual scan UI uses progressive rendering when content provides async/polling transports: accepted state is shown immediately, nonterminal snapshots render pending Recognition/Sold/Active sections, and final `completed`/`degraded` snapshots reuse the stable decision panel. The synchronous `ScanResult` path remains as a fallback for tests or constrained environments that do not provide progressive transports.
+- Service worker now exposes a matching `FLIPRADAR_SCAN_PROGRESS` runtime message. Content scripts do not read `chrome.storage.session` directly; they ask the service worker, which injects the paired session token and validates the progress response before returning it. This keeps the token boundary identical to manual scan transport.
+- Extension also has an async manual scan seam: shared transport can call `/api/v1/scans/async`, the service worker exposes `FLIPRADAR_ASYNC_MANUAL_SCAN`, and content wires that helper plus `FLIPRADAR_SCAN_PROGRESS` into the visible Manual Scan panel. The panel preserves the existing click-generation guard and adds `scan_id + sequence` suppression so stale progress cannot overwrite newer UI state.
+- UI should be split into three stable sections:
+  - `Recognition`: candidate, candidate confidence, low-confidence warning.
+  - `Sold Listings`: sold range, sold median, sample count, final max bid and final confidence when sold evidence is sufficient.
+  - `Active Listings`: asking range, conservative asking proxy, approximate max bid and active-listing risk warning when sold evidence is unavailable or still pending.
+- Sold listings and active listings are separate lanes. Sold listings are primary evidence for market value/final valuation. Active listings are fallback/proxy evidence only; active-only output must use language such as `Fast Estimate`, `Asking Proxy`, or `Approximate Bid`, never `Market Value` or `Sold Comp`.
+- Implementation now uses `SoldFirstValuationPolicy`: sold evidence is evaluated first and remains primary whenever sufficient; only `INSUFFICIENT_SOLD_REFERENCES` can fall through to `ActiveListingProxyValuationPolicy`. The active policy only accepts `active_listing_proxy/active_asking`, requires at least three eligible USD references, ignores `current_bid` for the primary estimate, applies the 20% proxy haircut, returns `not_sold_history=true`, and adds an active-listing warning to the scan result.
+- Decision fallback order:
+  1. Sold listings sufficient: show sold valuation; if recognition confidence `<0.60`, include identity warning.
+  2. Sold listings insufficient and active listings sufficient: show active asking proxy / approximate bid with medium-or-lower confidence and explicit active-listing warning.
+  3. No sold or active evidence but recognition candidates exist: show recognition only; no formal max bid.
+  4. Recognition failed or no candidates: show degraded state and actionable retry guidance.
+- Session cache is a short-lived livestream helper, not a catalog. Allowed keys include perceptual image hash, recognition result and normalized keyword. Allowed values include recognition result, sold listings, active listings, fast estimate, final valuation and provider latency. Default TTL target is 5-30 minutes, with no repo persistence and no cross-session leakage.
+- The first backend implementation is an in-process seam (`flipradar_agent.session_cache`) for later progressive/session API wiring. It stores only derived identity keys and normalized scan artifacts, splits sold and active evidence lanes, exposes hit/miss/set/expired counts, and intentionally does not retain frame bytes, staged URLs, raw provider payloads, API keys or cross-session state.
+- Implementation order should be: update contracts/UI sections first, then add progressive scan session API, then session cache, then active listing provider lane. Provider fallback chain remains evaluation-only until a separate ADR approves it.
 
 ##### Ephemeral staging URL design note
 
-- Staging URL不是新的資料庫或本機圖片保存功能，而是URL-only provider的single-scan cache shim。預設設計為Agent process memory或受控短TTL object，TTL不超過60秒；若provider request成功、timeout或error，`finally`路徑都嘗試立即刪除／invalidate。
+- Staging URL不是新的資料庫或本機圖片保存功能，而是URL-only provider的single-scan cache shim。預設設計為Agent process memory或受控短TTL object，TTL不超過60秒；因SerpApi／Google Lens可能在同一次scan內多次fetch同一URL，`finally`路徑只能提出cleanup request並記錄debug event，實際frame bytes保留到TTL過期或下一次publish清理expired entries。這避免provider重抓時404，同時仍不落disk／repo／browser storage。
 - 目標是不讓截圖落到使用者電腦硬碟、repo、瀏覽器storage、log、ScanResult、CI artifact或長期bucket。URL本身也不得出現在API response、UI或普通log，只能在受控debug時以redacted形式記錄。
 - 延遲預估：staging publish約增加0.2–2秒，provider再抓取URL約增加0.5–2秒；Task 54必須把`staging_ms`、`provider_ms`與`total_ms`分開記錄，避免把staging開銷誤算成provider辨識慢。
 - 風險邊界：FlipRadar可以立即刪除自己的staging copy與URL，但無法保證SerpApi／Scrapeless／下游Lens provider完全不做內部快取。因此這條路線解決「不在本機留下圖片負擔」，不等於解決「第三方完全不保留任何副本」。

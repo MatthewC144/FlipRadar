@@ -3,7 +3,10 @@ from __future__ import annotations
 import unittest
 
 from flipradar_agent.valuation import (
+    ActiveListingProxyValuationPolicy,
+    InsufficientActiveListingEvidenceError,
     InsufficientSoldEvidenceError,
+    SoldFirstValuationPolicy,
     SoldTransactionValuationPolicy,
     is_excluded_sold_title,
 )
@@ -31,6 +34,29 @@ def sold(
         marketplace="DEMO",
         sold_at=sold_at,
         source_title=title,
+    )
+
+
+def active(
+    reference: str,
+    amount: str,
+    *,
+    identity_match: float = 1.0,
+    price_basis: str = "active_asking",
+    retrieved_at: str = "2026-07-03T00:00:00Z",
+) -> PriceEvidence:
+    return PriceEvidence(
+        evidence_kind="active_listing_proxy",
+        price_basis=price_basis,
+        amount=Money(amount=amount, currency="USD"),
+        source="fixture",
+        provider_item_ref=reference,
+        retrieved_at=retrieved_at,
+        identity_match=identity_match,
+        provider_operation="fixture",
+        provider_endpoint="fixture://active",
+        marketplace="DEMO",
+        source_title="Hot Wheels Porsche 911 Rallye Carded",
     )
 
 
@@ -161,6 +187,95 @@ class SoldTransactionValuationPolicyTests(unittest.TestCase):
             contemplated_bid=None,
         )
         self.assertEqual(result.overall_confidence, 0.9)
+
+
+class ActiveListingProxyValuationPolicyTests(unittest.TestCase):
+    policy = ActiveListingProxyValuationPolicy()
+
+    def test_calculates_asking_proxy_with_haircut_and_not_sold_marker(self) -> None:
+        evidence = [
+            active("one", "50.00"),
+            active("two", "60.00"),
+            active("three", "70.00"),
+        ]
+
+        result = self.policy.evaluate(
+            evidence,
+            identification_confidence=0.80,
+            contemplated_bid=Money(amount="10.00", currency="USD"),
+        )
+
+        self.assertEqual(result.evidence_kind, "active_listing_proxy")
+        self.assertEqual(result.primary_basis, "active_asking")
+        self.assertEqual(result.primary_interval.lower.amount, "55.00")
+        self.assertEqual(result.primary_interval.center.amount, "60.00")
+        self.assertEqual(result.primary_interval.upper.amount, "65.00")
+        self.assertEqual(result.primary_interval.sample_count, 3)
+        self.assertEqual(result.estimated_net_profit.amount, "17.70")
+        self.assertEqual(result.max_bid.amount, "17.13")
+        self.assertEqual(result.policy_version, "active-asking-proxy-v1")
+        self.assertTrue(result.not_sold_history)
+        self.assertEqual(
+            result.effective_parameters["proxy_haircut_rate"],
+            "0.20",
+        )
+        self.assertLessEqual(result.overall_confidence, 0.75)
+
+    def test_requires_three_active_asking_references_and_ignores_current_bid(self) -> None:
+        evidence = [
+            active("one", "50.00"),
+            active("bid-one", "12.00", price_basis="current_bid"),
+            active("bid-two", "14.00", price_basis="current_bid"),
+            active("low-match", "60.00", identity_match=0.20),
+        ]
+
+        with self.assertRaises(InsufficientActiveListingEvidenceError):
+            self.policy.evaluate(
+                evidence,
+                identification_confidence=0.90,
+                contemplated_bid=None,
+            )
+
+
+class SoldFirstValuationPolicyTests(unittest.TestCase):
+    policy = SoldFirstValuationPolicy()
+
+    def test_sold_evidence_remains_primary_when_both_lanes_are_available(self) -> None:
+        evidence = [
+            sold("sold-one", "30.00"),
+            sold("sold-two", "40.00"),
+            sold("sold-three", "50.00"),
+            active("active-one", "90.00"),
+            active("active-two", "100.00"),
+            active("active-three", "110.00"),
+        ]
+
+        result = self.policy.evaluate(
+            evidence,
+            identification_confidence=0.95,
+            contemplated_bid=None,
+        )
+
+        self.assertEqual(result.evidence_kind, "sold_transaction")
+        self.assertFalse(result.not_sold_history)
+        self.assertEqual(result.primary_interval.center.amount, "40.00")
+
+    def test_falls_back_to_active_proxy_when_sold_is_insufficient(self) -> None:
+        evidence = [
+            sold("sold-one", "30.00"),
+            active("active-one", "50.00"),
+            active("active-two", "60.00"),
+            active("active-three", "70.00"),
+        ]
+
+        result = self.policy.evaluate(
+            evidence,
+            identification_confidence=0.80,
+            contemplated_bid=None,
+        )
+
+        self.assertEqual(result.evidence_kind, "active_listing_proxy")
+        self.assertTrue(result.not_sold_history)
 
 
 if __name__ == "__main__":

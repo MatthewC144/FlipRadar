@@ -87,8 +87,8 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
         self.assertEqual(len(requests), 1)
         request = requests[0]
         self.assertTrue(str(request.url).startswith(APIFY_RUN_URL))
-        self.assertEqual(request.url.params["maxItems"], "30")
-        self.assertEqual(request.url.params["maxTotalChargeUsd"], "0.13")
+        self.assertEqual(request.url.params["maxItems"], "20")
+        self.assertEqual(request.url.params["maxTotalChargeUsd"], "0.09")
         self.assertEqual(
             request.headers["Authorization"],
             "Bearer apify-test-token",
@@ -98,8 +98,11 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
             payload["keywords"],
             ["Hot Wheels 2024 Porsche 911 Rallye"],
         )
-        self.assertEqual(payload["daysToScrape"], 30)
-        self.assertEqual(payload["count"], 30)
+        self.assertEqual(payload["daysToScrape"], 10)
+        self.assertEqual(payload["count"], 20)
+        self.assertEqual(payload["minPrice"], 0)
+        self.assertNotIn("maxPrice", payload)
+        self.assertEqual(payload["itemCondition"], "any")
         self.assertNotIn(b"not-sent-to-apify", request.content)
 
         self.assertEqual(len(evidence), 1)

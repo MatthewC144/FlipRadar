@@ -56,8 +56,13 @@ class SecurityGateTests(unittest.TestCase):
             {
                 "APIFY_API_TOKEN",
                 "SERPAPI_API_KEY",
+                "SERPER_API_KEY",
+                "X_API_KEY",
                 "FLIPRADAR_RECOGNITION_PROVIDER",
+                "FLIPRADAR_ACTIVE_PRICE_PROVIDER",
                 "FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL",
+                "FLIPRADAR_SERPAPI_LENS_TIMEOUT_SECONDS",
+                "FLIPRADAR_SERPER_LENS_TIMEOUT_SECONDS",
                 "FLIPRADAR_DEBUG_CAPTURE_DIR",
                 "FLIPRADAR_SESSION_TOKEN",
                 "FLIPRADAR_EXTENSION_ORIGIN",
@@ -81,6 +86,7 @@ class SecurityGateTests(unittest.TestCase):
             "http://127.0.0.1:8765/",
             "https://api.apify.com/",
             "https://api.ebay.com/",
+            "https://google.serper.dev/",
             "https://serpapi.com/",
             "https://www.whatnot.com/",
         )
