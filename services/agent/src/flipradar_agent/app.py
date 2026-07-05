@@ -28,7 +28,7 @@ from flipradar_contracts import (
 )
 
 from .apify import ApifyCredentials, ApifySoldListingsAdapter
-from .comp import CompositeCompProvider, CompProviderPort
+from .comp import CompDebugLog, CompositeCompProvider, CompProviderPort
 from .fixtures import FixtureCompAdapter
 from .graph import run_fixture_scan
 from .recognition import (
@@ -103,15 +103,20 @@ def create_app(
     else:
         raise RuntimeError("Unsupported FLIPRADAR_RECOGNITION_PROVIDER value.")
     active_price_provider_id = "none"
+    comp_debug_log = CompDebugLog.from_environment()
     if comp_adapter is not None:
         comps = comp_adapter
         active_price_provider_id = "injected"
     elif recognition.recognition_mode == "live":
-        sold_provider = ApifySoldListingsAdapter(ApifyCredentials.from_environment())
+        sold_provider = ApifySoldListingsAdapter(
+            ApifyCredentials.from_environment(),
+            debug_log=comp_debug_log,
+        )
         active_price_provider = os.getenv("FLIPRADAR_ACTIVE_PRICE_PROVIDER")
         if active_price_provider == "serpapi-google-shopping-light":
             active_provider = SerpApiGoogleShoppingLightAdapter(
-                SerpApiShoppingCredentials.from_environment()
+                SerpApiShoppingCredentials.from_environment(),
+                debug_log=comp_debug_log,
             )
             comps = CompositeCompProvider(
                 [
@@ -122,7 +127,8 @@ def create_app(
             active_price_provider_id = active_provider.adapter_id
         elif active_price_provider == "serper-shopping":
             active_provider = SerperGoogleShoppingAdapter(
-                SerperShoppingCredentials.from_environment()
+                SerperShoppingCredentials.from_environment(),
+                debug_log=comp_debug_log,
             )
             comps = CompositeCompProvider(
                 [

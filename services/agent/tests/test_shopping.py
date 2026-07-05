@@ -108,7 +108,7 @@ class SerpApiGoogleShoppingLightAdapterTests(unittest.TestCase):
         request = requests[0]
         self.assertEqual(str(request.url).split("?")[0], SERPAPI_SHOPPING_ENDPOINT)
         self.assertEqual(request.url.params["engine"], "google_shopping_light")
-        self.assertEqual(request.url.params["q"], "Hot Wheels 2024 Porsche 911 Rallye")
+        self.assertEqual(request.url.params["q"], "hot wheels 2024 porsche 911 rallye")
         self.assertEqual(request.url.params["gl"], "us")
         self.assertEqual(request.url.params["hl"], "en")
         self.assertEqual(request.url.params["num"], "40")
@@ -188,7 +188,7 @@ class SerpApiGoogleShoppingLightAdapterTests(unittest.TestCase):
         keyword = captured[0]["q"]
         self.assertNotIn("\x00", keyword)
         self.assertNotIn("\n", keyword)
-        self.assertEqual(len(keyword), 160)
+        self.assertLessEqual(len(keyword), 120)
 
     def test_missing_key_fails_before_network(self) -> None:
         calls = 0
@@ -293,7 +293,7 @@ class SerperGoogleShoppingAdapterTests(unittest.TestCase):
         self.assertEqual(request.headers["Content-Type"], "application/json")
         self.assertEqual(
             request.content,
-            b'{"q":"Hot Wheels 2024 Porsche 911 Rallye","gl":"us","hl":"en","num":40}',
+            b'{"q":"hot wheels 2024 porsche 911 rallye","gl":"us","hl":"en","num":40}',
         )
         self.assertNotIn(b"not-sent-to-shopping-provider", request.content)
 

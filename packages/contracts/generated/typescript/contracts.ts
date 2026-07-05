@@ -10,6 +10,7 @@ export interface Candidate {
   display_name: string;
   condition: "carded";
   confidence: number;
+  thumbnail_url?: string;
   identity_anchors?: Array<string>;
   identity_aliases?: Array<string>;
 }

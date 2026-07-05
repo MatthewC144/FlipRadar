@@ -61,6 +61,7 @@ function fixtureResult(scanId = "scan-1"): ScanResult {
         display_name: "Fixture Hot Wheels",
         condition: "carded",
         confidence: 0.94,
+        thumbnail_url: "https://example.invalid/thumb.jpg",
       },
     ],
     evidence: [],
@@ -271,6 +272,7 @@ describe("manual scan", () => {
 
     expect(dashboard.topCandidate?.name).toBe("Fixture Hot Wheels");
     expect(dashboard.topCandidate?.confidenceLabel).toBe("High Confidence");
+    expect(dashboard.topCandidate?.thumbnailUrl).toBe("https://example.invalid/thumb.jpg");
     expect(dashboard.sold.status).toBe("available");
     expect(dashboard.sold.mainPriceLabel).toBe("$45.00");
     expect(dashboard.sold.lines).toContain("Final max bid: $10.83");

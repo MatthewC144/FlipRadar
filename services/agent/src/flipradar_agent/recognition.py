@@ -62,6 +62,12 @@ class RecognitionResult:
         return self.disposition == "confirmed"
 
 
+@dataclass(frozen=True)
+class TitleHit:
+    title: str
+    thumbnail_url: str | None = None
+
+
 class RecognitionPort(Protocol):
     """Provider-neutral boundary for recognition implementations."""
 
@@ -492,6 +498,22 @@ def _recognition_from_titles(
     artifact_id: str,
     item_id_prefix: str,
 ) -> RecognitionResult:
+    return _recognition_from_title_hits(
+        hits=[TitleHit(title=title) for title in titles],
+        adapter_id=adapter_id,
+        artifact_id=artifact_id,
+        item_id_prefix=item_id_prefix,
+    )
+
+
+def _recognition_from_title_hits(
+    *,
+    hits: list[TitleHit],
+    adapter_id: str,
+    artifact_id: str,
+    item_id_prefix: str,
+) -> RecognitionResult:
+    titles = [hit.title for hit in hits]
     if not titles:
         return RecognitionResult(
             candidates=(),
@@ -519,12 +541,24 @@ def _recognition_from_titles(
             f"{item_id_prefix}-"
             f"{hashlib.sha256(identity.encode()).hexdigest()[:16]}"
         )
+        thumbnail_url = next(
+            (
+                hits[index].thumbnail_url
+                for index in cluster
+                if hits[index].title == display_name and hits[index].thumbnail_url
+            ),
+            None,
+        ) or next(
+            (hits[index].thumbnail_url for index in cluster if hits[index].thumbnail_url),
+            None,
+        )
         candidates.append(
             Candidate(
                 item_id=item_id,
                 display_name=display_name,
                 condition="carded",
                 confidence=confidence,
+                thumbnail_url=thumbnail_url,
             )
         )
 
@@ -1220,9 +1254,10 @@ class SerperGoogleLensAdapter:
                 )
             raise RecognitionProviderError("RECOGNITION_ERROR")
 
-        titles = _normalize_serper_lens_titles(payload)
-        result = _recognition_from_titles(
-            titles=titles,
+        title_hits = _normalize_serper_lens_title_hits(payload)
+        titles = [hit.title for hit in title_hits]
+        result = _recognition_from_title_hits(
+            hits=title_hits,
             adapter_id=self.adapter_id,
             artifact_id=self.artifact_id,
             item_id_prefix=self.item_id_prefix,
@@ -1311,29 +1346,47 @@ def _serper_lens_collection_counts(payload: dict[str, Any]) -> dict[str, int]:
     return counts
 
 
-def _normalize_serper_lens_titles(payload: dict[str, Any]) -> list[str]:
-    titles: list[str] = []
+def _safe_provider_image_url(value: object) -> str | None:
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if len(text) > 2048:
+        return None
+    parsed = urlparse(text)
+    if parsed.scheme != "https" or not parsed.netloc:
+        return None
+    return text
 
-    def append(value: object) -> None:
-        if len(titles) >= MAX_PROVIDER_RESULTS:
+
+def _normalize_serper_lens_title_hits(payload: dict[str, Any]) -> list[TitleHit]:
+    hits: list[TitleHit] = []
+
+    def append(value: object, thumbnail_url: str | None = None) -> None:
+        if len(hits) >= MAX_PROVIDER_RESULTS:
             return
         title = _sanitize_title(value)
         if title:
-            titles.append(title)
+            hits.append(TitleHit(title=title, thumbnail_url=thumbnail_url))
 
     def append_from_item(item: object) -> None:
-        if len(titles) >= MAX_PROVIDER_RESULTS or not isinstance(item, dict):
+        if len(hits) >= MAX_PROVIDER_RESULTS or not isinstance(item, dict):
             return
+        thumbnail_url = _safe_provider_image_url(
+            item.get("thumbnailUrl")
+            or item.get("thumbnail")
+            or item.get("imageUrl")
+            or item.get("image")
+        )
         for field_name in (
             "title",
             "name",
             "snippet",
         ):
-            append(item.get(field_name))
+            append(item.get(field_name), thumbnail_url)
         nested = item.get("richSnippet")
         if isinstance(nested, dict):
-            append(nested.get("title"))
-            append(nested.get("name"))
+            append(nested.get("title"), thumbnail_url)
+            append(nested.get("name"), thumbnail_url)
 
     for collection_name in (
         "organic",
@@ -1350,22 +1403,26 @@ def _normalize_serper_lens_titles(payload: dict[str, Any]) -> list[str]:
             continue
         for item in collection:
             append_from_item(item)
-            if len(titles) >= MAX_PROVIDER_RESULTS:
+            if len(hits) >= MAX_PROVIDER_RESULTS:
                 break
-        if len(titles) >= MAX_PROVIDER_RESULTS:
+        if len(hits) >= MAX_PROVIDER_RESULTS:
             break
 
     knowledge_graph = payload.get("knowledgeGraph")
-    if len(titles) < MAX_PROVIDER_RESULTS and isinstance(knowledge_graph, dict):
+    if len(hits) < MAX_PROVIDER_RESULTS and isinstance(knowledge_graph, dict):
         append(knowledge_graph.get("title"))
         append(knowledge_graph.get("type"))
 
     answer_box = payload.get("answerBox")
-    if len(titles) < MAX_PROVIDER_RESULTS and isinstance(answer_box, dict):
+    if len(hits) < MAX_PROVIDER_RESULTS and isinstance(answer_box, dict):
         append(answer_box.get("title"))
         append(answer_box.get("answer"))
 
-    return titles[:MAX_PROVIDER_RESULTS]
+    return hits[:MAX_PROVIDER_RESULTS]
+
+
+def _normalize_serper_lens_titles(payload: dict[str, Any]) -> list[str]:
+    return [hit.title for hit in _normalize_serper_lens_title_hits(payload)]
 
 
 class DemoArtifactError(RuntimeError):

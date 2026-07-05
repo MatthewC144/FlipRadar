@@ -12,7 +12,14 @@ import httpx
 from flipradar_contracts import Money, PriceEvidence
 
 from .apify import title_identity_match
-from .comp import CompProviderPort, CompQuery
+from .comp import (
+    CompDebugLog,
+    CompProviderPort,
+    CompQuery,
+    canonical_comp_keyword,
+    comp_elapsed_ms,
+    comp_stage_started,
+)
 
 
 SERPAPI_SHOPPING_ENDPOINT = "https://serpapi.com/search"
@@ -79,6 +86,7 @@ class SerpApiGoogleShoppingLightAdapter(CompProviderPort):
         google_domain: str = "google.com",
         gl: str = "us",
         hl: str = "en",
+        debug_log: CompDebugLog | None = None,
     ) -> None:
         if not 3 <= result_count <= 40:
             raise ValueError("result_count must be between 3 and 40")
@@ -95,6 +103,7 @@ class SerpApiGoogleShoppingLightAdapter(CompProviderPort):
         self._google_domain = google_domain
         self._gl = gl
         self._hl = hl
+        self._debug_log = debug_log
 
     def retrieve(self, query: CompQuery) -> list[PriceEvidence]:
         if self._credentials is None:
@@ -103,6 +112,11 @@ class SerpApiGoogleShoppingLightAdapter(CompProviderPort):
                 "SerpApi API key is not configured; active provider is unavailable.",
             )
         keyword = self._keyword(query)
+        started = comp_stage_started()
+        status = "error"
+        raw_count: int | None = None
+        normalized_count: int | None = None
+        error_code: str | None = None
         try:
             response = self._client.get(
                 self._endpoint,
@@ -118,25 +132,64 @@ class SerpApiGoogleShoppingLightAdapter(CompProviderPort):
                 },
             )
         except httpx.TimeoutException as error:
+            error_code = "COMP_TIMEOUT"
             raise SerpApiShoppingError(
                 "COMP_TIMEOUT", "SerpApi Google Shopping Light request timed out."
             ) from error
         except httpx.HTTPError as error:
+            error_code = "COMP_PROVIDER_ERROR"
             raise SerpApiShoppingError(
                 "COMP_PROVIDER_ERROR",
                 "SerpApi Google Shopping Light request failed.",
             ) from error
+        finally:
+            if self._debug_log is not None and error_code is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="active_listing_proxy",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    result_count=self._result_count,
+                )
 
-        self._raise_for_status(response)
-        if len(response.content) > self._max_response_bytes:
-            raise SerpApiShoppingError(
-                "COMP_RESPONSE_INVALID", "SerpApi response exceeded the size limit."
-            )
-        return self._normalize(response, query=query)
+        try:
+            self._raise_for_status(response)
+            if len(response.content) > self._max_response_bytes:
+                raise SerpApiShoppingError(
+                    "COMP_RESPONSE_INVALID", "SerpApi response exceeded the size limit."
+                )
+            payload = self._payload(response)
+            items = _shopping_items(payload)
+            raw_count = len(items)
+            evidence = self._normalize_payload(payload, query=query)
+            normalized_count = len(evidence)
+            status = "success"
+            return evidence
+        except SerpApiShoppingError as error:
+            error_code = error.code
+            raise
+        finally:
+            if self._debug_log is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="active_listing_proxy",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    result_count=self._result_count,
+                    raw_count=raw_count,
+                    normalized_count=normalized_count,
+                )
 
     @staticmethod
     def _keyword(query: CompQuery) -> str:
-        value = _CONTROL_CHARACTERS.sub(" ", query.candidate.display_name)
+        value = canonical_comp_keyword(query.candidate.display_name)
+        value = _CONTROL_CHARACTERS.sub(" ", value)
         value = _WHITESPACE.sub(" ", value).strip()
         if not value:
             raise SerpApiShoppingError(
@@ -164,12 +217,8 @@ class SerpApiGoogleShoppingLightAdapter(CompProviderPort):
                 "SerpApi Google Shopping Light returned an error.",
             )
 
-    def _normalize(
-        self,
-        response: httpx.Response,
-        *,
-        query: CompQuery,
-    ) -> list[PriceEvidence]:
+    @staticmethod
+    def _payload(response: httpx.Response) -> dict[str, Any]:
         try:
             payload = response.json()
         except ValueError as error:
@@ -180,7 +229,14 @@ class SerpApiGoogleShoppingLightAdapter(CompProviderPort):
             raise SerpApiShoppingError(
                 "COMP_RESPONSE_INVALID", "SerpApi response must be a JSON object."
             )
+        return payload
 
+    def _normalize_payload(
+        self,
+        payload: dict[str, Any],
+        *,
+        query: CompQuery,
+    ) -> list[PriceEvidence]:
         retrieved_at = datetime.now(UTC).isoformat()
         evidence: list[PriceEvidence] = []
         for item in _shopping_items(payload)[: self._result_count]:
@@ -248,6 +304,7 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
         max_response_bytes: int = 1_000_000,
         gl: str = "us",
         hl: str = "en",
+        debug_log: CompDebugLog | None = None,
     ) -> None:
         if not 3 <= result_count <= 40:
             raise ValueError("result_count must be between 3 and 40")
@@ -262,6 +319,7 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
         self._max_response_bytes = max_response_bytes
         self._gl = gl
         self._hl = hl
+        self._debug_log = debug_log
 
     def retrieve(self, query: CompQuery) -> list[PriceEvidence]:
         if self._credentials is None:
@@ -270,6 +328,11 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
                 "Serper API key is not configured; active provider is unavailable.",
             )
         keyword = SerpApiGoogleShoppingLightAdapter._keyword(query)
+        started = comp_stage_started()
+        status = "error"
+        raw_count: int | None = None
+        normalized_count: int | None = None
+        error_code: str | None = None
         try:
             response = self._client.post(
                 self._endpoint,
@@ -285,20 +348,58 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
                 },
             )
         except httpx.TimeoutException as error:
+            error_code = "COMP_TIMEOUT"
             raise SerperShoppingError(
                 "COMP_TIMEOUT", "Serper Shopping request timed out."
             ) from error
         except httpx.HTTPError as error:
+            error_code = "COMP_PROVIDER_ERROR"
             raise SerperShoppingError(
                 "COMP_PROVIDER_ERROR", "Serper Shopping request failed."
             ) from error
+        finally:
+            if self._debug_log is not None and error_code is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="active_listing_proxy",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    result_count=self._result_count,
+                )
 
-        self._raise_for_status(response)
-        if len(response.content) > self._max_response_bytes:
-            raise SerperShoppingError(
-                "COMP_RESPONSE_INVALID", "Serper response exceeded the size limit."
-            )
-        return self._normalize(response, query=query)
+        try:
+            self._raise_for_status(response)
+            if len(response.content) > self._max_response_bytes:
+                raise SerperShoppingError(
+                    "COMP_RESPONSE_INVALID", "Serper response exceeded the size limit."
+                )
+            payload = self._payload(response)
+            items = _serper_shopping_items(payload)
+            raw_count = len(items)
+            evidence = self._normalize_payload(payload, query=query)
+            normalized_count = len(evidence)
+            status = "success"
+            return evidence
+        except SerperShoppingError as error:
+            error_code = error.code
+            raise
+        finally:
+            if self._debug_log is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="active_listing_proxy",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    result_count=self._result_count,
+                    raw_count=raw_count,
+                    normalized_count=normalized_count,
+                )
 
     @staticmethod
     def _raise_for_status(response: httpx.Response) -> None:
@@ -319,12 +420,8 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
                 "COMP_PROVIDER_ERROR", "Serper Shopping returned an error."
             )
 
-    def _normalize(
-        self,
-        response: httpx.Response,
-        *,
-        query: CompQuery,
-    ) -> list[PriceEvidence]:
+    @staticmethod
+    def _payload(response: httpx.Response) -> dict[str, Any]:
         try:
             payload = response.json()
         except ValueError as error:
@@ -335,7 +432,14 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
             raise SerperShoppingError(
                 "COMP_RESPONSE_INVALID", "Serper response must be a JSON object."
             )
+        return payload
 
+    def _normalize_payload(
+        self,
+        payload: dict[str, Any],
+        *,
+        query: CompQuery,
+    ) -> list[PriceEvidence]:
         retrieved_at = datetime.now(UTC).isoformat()
         evidence: list[PriceEvidence] = []
         for item in _serper_shopping_items(payload)[: self._result_count]:

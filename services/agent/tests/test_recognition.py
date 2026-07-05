@@ -251,7 +251,7 @@ class RecognitionTests(unittest.TestCase):
                     {
                         "title": "Hot Wheels Premium Porsche 911 GT3 RS",
                         "link": "https://untrusted.example/result",
-                        "imageUrl": "https://untrusted.example/image.jpg",
+                        "thumbnailUrl": "https://untrusted.example/thumb.jpg",
                     }
                 ]
                 * 8
@@ -269,9 +269,12 @@ class RecognitionTests(unittest.TestCase):
         self.assertEqual(staging.cleaned, [staging.url])
         self.assertEqual(result.disposition, "confirmed")
         self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertEqual(
+            result.candidates[0].thumbnail_url,
+            "https://untrusted.example/thumb.jpg",
+        )
         self.assertTrue(result.candidates[0].item_id.startswith("serper-lens-"))
         self.assertEqual(result.adapter_id, "serper-google-lens-title-consensus-v1")
-        self.assertNotIn("untrusted.example", repr(result))
         self.assertNotIn("secret-provider-correlation", repr(result))
 
     def test_serpapi_adapter_rejects_invalid_frame_before_staging(self) -> None:

@@ -16,6 +16,7 @@ class Candidate(BaseModel):
     display_name: str
     condition: Literal["carded"]
     confidence: float
+    thumbnail_url: str | None = None
     identity_anchors: list[str] | None = None
     identity_aliases: list[str] | None = None
 

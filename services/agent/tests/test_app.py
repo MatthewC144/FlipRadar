@@ -162,7 +162,7 @@ class AppTests(unittest.TestCase):
         class FakeSerpApiActiveProvider:
             adapter_id = "fake-serpapi-active"
 
-            def __init__(self, credentials) -> None:
+            def __init__(self, credentials, **_: object) -> None:
                 del credentials
 
             def retrieve(self, query: CompQuery):

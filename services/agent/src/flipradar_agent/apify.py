@@ -5,12 +5,20 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
+from typing import Any
 
 import httpx
 
 from flipradar_contracts import Money, PriceEvidence
 
-from .comp import CompProviderPort, CompQuery
+from .comp import (
+    CompDebugLog,
+    CompProviderPort,
+    CompQuery,
+    canonical_comp_keyword,
+    comp_elapsed_ms,
+    comp_stage_started,
+)
 
 
 APIFY_ACTOR_ID = "caffein.dev~ebay-sold-listings"
@@ -96,11 +104,12 @@ class ApifySoldListingsAdapter(CompProviderPort):
         client: httpx.Client | None = None,
         run_url: str = APIFY_RUN_URL,
         ebay_site: str = "ebay.com",
-        days_to_scrape: int = 10,
+        days_to_scrape: int = 30,
         result_count: int = 20,
         timeout_seconds: float = 8.0,
         max_response_bytes: int = 1_000_000,
         max_total_charge_usd: float | None = None,
+        debug_log: CompDebugLog | None = None,
     ) -> None:
         if not 1 <= days_to_scrape <= 90:
             raise ValueError("days_to_scrape must be between 1 and 90")
@@ -123,6 +132,7 @@ class ApifySoldListingsAdapter(CompProviderPort):
             if max_total_charge_usd is not None
             else round((result_count * 0.004) + 0.01, 2)
         )
+        self._debug_log = debug_log
         if self._max_total_charge_usd <= 0:
             raise ValueError("max_total_charge_usd must be positive")
 
@@ -133,6 +143,11 @@ class ApifySoldListingsAdapter(CompProviderPort):
                 "Apify API token is not configured; sold provider is unavailable.",
             )
         keyword = self._keyword(query)
+        started = comp_stage_started()
+        status = "error"
+        raw_count: int | None = None
+        normalized_count: int | None = None
+        error_code: str | None = None
         try:
             response = self._client.post(
                 self._run_url,
@@ -157,24 +172,64 @@ class ApifySoldListingsAdapter(CompProviderPort):
                 },
             )
         except httpx.TimeoutException as error:
+            error_code = "COMP_TIMEOUT"
             raise ApifyAdapterError(
                 "COMP_TIMEOUT", "Apify sold-listings Actor timed out."
             ) from error
         except httpx.HTTPError as error:
+            error_code = "COMP_PROVIDER_ERROR"
             raise ApifyAdapterError(
                 "COMP_PROVIDER_ERROR", "Apify sold-listings request failed."
             ) from error
+        finally:
+            if self._debug_log is not None and error_code is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="sold_transaction",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    days_to_scrape=self._days_to_scrape,
+                    result_count=self._result_count,
+                )
 
-        self._raise_for_status(response)
-        if len(response.content) > self._max_response_bytes:
-            raise ApifyAdapterError(
-                "COMP_RESPONSE_INVALID", "Apify response exceeded the size limit."
-            )
-        return self._normalize(response, query=query)
+        try:
+            self._raise_for_status(response)
+            if len(response.content) > self._max_response_bytes:
+                raise ApifyAdapterError(
+                    "COMP_RESPONSE_INVALID", "Apify response exceeded the size limit."
+                )
+            items = self._items(response)
+            raw_count = len(items)
+            evidence = self._normalize_items(items, query=query)
+            normalized_count = len(evidence)
+            status = "success"
+            return evidence
+        except ApifyAdapterError as error:
+            error_code = error.code
+            raise
+        finally:
+            if self._debug_log is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="sold_transaction",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    days_to_scrape=self._days_to_scrape,
+                    result_count=self._result_count,
+                    raw_count=raw_count,
+                    normalized_count=normalized_count,
+                )
 
     @staticmethod
     def _keyword(query: CompQuery) -> str:
-        value = _CONTROL_CHARACTERS.sub(" ", query.candidate.display_name)
+        value = canonical_comp_keyword(query.candidate.display_name)
+        value = _CONTROL_CHARACTERS.sub(" ", value)
         value = _WHITESPACE.sub(" ", value).strip()
         if not value:
             raise ApifyAdapterError(
@@ -201,9 +256,8 @@ class ApifySoldListingsAdapter(CompProviderPort):
                 "COMP_PROVIDER_ERROR", "Apify sold-listings Actor returned an error."
             )
 
-    def _normalize(
-        self, response: httpx.Response, *, query: CompQuery
-    ) -> list[PriceEvidence]:
+    @staticmethod
+    def _items(response: httpx.Response) -> list[Any]:
         try:
             items = response.json()
         except ValueError as error:
@@ -214,7 +268,11 @@ class ApifySoldListingsAdapter(CompProviderPort):
             raise ApifyAdapterError(
                 "COMP_RESPONSE_INVALID", "Apify response must be a dataset array."
             )
+        return items
 
+    def _normalize_items(
+        self, items: list[Any], *, query: CompQuery
+    ) -> list[PriceEvidence]:
         retrieved_at = datetime.now(UTC).isoformat()
         evidence: list[PriceEvidence] = []
         for item in items[: self._result_count]:

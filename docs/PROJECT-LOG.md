@@ -1055,3 +1055,21 @@
 - History tab使用process-local memory保存最近10筆scan dashboard；完成或degraded結果會加入history，點擊history item會回到Scan tab並回看該次結果。未有紀錄時顯示empty state。
 - 保留既有manual/progressive transport、request generation gate、progress polling與文字formatter作為fallback/debug。
 - QA：Extension tests **34 PASS**；Extension typecheck PASS；Extension production build PASS。
+
+
+## 2026-07-05 — Live scan diagnosis follow-up：candidate thumbnail、canonical comp query、comp timings
+
+- 使用者實機回報Serper Lens可回候選但低信心、Hero無候選圖片、Apify actor run成功但sold results為0；判定主要風險為Lens page title直接作為comp keyword，造成`| eBay`、顏色、狀態詞與類目詞污染搜尋。
+- Candidate contract新增optional `thumbnail_url`；Serper Lens normalizer從`organic[]`擷取HTTPS `thumbnailUrl`／`thumbnail`／`imageUrl`，前端Hero Card有圖時顯示候選縮圖，無圖時維持placeholder。
+- 新增共用`canonical_comp_keyword`，Apify sold、SerpApi Shopping Light與Serper Shopping active provider共用乾淨搜尋詞；移除平台尾巴、頁面/賣場噪音、控制字元與過長描述，避免以完整Lens頁面標題查價。
+- Apify sold listings預設`daysToScrape`依使用者要求由10天改回30天；`count=20`、`minPrice=0`、無`maxPrice`維持不變。
+- `FLIPRADAR_DEBUG_CAPTURE_DIR`現在同時輸出`comp-timings.ndjson`，逐provider記錄provider id、evidence kind、canonical keyword、elapsed ms、raw count、normalized count與error code；不記錄API key/token/frame bytes。
+- 驗證：backend targeted unittest 48 PASS；extension Vitest 34 PASS；contract drift check PASS；contracts/extension TypeScript typecheck PASS；Python compileall PASS。
+
+## 2026-07-05 — Floating panel UX adjustment：compact capture bar and resizable results
+
+- 依使用者回饋移除`Contemplated bid (USD, optional)`輸入；Manual Scan UI不再從面板傳入contemplated bid，避免掃描前佔用主要空間。
+- Scan頁在`Scan / History` tabs下方改為精簡橫向Capture control bar：左側一句安全提示，右側小型`Capture` button。
+- Floating panel新增CSS `resize: both`、明確min/max width/height與flex body；使用者可自由拉寬／拉高面板，不再只能靠內部上下捲動。
+- Result shell與dashboard grid改為`overflow-x:hidden`、`min-width:0`、`auto-fit/minmax`卡片布局與文字斷行，降低放大或窄寬時仍需左右滑動的機率。
+- 驗證：Extension Vitest 34 PASS；Extension typecheck PASS；Extension production build PASS。

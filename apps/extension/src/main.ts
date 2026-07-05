@@ -237,6 +237,7 @@ export interface CandidateViewModel {
   name: string;
   confidence: number;
   confidenceLabel: ConfidenceLabel;
+  thumbnailUrl?: string;
 }
 
 export interface SummaryViewModel {
@@ -313,6 +314,7 @@ function candidateViewModels(
       name: candidate.display_name,
       confidence: candidate.confidence,
       confidenceLabel: confidenceLabel(candidate.confidence),
+      thumbnailUrl: candidate.thumbnail_url,
     }));
 }
 
@@ -977,10 +979,8 @@ export function mountManualScanUi(
   const inputCard = documentRef.createElement("div");
   const resultShell = documentRef.createElement("div");
   const historyList = documentRef.createElement("div");
-  const bidLabel = documentRef.createElement("label");
-  const bidInput = documentRef.createElement("input");
   const scanButton = documentRef.createElement("button");
-  const bidHelp = documentRef.createElement("p");
+  const scanHelp = documentRef.createElement("p");
   const status = documentRef.createElement("p");
   const result = documentRef.createElement("pre");
   const requestGate = new LatestRequestGate();
@@ -1087,9 +1087,18 @@ export function mountManualScanUi(
 
     const root = createElement("div", "flipradar-dashboard");
     const hero = createElement("section", "flipradar-card flipradar-hero");
-    const heroImage = createElement("div", "flipradar-hero-image", "▧");
-    const heroBody = createElement("div", "flipradar-hero-body");
     const topCandidate = dashboard.topCandidate;
+    const heroImage = createElement("div", "flipradar-hero-image", "▧");
+    if (topCandidate?.thumbnailUrl) {
+      const thumbnail = document.createElement("img");
+      thumbnail.src = topCandidate.thumbnailUrl;
+      thumbnail.alt = topCandidate.name;
+      thumbnail.loading = "lazy";
+      thumbnail.referrerPolicy = "no-referrer";
+      heroImage.replaceChildren(thumbnail);
+      heroImage.classList.add("flipradar-hero-image--photo");
+    }
+    const heroBody = createElement("div", "flipradar-hero-body");
     heroBody.append(
       createElement("p", "flipradar-eyebrow", topCandidate ? "Top Match" : "Product Match"),
       createElement(
@@ -1244,8 +1253,8 @@ export function mountManualScanUi(
   style.textContent = `
     :host{all:initial;color-scheme:dark}
     *,*::before,*::after{box-sizing:border-box}
-    .flipradar-panel{position:fixed;right:16px;bottom:16px;z-index:2147483647;width:min(380px,calc(100vw - 24px));max-height:min(82vh,720px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(2,6,23,.9));color:#f8fafc;font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-    .flipradar-panel.is-minimized{width:min(320px,calc(100vw - 24px));max-height:72px}
+    .flipradar-panel{position:fixed;right:16px;bottom:16px;z-index:2147483647;width:min(420px,calc(100vw - 24px));height:min(78vh,720px);min-width:320px;min-height:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden;resize:both;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(2,6,23,.9));color:#f8fafc;font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    .flipradar-panel.is-minimized{width:min(320px,calc(100vw - 24px));height:72px;min-height:72px;resize:none}
     .flipradar-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px 11px;cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid rgba(148,163,184,.16);background:linear-gradient(135deg,rgba(251,146,60,.18),rgba(15,23,42,0))}
     .flipradar-header:active{cursor:grabbing}
     .flipradar-title-group{min-width:0;display:grid;gap:2px}
@@ -1262,25 +1271,24 @@ export function mountManualScanUi(
     .flipradar-tab{border:0;border-radius:999px;padding:7px 10px;background:transparent;color:#94a3b8;font:800 12px/1 ui-sans-serif,system-ui;cursor:pointer}
     .flipradar-tab[aria-selected="true"]{color:white;background:linear-gradient(135deg,#7c3aed,#2563eb);box-shadow:0 10px 24px rgba(37,99,235,.24)}
     .flipradar-tab:focus-visible,.flipradar-history-item:focus-visible{outline:2px solid rgba(129,140,248,.8);outline-offset:2px}
-    .flipradar-body{display:grid;gap:10px;padding:12px;overflow:auto}
+    .flipradar-body{display:grid;gap:10px;padding:12px;overflow-y:auto;overflow-x:hidden;min-height:0;flex:1}
     .flipradar-panel.is-minimized .flipradar-body{display:none}
-    .flipradar-page{display:grid;gap:10px}
+    .flipradar-page{display:grid;gap:10px;min-width:0;min-height:0}
     .flipradar-input-card,.flipradar-result-shell{border:1px solid rgba(148,163,184,.14);border-radius:14px;background:rgba(15,23,42,.54);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-    .flipradar-input-card{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;padding:11px}
-    label{display:grid;gap:5px;color:#cbd5e1;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
-    input{width:100%;min-width:0;border:1px solid rgba(148,163,184,.28);border-radius:11px;background:rgba(2,6,23,.78);color:#fff;padding:9px 10px;font:700 14px/1.2 ui-sans-serif,system-ui}
-    input:focus{outline:2px solid rgba(251,146,60,.7);outline-offset:2px;border-color:rgba(251,146,60,.7)}
-    .flipradar-help{grid-column:1/-1;color:#64748b;font-size:11px}
-    .flipradar-scan-button{min-height:38px;border-radius:12px;padding:0 16px;color:white;background:linear-gradient(135deg,#fb923c,#f97316);box-shadow:0 12px 28px rgba(249,115,22,.28)}
+    .flipradar-input-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 9px}
+    .flipradar-help{min-width:0;color:#94a3b8;font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+    .flipradar-scan-button{min-height:34px;border-radius:12px;padding:0 18px;color:white;background:linear-gradient(135deg,#fb923c,#f97316);box-shadow:0 12px 28px rgba(249,115,22,.28);white-space:nowrap}
     .flipradar-scan-button:hover,.flipradar-scan-button:focus-visible{filter:brightness(1.06);outline:2px solid rgba(251,146,60,.55);outline-offset:2px}
     .flipradar-scan-button:disabled{opacity:.64;cursor:wait;filter:saturate(.8)}
     .flipradar-status{margin:0;padding:0 2px;color:#e2e8f0;font-size:12px;font-weight:800}
-    .flipradar-result-shell{display:grid;gap:8px;padding:11px;max-height:46vh;overflow:auto}
+    .flipradar-result-shell{display:grid;gap:8px;padding:10px;overflow-y:visible;overflow-x:hidden;min-width:0}
     .flipradar-result-shell:empty{display:none}
-    .flipradar-dashboard{display:grid;gap:12px}
-    .flipradar-card{border:1px solid rgba(148,163,184,.16);border-radius:16px;background:rgba(2,6,23,.42);padding:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-    .flipradar-hero{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border-color:rgba(129,140,248,.34)}
-    .flipradar-hero-image{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,rgba(124,58,237,.34),rgba(37,99,235,.2));color:#c4b5fd;font-size:24px}
+    .flipradar-dashboard{display:grid;gap:10px;min-width:0}
+    .flipradar-card{min-width:0;border:1px solid rgba(148,163,184,.16);border-radius:16px;background:rgba(2,6,23,.42);padding:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+    .flipradar-hero{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border-color:rgba(129,140,248,.34);min-width:0}
+    .flipradar-hero-image{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,rgba(124,58,237,.34),rgba(37,99,235,.2));color:#c4b5fd;font-size:24px;overflow:hidden}
+    .flipradar-hero-image img{width:100%;height:100%;object-fit:cover;display:block}
+    .flipradar-hero-image--photo{background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.28)}
     .flipradar-hero-body{min-width:0;display:grid;gap:3px}
     .flipradar-eyebrow{color:#a5b4fc;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
     .flipradar-product-name{margin:0;color:#fff;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -1291,12 +1299,12 @@ export function mountManualScanUi(
     .flipradar-badge.unavailable{color:#fecdd3;background:rgba(225,29,72,.14);border:1px solid rgba(251,113,133,.22)}
     .flipradar-badge.pending{color:#bfdbfe;background:rgba(37,99,235,.14);border:1px solid rgba(96,165,250,.2)}
     .flipradar-badge.warning{color:#fde68a;background:rgba(245,158,11,.15);border:1px solid rgba(251,191,36,.24)}
-    .flipradar-pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .flipradar-card-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .flipradar-pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;min-width:0}
+    .flipradar-card-header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex-wrap:wrap}
     .flipradar-card h3,.flipradar-card h4{margin:0;color:#e2e8f0}
     .flipradar-card h3{font-size:12px}
     .flipradar-card h4{font-size:11px}
-    .flipradar-main-price{margin:10px 0 2px;color:#fff;font-size:24px;font-weight:900;letter-spacing:-.03em}
+    .flipradar-main-price{margin:10px 0 2px;color:#fff;font-size:clamp(20px,5vw,24px);font-weight:900;letter-spacing:-.03em;overflow-wrap:anywhere}
     .flipradar-price-card.active .flipradar-main-price{color:#bfdbfe}
     .flipradar-price-card.unavailable .flipradar-main-price{color:#94a3b8}
     .flipradar-max-bid{display:grid;gap:2px;margin:8px 0;color:#c4b5fd}
@@ -1304,8 +1312,8 @@ export function mountManualScanUi(
     .flipradar-max-bid strong{font-size:20px;color:#ddd6fe}
     .flipradar-warning-note{margin:8px 0 0;border-radius:10px;padding:8px;color:#fde68a;background:rgba(245,158,11,.12);font-size:11px}
     .flipradar-muted{color:#94a3b8;font-size:11px}
-    .flipradar-detail-list{margin:8px 0 0;padding-left:17px;color:#cbd5e1;font-size:11px}
-    .flipradar-details-grid{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:10px}
+    .flipradar-detail-list{margin:8px 0 0;padding-left:17px;color:#cbd5e1;font-size:11px;overflow-wrap:anywhere}
+    .flipradar-details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;min-width:0}
     .flipradar-bottom-status{display:grid;gap:4px;color:#94a3b8;font-size:10px;border-top:1px solid rgba(148,163,184,.12);padding-top:10px}
     .flipradar-history-list{display:grid;gap:8px}
     .flipradar-history-empty{display:grid;gap:6px;border:1px dashed rgba(148,163,184,.24);border-radius:14px;padding:16px;color:#94a3b8;text-align:center}
@@ -1314,7 +1322,7 @@ export function mountManualScanUi(
     [hidden]{display:none!important}
     pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dbeafe;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
     pre:empty{display:none}
-    @media (max-width:420px){.flipradar-panel{right:12px;bottom:12px;width:calc(100vw - 24px)}.flipradar-input-card,.flipradar-pricing-grid,.flipradar-details-grid,.flipradar-hero{grid-template-columns:1fr}.flipradar-confidence{justify-items:start;text-align:left}.flipradar-scan-button{width:100%}.flipradar-result-shell{max-height:42vh}}
+    @media (max-width:420px){.flipradar-panel{right:12px;bottom:12px;width:calc(100vw - 24px);min-width:0}.flipradar-input-card,.flipradar-pricing-grid,.flipradar-details-grid,.flipradar-hero{grid-template-columns:1fr}.flipradar-confidence{justify-items:start;text-align:left}.flipradar-scan-button{width:100%}}
     @media (prefers-reduced-motion:no-preference){.flipradar-scan-button,.flipradar-icon-button{transition:filter .16s ease,background .16s ease,transform .16s ease}.flipradar-scan-button:hover{transform:translateY(-1px)}}
   `;
   panel.className = "flipradar-panel";
@@ -1352,18 +1360,8 @@ export function mountManualScanUi(
   inputCard.className = "flipradar-input-card";
   resultShell.className = "flipradar-result-shell";
   historyList.className = "flipradar-history-list";
-  bidLabel.textContent = "Contemplated bid (USD, optional)";
-  bidLabel.htmlFor = "flipradar-bid";
-  bidInput.id = "flipradar-bid";
-  bidInput.type = "number";
-  bidInput.min = "0";
-  bidInput.step = "0.01";
-  bidInput.inputMode = "decimal";
-  bidInput.setAttribute("aria-describedby", "flipradar-bid-help");
-  bidLabel.append(bidInput);
-  bidHelp.id = "flipradar-bid-help";
-  bidHelp.className = "flipradar-help";
-  bidHelp.textContent = "Decision support only — FlipRadar never bids or orders.";
+  scanHelp.className = "flipradar-help";
+  scanHelp.textContent = "Capture current livestream frame. Decision support only — FlipRadar never bids or orders.";
   status.className = "flipradar-status";
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
@@ -1456,12 +1454,10 @@ export function mountManualScanUi(
     }));
     status.dataset.state = "busy";
     try {
-      parseContemplatedBid(bidInput.value);
       if (progressive) {
         const progress = await runTrustedProgressiveManualScan(event, {
           asyncTransport: progressive.asyncTransport,
           progressTransport: progressive.progressTransport,
-          contemplatedBid: bidInput.value,
           onUpdate: (update) => {
             if (!requestGate.isCurrent(generation)) {
               return;
@@ -1500,7 +1496,6 @@ export function mountManualScanUi(
       }
       const scan = await runTrustedManualScan(event, {
         transport,
-        contemplatedBid: bidInput.value,
       });
       if (!requestGate.isCurrent(generation)) {
         return;
@@ -1544,7 +1539,7 @@ export function mountManualScanUi(
   titleGroup.append(brandRow, subtitle);
   header.append(titleGroup, connection, minimizeButton);
   tabs.append(scanTab, historyTab);
-  inputCard.append(bidLabel, scanButton, bidHelp);
+  inputCard.append(scanHelp, scanButton);
   resultShell.append(result);
   scanPage.append(inputCard, status, resultShell);
   historyPage.append(historyList);
@@ -1552,4 +1547,8 @@ export function mountManualScanUi(
   panel.append(header, tabs, body);
   shadow.append(style, panel);
   (documentRef.body ?? documentRef.documentElement).append(host);
+  keepPanelInViewport();
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => keepPanelInViewport()).observe(panel);
+  }
 }

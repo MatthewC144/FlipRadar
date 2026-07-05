@@ -24,6 +24,11 @@
         "display_name": { "type": "string", "minLength": 1, "maxLength": 256 },
         "condition": { "const": "carded" },
         "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "thumbnail_url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
         "identity_anchors": {
           "type": "array",
           "maxItems": 12,

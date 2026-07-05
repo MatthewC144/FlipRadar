@@ -96,9 +96,9 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
         payload = json.loads(request.content)
         self.assertEqual(
             payload["keywords"],
-            ["Hot Wheels 2024 Porsche 911 Rallye"],
+            ["hot wheels 2024 porsche 911 rallye"],
         )
-        self.assertEqual(payload["daysToScrape"], 10)
+        self.assertEqual(payload["daysToScrape"], 30)
         self.assertEqual(payload["count"], 20)
         self.assertEqual(payload["minPrice"], 0)
         self.assertNotIn("maxPrice", payload)
@@ -175,7 +175,20 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
         keyword = captured[0]["keywords"][0]
         self.assertNotIn("\x00", keyword)
         self.assertNotIn("\n", keyword)
-        self.assertEqual(len(keyword), 160)
+        self.assertLessEqual(len(keyword), 120)
+
+    def test_keyword_canonicalizes_lens_page_title_to_product_core(self) -> None:
+        captured: list[dict[str, object]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            captured.append(json.loads(request.content))
+            return httpx.Response(200, json=[])
+
+        self.adapter(handler).retrieve(
+            query("1990 Hot Wheels, Yellow SURF PATROL, Blue & White Card #102, NIP | eBay")
+        )
+
+        self.assertEqual(captured[0]["keywords"], ["1990 hot wheels surf patrol 102"])
 
     def test_missing_token_fails_before_network(self) -> None:
         calls = 0
