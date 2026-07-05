@@ -11,7 +11,9 @@ import {
   FrameCaptureError,
   LatestProgressSequenceGate,
   LatestRequestGate,
+  applyPanelPosition,
   captureVideoFrame,
+  clampPanelPosition,
   createManualScanRequest,
   formatDecisionPanel,
   formatProgressPanel,
@@ -318,6 +320,26 @@ describe("manual scan", () => {
     expect(gate.accept({ scan_id: "scan-1", sequence: 3 })).toBe(true);
     expect(gate.accept({ scan_id: "scan-1", sequence: 2 })).toBe(false);
     expect(gate.accept({ scan_id: "scan-2", sequence: 1 })).toBe(true);
+  });
+
+  it("clamps and applies floating dashboard positions inside the viewport", () => {
+    expect(
+      clampPanelPosition(
+        { left: -120, top: 999 },
+        { width: 100, height: 80 },
+        { width: 320, height: 240 },
+      ),
+    ).toEqual({ left: 12, top: 148 });
+
+    const panel = {
+      style: { left: "", top: "", right: "", bottom: "" },
+    } as unknown as HTMLElement;
+    applyPanelPosition(panel, { left: 28.4, top: 42.6 });
+
+    expect(panel.style.left).toBe("28px");
+    expect(panel.style.top).toBe("43px");
+    expect(panel.style.right).toBe("auto");
+    expect(panel.style.bottom).toBe("auto");
   });
 
   it("formats nonterminal progressive snapshots with pending valuation sections", () => {

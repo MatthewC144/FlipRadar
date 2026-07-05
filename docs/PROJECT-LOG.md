@@ -1038,3 +1038,11 @@
 - 依使用者提供的Serper playground Lens實際回傳，確認`/lens`主要結果位於`organic[]`，每筆包含`title`、`source`、`link`、`imageUrl`、`thumbnailUrl`與可能的`credits`。
 - Serper Lens request body補入bounded search parameters：`gl=us`、`hl=en`、`num=10`，仍只傳短TTL staged image URL，不傳本機frame path或raw image bytes。
 - Serper Lens candidate normalization改為忽略`source`與`displayedLink`，避免`eBay`、`Amazon.com`、`Mercari`等平台名污染商品名稱consensus；debug response summary只記result counts與credits，不保存raw JSON。
+
+## 2026-07-04 — Floating dashboard Phase 1 integration
+
+- 依GitHub `docs/prd-flipradar-floating-dashboard.md`確認Phase 1 scope：保留既有manual/progressive scan transport與文字結果格式，先完成floating panel foundation。
+- Extension UI改為Shadow DOM內的深色glassmorphism floating dashboard，包含語意`section/header`、品牌/狀態列、bid input card、scan action、bounded result area與decision-support disclaimer。
+- 新增最小化/展開控制，維護`aria-expanded`與`data-state`；新增pointer-event header drag，拖曳位置透過`clampPanelPosition`限制在viewport安全邊界內，避免遮住頁面後拖出螢幕。
+- Result shell在無內容時隱藏，掃描中、accepted、progress、complete/degraded與failed狀態仍沿用現有request generation gate與progressive polling，不改backend contract。
+- QA：Extension tests **31 PASS**；Extension typecheck PASS。
