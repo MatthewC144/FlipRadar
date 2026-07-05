@@ -200,18 +200,18 @@ function formatAssumptions(scan: ScanResult): string {
   return `Assumptions: seller fee ${parameters.seller_fee_rate ?? "n/a"}, outbound shipping ${parameters.outbound_shipping ?? "n/a"}, inbound shipping ${parameters.inbound_shipping ?? "n/a"}, purchase tax ${parameters.purchase_tax_rate ?? "n/a"}, target profit max(${parameters.target_profit_fixed ?? "n/a"}, ${parameters.target_profit_rate ?? "n/a"} × price center), identity threshold ${parameters.identity_match_threshold ?? "n/a"}`;
 }
 
-export function formatDecisionPanel(scan: ScanResult): string {
-  const candidates = formatCandidates(scan.candidates);
-
-  const provenance = scan.evidence.some(
-    (item) => item.source === "apify_community_actor",
-  )
+function evidenceProvenance(scan: ScanResult): string {
+  return scan.evidence.some((item) => item.source === "apify_community_actor")
     ? "Experimental third-party sold evidence (Apify Community Actor; not official eBay API)"
     : scan.evidence.some((item) => item.evidence_kind === "active_listing_proxy")
       ? "Active listing proxy evidence (seller asking prices; not sold history)"
     : scan.execution_mode === "live"
       ? "Live recognition attempt; sold evidence was not requested or unavailable"
       : "Recorded fixture sold evidence (not a live provider result)";
+}
+
+export function formatDecisionPanel(scan: ScanResult): string {
+  const candidates = formatCandidates(scan.candidates);
 
   return [
     `Status: ${scan.status} (${scan.execution_mode} / ${scan.recognition_mode} recognition)`,
@@ -219,11 +219,294 @@ export function formatDecisionPanel(scan: ScanResult): string {
     formatSoldListingsSection(scan),
     formatActiveListingsSection(scan),
     formatAssumptions(scan),
-    `Evidence provenance: ${provenance}`,
+    `Evidence provenance: ${evidenceProvenance(scan)}`,
     "Decision support only. Never auto-bids or places orders.",
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+export type DashboardStatus = "complete" | "degraded" | "failed" | "pending";
+export type ConfidenceLabel =
+  | "High Confidence"
+  | "Medium Confidence"
+  | "Low Confidence";
+
+export interface CandidateViewModel {
+  rank: number;
+  name: string;
+  confidence: number;
+  confidenceLabel: ConfidenceLabel;
+}
+
+export interface SummaryViewModel {
+  status: "available" | "unavailable" | "pending";
+  badge: string;
+  mainPriceLabel: string;
+  lines: string[];
+  reason?: string;
+}
+
+export interface ActiveListingSummaryViewModel extends SummaryViewModel {
+  listingCount?: number;
+  askingRangeLabel?: string;
+  conservativeProxyLabel?: string;
+  approximateMaxBidLabel?: string;
+  confidence?: number;
+  warning?: string;
+  policy?: string;
+}
+
+export interface AssumptionsViewModel {
+  sellerFee?: string;
+  outboundShipping?: string;
+  inboundShipping?: string;
+  purchaseTax?: string;
+  targetProfit?: string;
+  identityThreshold?: string;
+}
+
+export interface ScanDashboardViewModel {
+  scanId: string;
+  status: DashboardStatus;
+  statusLabel: string;
+  executionMode: ScanResult["execution_mode"];
+  recognitionMode: string;
+  topCandidate?: CandidateViewModel;
+  candidates: CandidateViewModel[];
+  sold: SummaryViewModel;
+  active: ActiveListingSummaryViewModel;
+  warnings: string[];
+  assumptions?: AssumptionsViewModel;
+  provenance: string;
+  disclaimer: string;
+}
+
+export interface ScanHistoryItemViewModel {
+  scanId: string;
+  timeLabel: string;
+  productName: string;
+  confidenceLabel: string;
+  evidenceLabel: string;
+  maxBidLabel: string;
+  status: DashboardStatus;
+  dashboard: ScanDashboardViewModel;
+}
+
+function confidenceLabel(confidence: number): ConfidenceLabel {
+  if (confidence >= 0.8) {
+    return "High Confidence";
+  }
+  if (confidence >= 0.6) {
+    return "Medium Confidence";
+  }
+  return "Low Confidence";
+}
+
+function candidateViewModels(
+  candidates: ScanResult["candidates"],
+): CandidateViewModel[] {
+  return [...candidates]
+    .sort((left, right) => right.confidence - left.confidence)
+    .map((candidate, index) => ({
+      rank: index + 1,
+      name: candidate.display_name,
+      confidence: candidate.confidence,
+      confidenceLabel: confidenceLabel(candidate.confidence),
+    }));
+}
+
+function unavailableSoldSummary(scan: ScanResult): SummaryViewModel {
+  const reason =
+    scan.status === "degraded" && scan.error
+      ? `${scan.error.code} — ${scan.error.message}`
+      : "Sold transaction evidence was not available.";
+  return {
+    status: "unavailable",
+    badge: "Unavailable",
+    mainPriceLabel: "N/A",
+    reason,
+    lines: [
+      "Sold range: unavailable",
+      "Estimated net profit: unavailable",
+      "Final max bid: unavailable",
+    ],
+  };
+}
+
+function optionalText(value: unknown): string | undefined {
+  return value === undefined || value === null || value === ""
+    ? undefined
+    : String(value);
+}
+
+function optionalUsd(value: unknown): string | undefined {
+  const text = optionalText(value);
+  return text ? usd(text) : undefined;
+}
+
+function createAssumptionsViewModel(
+  scan: ScanResult,
+): AssumptionsViewModel | undefined {
+  const parameters = scan.valuation?.effective_parameters;
+  if (!parameters) {
+    return undefined;
+  }
+  return {
+    sellerFee: optionalText(parameters.seller_fee_rate),
+    outboundShipping: optionalUsd(parameters.outbound_shipping),
+    inboundShipping: optionalUsd(parameters.inbound_shipping),
+    purchaseTax: optionalText(parameters.purchase_tax_rate),
+    targetProfit:
+      parameters.target_profit_fixed && parameters.target_profit_rate
+        ? `max(${optionalUsd(parameters.target_profit_fixed)}, ${String(parameters.target_profit_rate)} × price center)`
+        : undefined,
+    identityThreshold: optionalText(parameters.identity_match_threshold),
+  };
+}
+
+export function createScanDashboardViewModel(
+  scan: ScanResult,
+): ScanDashboardViewModel {
+  const candidates = candidateViewModels(scan.candidates);
+  const valuation = scan.valuation;
+  const sold: SummaryViewModel =
+    scan.status === "complete" &&
+    valuation?.evidence_kind === "sold_transaction"
+      ? {
+          status: "available",
+          badge: "Available",
+          mainPriceLabel: usd(valuation.primary_interval.upper.amount),
+          lines: [
+            `Sold range: ${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
+            `Sold median: ${usd(valuation.primary_interval.center.amount)} (${valuation.primary_interval.sample_count} comps)`,
+            `Estimated net profit: ${
+              valuation.estimated_net_profit
+                ? usd(valuation.estimated_net_profit.amount)
+                : "unavailable — enter contemplated bid"
+            }`,
+            `Final max bid: ${usd(valuation.max_bid.amount)}`,
+            `Confidence: ${percent(valuation.overall_confidence)}`,
+            `Policy: ${valuation.policy_version}`,
+          ],
+        }
+      : unavailableSoldSummary(scan);
+
+  const active: ActiveListingSummaryViewModel =
+    scan.status === "complete" &&
+    valuation?.evidence_kind === "active_listing_proxy"
+      ? {
+          status: "available",
+          badge: `Available · ${valuation.primary_interval.sample_count} listings`,
+          mainPriceLabel: `${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
+          listingCount: valuation.primary_interval.sample_count,
+          askingRangeLabel: `${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
+          conservativeProxyLabel: usd(valuation.primary_interval.center.amount),
+          approximateMaxBidLabel: usd(valuation.max_bid.amount),
+          confidence: valuation.overall_confidence,
+          warning: "Active listings are seller asking prices, not sold market value.",
+          policy: valuation.policy_version,
+          lines: [
+            `Asking range: ${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
+            `Conservative asking proxy: ${usd(valuation.primary_interval.center.amount)}`,
+            `Approximate max bid: ${usd(valuation.max_bid.amount)}`,
+            `Confidence: ${percent(valuation.overall_confidence)}`,
+            `Policy: ${valuation.policy_version}`,
+          ],
+        }
+      : {
+          status: "unavailable",
+          badge: "Unavailable",
+          mainPriceLabel: "N/A",
+          reason: "Active listing evidence was not available.",
+          lines: [
+            "Asking range: unavailable",
+            "Approximate max bid: unavailable",
+            "Note: active listings are seller asking prices, not sold market value.",
+          ],
+        };
+
+  return {
+    scanId: scan.scan_id,
+    status: scan.status === "complete" ? "complete" : "degraded",
+    statusLabel: scan.status,
+    executionMode: scan.execution_mode,
+    recognitionMode: scan.recognition_mode,
+    topCandidate: candidates[0],
+    candidates,
+    sold,
+    active,
+    warnings: scan.warnings ?? [],
+    assumptions: createAssumptionsViewModel(scan),
+    provenance: evidenceProvenance(scan),
+    disclaimer: "Decision support only. Never auto-bids or places orders.",
+  };
+}
+
+export function createProgressDashboardViewModel(
+  progress: ScanProgressResult,
+): ScanDashboardViewModel {
+  if (isTerminalProgress(progress)) {
+    return createScanDashboardViewModel(progressToScanResult(progress));
+  }
+  const candidates = candidateViewModels(progress.candidates);
+  return {
+    scanId: progress.scan_id,
+    status: "pending",
+    statusLabel: progress.state,
+    executionMode: progress.execution_mode,
+    recognitionMode: progress.recognition_mode,
+    topCandidate: candidates[0],
+    candidates,
+    sold: {
+      status: "pending",
+      badge: "Pending",
+      mainPriceLabel: "Pending",
+      lines: ["Sold range: pending", "Final max bid: pending"],
+    },
+    active: {
+      status: "pending",
+      badge: "Pending",
+      mainPriceLabel: "Pending",
+      lines: ["Asking range: pending", "Approximate max bid: pending"],
+    },
+    warnings: progress.warnings ?? [],
+    provenance: "Progressive scan in progress.",
+    disclaimer: "Decision support only. Never auto-bids or places orders.",
+  };
+}
+
+export function createScanHistoryItemViewModel(
+  dashboard: ScanDashboardViewModel,
+  scannedAt = new Date(),
+): ScanHistoryItemViewModel {
+  const evidenceLabel =
+    dashboard.sold.status === "available"
+      ? "Sold available"
+      : dashboard.active.status === "available"
+        ? "Active proxy"
+        : "Evidence unavailable";
+  return {
+    scanId: dashboard.scanId,
+    timeLabel: scannedAt.toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit",
+    }),
+    productName: dashboard.topCandidate?.name ?? "No confident product match",
+    confidenceLabel: dashboard.topCandidate
+      ? `${percent(dashboard.topCandidate.confidence)} · ${dashboard.topCandidate.confidenceLabel}`
+      : "No candidate",
+    evidenceLabel,
+    maxBidLabel:
+      dashboard.active.approximateMaxBidLabel ??
+      dashboard.sold.lines.find((line) => line.startsWith("Final max bid:"))?.replace(
+        "Final max bid: ",
+        "",
+      ) ??
+      "Max bid unavailable",
+    status: dashboard.status,
+    dashboard,
+  };
 }
 
 function progressToScanResult(progress: ScanProgressResult): ScanResult {
@@ -686,8 +969,14 @@ export function mountManualScanUi(
   const connection = documentRef.createElement("span");
   const minimizeButton = documentRef.createElement("button");
   const body = documentRef.createElement("div");
+  const tabs = documentRef.createElement("div");
+  const scanTab = documentRef.createElement("button");
+  const historyTab = documentRef.createElement("button");
+  const scanPage = documentRef.createElement("section");
+  const historyPage = documentRef.createElement("section");
   const inputCard = documentRef.createElement("div");
   const resultShell = documentRef.createElement("div");
+  const historyList = documentRef.createElement("div");
   const bidLabel = documentRef.createElement("label");
   const bidInput = documentRef.createElement("input");
   const scanButton = documentRef.createElement("button");
@@ -697,7 +986,10 @@ export function mountManualScanUi(
   const requestGate = new LatestRequestGate();
   const e2eMode =
     documentRef.documentElement.dataset.flipradarE2e === "true";
+  let activeTab: "scan" | "history" = "scan";
   let isMinimized = false;
+  let currentDashboard: ScanDashboardViewModel | undefined;
+  const scanHistory: ScanHistoryItemViewModel[] = [];
   let dragState:
     | {
         pointerId: number;
@@ -718,8 +1010,223 @@ export function mountManualScanUi(
   };
 
   const renderResult = (text: string): void => {
+    resultShell.replaceChildren();
     result.textContent = text;
+    if (text) {
+      resultShell.append(result);
+    }
     resultShell.hidden = text.length === 0;
+  };
+
+  const createElement = <K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string,
+  ): HTMLElementTagNameMap[K] => {
+    const element = documentRef.createElement(tag);
+    if (className) {
+      element.className = className;
+    }
+    if (text !== undefined) {
+      element.textContent = text;
+    }
+    return element;
+  };
+
+  const appendLines = (container: HTMLElement, lines: string[]): void => {
+    for (const line of lines) {
+      const item = createElement("li", undefined, line);
+      container.append(item);
+    }
+  };
+
+  const renderBadge = (text: string, kind: string): HTMLElement => {
+    return createElement("span", `flipradar-badge ${kind}`, text);
+  };
+
+  const renderSummaryCard = (
+    titleText: string,
+    summary: SummaryViewModel | ActiveListingSummaryViewModel,
+    kind: "sold" | "active",
+  ): HTMLElement => {
+    const card = createElement(
+      "section",
+      `flipradar-card flipradar-price-card ${kind} ${summary.status}`,
+    );
+    const headerRow = createElement("div", "flipradar-card-header");
+    headerRow.append(
+      createElement("h3", undefined, titleText),
+      renderBadge(summary.badge, summary.status),
+    );
+    const main = createElement("p", "flipradar-main-price", summary.mainPriceLabel);
+    const lines = createElement("ul", "flipradar-detail-list");
+    appendLines(lines, summary.lines);
+    card.append(headerRow, main);
+    if ("approximateMaxBidLabel" in summary && summary.approximateMaxBidLabel) {
+      const maxBid = createElement("p", "flipradar-max-bid");
+      maxBid.append(
+        createElement("span", undefined, "Approx. Max Bid"),
+        createElement("strong", undefined, summary.approximateMaxBidLabel),
+      );
+      card.append(maxBid);
+    }
+    if ("warning" in summary && summary.warning) {
+      card.append(createElement("p", "flipradar-warning-note", `⚠ ${summary.warning}`));
+    }
+    if (summary.reason) {
+      card.append(createElement("p", "flipradar-muted", summary.reason));
+    }
+    card.append(lines);
+    return card;
+  };
+
+  const renderDashboard = (dashboard: ScanDashboardViewModel): void => {
+    currentDashboard = dashboard;
+    resultShell.replaceChildren();
+    resultShell.hidden = false;
+
+    const root = createElement("div", "flipradar-dashboard");
+    const hero = createElement("section", "flipradar-card flipradar-hero");
+    const heroImage = createElement("div", "flipradar-hero-image", "▧");
+    const heroBody = createElement("div", "flipradar-hero-body");
+    const topCandidate = dashboard.topCandidate;
+    heroBody.append(
+      createElement("p", "flipradar-eyebrow", topCandidate ? "Top Match" : "Product Match"),
+      createElement(
+        "h3",
+        "flipradar-product-name",
+        topCandidate?.name ?? "No confident product match",
+      ),
+      createElement(
+        "p",
+        "flipradar-muted",
+        topCandidate
+          ? `Candidate #${topCandidate.rank} · ${dashboard.recognitionMode} recognition`
+          : `${dashboard.recognitionMode} recognition`,
+      ),
+    );
+    const confidence = createElement("div", "flipradar-confidence");
+    confidence.append(
+      createElement("strong", undefined, topCandidate ? percent(topCandidate.confidence) : "—"),
+      renderBadge(topCandidate?.confidenceLabel ?? "No Candidate", topCandidate ? (topCandidate.confidence < 0.6 ? "warning" : "available") : "unavailable"),
+    );
+    hero.append(heroImage, heroBody, confidence);
+
+    const pricing = createElement("div", "flipradar-pricing-grid");
+    pricing.append(
+      renderSummaryCard("Max Sold Listing", dashboard.sold, "sold"),
+      renderSummaryCard("Active Listings", dashboard.active, "active"),
+    );
+
+    const details = createElement("section", "flipradar-card flipradar-details");
+    details.append(createElement("h3", undefined, "Details"));
+    const detailsGrid = createElement("div", "flipradar-details-grid");
+    const soldDetails = createElement("div");
+    soldDetails.append(createElement("h4", undefined, "Sold Listings Details"));
+    const soldLines = createElement("ul", "flipradar-detail-list");
+    appendLines(soldLines, [
+      `Status: ${dashboard.sold.status}`,
+      ...(dashboard.sold.reason ? [`Reason: ${dashboard.sold.reason}`] : []),
+      ...dashboard.sold.lines,
+    ]);
+    soldDetails.append(soldLines);
+    const activeDetails = createElement("div");
+    activeDetails.append(createElement("h4", undefined, "Active Listings Details"));
+    const activeLines = createElement("ul", "flipradar-detail-list");
+    appendLines(activeLines, [
+      `Status: ${dashboard.active.status}`,
+      ...dashboard.active.lines,
+    ]);
+    activeDetails.append(activeLines);
+    const riskDetails = createElement("div");
+    riskDetails.append(createElement("h4", undefined, "Risk / Provenance"));
+    const riskLines = createElement("ul", "flipradar-detail-list");
+    appendLines(riskLines, [
+      ...dashboard.warnings.map((warning) => `Warning: ${warning}`),
+      `Evidence provenance: ${dashboard.provenance}`,
+      ...(dashboard.assumptions
+        ? [
+            `Seller fee: ${dashboard.assumptions.sellerFee ?? "n/a"}`,
+            `Outbound shipping: ${dashboard.assumptions.outboundShipping ?? "n/a"}`,
+            `Inbound shipping: ${dashboard.assumptions.inboundShipping ?? "n/a"}`,
+            `Purchase tax: ${dashboard.assumptions.purchaseTax ?? "n/a"}`,
+            `Target profit: ${dashboard.assumptions.targetProfit ?? "n/a"}`,
+            `Identity threshold: ${dashboard.assumptions.identityThreshold ?? "n/a"}`,
+          ]
+        : []),
+    ]);
+    riskDetails.append(riskLines);
+    detailsGrid.append(soldDetails, activeDetails, riskDetails);
+    details.append(detailsGrid);
+
+    const footer = createElement("footer", "flipradar-bottom-status");
+    footer.append(
+      createElement(
+        "span",
+        undefined,
+        `Status: ${dashboard.statusLabel} · ${dashboard.executionMode} · ${dashboard.recognitionMode} recognition`,
+      ),
+      createElement("span", undefined, dashboard.disclaimer),
+    );
+
+    root.append(hero, pricing, details, footer);
+    resultShell.append(root);
+  };
+
+  const renderHistory = (): void => {
+    historyList.replaceChildren();
+    if (!scanHistory.length) {
+      const empty = createElement("div", "flipradar-history-empty");
+      empty.append(
+        createElement("strong", undefined, "No scans yet"),
+        createElement(
+          "p",
+          undefined,
+          "Capture a livestream frame to start building your scan history.",
+        ),
+      );
+      historyList.append(empty);
+      return;
+    }
+    for (const item of scanHistory) {
+      const button = createElement("button", "flipradar-history-item");
+      button.type = "button";
+      button.append(
+        createElement("span", "flipradar-muted", item.timeLabel),
+        createElement("strong", undefined, item.productName),
+        createElement(
+          "span",
+          "flipradar-muted",
+          `${item.confidenceLabel} · ${item.evidenceLabel}`,
+        ),
+        createElement("span", "flipradar-history-bid", item.maxBidLabel),
+      );
+      button.addEventListener("click", () => {
+        switchTab("scan");
+        renderDashboard(item.dashboard);
+        status.textContent = `Viewing history item · ${item.status}`;
+        connection.textContent = "History";
+      });
+      historyList.append(button);
+    }
+  };
+
+  const switchTab = (tab: "scan" | "history"): void => {
+    activeTab = tab;
+    scanTab.setAttribute("aria-selected", String(activeTab === "scan"));
+    historyTab.setAttribute("aria-selected", String(activeTab === "history"));
+    scanPage.hidden = activeTab !== "scan";
+    historyPage.hidden = activeTab !== "history";
+    if (activeTab === "history") {
+      renderHistory();
+    } else if (currentDashboard) {
+      renderDashboard(currentDashboard);
+    }
+  };
+
+  const rememberDashboard = (dashboard: ScanDashboardViewModel): void => {
+    scanHistory.unshift(createScanHistoryItemViewModel(dashboard));
+    scanHistory.splice(10);
   };
 
   const keepPanelInViewport = (): void => {
@@ -751,8 +1258,13 @@ export function mountManualScanUi(
     .flipradar-icon-button,.flipradar-scan-button{border:0;font:inherit;font-weight:800;cursor:pointer}
     .flipradar-icon-button{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;border-radius:10px;background:rgba(15,23,42,.72);color:#f8fafc;border:1px solid rgba(148,163,184,.24)}
     .flipradar-icon-button:hover,.flipradar-icon-button:focus-visible{background:rgba(30,41,59,.92);outline:2px solid rgba(251,146,60,.7);outline-offset:2px}
+    .flipradar-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 12px 4px;padding:4px;border:1px solid rgba(148,163,184,.14);border-radius:999px;background:rgba(2,6,23,.36)}
+    .flipradar-tab{border:0;border-radius:999px;padding:7px 10px;background:transparent;color:#94a3b8;font:800 12px/1 ui-sans-serif,system-ui;cursor:pointer}
+    .flipradar-tab[aria-selected="true"]{color:white;background:linear-gradient(135deg,#7c3aed,#2563eb);box-shadow:0 10px 24px rgba(37,99,235,.24)}
+    .flipradar-tab:focus-visible,.flipradar-history-item:focus-visible{outline:2px solid rgba(129,140,248,.8);outline-offset:2px}
     .flipradar-body{display:grid;gap:10px;padding:12px;overflow:auto}
     .flipradar-panel.is-minimized .flipradar-body{display:none}
+    .flipradar-page{display:grid;gap:10px}
     .flipradar-input-card,.flipradar-result-shell{border:1px solid rgba(148,163,184,.14);border-radius:14px;background:rgba(15,23,42,.54);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
     .flipradar-input-card{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;padding:11px}
     label{display:grid;gap:5px;color:#cbd5e1;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
@@ -765,10 +1277,44 @@ export function mountManualScanUi(
     .flipradar-status{margin:0;padding:0 2px;color:#e2e8f0;font-size:12px;font-weight:800}
     .flipradar-result-shell{display:grid;gap:8px;padding:11px;max-height:46vh;overflow:auto}
     .flipradar-result-shell:empty{display:none}
+    .flipradar-dashboard{display:grid;gap:12px}
+    .flipradar-card{border:1px solid rgba(148,163,184,.16);border-radius:16px;background:rgba(2,6,23,.42);padding:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+    .flipradar-hero{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border-color:rgba(129,140,248,.34)}
+    .flipradar-hero-image{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,rgba(124,58,237,.34),rgba(37,99,235,.2));color:#c4b5fd;font-size:24px}
+    .flipradar-hero-body{min-width:0;display:grid;gap:3px}
+    .flipradar-eyebrow{color:#a5b4fc;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+    .flipradar-product-name{margin:0;color:#fff;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .flipradar-confidence{display:grid;gap:6px;justify-items:end;text-align:right}
+    .flipradar-confidence strong{font-size:28px;line-height:1;color:#fde68a}
+    .flipradar-badge{display:inline-flex;align-items:center;width:max-content;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:900;letter-spacing:.04em}
+    .flipradar-badge.available{color:#bbf7d0;background:rgba(22,163,74,.16);border:1px solid rgba(34,197,94,.22)}
+    .flipradar-badge.unavailable{color:#fecdd3;background:rgba(225,29,72,.14);border:1px solid rgba(251,113,133,.22)}
+    .flipradar-badge.pending{color:#bfdbfe;background:rgba(37,99,235,.14);border:1px solid rgba(96,165,250,.2)}
+    .flipradar-badge.warning{color:#fde68a;background:rgba(245,158,11,.15);border:1px solid rgba(251,191,36,.24)}
+    .flipradar-pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .flipradar-card-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .flipradar-card h3,.flipradar-card h4{margin:0;color:#e2e8f0}
+    .flipradar-card h3{font-size:12px}
+    .flipradar-card h4{font-size:11px}
+    .flipradar-main-price{margin:10px 0 2px;color:#fff;font-size:24px;font-weight:900;letter-spacing:-.03em}
+    .flipradar-price-card.active .flipradar-main-price{color:#bfdbfe}
+    .flipradar-price-card.unavailable .flipradar-main-price{color:#94a3b8}
+    .flipradar-max-bid{display:grid;gap:2px;margin:8px 0;color:#c4b5fd}
+    .flipradar-max-bid span{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#a5b4fc}
+    .flipradar-max-bid strong{font-size:20px;color:#ddd6fe}
+    .flipradar-warning-note{margin:8px 0 0;border-radius:10px;padding:8px;color:#fde68a;background:rgba(245,158,11,.12);font-size:11px}
+    .flipradar-muted{color:#94a3b8;font-size:11px}
+    .flipradar-detail-list{margin:8px 0 0;padding-left:17px;color:#cbd5e1;font-size:11px}
+    .flipradar-details-grid{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:10px}
+    .flipradar-bottom-status{display:grid;gap:4px;color:#94a3b8;font-size:10px;border-top:1px solid rgba(148,163,184,.12);padding-top:10px}
+    .flipradar-history-list{display:grid;gap:8px}
+    .flipradar-history-empty{display:grid;gap:6px;border:1px dashed rgba(148,163,184,.24);border-radius:14px;padding:16px;color:#94a3b8;text-align:center}
+    .flipradar-history-item{display:grid;gap:4px;width:100%;text-align:left;border:1px solid rgba(148,163,184,.14);border-radius:14px;background:rgba(2,6,23,.42);color:#f8fafc;padding:11px;cursor:pointer}
+    .flipradar-history-bid{color:#c4b5fd;font-weight:900}
     [hidden]{display:none!important}
     pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dbeafe;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
     pre:empty{display:none}
-    @media (max-width:420px){.flipradar-panel{right:12px;bottom:12px;width:calc(100vw - 24px)}.flipradar-input-card{grid-template-columns:1fr}.flipradar-scan-button{width:100%}.flipradar-result-shell{max-height:42vh}}
+    @media (max-width:420px){.flipradar-panel{right:12px;bottom:12px;width:calc(100vw - 24px)}.flipradar-input-card,.flipradar-pricing-grid,.flipradar-details-grid,.flipradar-hero{grid-template-columns:1fr}.flipradar-confidence{justify-items:start;text-align:left}.flipradar-scan-button{width:100%}.flipradar-result-shell{max-height:42vh}}
     @media (prefers-reduced-motion:no-preference){.flipradar-scan-button,.flipradar-icon-button{transition:filter .16s ease,background .16s ease,transform .16s ease}.flipradar-scan-button:hover{transform:translateY(-1px)}}
   `;
   panel.className = "flipradar-panel";
@@ -787,12 +1333,25 @@ export function mountManualScanUi(
   connection.textContent = "Ready";
   minimizeButton.type = "button";
   minimizeButton.className = "flipradar-icon-button";
+  tabs.className = "flipradar-tabs";
+  tabs.setAttribute("role", "tablist");
+  scanTab.type = "button";
+  scanTab.className = "flipradar-tab";
+  scanTab.textContent = "Scan";
+  scanTab.setAttribute("role", "tab");
+  historyTab.type = "button";
+  historyTab.className = "flipradar-tab";
+  historyTab.textContent = "History";
+  historyTab.setAttribute("role", "tab");
   scanButton.type = "button";
   scanButton.className = "flipradar-scan-button";
-  scanButton.textContent = "Scan";
+  scanButton.textContent = "Capture";
   body.className = "flipradar-body";
+  scanPage.className = "flipradar-page";
+  historyPage.className = "flipradar-page";
   inputCard.className = "flipradar-input-card";
   resultShell.className = "flipradar-result-shell";
+  historyList.className = "flipradar-history-list";
   bidLabel.textContent = "Contemplated bid (USD, optional)";
   bidLabel.htmlFor = "flipradar-bid";
   bidInput.id = "flipradar-bid";
@@ -813,6 +1372,10 @@ export function mountManualScanUi(
   result.setAttribute("aria-label", "FlipRadar scan result");
   resultShell.hidden = true;
   updateMinimizedState();
+  switchTab("scan");
+
+  scanTab.addEventListener("click", () => switchTab("scan"));
+  historyTab.addEventListener("click", () => switchTab("history"));
 
   minimizeButton.addEventListener("click", () => {
     isMinimized = !isMinimized;
@@ -875,7 +1438,22 @@ export function mountManualScanUi(
     scanButton.disabled = true;
     status.textContent = "Scanning…";
     connection.textContent = "Scanning";
-    renderResult("");
+    scanButton.textContent = "Scanning...";
+    renderDashboard(createProgressDashboardViewModel({
+      scan_id: "pending",
+      execution_mode: __FLIPRADAR_EXECUTION_MODE__,
+      state: "captured",
+      sequence: 0,
+      candidates: [],
+      evidence: [],
+      valuation: null,
+      error: null,
+      warnings: [],
+      timings: [],
+      recognition_mode: "live",
+      recognition_adapter: "pending",
+      updated_at: new Date().toISOString(),
+    }));
     status.dataset.state = "busy";
     try {
       parseContemplatedBid(bidInput.value);
@@ -892,22 +1470,12 @@ export function mountManualScanUi(
               status.dataset.state = "busy";
               status.textContent = "Manual scan accepted";
               connection.textContent = "Accepted";
-              renderResult([
-                `Progress: ${update.accepted.state} (sequence ${update.accepted.sequence})`,
-                `Poll: ${update.accepted.poll_url}`,
-                "Recognition",
-                "Status: pending",
-                "Sold Listings",
-                "Status: pending",
-                "Active Listings",
-                "Status: pending",
-              ].join("\n"));
             }
             if (update.progress) {
               status.dataset.state = "busy";
               status.textContent = `Manual scan ${update.progress.state}`;
               connection.textContent = update.progress.state;
-              renderResult(formatProgressPanel(update.progress));
+              renderDashboard(createProgressDashboardViewModel(update.progress));
             }
           },
         });
@@ -921,7 +1489,9 @@ export function mountManualScanUi(
             : "Manual scan degraded";
         connection.textContent =
           progress.state === "completed" ? "Complete" : "Degraded";
-        renderResult(formatProgressPanel(progress));
+        const dashboard = createProgressDashboardViewModel(progress);
+        renderDashboard(dashboard);
+        rememberDashboard(dashboard);
         if (e2eMode) {
           host.dataset.e2eState =
             progress.state === "completed" ? "complete" : "degraded";
@@ -939,7 +1509,9 @@ export function mountManualScanUi(
       status.textContent =
         scan.status === "complete" ? "Manual scan complete" : "Manual scan degraded";
       connection.textContent = scan.status === "complete" ? "Complete" : "Degraded";
-      renderResult(formatDecisionPanel(scan));
+      const dashboard = createScanDashboardViewModel(scan);
+      renderDashboard(dashboard);
+      rememberDashboard(dashboard);
       if (e2eMode) {
         host.dataset.e2eState = scan.status;
       }
@@ -957,6 +1529,7 @@ export function mountManualScanUi(
     } finally {
       if (requestGate.isCurrent(generation)) {
         scanButton.disabled = false;
+        scanButton.textContent = "Capture";
         keepPanelInViewport();
         if (e2eMode) {
           host.dataset.e2eElapsedMs = (
@@ -970,10 +1543,13 @@ export function mountManualScanUi(
   brandRow.append(logo, title);
   titleGroup.append(brandRow, subtitle);
   header.append(titleGroup, connection, minimizeButton);
+  tabs.append(scanTab, historyTab);
   inputCard.append(bidLabel, scanButton, bidHelp);
   resultShell.append(result);
-  body.append(inputCard, status, resultShell);
-  panel.append(header, body);
+  scanPage.append(inputCard, status, resultShell);
+  historyPage.append(historyList);
+  body.append(scanPage, historyPage);
+  panel.append(header, tabs, body);
   shadow.append(style, panel);
   (documentRef.body ?? documentRef.documentElement).append(host);
 }

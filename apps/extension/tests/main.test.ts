@@ -14,7 +14,10 @@ import {
   applyPanelPosition,
   captureVideoFrame,
   clampPanelPosition,
+  createProgressDashboardViewModel,
   createManualScanRequest,
+  createScanDashboardViewModel,
+  createScanHistoryItemViewModel,
   formatDecisionPanel,
   formatProgressPanel,
   getScanProgress,
@@ -261,6 +264,85 @@ describe("manual scan", () => {
     expect(panel).toContain("Active listing proxy evidence");
     expect(panel).toContain("not sold history");
     expect(panel).not.toContain("Active Listings\nStatus: available\nSold range");
+  });
+
+  it("builds a sold listing dashboard view model with hero and pricing cards", () => {
+    const dashboard = createScanDashboardViewModel(completeDecisionResult());
+
+    expect(dashboard.topCandidate?.name).toBe("Fixture Hot Wheels");
+    expect(dashboard.topCandidate?.confidenceLabel).toBe("High Confidence");
+    expect(dashboard.sold.status).toBe("available");
+    expect(dashboard.sold.mainPriceLabel).toBe("$45.00");
+    expect(dashboard.sold.lines).toContain("Final max bid: $10.83");
+    expect(dashboard.active.status).toBe("unavailable");
+    expect(dashboard.provenance).toContain("Apify Community Actor");
+  });
+
+  it("builds an active proxy dashboard view model with visible risk labels", () => {
+    const activeOnly: ScanResult = {
+      ...completeDecisionResult(),
+      evidence: [
+        {
+          evidence_kind: "active_listing_proxy",
+          price_basis: "active_asking",
+          amount: { amount: "55.00", currency: "USD" },
+          source: "active_provider_fixture",
+          provider_item_ref: "active-1",
+          retrieved_at: "2026-06-30T00:00:00Z",
+          identity_match: 0.82,
+          provider_operation: "active-search",
+          provider_endpoint: "/active/listings",
+          marketplace: "ebay.com",
+        },
+      ],
+      valuation: {
+        ...completeDecisionResult().valuation!,
+        evidence_kind: "active_listing_proxy",
+        primary_basis: "active_asking",
+        primary_interval: {
+          lower: { amount: "45.00", currency: "USD" },
+          center: { amount: "52.00", currency: "USD" },
+          upper: { amount: "65.00", currency: "USD" },
+          sample_count: 5,
+        },
+        max_bid: { amount: "14.25", currency: "USD" },
+        overall_confidence: 0.52,
+        policy_version: "active-asking-proxy-v1",
+        not_sold_history: true,
+      },
+    };
+
+    const dashboard = createScanDashboardViewModel(activeOnly);
+
+    expect(dashboard.sold.mainPriceLabel).toBe("N/A");
+    expect(dashboard.active.status).toBe("available");
+    expect(dashboard.active.mainPriceLabel).toBe("$45.00 – $65.00");
+    expect(dashboard.active.approximateMaxBidLabel).toBe("$14.25");
+    expect(dashboard.active.warning).toContain("not sold market value");
+    expect(dashboard.active.badge).toBe("Available · 5 listings");
+  });
+
+  it("builds progress and history view models without parsing formatted text", () => {
+    const pending = createProgressDashboardViewModel({
+      ...progressResult("scan-progress", 1),
+      state: "recognized",
+      valuation: null,
+      evidence: [],
+    });
+
+    expect(pending.status).toBe("pending");
+    expect(pending.sold.mainPriceLabel).toBe("Pending");
+
+    const history = createScanHistoryItemViewModel(
+      createScanDashboardViewModel(completeDecisionResult("scan-history")),
+      new Date("2026-07-05T02:31:00Z"),
+    );
+
+    expect(history.scanId).toBe("scan-history");
+    expect(history.productName).toBe("Fixture Hot Wheels");
+    expect(history.confidenceLabel).toContain("94%");
+    expect(history.evidenceLabel).toBe("Sold available");
+    expect(history.maxBidLabel).toBe("$10.83");
   });
 
   it("formats degraded results without stale monetary values", () => {

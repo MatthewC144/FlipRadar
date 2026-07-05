@@ -1046,3 +1046,12 @@
 - 新增最小化/展開控制，維護`aria-expanded`與`data-state`；新增pointer-event header drag，拖曳位置透過`clampPanelPosition`限制在viewport安全邊界內，避免遮住頁面後拖出螢幕。
 - Result shell在無內容時隱藏，掃描中、accepted、progress、complete/degraded與failed狀態仍沿用現有request generation gate與progressive polling，不改backend contract。
 - QA：Extension tests **31 PASS**；Extension typecheck PASS。
+
+## 2026-07-05 — Scan / History dashboard PRD implementation
+
+- 依GitHub `docs/prd-flipradar-scan-history-dashboard.md`執行：不新增Settings、不改backend scan contract，改為Scan與History兩個segmented tabs。
+- 新增資料驅動ViewModel層：`createScanDashboardViewModel`、`createProgressDashboardViewModel`與`createScanHistoryItemViewModel`，UI不再解析formatted text來產生卡片。
+- Scan tab將結果渲染為Product Hero、Max Sold Listing、Active Listings、Details與Bottom Status；低於60% confidence顯示Low Confidence badge，sold unavailable顯示`N/A`，active proxy顯示asking range、Approx. Max Bid、proxy warning與listing count。
+- History tab使用process-local memory保存最近10筆scan dashboard；完成或degraded結果會加入history，點擊history item會回到Scan tab並回看該次結果。未有紀錄時顯示empty state。
+- 保留既有manual/progressive transport、request generation gate、progress polling與文字formatter作為fallback/debug。
+- QA：Extension tests **34 PASS**；Extension typecheck PASS；Extension production build PASS。
