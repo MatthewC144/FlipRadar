@@ -57,7 +57,11 @@ class SerperShoppingCredentials:
 
     @classmethod
     def from_environment(cls) -> SerperShoppingCredentials | None:
-        api_key = os.getenv("SERPER_API_KEY") or os.getenv("SERPER_DEV_API_KEY")
+        api_key = (
+            os.getenv("SERPER_API_KEY")
+            or os.getenv("SERPER_DEV_API_KEY")
+            or os.getenv("X_API_KEY")
+        )
         if not api_key:
             return None
         return cls(api_key=api_key)
@@ -164,6 +168,16 @@ class SerpApiGoogleShoppingLightAdapter(CompProviderPort):
             payload = self._payload(response)
             items = _shopping_items(payload)
             raw_count = len(items)
+            if self._debug_log is not None:
+                self._debug_log.record_payload(
+                    "serpapi_shopping_response_payload",
+                    provider=self.adapter_id,
+                    evidence_kind="active_listing_proxy",
+                    keyword=keyword,
+                    http_status=response.status_code,
+                    raw_count=raw_count,
+                    payload=payload,
+                )
             evidence = self._normalize_payload(payload, query=query)
             normalized_count = len(evidence)
             status = "success"
@@ -302,8 +316,6 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
         timeout_seconds: float = 4.0,
         result_count: int = 40,
         max_response_bytes: int = 1_000_000,
-        gl: str = "us",
-        hl: str = "en",
         debug_log: CompDebugLog | None = None,
     ) -> None:
         if not 3 <= result_count <= 40:
@@ -317,8 +329,6 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
         self._endpoint = endpoint
         self._result_count = result_count
         self._max_response_bytes = max_response_bytes
-        self._gl = gl
-        self._hl = hl
         self._debug_log = debug_log
 
     def retrieve(self, query: CompQuery) -> list[PriceEvidence]:
@@ -338,8 +348,6 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
                 self._endpoint,
                 json={
                     "q": keyword,
-                    "gl": self._gl,
-                    "hl": self._hl,
                     "num": self._result_count,
                 },
                 headers={
@@ -379,6 +387,16 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
             payload = self._payload(response)
             items = _serper_shopping_items(payload)
             raw_count = len(items)
+            if self._debug_log is not None:
+                self._debug_log.record_payload(
+                    "serper_shopping_response_payload",
+                    provider=self.adapter_id,
+                    evidence_kind="active_listing_proxy",
+                    keyword=keyword,
+                    http_status=response.status_code,
+                    raw_count=raw_count,
+                    payload=payload,
+                )
             evidence = self._normalize_payload(payload, query=query)
             normalized_count = len(evidence)
             status = "success"

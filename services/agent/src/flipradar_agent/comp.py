@@ -103,7 +103,9 @@ class CompDebugLog:
         safe_fields = {
             key: value
             for key, value in fields.items()
-            if value is not None and "token" not in key.lower() and "key" not in key.lower()
+            if value is not None
+            and key.lower() not in {"api_key", "x_api_key", "authorization"}
+            and "token" not in key.lower()
         }
         payload = {
             "ts": datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
@@ -114,6 +116,25 @@ class CompDebugLog:
         with path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(payload, sort_keys=True) + "\n")
 
+    def record_payload(self, event: str, **fields: object) -> None:
+        if not debug_provider_payloads_enabled():
+            return
+        safe_fields = {
+            key: value
+            for key, value in fields.items()
+            if value is not None
+            and key.lower() not in {"api_key", "x_api_key", "authorization"}
+            and "token" not in key.lower()
+        }
+        payload = {
+            "ts": datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
+            "event": event,
+            **safe_fields,
+        }
+        path = self._directory / "provider-payloads.ndjson"
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(payload, sort_keys=True) + "\n")
+
 
 def comp_stage_started() -> float:
     return monotonic()
@@ -121,6 +142,15 @@ def comp_stage_started() -> float:
 
 def comp_elapsed_ms(started: float) -> float:
     return round(max(0.0, (monotonic() - started) * 1000), 1)
+
+
+def debug_provider_payloads_enabled() -> bool:
+    return os.getenv("FLIPRADAR_DEBUG_PROVIDER_PAYLOADS", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
 
 def canonical_comp_keyword(candidate_name: str) -> str:

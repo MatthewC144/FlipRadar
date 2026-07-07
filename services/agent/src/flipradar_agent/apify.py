@@ -26,6 +26,16 @@ APIFY_RUN_URL = (
     f"https://api.apify.com/v2/actors/{APIFY_ACTOR_ID}"
     "/run-sync-get-dataset-items"
 )
+APIFY_AUTOMATION_LAB_ACTOR_ID = "automation-lab~ebay-sold-scraper"
+APIFY_AUTOMATION_LAB_RUN_URL = (
+    f"https://api.apify.com/v2/actors/{APIFY_AUTOMATION_LAB_ACTOR_ID}"
+    "/run-sync-get-dataset-items"
+)
+APIFY_MEMO23_ACTOR_ID = "memo23~ebay-search-scraper-ppe"
+APIFY_MEMO23_RUN_URL = (
+    f"https://api.apify.com/v2/actors/{APIFY_MEMO23_ACTOR_ID}"
+    "/run-sync-get-dataset-items"
+)
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 _WHITESPACE = re.compile(r"\s+")
 _TOKEN = re.compile(r"[a-z0-9]+")
@@ -93,7 +103,7 @@ class ApifyAdapterError(RuntimeError):
 
 
 class ApifySoldListingsAdapter(CompProviderPort):
-    """Experimental Community Actor adapter for disclosed eBay sold listings."""
+    """Legacy Caffein Community Actor adapter for disclosed eBay sold listings."""
 
     adapter_id = "apify-caffein-ebay-sold-listings-v1"
 
@@ -203,6 +213,16 @@ class ApifySoldListingsAdapter(CompProviderPort):
                 )
             items = self._items(response)
             raw_count = len(items)
+            if self._debug_log is not None:
+                self._debug_log.record_payload(
+                    "apify_sold_response_payload",
+                    provider=self.adapter_id,
+                    evidence_kind="sold_transaction",
+                    keyword=keyword,
+                    http_status=response.status_code,
+                    raw_count=raw_count,
+                    payload=items,
+                )
             evidence = self._normalize_items(items, query=query)
             normalized_count = len(evidence)
             status = "success"
@@ -336,3 +356,570 @@ class ApifySoldListingsAdapter(CompProviderPort):
             sold_at=sold_at,
             source_title=title[:512],
         )
+
+
+class ApifyAutomationLabSoldListingsAdapter(CompProviderPort):
+    """Automation Lab eBay sold listings adapter under evaluation."""
+
+    adapter_id = "apify-automation-lab-ebay-sold-scraper-v1"
+
+    def __init__(
+        self,
+        credentials: ApifyCredentials | None,
+        *,
+        client: httpx.Client | None = None,
+        run_url: str = APIFY_AUTOMATION_LAB_RUN_URL,
+        result_count: int = 20,
+        max_search_pages: int = 1,
+        sort: str = "newly_listed",
+        listing_type: str = "all",
+        condition: list[str] | None = None,
+        timeout_seconds: float = 45.0,
+        max_response_bytes: int = 1_000_000,
+        max_total_charge_usd: float | None = None,
+        debug_log: CompDebugLog | None = None,
+    ) -> None:
+        if not 3 <= result_count <= 100:
+            raise ValueError("result_count must be between 3 and 100")
+        if not 1 <= max_search_pages <= 20:
+            raise ValueError("max_search_pages must be between 1 and 20")
+        self._credentials = credentials
+        self._client = client or httpx.Client(
+            timeout=timeout_seconds,
+            follow_redirects=False,
+            trust_env=False,
+        )
+        self._run_url = run_url
+        self._result_count = result_count
+        self._max_search_pages = max_search_pages
+        self._sort = sort
+        self._listing_type = listing_type
+        self._condition = condition or []
+        self._timeout_seconds = timeout_seconds
+        self._max_response_bytes = max_response_bytes
+        self._max_total_charge_usd = (
+            max_total_charge_usd
+            if max_total_charge_usd is not None
+            else round((result_count * 0.00345) + 0.01, 2)
+        )
+        self._debug_log = debug_log
+        if self._max_total_charge_usd <= 0:
+            raise ValueError("max_total_charge_usd must be positive")
+
+    def retrieve(self, query: CompQuery) -> list[PriceEvidence]:
+        if self._credentials is None:
+            raise ApifyAdapterError(
+                "COMP_AUTH_FAILED",
+                "Apify API token is not configured; sold provider is unavailable.",
+            )
+        keyword = ApifySoldListingsAdapter._keyword(query)
+        started = comp_stage_started()
+        status = "error"
+        raw_count: int | None = None
+        normalized_count: int | None = None
+        error_code: str | None = None
+        try:
+            response = self._client.post(
+                self._run_url,
+                params={
+                    "timeout": self._timeout_seconds,
+                    "maxItems": self._result_count,
+                    "maxTotalChargeUsd": self._max_total_charge_usd,
+                },
+                json={
+                    "searchQueries": [keyword],
+                    "maxListingsPerSearch": self._result_count,
+                    "maxSearchPages": self._max_search_pages,
+                    "sort": self._sort,
+                    "condition": self._condition,
+                    "listingType": self._listing_type,
+                    "minPrice": 0,
+                    "maxRequestRetries": 5,
+                },
+                headers={
+                    "Authorization": f"Bearer {self._credentials.api_token}",
+                    "Content-Type": "application/json",
+                },
+            )
+        except httpx.TimeoutException as error:
+            error_code = "COMP_TIMEOUT"
+            raise ApifyAdapterError(
+                "COMP_TIMEOUT", "Apify Automation Lab sold scraper timed out."
+            ) from error
+        except httpx.HTTPError as error:
+            error_code = "COMP_PROVIDER_ERROR"
+            raise ApifyAdapterError(
+                "COMP_PROVIDER_ERROR",
+                "Apify Automation Lab sold scraper request failed.",
+            ) from error
+        finally:
+            if self._debug_log is not None and error_code is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="sold_transaction",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    result_count=self._result_count,
+                    max_search_pages=self._max_search_pages,
+                )
+
+        try:
+            ApifySoldListingsAdapter._raise_for_status(response)
+            if len(response.content) > self._max_response_bytes:
+                raise ApifyAdapterError(
+                    "COMP_RESPONSE_INVALID",
+                    "Apify Automation Lab response exceeded the size limit.",
+                )
+            items = ApifySoldListingsAdapter._items(response)
+            raw_count = len(items)
+            if self._debug_log is not None:
+                self._debug_log.record_payload(
+                    "apify_automation_lab_sold_response_payload",
+                    provider=self.adapter_id,
+                    evidence_kind="sold_transaction",
+                    keyword=keyword,
+                    http_status=response.status_code,
+                    raw_count=raw_count,
+                    payload=items,
+                )
+            evidence = self._normalize_items(items, query=query)
+            normalized_count = len(evidence)
+            status = "success"
+            return evidence
+        except ApifyAdapterError as error:
+            error_code = error.code
+            raise
+        finally:
+            if self._debug_log is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="sold_transaction",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    result_count=self._result_count,
+                    max_search_pages=self._max_search_pages,
+                    raw_count=raw_count,
+                    normalized_count=normalized_count,
+                )
+
+    def _normalize_items(
+        self, items: list[Any], *, query: CompQuery
+    ) -> list[PriceEvidence]:
+        retrieved_at = datetime.now(UTC).isoformat()
+        evidence: list[PriceEvidence] = []
+        for item in items[: self._result_count]:
+            normalized = self._normalize_item(
+                item,
+                query=query,
+                retrieved_at=retrieved_at,
+            )
+            if normalized is not None:
+                evidence.append(normalized)
+        return evidence
+
+    def _normalize_item(
+        self,
+        item: object,
+        *,
+        query: CompQuery,
+        retrieved_at: str,
+    ) -> PriceEvidence | None:
+        if not isinstance(item, dict):
+            return None
+        item_id = item.get("itemId")
+        title = item.get("title")
+        sold_at = _automation_lab_sold_at(item.get("soldDate"))
+        if (
+            not isinstance(item_id, str)
+            or not item_id
+            or not isinstance(title, str)
+            or not title
+            or sold_at is None
+            or not _automation_lab_usd(item)
+        ):
+            return None
+        try:
+            amount = Decimal(str(item["soldPrice"]))
+        except (InvalidOperation, KeyError, TypeError, ValueError):
+            return None
+        if amount <= 0:
+            return None
+
+        return PriceEvidence(
+            evidence_kind="sold_transaction",
+            price_basis="sold_item_price",
+            amount=Money(amount=f"{amount:.2f}", currency="USD"),
+            source="apify_automation_lab_actor",
+            provider_item_ref=item_id[:256],
+            retrieved_at=retrieved_at,
+            identity_match=title_identity_match(
+                query.candidate.display_name,
+                title,
+                identity_anchors=query.candidate.identity_anchors,
+                identity_aliases=query.candidate.identity_aliases,
+            ),
+            provider_operation="run-sync-get-dataset-items",
+            provider_endpoint=(
+                f"/v2/actors/{APIFY_AUTOMATION_LAB_ACTOR_ID}/run-sync-get-dataset-items"
+            ),
+            marketplace="ebay.com",
+            sold_at=sold_at,
+            source_title=title[:512],
+        )
+
+
+class ShadowCompareSoldProvider(CompProviderPort):
+    """Return primary evidence while logging legacy shadow-provider results."""
+
+    def __init__(
+        self,
+        primary: CompProviderPort,
+        shadow: CompProviderPort,
+        *,
+        debug_log: CompDebugLog | None = None,
+    ) -> None:
+        self.primary = primary
+        self.shadow = shadow
+        self.adapter_id = f"{primary.adapter_id}+shadow-{shadow.adapter_id}"
+        self._debug_log = debug_log
+
+    def retrieve(self, query: CompQuery) -> list[PriceEvidence]:
+        primary_evidence = self.primary.retrieve(query)
+        started = comp_stage_started()
+        status = "error"
+        error_code: str | None = None
+        shadow_normalized_count: int | None = None
+        try:
+            shadow_evidence = self.shadow.retrieve(query)
+            shadow_normalized_count = len(shadow_evidence)
+            status = "success"
+        except Exception as error:
+            error_code = getattr(error, "code", "COMP_PROVIDER_ERROR")
+        finally:
+            if self._debug_log is not None:
+                self._debug_log.record(
+                    "sold_provider_shadow_compare",
+                    provider=self.primary.adapter_id,
+                    shadow_provider=self.shadow.adapter_id,
+                    evidence_kind="sold_transaction",
+                    status=status,
+                    error_code=error_code,
+                    primary_normalized_count=len(primary_evidence),
+                    shadow_normalized_count=shadow_normalized_count,
+                    elapsed_ms=comp_elapsed_ms(started),
+                )
+        return primary_evidence
+
+
+def _automation_lab_sold_at(value: object) -> str | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    raw = value.strip()
+    for fmt in ("%b %d, %Y", "%B %d, %Y"):
+        try:
+            parsed = datetime.strptime(raw, fmt).replace(tzinfo=UTC)
+            return parsed.isoformat().replace("+00:00", "Z")
+        except ValueError:
+            continue
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+
+def _automation_lab_usd(item: dict[str, Any]) -> bool:
+    price_string = item.get("soldPriceString")
+    if isinstance(price_string, str):
+        non_usd = re.search(r"\b(?:EUR|GBP|CAD|AUD)\b", price_string)
+        return "$" in price_string and non_usd is None
+        return isinstance(item.get("soldPrice"), int | float)
+
+
+class ApifyMemo23SoldListingsAdapter(CompProviderPort):
+    """Memo23 eBay search scraper adapter optimized for faster sold comps."""
+
+    adapter_id = "apify-memo23-ebay-search-scraper-ppe-v1"
+
+    def __init__(
+        self,
+        credentials: ApifyCredentials | None,
+        *,
+        client: httpx.Client | None = None,
+        run_url: str = APIFY_MEMO23_RUN_URL,
+        marketplace: str = "ebay.com",
+        result_count: int = 20,
+        max_request_retries: int = 5,
+        timeout_seconds: float = 45.0,
+        max_response_bytes: int = 1_000_000,
+        max_total_charge_usd: float | None = None,
+        debug_log: CompDebugLog | None = None,
+    ) -> None:
+        if not 3 <= result_count <= 100:
+            raise ValueError("result_count must be between 3 and 100")
+        if not 0 <= max_request_retries <= 100:
+            raise ValueError("max_request_retries must be between 0 and 100")
+        self._credentials = credentials
+        self._client = client or httpx.Client(
+            timeout=timeout_seconds,
+            follow_redirects=False,
+            trust_env=False,
+        )
+        self._run_url = run_url
+        self._marketplace = marketplace
+        self._result_count = result_count
+        self._max_request_retries = max_request_retries
+        self._timeout_seconds = timeout_seconds
+        self._max_response_bytes = max_response_bytes
+        self._max_total_charge_usd = (
+            max_total_charge_usd
+            if max_total_charge_usd is not None
+            else round((result_count * 0.003) + 0.03, 2)
+        )
+        self._debug_log = debug_log
+        if self._max_total_charge_usd <= 0:
+            raise ValueError("max_total_charge_usd must be positive")
+
+    def retrieve(self, query: CompQuery) -> list[PriceEvidence]:
+        if self._credentials is None:
+            raise ApifyAdapterError(
+                "COMP_AUTH_FAILED",
+                "Apify API token is not configured; sold provider is unavailable.",
+            )
+        keyword = ApifySoldListingsAdapter._keyword(query)
+        started = comp_stage_started()
+        status = "error"
+        raw_count: int | None = None
+        normalized_count: int | None = None
+        skipped_count: int | None = None
+        first_titles: list[str] | None = None
+        error_code: str | None = None
+        try:
+            response = self._client.post(
+                self._run_url,
+                params={
+                    "timeout": self._timeout_seconds,
+                    "maxItems": self._result_count,
+                    "maxTotalChargeUsd": self._max_total_charge_usd,
+                },
+                json={
+                    "searchQuery": keyword,
+                    "marketplace": self._marketplace,
+                    "mode": "sold",
+                    "detailedItems": False,
+                    "maxItems": self._result_count,
+                    "minPrice": 0,
+                    "maxRequestRetries": self._max_request_retries,
+                    "proxy": {
+                        "useApifyProxy": True,
+                        "apifyProxyGroups": ["RESIDENTIAL"],
+                        "apifyProxyCountry": "US",
+                    },
+                },
+                headers={
+                    "Authorization": f"Bearer {self._credentials.api_token}",
+                    "Content-Type": "application/json",
+                },
+            )
+        except httpx.TimeoutException as error:
+            error_code = "COMP_TIMEOUT"
+            raise ApifyAdapterError(
+                "COMP_TIMEOUT", "Apify memo23 sold scraper timed out."
+            ) from error
+        except httpx.HTTPError as error:
+            error_code = "COMP_PROVIDER_ERROR"
+            raise ApifyAdapterError(
+                "COMP_PROVIDER_ERROR", "Apify memo23 sold scraper request failed."
+            ) from error
+        finally:
+            if self._debug_log is not None and error_code is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="sold_transaction",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    result_count=self._result_count,
+                    marketplace=self._marketplace,
+                )
+
+        try:
+            ApifySoldListingsAdapter._raise_for_status(response)
+            if len(response.content) > self._max_response_bytes:
+                raise ApifyAdapterError(
+                    "COMP_RESPONSE_INVALID",
+                    "Apify memo23 response exceeded the size limit.",
+                )
+            items = ApifySoldListingsAdapter._items(response)
+            raw_count = len(items)
+            first_titles = _first_titles(items)
+            if self._debug_log is not None:
+                self._debug_log.record_payload(
+                    "apify_memo23_sold_response_payload",
+                    provider=self.adapter_id,
+                    evidence_kind="sold_transaction",
+                    keyword=keyword,
+                    http_status=response.status_code,
+                    raw_count=raw_count,
+                    first_titles=first_titles,
+                    payload=items,
+                )
+            evidence = self._normalize_items(items, query=query)
+            normalized_count = len(evidence)
+            skipped_count = raw_count - normalized_count
+            status = "success"
+            return evidence
+        except ApifyAdapterError as error:
+            error_code = error.code
+            raise
+        finally:
+            if self._debug_log is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="sold_transaction",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    result_count=self._result_count,
+                    marketplace=self._marketplace,
+                    raw_count=raw_count,
+                    normalized_count=normalized_count,
+                    skipped_count=skipped_count,
+                    first_titles=first_titles,
+                )
+
+    def _normalize_items(
+        self, items: list[Any], *, query: CompQuery
+    ) -> list[PriceEvidence]:
+        retrieved_at = datetime.now(UTC).isoformat()
+        evidence: list[PriceEvidence] = []
+        for item in items:
+            if len(evidence) >= self._result_count:
+                break
+            normalized = self._normalize_item(
+                item,
+                query=query,
+                retrieved_at=retrieved_at,
+            )
+            if normalized is not None:
+                evidence.append(normalized)
+        return evidence
+
+    def _normalize_item(
+        self,
+        item: object,
+        *,
+        query: CompQuery,
+        retrieved_at: str,
+    ) -> PriceEvidence | None:
+        if not isinstance(item, dict):
+            return None
+        item_id = _memo23_string(item, "itemId", "id", "listingId")
+        title = _memo23_string(item, "title", "name")
+        sold_at = _memo23_sold_at(
+            _memo23_string(item, "soldDate", "endedAt", "endDate")
+        )
+        amount = _memo23_amount(item)
+        currency = _memo23_string(item, "currency")
+        sold_flag = item.get("sold")
+        if sold_flag is False:
+            return None
+        if (
+            item_id is None
+            or title is None
+            or sold_at is None
+            or amount is None
+            or currency != "USD"
+        ):
+            return None
+        if amount <= 0:
+            return None
+
+        return PriceEvidence(
+            evidence_kind="sold_transaction",
+            price_basis="sold_item_price",
+            amount=Money(amount=f"{amount:.2f}", currency="USD"),
+            source="apify_memo23_actor",
+            provider_item_ref=item_id[:256],
+            retrieved_at=retrieved_at,
+            identity_match=title_identity_match(
+                query.candidate.display_name,
+                title,
+                identity_anchors=query.candidate.identity_anchors,
+                identity_aliases=query.candidate.identity_aliases,
+            ),
+            provider_operation="run-sync-get-dataset-items",
+            provider_endpoint=(
+                f"/v2/actors/{APIFY_MEMO23_ACTOR_ID}/run-sync-get-dataset-items"
+            ),
+            marketplace=self._marketplace,
+            sold_at=sold_at,
+            source_title=title[:512],
+        )
+
+
+def _first_titles(items: list[Any]) -> list[str]:
+    titles: list[str] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        title = _memo23_string(item, "title", "name")
+        if title:
+            titles.append(title[:160])
+        if len(titles) >= 5:
+            break
+    return titles
+
+
+def _memo23_string(item: dict[str, Any], *keys: str) -> str | None:
+    for key in keys:
+        value = item.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return None
+
+
+def _memo23_amount(item: dict[str, Any]) -> Decimal | None:
+    for key in ("priceValue", "priceAmount", "soldPrice", "price"):
+        value = item.get(key)
+        if value is None:
+            continue
+        if isinstance(value, str):
+            value = re.sub(r"[^0-9.]", "", value)
+        try:
+            return Decimal(str(value))
+        except (InvalidOperation, TypeError, ValueError):
+            continue
+    return None
+
+
+def _memo23_sold_at(value: str | None) -> str | None:
+    if value is None:
+        return None
+    raw = re.sub(r"^\s*sold\s+", "", value, flags=re.IGNORECASE).strip()
+    raw = _WHITESPACE.sub(" ", raw)
+    for fmt in ("%b %d, %Y", "%B %d, %Y", "%d %b %Y", "%d %B %Y"):
+        try:
+            parsed = datetime.strptime(raw, fmt).replace(tzinfo=UTC)
+            return parsed.isoformat().replace("+00:00", "Z")
+        except ValueError:
+            continue
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC).isoformat().replace("+00:00", "Z")

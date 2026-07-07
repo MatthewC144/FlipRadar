@@ -243,6 +243,152 @@ class AppTests(unittest.TestCase):
         self.assertEqual(result.evidence[0].source, "serpapi_google_shopping_light")
         self.assertIn("active listing asking prices", result.warnings[-1])
 
+    def test_async_live_scan_late_sold_provider_upgrades_active_proxy(self) -> None:
+        calls: list[str] = []
+
+        class LiveRecognitionAdapter:
+            adapter_id = "test-live-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes) -> RecognitionResult:
+                del frame
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="lens-test",
+                            display_name="Hot Wheels Turbo Streak 104",
+                            condition="carded",
+                            confidence=0.9,
+                        ),
+                    ),
+                    disposition="confirmed",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id="test",
+                    artifact_sha256=None,
+                )
+
+        class FakeApifySoldProvider:
+            adapter_id = "fake-apify-sold"
+
+            def __init__(self, credentials, **_: object) -> None:
+                del credentials
+
+            def retrieve(self, query: CompQuery):
+                calls.append("sold")
+                assert query.candidate.display_name == "Hot Wheels Turbo Streak 104"
+                return [
+                    PriceEvidence(
+                        evidence_kind="sold_transaction",
+                        price_basis="sold_item_price",
+                        amount=Money(amount=amount, currency="USD"),
+                        source="apify_community_actor",
+                        provider_item_ref=reference,
+                        retrieved_at="2026-07-05T00:00:00Z",
+                        identity_match=0.95,
+                        provider_operation="run-sync-get-dataset-items",
+                        provider_endpoint="/v2/actors/caffein.dev~ebay-sold-listings/run-sync-get-dataset-items",
+                        marketplace="ebay.com",
+                        sold_at="2026-07-04T00:00:00Z",
+                        source_title="Hot Wheels Turbo Streak 104",
+                    )
+                    for reference, amount in [
+                        ("sold-one", "12.00"),
+                        ("sold-two", "14.00"),
+                        ("sold-three", "16.00"),
+                    ]
+                ]
+
+        class FakeSerperActiveProvider:
+            adapter_id = "fake-serper-active"
+
+            def __init__(self, credentials, **_: object) -> None:
+                del credentials
+
+            def retrieve(self, query: CompQuery):
+                calls.append("active")
+                assert query.candidate.display_name == "Hot Wheels Turbo Streak 104"
+                return [
+                    PriceEvidence(
+                        evidence_kind="active_listing_proxy",
+                        price_basis="active_asking",
+                        amount=Money(amount=amount, currency="USD"),
+                        source="serper_google_shopping",
+                        provider_item_ref=reference,
+                        retrieved_at="2026-07-05T00:00:00Z",
+                        identity_match=0.95,
+                        provider_operation="shopping",
+                        provider_endpoint="/shopping",
+                        marketplace="google.serper.dev/shopping",
+                        source_title="Hot Wheels Turbo Streak 104",
+                    )
+                    for reference, amount in [
+                        ("active-one", "40.00"),
+                        ("active-two", "50.00"),
+                        ("active-three", "60.00"),
+                    ]
+                ]
+
+        with (
+            patch.dict(
+                "os.environ",
+                {
+                    "APIFY_API_TOKEN": "test-apify-token",
+                    "X_API_KEY": "test-serper-key",
+                    "FLIPRADAR_ACTIVE_PRICE_PROVIDER": "serper-shopping",
+                },
+                clear=False,
+            ),
+            patch(
+                "flipradar_agent.app.ApifyAutomationLabSoldListingsAdapter",
+                FakeApifySoldProvider,
+            ),
+            patch("flipradar_agent.app.SerperGoogleShoppingAdapter", FakeSerperActiveProvider),
+        ):
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                    recognition_adapter=LiveRecognitionAdapter(),
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+
+        scan_id = "550e8400-e29b-41d4-a716-446655440000"
+        response = client.post(
+            "/api/v1/scans/async",
+            data={"metadata": metadata(execution_mode="live")},
+            files={
+                "frame": (
+                    "frame.jpg",
+                    b"\xff\xd8\xff\xe0live-frame",
+                    "image/jpeg",
+                )
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+
+        progress = ScanProgressResult.model_validate(
+            client.get(f"/api/v1/scans/{scan_id}").json()
+        )
+
+        self.assertEqual(calls, ["active", "sold"])
+        self.assertEqual(progress.state, "completed")
+        self.assertEqual(progress.sequence, 4)
+        self.assertEqual(progress.valuation.evidence_kind, "sold_transaction")
+        self.assertFalse(progress.valuation.not_sold_history)
+        self.assertEqual(progress.valuation.primary_interval.center.amount, "14.00")
+        self.assertTrue(
+            any(item.evidence_kind == "active_listing_proxy" for item in progress.evidence)
+        )
+        self.assertTrue(
+            any(item.evidence_kind == "sold_transaction" for item in progress.evidence)
+        )
+
     def test_missing_pairing_configuration_is_not_ready_and_fails_closed(self) -> None:
         client = TestClient(create_app(allowed_host="testserver"))
         self.assertEqual(

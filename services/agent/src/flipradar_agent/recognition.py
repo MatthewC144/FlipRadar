@@ -155,6 +155,34 @@ class SerpApiDebugLog:
         with path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(payload, sort_keys=True) + "\n")
 
+    def record_provider_payload(
+        self,
+        attempt_id: str,
+        event: str,
+        *,
+        payload: object,
+        **fields: object,
+    ) -> None:
+        if not _debug_provider_payloads_enabled():
+            return
+        safe_fields = {
+            key: value
+            for key, value in fields.items()
+            if "api_key" not in key.lower()
+            and "token" not in key.lower()
+            and not key.lower().endswith("_url")
+        }
+        record = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "attempt_id": attempt_id,
+            "event": event,
+            **safe_fields,
+            "payload": _redact_provider_payload(payload),
+        }
+        path = self._directory / "provider-payloads.ndjson"
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, sort_keys=True) + "\n")
+
     def save_frame(
         self,
         attempt_id: str,
@@ -174,6 +202,32 @@ class SerpApiDebugLog:
             sha256=hashlib.sha256(frame).hexdigest(),
         )
         return str(path)
+
+
+def _debug_provider_payloads_enabled() -> bool:
+    return os.getenv("FLIPRADAR_DEBUG_PROVIDER_PAYLOADS", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
+def _redact_provider_payload(value: object) -> object:
+    if isinstance(value, dict):
+        redacted: dict[str, object] = {}
+        for key, item in value.items():
+            lowered = str(key).lower()
+            if "api_key" in lowered or "token" in lowered:
+                redacted[str(key)] = "{redacted}"
+            elif lowered == "url" and isinstance(item, str) and "/api/v1/staged-frames/" in item:
+                redacted[str(key)] = "{staged-frame-url-redacted}"
+            else:
+                redacted[str(key)] = _redact_provider_payload(item)
+        return redacted
+    if isinstance(value, list):
+        return [_redact_provider_payload(item) for item in value]
+    return value
 
 
 class InMemoryFrameStaging:
@@ -898,6 +952,13 @@ class SerperGoogleLensClient:
                 credits=payload.get("credits") if isinstance(payload.get("credits"), int) else None,
                 error_present=isinstance(payload.get("error"), str),
             )
+            self._debug_log.record_provider_payload(
+                debug_attempt_id,
+                "serper_response_payload",
+                provider="serper",
+                http_status=response.status_code,
+                payload=payload,
+            )
         return payload
 
 
@@ -1094,6 +1155,7 @@ class SerpApiGoogleLensAdapter:
                     {
                         "display_name": candidate.display_name,
                         "confidence": candidate.confidence,
+                        "has_thumbnail": bool(candidate.thumbnail_url),
                     }
                     for candidate in result.candidates
                 ],
@@ -1274,6 +1336,7 @@ class SerperGoogleLensAdapter:
                     {
                         "display_name": candidate.display_name,
                         "confidence": candidate.confidence,
+                        "has_thumbnail": bool(candidate.thumbnail_url),
                     }
                     for candidate in result.candidates
                 ],

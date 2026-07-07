@@ -4,6 +4,7 @@ import os
 import re
 import secrets
 from datetime import UTC, datetime
+from time import monotonic
 
 from fastapi import (
     BackgroundTasks,
@@ -21,14 +22,22 @@ from starlette.concurrency import run_in_threadpool
 from flipradar_contracts import (
     DomainError,
     HealthResponse,
+    PriceEvidence,
     ScanAccepted,
     ScanProgressResult,
     ScanRequest,
     ScanResult,
+    StageTiming,
 )
 
-from .apify import ApifyCredentials, ApifySoldListingsAdapter
-from .comp import CompDebugLog, CompositeCompProvider, CompProviderPort
+from .apify import (
+    ApifyAutomationLabSoldListingsAdapter,
+    ApifyCredentials,
+    ApifyMemo23SoldListingsAdapter,
+    ApifySoldListingsAdapter,
+    ShadowCompareSoldProvider,
+)
+from .comp import CompDebugLog, CompProviderPort, CompQuery
 from .fixtures import FixtureCompAdapter
 from .graph import run_fixture_scan
 from .recognition import (
@@ -48,6 +57,7 @@ from .shopping import (
     SerperGoogleShoppingAdapter,
     SerperShoppingCredentials,
 )
+from .valuation import SoldFirstValuationPolicy
 
 
 MAX_FRAME_BYTES = 5 * 1024 * 1024
@@ -103,39 +113,34 @@ def create_app(
     else:
         raise RuntimeError("Unsupported FLIPRADAR_RECOGNITION_PROVIDER value.")
     active_price_provider_id = "none"
+    late_sold_provider: CompProviderPort | None = None
     comp_debug_log = CompDebugLog.from_environment()
     if comp_adapter is not None:
         comps = comp_adapter
         active_price_provider_id = "injected"
     elif recognition.recognition_mode == "live":
-        sold_provider = ApifySoldListingsAdapter(
-            ApifyCredentials.from_environment(),
+        active_price_provider = os.getenv("FLIPRADAR_ACTIVE_PRICE_PROVIDER")
+        sold_provider = _sold_provider(
+            timeout_seconds=_apify_sold_timeout_seconds(
+                default=45.0 if active_price_provider else 8.0
+            ),
             debug_log=comp_debug_log,
         )
-        active_price_provider = os.getenv("FLIPRADAR_ACTIVE_PRICE_PROVIDER")
         if active_price_provider == "serpapi-google-shopping-light":
             active_provider = SerpApiGoogleShoppingLightAdapter(
                 SerpApiShoppingCredentials.from_environment(),
                 debug_log=comp_debug_log,
             )
-            comps = CompositeCompProvider(
-                [
-                    sold_provider,
-                    active_provider,
-                ]
-            )
+            comps = active_provider
+            late_sold_provider = sold_provider
             active_price_provider_id = active_provider.adapter_id
         elif active_price_provider == "serper-shopping":
             active_provider = SerperGoogleShoppingAdapter(
                 SerperShoppingCredentials.from_environment(),
                 debug_log=comp_debug_log,
             )
-            comps = CompositeCompProvider(
-                [
-                    sold_provider,
-                    active_provider,
-                ]
-            )
+            comps = active_provider
+            late_sold_provider = sold_provider
             active_price_provider_id = active_provider.adapter_id
         elif active_price_provider in {None, ""}:
             comps = sold_provider
@@ -263,6 +268,20 @@ def create_app(
         def save_progress(progress: ScanProgressResult) -> None:
             progress_store[progress.scan_id] = progress
 
+        def save_fast_progress(progress: ScanProgressResult) -> None:
+            if late_sold_provider is None or not progress.candidates:
+                save_progress(progress)
+                return
+            if progress.state in {"completed", "degraded"}:
+                progress = progress.model_copy(
+                    update={
+                        "state": "fast_priced",
+                        "error": None,
+                        "updated_at": datetime.now(UTC).isoformat(),
+                    }
+                )
+            save_progress(progress)
+
         def run_background_scan() -> None:
             if request.mode == "auto":
                 result = _auto_mode_result(
@@ -280,10 +299,18 @@ def create_app(
                 frame_bytes,
                 recognition=recognition,
                 comps=comps,
-                progress_sink=save_progress,
+                progress_sink=save_fast_progress,
             )
             if result.scan_id not in progress_store:
                 progress_store[result.scan_id] = _progress_from_scan_result(result)
+            _refresh_late_sold_progress(
+                request=request,
+                frame_bytes=frame_bytes,
+                recognition_mode=recognition.recognition_mode,
+                recognition_adapter=recognition.adapter_id,
+                late_sold_provider=late_sold_provider,
+                progress_store=progress_store,
+            )
 
         background_tasks.add_task(run_background_scan)
         return ScanAccepted(
@@ -355,9 +382,6 @@ def create_app(
     return app
 
 
-app = create_app()
-
-
 def _progress_from_scan_result(
     result: ScanResult,
     *,
@@ -403,6 +427,247 @@ def _captured_progress(
     )
 
 
+def _refresh_late_sold_progress(
+    *,
+    request: ScanRequest,
+    frame_bytes: bytes,
+    recognition_mode: str,
+    recognition_adapter: str,
+    late_sold_provider: CompProviderPort | None,
+    progress_store: dict[str, ScanProgressResult],
+) -> None:
+    if late_sold_provider is None:
+        return
+    current = progress_store.get(request.scan_id)
+    if current is None or not current.candidates:
+        return
+
+    started = monotonic()
+    try:
+        sold_evidence = late_sold_provider.retrieve(
+            CompQuery(
+                frame=frame_bytes,
+                candidate=current.candidates[0],
+            )
+        )
+    except Exception as error:
+        timing = _stage_timing("retrieve_comps", started, "error")
+        if current.valuation is not None:
+            progress_store[request.scan_id] = current.model_copy(
+                update={
+                    "state": "completed",
+                    "sequence": max(current.sequence + 1, 4),
+                    "warnings": [
+                        *current.warnings,
+                        "Sold listings are still unavailable; active asking proxy remains the current estimate.",
+                    ],
+                    "timings": [*current.timings, timing],
+                    "updated_at": datetime.now(UTC).isoformat(),
+                }
+            )
+            return
+        progress_store[request.scan_id] = current.model_copy(
+            update={
+                "state": "degraded",
+                "sequence": max(current.sequence + 1, 4),
+                "error": _comp_error(error),
+                "timings": [*current.timings, timing],
+                "updated_at": datetime.now(UTC).isoformat(),
+            }
+        )
+        return
+
+    retrieve_timing = _stage_timing("retrieve_comps", started, "success")
+    combined_evidence = _merge_evidence(current.evidence, sold_evidence)
+    valuation_started = monotonic()
+    try:
+        valuation = SoldFirstValuationPolicy().evaluate(
+            combined_evidence,
+            identification_confidence=current.candidates[0].confidence,
+            contemplated_bid=request.contemplated_bid,
+        )
+    except Exception as error:
+        valuation_timing = _stage_timing("calculate_valuation", valuation_started, "error")
+        if current.valuation is not None:
+            progress_store[request.scan_id] = current.model_copy(
+                update={
+                    "state": "completed",
+                    "sequence": max(current.sequence + 1, 4),
+                    "evidence": combined_evidence,
+                    "warnings": [
+                        *current.warnings,
+                        "Sold listings were retrieved but did not meet valuation thresholds; active asking proxy remains the current estimate.",
+                    ],
+                    "timings": [
+                        *current.timings,
+                        retrieve_timing,
+                        valuation_timing,
+                    ],
+                    "updated_at": datetime.now(UTC).isoformat(),
+                }
+            )
+            return
+        progress_store[request.scan_id] = current.model_copy(
+            update={
+                "state": "degraded",
+                "sequence": max(current.sequence + 1, 4),
+                "evidence": combined_evidence,
+                "error": _comp_error(error),
+                "timings": [
+                    *current.timings,
+                    retrieve_timing,
+                    valuation_timing,
+                ],
+                "updated_at": datetime.now(UTC).isoformat(),
+            }
+        )
+        return
+
+    valuation_timing = _stage_timing("calculate_valuation", valuation_started, "success")
+    warnings = list(current.warnings)
+    if valuation.evidence_kind == "sold_transaction":
+        warnings = [
+            warning
+            for warning in warnings
+            if "active listing asking prices only" not in warning
+        ]
+    progress_store[request.scan_id] = ScanProgressResult(
+        scan_id=request.scan_id,
+        execution_mode=request.execution_mode,
+        state="completed",
+        sequence=max(current.sequence + 1, 4),
+        candidates=current.candidates,
+        evidence=combined_evidence,
+        valuation=valuation,
+        error=None,
+        warnings=warnings,
+        timings=[*current.timings, retrieve_timing, valuation_timing],
+        recognition_mode=recognition_mode,
+        recognition_adapter=recognition_adapter,
+        updated_at=datetime.now(UTC).isoformat(),
+    )
+
+
+def _stage_timing(stage: str, started: float, status: str) -> StageTiming:
+    return StageTiming(
+        stage=stage,
+        duration_ms=max(0, int((monotonic() - started) * 1000)),
+        status=status,
+    )
+
+
+def _merge_evidence(
+    first: list[PriceEvidence],
+    second: list[PriceEvidence],
+) -> list[PriceEvidence]:
+    evidence: list[PriceEvidence] = []
+    seen: set[tuple[str, str, str]] = set()
+    for item in [*first, *second]:
+        key = (item.evidence_kind, item.source, item.provider_item_ref)
+        if key in seen:
+            continue
+        seen.add(key)
+        evidence.append(item)
+    return evidence
+
+
+def _comp_error(error: Exception) -> DomainError:
+    allowed_codes = {
+        "EBAY_AUTH_FAILED",
+        "COMP_AUTH_FAILED",
+        "COMP_RATE_LIMITED",
+        "COMP_TIMEOUT",
+        "COMP_PROVIDER_ERROR",
+        "COMP_RESPONSE_INVALID",
+        "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+        "INSUFFICIENT_SOLD_REFERENCES",
+    }
+    code = getattr(error, "code", "COMP_PROVIDER_ERROR")
+    if code not in allowed_codes:
+        code = "COMP_PROVIDER_ERROR"
+    return DomainError(
+        code=code,
+        message="The configured comp provider could not return evidence.",
+        retryable=code
+        in {"COMP_RATE_LIMITED", "COMP_TIMEOUT", "COMP_PROVIDER_ERROR"},
+    )
+
+
+def _apify_sold_timeout_seconds(*, default: float) -> float:
+    raw = os.getenv("FLIPRADAR_APIFY_SOLD_TIMEOUT_SECONDS", "").strip()
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    if value <= 0:
+        return default
+    return min(value, 120.0)
+
+
+def _sold_provider(
+    *,
+    timeout_seconds: float,
+    debug_log: CompDebugLog | None,
+) -> CompProviderPort:
+    credentials = ApifyCredentials.from_environment()
+    provider = os.getenv(
+        "FLIPRADAR_SOLD_PRICE_PROVIDER",
+        "apify-automation-lab-ebay-sold",
+    ).strip()
+    if provider == "apify-memo23-ebay-search-scraper-ppe":
+        primary = ApifyMemo23SoldListingsAdapter(
+            credentials,
+            timeout_seconds=timeout_seconds,
+            debug_log=debug_log,
+        )
+        if _legacy_sold_shadow_enabled():
+            return ShadowCompareSoldProvider(
+                primary,
+                ApifyAutomationLabSoldListingsAdapter(
+                    credentials,
+                    timeout_seconds=timeout_seconds,
+                    debug_log=debug_log,
+                ),
+                debug_log=debug_log,
+            )
+        return primary
+    if provider in {"", "apify-automation-lab-ebay-sold"}:
+        primary: CompProviderPort = ApifyAutomationLabSoldListingsAdapter(
+            credentials,
+            timeout_seconds=timeout_seconds,
+            debug_log=debug_log,
+        )
+        if _legacy_sold_shadow_enabled():
+            return ShadowCompareSoldProvider(
+                primary,
+                ApifySoldListingsAdapter(
+                    credentials,
+                    timeout_seconds=timeout_seconds,
+                    debug_log=debug_log,
+                ),
+                debug_log=debug_log,
+            )
+        return primary
+    if provider == "apify-caffein-ebay-sold-listings":
+        return ApifySoldListingsAdapter(
+            credentials,
+            timeout_seconds=timeout_seconds,
+            debug_log=debug_log,
+        )
+    raise RuntimeError("Unsupported FLIPRADAR_SOLD_PRICE_PROVIDER value.")
+
+
+def _legacy_sold_shadow_enabled() -> bool:
+    return os.getenv("FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
 def _auto_mode_result(
     request: ScanRequest,
     *,
@@ -426,3 +691,6 @@ def _auto_mode_result(
         recognition_mode=recognition_mode,
         recognition_adapter=recognition_adapter,
     )
+
+
+app = create_app()

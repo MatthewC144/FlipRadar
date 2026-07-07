@@ -280,6 +280,41 @@ describe("manual scan", () => {
     expect(dashboard.provenance).toContain("Apify Community Actor");
   });
 
+  it("shows active listing evidence even when sold valuation is primary", () => {
+    const soldWithActiveEvidence: ScanResult = {
+      ...completeDecisionResult(),
+      evidence: [
+        ...completeDecisionResult().evidence,
+        ...["80.00", "90.00", "100.00", "110.00", "120.00"].map(
+          (amount, index) => ({
+            evidence_kind: "active_listing_proxy" as const,
+            price_basis: "active_asking" as const,
+            amount: { amount, currency: "USD" as const },
+            source: "serper_google_shopping",
+            provider_item_ref: `active-${index + 1}`,
+            retrieved_at: "2026-06-30T00:00:00Z",
+            identity_match: 0.7,
+            provider_operation: "shopping-search",
+            provider_endpoint: "https://google.serper.dev/shopping",
+            marketplace: "google-shopping",
+          }),
+        ),
+      ],
+    };
+
+    const panel = formatDecisionPanel(soldWithActiveEvidence);
+    const dashboard = createScanDashboardViewModel(soldWithActiveEvidence);
+
+    expect(panel).toContain("Sold Listings\nStatus: available");
+    expect(panel).toContain("Active Listings\nStatus: available");
+    expect(panel).toContain("Asking range: $90.00 – $110.00");
+    expect(dashboard.sold.status).toBe("available");
+    expect(dashboard.active.status).toBe("available");
+    expect(dashboard.active.badge).toBe("Available · 5 listings");
+    expect(dashboard.active.mainPriceLabel).toBe("$90.00 – $110.00");
+    expect(dashboard.active.approximateMaxBidLabel).toBe("$36.76");
+  });
+
   it("builds an active proxy dashboard view model with visible risk labels", () => {
     const activeOnly: ScanResult = {
       ...completeDecisionResult(),

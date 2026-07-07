@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 import httpx
 
@@ -293,7 +294,7 @@ class SerperGoogleShoppingAdapterTests(unittest.TestCase):
         self.assertEqual(request.headers["Content-Type"], "application/json")
         self.assertEqual(
             request.content,
-            b'{"q":"hot wheels 2024 porsche 911 rallye","gl":"us","hl":"en","num":40}',
+            b'{"q":"hot wheels 2024 porsche 911 rallye","num":40}',
         )
         self.assertNotIn(b"not-sent-to-shopping-provider", request.content)
 
@@ -384,6 +385,21 @@ class SerperGoogleShoppingAdapterTests(unittest.TestCase):
         with self.assertRaises(SerperShoppingError) as malformed_error:
             malformed.retrieve(query())
         self.assertEqual(malformed_error.exception.code, "COMP_RESPONSE_INVALID")
+
+    def test_credentials_can_read_playground_style_x_api_key(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "X_API_KEY": "x-api-key-from-env",
+                "SERPER_API_KEY": "",
+                "SERPER_DEV_API_KEY": "",
+            },
+            clear=False,
+        ):
+            credentials = SerperShoppingCredentials.from_environment()
+
+        self.assertIsNotNone(credentials)
+        self.assertEqual(credentials.api_key, "x-api-key-from-env")
 
 
 class CompositeCompProviderTests(unittest.TestCase):

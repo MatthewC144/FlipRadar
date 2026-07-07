@@ -6,10 +6,15 @@ import unittest
 import httpx
 
 from flipradar_agent.apify import (
+    APIFY_AUTOMATION_LAB_RUN_URL,
+    APIFY_MEMO23_RUN_URL,
     APIFY_RUN_URL,
+    ApifyAutomationLabSoldListingsAdapter,
     ApifyAdapterError,
     ApifyCredentials,
+    ApifyMemo23SoldListingsAdapter,
     ApifySoldListingsAdapter,
+    ShadowCompareSoldProvider,
     title_identity_match,
 )
 from flipradar_agent.comp import CompQuery
@@ -265,6 +270,296 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
         ]
         adapter = self.adapter(lambda _: httpx.Response(200, json=invalid))
         self.assertEqual(adapter.retrieve(query()), [])
+
+
+def automation_lab_items() -> list[dict[str, object]]:
+    return [
+        {
+            "itemId": "auto-sold-1",
+            "title": "Hot Wheels Turbo Streak 104 Blue Card",
+            "soldPrice": 14.25,
+            "soldPriceString": "$14.25",
+            "soldDate": "Apr 2, 2026",
+            "condition": "Pre-Owned",
+            "listingType": "Buy It Now",
+            "bidsCount": None,
+            "shippingCost": "+$5.99 delivery",
+            "sellerName": "diecast_seller",
+            "url": "https://www.ebay.com/itm/auto-sold-1",
+        },
+        {
+            "itemId": "wrong-currency",
+            "title": "Hot Wheels Turbo Streak 104",
+            "soldPrice": 14.25,
+            "soldPriceString": "EUR 14.25",
+            "soldDate": "Apr 2, 2026",
+        },
+        {
+            "itemId": "missing-date",
+            "title": "Hot Wheels Turbo Streak 104",
+            "soldPrice": 14.25,
+            "soldPriceString": "$14.25",
+        },
+    ]
+
+
+class ApifyAutomationLabSoldListingsAdapterTests(unittest.TestCase):
+    credentials = ApifyCredentials("apify-test-token")
+
+    def adapter(self, handler, **kwargs) -> ApifyAutomationLabSoldListingsAdapter:
+        client = httpx.Client(transport=httpx.MockTransport(handler))
+        return ApifyAutomationLabSoldListingsAdapter(
+            self.credentials,
+            client=client,
+            **kwargs,
+        )
+
+    def test_sends_search_queries_and_normalizes_human_sold_date(self) -> None:
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return httpx.Response(200, json=automation_lab_items())
+
+        evidence = self.adapter(handler).retrieve(query("Hot Wheels Turbo Streak 104"))
+
+        self.assertEqual(len(requests), 1)
+        request = requests[0]
+        self.assertTrue(str(request.url).startswith(APIFY_AUTOMATION_LAB_RUN_URL))
+        self.assertEqual(request.url.params["maxItems"], "20")
+        self.assertEqual(request.url.params["maxTotalChargeUsd"], "0.08")
+        self.assertEqual(
+            request.headers["Authorization"],
+            "Bearer apify-test-token",
+        )
+        payload = json.loads(request.content)
+        self.assertEqual(payload["searchQueries"], ["hot wheels turbo streak 104"])
+        self.assertEqual(payload["maxListingsPerSearch"], 20)
+        self.assertEqual(payload["maxSearchPages"], 1)
+        self.assertEqual(payload["sort"], "newly_listed")
+        self.assertEqual(payload["listingType"], "all")
+        self.assertEqual(payload["condition"], [])
+        self.assertEqual(payload["minPrice"], 0)
+        self.assertNotIn(b"not-sent-to-apify", request.content)
+
+        self.assertEqual(len(evidence), 1)
+        item = evidence[0]
+        self.assertEqual(item.evidence_kind, "sold_transaction")
+        self.assertEqual(item.price_basis, "sold_item_price")
+        self.assertEqual(item.amount.amount, "14.25")
+        self.assertEqual(item.source, "apify_automation_lab_actor")
+        self.assertEqual(item.provider_item_ref, "auto-sold-1")
+        self.assertEqual(item.sold_at, "2026-04-02T00:00:00Z")
+        self.assertEqual(item.marketplace, "ebay.com")
+        self.assertEqual(item.provider_operation, "run-sync-get-dataset-items")
+        self.assertGreater(item.identity_match, 0.8)
+
+    def test_rejects_missing_token_before_network(self) -> None:
+        calls = 0
+
+        def handler(_: httpx.Request) -> httpx.Response:
+            nonlocal calls
+            calls += 1
+            return httpx.Response(500)
+
+        adapter = ApifyAutomationLabSoldListingsAdapter(
+            None,
+            client=httpx.Client(transport=httpx.MockTransport(handler)),
+        )
+        with self.assertRaises(ApifyAdapterError) as raised:
+            adapter.retrieve(query())
+        self.assertEqual(raised.exception.code, "COMP_AUTH_FAILED")
+        self.assertEqual(calls, 0)
+
+    def test_shadow_compare_returns_primary_evidence_only(self) -> None:
+        class Provider:
+            def __init__(self, adapter_id: str, refs: list[str]) -> None:
+                self.adapter_id = adapter_id
+                self.refs = refs
+
+            def retrieve(self, _: CompQuery):
+                return [
+                    ApifyAutomationLabSoldListingsAdapter(
+                        ApifyCredentials("x"),
+                        client=httpx.Client(
+                            transport=httpx.MockTransport(
+                                lambda __: httpx.Response(200, json=[])
+                            )
+                        ),
+                    )._normalize_item(
+                        {
+                            "itemId": ref,
+                            "title": "Hot Wheels Turbo Streak 104",
+                            "soldPrice": 10,
+                            "soldPriceString": "$10.00",
+                            "soldDate": "Apr 2, 2026",
+                        },
+                        query=query("Hot Wheels Turbo Streak 104"),
+                        retrieved_at="2026-07-05T00:00:00Z",
+                    )
+                    for ref in self.refs
+                ]
+
+        provider = ShadowCompareSoldProvider(
+            Provider("primary", ["primary-1"]),
+            Provider("shadow", ["shadow-1", "shadow-2"]),
+        )
+
+        evidence = provider.retrieve(query("Hot Wheels Turbo Streak 104"))
+
+        self.assertEqual([item.provider_item_ref for item in evidence], ["primary-1"])
+
+
+def memo23_items() -> list[dict[str, object]]:
+    return [
+        {
+            "itemId": "memo-sold-1",
+            "title": "Hot Wheels Ferrari F40 White Collector 442",
+            "priceValue": 18.75,
+            "currency": "USD",
+            "sold": True,
+            "soldDate": "Apr 2, 2026",
+            "url": "https://www.ebay.com/itm/memo-sold-1",
+        },
+        {
+            "itemId": "memo-summary",
+            "title": "Sold-price analytics summary",
+            "currency": "USD",
+        },
+        {
+            "itemId": "active-row",
+            "title": "Hot Wheels Ferrari F40 Active Listing",
+            "priceValue": 40.00,
+            "currency": "USD",
+            "sold": False,
+            "soldDate": "Apr 2, 2026",
+        },
+        {
+            "itemId": "wrong-currency",
+            "title": "Hot Wheels Ferrari F40",
+            "priceValue": 20.00,
+            "currency": "GBP",
+            "sold": True,
+            "soldDate": "Apr 2, 2026",
+        },
+    ]
+
+
+class ApifyMemo23SoldListingsAdapterTests(unittest.TestCase):
+    credentials = ApifyCredentials("apify-test-token")
+
+    def adapter(self, handler, **kwargs) -> ApifyMemo23SoldListingsAdapter:
+        client = httpx.Client(transport=httpx.MockTransport(handler))
+        return ApifyMemo23SoldListingsAdapter(
+            self.credentials,
+            client=client,
+            **kwargs,
+        )
+
+    def test_sends_fast_sold_search_and_normalizes_listing_rows(self) -> None:
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return httpx.Response(200, json=memo23_items())
+
+        evidence = self.adapter(handler).retrieve(query("Hot Wheels Ferrari F40"))
+
+        self.assertEqual(len(requests), 1)
+        request = requests[0]
+        self.assertTrue(str(request.url).startswith(APIFY_MEMO23_RUN_URL))
+        self.assertEqual(request.url.params["maxItems"], "20")
+        self.assertEqual(request.url.params["maxTotalChargeUsd"], "0.09")
+        self.assertEqual(
+            request.headers["Authorization"],
+            "Bearer apify-test-token",
+        )
+        payload = json.loads(request.content)
+        self.assertEqual(payload["searchQuery"], "hot wheels ferrari f40")
+        self.assertEqual(payload["marketplace"], "ebay.com")
+        self.assertEqual(payload["mode"], "sold")
+        self.assertEqual(payload["detailedItems"], False)
+        self.assertEqual(payload["maxItems"], 20)
+        self.assertEqual(payload["minPrice"], 0)
+        self.assertEqual(payload["maxRequestRetries"], 5)
+        self.assertEqual(payload["proxy"]["apifyProxyGroups"], ["RESIDENTIAL"])
+        self.assertEqual(payload["proxy"]["apifyProxyCountry"], "US")
+        self.assertNotIn(b"not-sent-to-apify", request.content)
+
+        self.assertEqual(len(evidence), 1)
+        item = evidence[0]
+        self.assertEqual(item.evidence_kind, "sold_transaction")
+        self.assertEqual(item.price_basis, "sold_item_price")
+        self.assertEqual(item.amount.amount, "18.75")
+        self.assertEqual(item.source, "apify_memo23_actor")
+        self.assertEqual(item.provider_item_ref, "memo-sold-1")
+        self.assertEqual(item.provider_operation, "run-sync-get-dataset-items")
+        self.assertEqual(item.marketplace, "ebay.com")
+        self.assertEqual(item.sold_at, "2026-04-02T00:00:00Z")
+        self.assertEqual(
+            item.provider_endpoint,
+            "/v2/actors/memo23~ebay-search-scraper-ppe/run-sync-get-dataset-items",
+        )
+        self.assertGreater(item.identity_match, 0.8)
+
+    def test_accepts_string_price_and_iso_sold_date(self) -> None:
+        adapter = self.adapter(
+            lambda _: httpx.Response(
+                200,
+                json=[
+                    {
+                        "listingId": "memo-sold-2",
+                        "title": "Hot Wheels Ferrari F40",
+                        "price": "$21.50",
+                        "currency": "USD",
+                        "soldDate": "2026-06-28T12:00:00.000Z",
+                    }
+                ],
+            )
+        )
+
+        evidence = adapter.retrieve(query("Hot Wheels Ferrari F40"))
+
+        self.assertEqual(evidence[0].amount.amount, "21.50")
+        self.assertEqual(evidence[0].sold_at, "2026-06-28T12:00:00Z")
+
+    def test_accepts_memo23_sold_prefix_date(self) -> None:
+        adapter = self.adapter(
+            lambda _: httpx.Response(
+                200,
+                json=[
+                    {
+                        "itemId": "memo-sold-3",
+                        "title": "Hot Wheels Ferrari F40",
+                        "priceValue": 8,
+                        "currency": "USD",
+                        "sold": True,
+                        "soldDate": "Sold  6 Jul 2026",
+                    }
+                ],
+            )
+        )
+
+        evidence = adapter.retrieve(query("Hot Wheels Ferrari F40"))
+
+        self.assertEqual(evidence[0].sold_at, "2026-07-06T00:00:00Z")
+
+    def test_missing_token_fails_before_network(self) -> None:
+        calls = 0
+
+        def handler(_: httpx.Request) -> httpx.Response:
+            nonlocal calls
+            calls += 1
+            return httpx.Response(500)
+
+        adapter = ApifyMemo23SoldListingsAdapter(
+            None,
+            client=httpx.Client(transport=httpx.MockTransport(handler)),
+        )
+        with self.assertRaises(ApifyAdapterError) as raised:
+            adapter.retrieve(query())
+        self.assertEqual(raised.exception.code, "COMP_AUTH_FAILED")
+        self.assertEqual(calls, 0)
 
 
 if __name__ == "__main__":

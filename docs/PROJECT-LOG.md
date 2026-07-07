@@ -1073,3 +1073,46 @@
 - Floating panel新增CSS `resize: both`、明確min/max width/height與flex body；使用者可自由拉寬／拉高面板，不再只能靠內部上下捲動。
 - Result shell與dashboard grid改為`overflow-x:hidden`、`min-width:0`、`auto-fit/minmax`卡片布局與文字斷行，降低放大或窄寬時仍需左右滑動的機率。
 - 驗證：Extension Vitest 34 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-05 — Active Listings provider switch：Serper Shopping
+
+- 使用者提供Serper Shopping playground實測回傳，要求Active Listings／active asking price改用`POST https://google.serper.dev/shopping`。
+- `SerperShoppingCredentials`新增讀取`X_API_KEY`，保留`SERPER_API_KEY`／`SERPER_DEV_API_KEY`；API key只在server-side header使用，不進extension、URL、ScanResult或UI。
+- `SerperGoogleShoppingAdapter` request body對齊使用者模板，只送`q`與`num=40`；不再為Serper Shopping附加`gl/hl`。
+- 本機`.env`切換為`FLIPRADAR_ACTIVE_PRICE_PROVIDER=serper-shopping`；SerpApi Shopping Light保留為備用顯式provider。
+- 文件更新：design、tasks、runbook與`.env.example`均標記Serper Shopping為目前推薦active provider。
+- Agent已用auto-export `.env`方式重啟；health確認`recognition_adapter=serper-google-lens-title-consensus-v1`且`active_price_provider=serper-google-shopping-active-v1`。
+- 驗證：Agent shopping/app targeted unittest 33 PASS；Python compileall PASS。
+
+## 2026-07-05 — Async late sold refresh for Apify sold listings
+
+- 使用者回報Apify console可看到Actor完成，但UI沒有Sold Listings；debug log顯示Agent當次scan在`run-sync-get-dataset-items`等待超過8秒後以`COMP_TIMEOUT`結束sold lane，而Active Listings已成功回40筆。
+- 調整live async scan orchestration：當`FLIPRADAR_ACTIVE_PRICE_PROVIDER`啟用時，初始graph只跑active provider，先用`fast_priced`progress顯示Active Listings；Apify sold provider轉為late refresh，完成後用同一`scan_id`與sequence 4更新為`completed` sold valuation。
+- Late sold refresh若失敗但active valuation已存在，會保留active proxy並加warning，不讓polling卡死。若sold evidence足夠，會以`SoldFirstValuationPolicy`升級為`sold_transaction` valuation。
+- `FLIPRADAR_APIFY_SOLD_TIMEOUT_SECONDS`新增為可調設定；active provider啟用時late sold預設45秒，無active provider時保留原8秒同步行為。
+- Extension `progressToScanResult`現在將非`degraded`progress視為可渲染結果，讓`fast_priced`可以直接顯示Active Listings，而不是被誤判為degraded藏起valuation。
+- 驗證：Agent app/shopping/apify targeted unittest 45 PASS；Python compileall PASS；Extension Vitest 34 PASS；Extension typecheck PASS；Extension production build PASS；`git diff --check` PASS。
+
+## 2026-07-05 — Automation Lab sold scraper primary with legacy shadow compare
+
+- 使用者提供`automation-lab/ebay-sold-scraper` readme並要求保留原sold listing adapter、目前主路徑直接替換為新版本測試，同時記錄log比較兩個爬取結果。
+- 新增`ApifyAutomationLabSoldListingsAdapter`，actor id為`automation-lab~ebay-sold-scraper`，input使用`searchQueries`、`maxListingsPerSearch=20`、`maxSearchPages=1`、`sort=newly_listed`、`listingType=all`、`minPrice=0`與`maxRequestRetries=5`。
+- Automation Lab output normalization支援`itemId/title/soldPrice/soldPriceString/soldDate`；`soldDate`如`Apr 2, 2026`會轉為UTC ISO；缺日期、非USD price string或無效價格會被丟棄。
+- Legacy `ApifySoldListingsAdapter`保留，可用`FLIPRADAR_SOLD_PRICE_PROVIDER=apify-caffein-ebay-sold-listings`切回。預設主路徑改為`FLIPRADAR_SOLD_PRICE_PROVIDER=apify-automation-lab-ebay-sold`。
+- 新增`ShadowCompareSoldProvider`；`FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER=1`時會在primary Automation Lab回傳後跑legacy Caffein actor作shadow compare。Shadow evidence只寫`comp-timings.ndjson`、`provider-payloads.ndjson`與`sold_provider_shadow_compare`摘要，不進valuation。
+- 本機`.env`已切換：`FLIPRADAR_SOLD_PRICE_PROVIDER=apify-automation-lab-ebay-sold`、`FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER=1`、`FLIPRADAR_APIFY_SOLD_TIMEOUT_SECONDS=45`。
+- 最小live smoke：`hot wheels turbo streak 104`使用Automation Lab actor最多3筆，HTTP 201，raw_count=3，normalized_count=3，約6.7秒；樣本sold dates可轉為ISO，price string為USD。先前一次normalized_count=0顯示actor run存在波動，因此後續需用多keyword比較raw/normalized/latency分布。
+- 同keyword legacy smoke最多3筆，normalized_count=3，約5.4秒；legacy結果較寬泛，包含部分非Turbo Streak 104精確目標，需用identity/outlier filters比較最終eligible count。
+- 驗證：Agent apify/app/shopping/security targeted unittest 54 PASS；Python compileall PASS；`git diff --check` PASS。
+
+## 2026-07-06 — Speed-first sold provider spike：memo23 Apify adapter
+
+- 使用者指出目前sold listing約22秒才返回，要求比較返回速度並執行最快替代方案。
+- 同query `hot wheels FERRARI F40`、sold、20筆、US marketplace實測：Automation Lab `automation-lab~ebay-sold-scraper`約23.90秒／20 rows；`khadinakbar~ebay-all-in-one-scraper`約44.64秒／0 rows；`trakk~ebay-seller-intelligence`約23.17秒／0 rows；`memo23~ebay-search-scraper-ppe`約14.96秒／21 rows。
+- 新增`ApifyMemo23SoldListingsAdapter`，provider id為`apify-memo23-ebay-search-scraper-ppe-v1`，actor id為`memo23~ebay-search-scraper-ppe`。Input使用`searchQuery`、`marketplace=ebay.com`、`mode=sold`、`detailedItems=false`、`maxItems=20`、`minPrice=0`、`maxRequestRetries=5`與US residential proxy。
+- Memo23 normalization只接受USD sold rows，跳過summary row、active row與非USD row；支援`itemId/listingId`、`priceValue/priceAmount/soldPrice/price`、human或ISO `soldDate`欄位，輸出標準`sold_transaction` evidence。
+- Live payload smoke確認memo23實際`soldDate`格式可能為`Sold  6 Jul 2026`，parser已移除`Sold`前綴並轉為UTC ISO。`hot wheels FERRARI F40`、maxItems=3、maxTotalChargeUsd=0.04實跑約8.62秒，normalized_count=3；其中`5 Pack` rows會在後續valuation title-form filter中被判為不合格。
+- Debug log增加memo23 provider的`raw_count`、`normalized_count`、`skipped_count`、`first_titles`與elapsed ms；raw payload只在`FLIPRADAR_DEBUG_PROVIDER_PAYLOADS=1`時寫入。
+- Provider selector新增`FLIPRADAR_SOLD_PRICE_PROVIDER=apify-memo23-ebay-search-scraper-ppe`；`FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER=1`在memo23 primary時會shadow run Automation Lab，shadow evidence不進valuation。
+- 本機`.env`切換到`FLIPRADAR_SOLD_PRICE_PROVIDER=apify-memo23-ebay-search-scraper-ppe`，方便下一次extension scan直接測速。
+- 驗證：Agent Apify adapter unittest 18 PASS；Agent full unittest 121 PASS；Python compileall PASS；Extension Vitest 35 PASS；Extension typecheck PASS；Extension production build PASS；`git diff --check` PASS。

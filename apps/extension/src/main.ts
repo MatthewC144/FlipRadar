@@ -183,6 +183,22 @@ function formatActiveListingsSection(scan: ScanResult): string {
     ].join("\n");
   }
 
+  if (scan.status === "complete") {
+    const summary = activeEvidenceSummary(scan);
+    if (summary) {
+      return [
+        "Active Listings",
+        "Status: available",
+        `Asking range: ${usd(summary.lower)} – ${usd(summary.upper)}`,
+        `Conservative asking proxy: ${usd(summary.center)} (${summary.count} listings)`,
+        `Approximate max bid: ${usd(summary.approximateMaxBid)}`,
+        `Reference confidence: ${percent(summary.confidence)}`,
+        "Warning: active listings are seller asking prices, not sold market value.",
+        "Policy: active-asking-proxy-v1",
+      ].join("\n");
+    }
+  }
+
   return [
     "Active Listings",
     "Status: unavailable",
@@ -336,6 +352,173 @@ function unavailableSoldSummary(scan: ScanResult): SummaryViewModel {
   };
 }
 
+interface ActiveEvidenceSummary {
+  lower: string;
+  center: string;
+  upper: string;
+  count: number;
+  approximateMaxBid: string;
+  confidence: number;
+}
+
+function parseUsdAmount(value: string): number | undefined {
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount > 0 ? amount : undefined;
+}
+
+function quantile(values: number[], percentile: number): number {
+  if (!values.length) {
+    return 0;
+  }
+  const position = (values.length - 1) * percentile;
+  const lowerIndex = Math.floor(position);
+  const upperIndex = Math.ceil(position);
+  const weight = position - lowerIndex;
+  return values[lowerIndex] * (1 - weight) + values[upperIndex] * weight;
+}
+
+function removeTukeyOutliers(values: number[]): number[] {
+  if (values.length <= 3) {
+    return values;
+  }
+  const q1 = quantile(values, 0.25);
+  const q3 = quantile(values, 0.75);
+  const iqr = q3 - q1;
+  const lowerFence = q1 - 1.5 * iqr;
+  const upperFence = q3 + 1.5 * iqr;
+  return values.filter((value) => lowerFence <= value && value <= upperFence);
+}
+
+function calculateApproximateActiveMaxBid(center: number): number {
+  const sellerFeeRate = 0.15;
+  const sellerFixedFee = 0.3;
+  const outboundShipping = 6;
+  const inboundShipping = 6;
+  const purchaseTaxRate = 0.08;
+  const buyerFeeRate = 0;
+  const targetProfitFixed = 10;
+  const targetProfitRate = 0.2;
+  const proxyHaircutRate = 0.2;
+
+  const riskAdjustedResaleProxy = center * (1 - proxyHaircutRate);
+  const saleFees = riskAdjustedResaleProxy * sellerFeeRate + sellerFixedFee;
+  const netSaleProceeds =
+    riskAdjustedResaleProxy - saleFees - outboundShipping;
+  const targetProfit = Math.max(
+    targetProfitFixed,
+    riskAdjustedResaleProxy * targetProfitRate,
+  );
+  const acquisitionMultiplier = 1 + purchaseTaxRate + buyerFeeRate;
+  return Math.max(
+    0,
+    (netSaleProceeds - inboundShipping - targetProfit) /
+      acquisitionMultiplier,
+  );
+}
+
+function activeEvidenceSummary(
+  scan: ScanResult,
+): ActiveEvidenceSummary | undefined {
+  const activeEvidence = scan.evidence.filter(
+    (item) =>
+      item.evidence_kind === "active_listing_proxy" &&
+      item.price_basis === "active_asking" &&
+      item.amount.currency === "USD" &&
+      parseUsdAmount(item.amount.amount) !== undefined,
+  );
+  if (!activeEvidence.length) {
+    return undefined;
+  }
+
+  const values = activeEvidence
+    .map((item) => parseUsdAmount(item.amount.amount))
+    .filter((amount): amount is number => amount !== undefined)
+    .sort((left, right) => left - right);
+  const filteredValues = removeTukeyOutliers(values);
+  const lower = quantile(filteredValues, 0.25);
+  const center = quantile(filteredValues, 0.5);
+  const upper = quantile(filteredValues, 0.75);
+  const confidence =
+    activeEvidence.reduce((sum, item) => sum + item.identity_match, 0) /
+    activeEvidence.length;
+
+  return {
+    lower: lower.toFixed(2),
+    center: center.toFixed(2),
+    upper: upper.toFixed(2),
+    count: filteredValues.length,
+    approximateMaxBid: calculateApproximateActiveMaxBid(center).toFixed(2),
+    confidence,
+  };
+}
+
+function activeSummaryFromValuation(
+  valuation: NonNullable<ScanResult["valuation"]>,
+): ActiveListingSummaryViewModel {
+  return {
+    status: "available",
+    badge: `Available · ${valuation.primary_interval.sample_count} listings`,
+    mainPriceLabel: `${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
+    listingCount: valuation.primary_interval.sample_count,
+    askingRangeLabel: `${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
+    conservativeProxyLabel: usd(valuation.primary_interval.center.amount),
+    approximateMaxBidLabel: usd(valuation.max_bid.amount),
+    confidence: valuation.overall_confidence,
+    warning: "Active listings are seller asking prices, not sold market value.",
+    policy: valuation.policy_version,
+    lines: [
+      `Asking range: ${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
+      `Conservative asking proxy: ${usd(valuation.primary_interval.center.amount)}`,
+      `Approximate max bid: ${usd(valuation.max_bid.amount)}`,
+      `Confidence: ${percent(valuation.overall_confidence)}`,
+      `Policy: ${valuation.policy_version}`,
+    ],
+  };
+}
+
+function activeSummaryFromEvidence(
+  scan: ScanResult,
+): ActiveListingSummaryViewModel | undefined {
+  const summary = activeEvidenceSummary(scan);
+  if (!summary) {
+    return undefined;
+  }
+
+  return {
+    status: "available",
+    badge: `Available · ${summary.count} listings`,
+    mainPriceLabel: `${usd(summary.lower)} – ${usd(summary.upper)}`,
+    listingCount: summary.count,
+    askingRangeLabel: `${usd(summary.lower)} – ${usd(summary.upper)}`,
+    conservativeProxyLabel: usd(summary.center),
+    approximateMaxBidLabel: usd(summary.approximateMaxBid),
+    confidence: summary.confidence,
+    warning: "Active listings are seller asking prices, not sold market value.",
+    policy: "active-asking-proxy-v1",
+    lines: [
+      `Asking range: ${usd(summary.lower)} – ${usd(summary.upper)}`,
+      `Conservative asking proxy: ${usd(summary.center)}`,
+      `Approximate max bid: ${usd(summary.approximateMaxBid)}`,
+      `Reference confidence: ${percent(summary.confidence)}`,
+      "Policy: active-asking-proxy-v1",
+    ],
+  };
+}
+
+function unavailableActiveSummary(): ActiveListingSummaryViewModel {
+  return {
+    status: "unavailable",
+    badge: "Unavailable",
+    mainPriceLabel: "N/A",
+    reason: "Active listing evidence was not available.",
+    lines: [
+      "Asking range: unavailable",
+      "Approximate max bid: unavailable",
+      "Note: active listings are seller asking prices, not sold market value.",
+    ],
+  };
+}
+
 function optionalText(value: unknown): string | undefined {
   return value === undefined || value === null || value === ""
     ? undefined
@@ -397,36 +580,8 @@ export function createScanDashboardViewModel(
   const active: ActiveListingSummaryViewModel =
     scan.status === "complete" &&
     valuation?.evidence_kind === "active_listing_proxy"
-      ? {
-          status: "available",
-          badge: `Available · ${valuation.primary_interval.sample_count} listings`,
-          mainPriceLabel: `${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
-          listingCount: valuation.primary_interval.sample_count,
-          askingRangeLabel: `${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
-          conservativeProxyLabel: usd(valuation.primary_interval.center.amount),
-          approximateMaxBidLabel: usd(valuation.max_bid.amount),
-          confidence: valuation.overall_confidence,
-          warning: "Active listings are seller asking prices, not sold market value.",
-          policy: valuation.policy_version,
-          lines: [
-            `Asking range: ${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
-            `Conservative asking proxy: ${usd(valuation.primary_interval.center.amount)}`,
-            `Approximate max bid: ${usd(valuation.max_bid.amount)}`,
-            `Confidence: ${percent(valuation.overall_confidence)}`,
-            `Policy: ${valuation.policy_version}`,
-          ],
-        }
-      : {
-          status: "unavailable",
-          badge: "Unavailable",
-          mainPriceLabel: "N/A",
-          reason: "Active listing evidence was not available.",
-          lines: [
-            "Asking range: unavailable",
-            "Approximate max bid: unavailable",
-            "Note: active listings are seller asking prices, not sold market value.",
-          ],
-        };
+      ? activeSummaryFromValuation(valuation)
+      : activeSummaryFromEvidence(scan) ?? unavailableActiveSummary();
 
   return {
     scanId: scan.scan_id,
@@ -515,7 +670,7 @@ function progressToScanResult(progress: ScanProgressResult): ScanResult {
   return {
     scan_id: progress.scan_id,
     execution_mode: progress.execution_mode,
-    status: progress.state === "completed" ? "complete" : "degraded",
+    status: progress.state === "degraded" ? "degraded" : "complete",
     candidates: progress.candidates,
     evidence: progress.evidence,
     valuation: progress.valuation,
@@ -1201,11 +1356,11 @@ export function mountManualScanUi(
       const button = createElement("button", "flipradar-history-item");
       button.type = "button";
       button.append(
-        createElement("span", "flipradar-muted", item.timeLabel),
-        createElement("strong", undefined, item.productName),
+        createElement("span", "flipradar-history-time", item.timeLabel),
+        createElement("strong", "flipradar-history-name", item.productName),
         createElement(
           "span",
-          "flipradar-muted",
+          "flipradar-history-meta",
           `${item.confidenceLabel} · ${item.evidenceLabel}`,
         ),
         createElement("span", "flipradar-history-bid", item.maxBidLabel),
@@ -1253,8 +1408,8 @@ export function mountManualScanUi(
   style.textContent = `
     :host{all:initial;color-scheme:dark}
     *,*::before,*::after{box-sizing:border-box}
-    .flipradar-panel{position:fixed;right:16px;bottom:16px;z-index:2147483647;width:min(420px,calc(100vw - 24px));height:min(78vh,720px);min-width:320px;min-height:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden;resize:both;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(2,6,23,.9));color:#f8fafc;font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-    .flipradar-panel.is-minimized{width:min(320px,calc(100vw - 24px));height:72px;min-height:72px;resize:none}
+    .flipradar-panel{position:fixed;right:16px;top:12px;bottom:12px;z-index:2147483647;width:min(380px,calc(100vw - 24px));min-width:0;max-width:calc(100vw - 24px);height:calc(100vh - 24px);max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(2,6,23,.9));color:#f8fafc;font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    .flipradar-panel.is-minimized{width:min(320px,calc(100vw - 24px));height:72px;min-height:72px;bottom:auto}
     .flipradar-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px 11px;cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid rgba(148,163,184,.16);background:linear-gradient(135deg,rgba(251,146,60,.18),rgba(15,23,42,0))}
     .flipradar-header:active{cursor:grabbing}
     .flipradar-title-group{min-width:0;display:grid;gap:2px}
@@ -1299,7 +1454,7 @@ export function mountManualScanUi(
     .flipradar-badge.unavailable{color:#fecdd3;background:rgba(225,29,72,.14);border:1px solid rgba(251,113,133,.22)}
     .flipradar-badge.pending{color:#bfdbfe;background:rgba(37,99,235,.14);border:1px solid rgba(96,165,250,.2)}
     .flipradar-badge.warning{color:#fde68a;background:rgba(245,158,11,.15);border:1px solid rgba(251,191,36,.24)}
-    .flipradar-pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;min-width:0}
+    .flipradar-pricing-grid{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
     .flipradar-card-header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex-wrap:wrap}
     .flipradar-card h3,.flipradar-card h4{margin:0;color:#e2e8f0}
     .flipradar-card h3{font-size:12px}
@@ -1313,12 +1468,15 @@ export function mountManualScanUi(
     .flipradar-warning-note{margin:8px 0 0;border-radius:10px;padding:8px;color:#fde68a;background:rgba(245,158,11,.12);font-size:11px}
     .flipradar-muted{color:#94a3b8;font-size:11px}
     .flipradar-detail-list{margin:8px 0 0;padding-left:17px;color:#cbd5e1;font-size:11px;overflow-wrap:anywhere}
-    .flipradar-details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;min-width:0}
+    .flipradar-details-grid{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
     .flipradar-bottom-status{display:grid;gap:4px;color:#94a3b8;font-size:10px;border-top:1px solid rgba(148,163,184,.12);padding-top:10px}
-    .flipradar-history-list{display:grid;gap:8px}
-    .flipradar-history-empty{display:grid;gap:6px;border:1px dashed rgba(148,163,184,.24);border-radius:14px;padding:16px;color:#94a3b8;text-align:center}
-    .flipradar-history-item{display:grid;gap:4px;width:100%;text-align:left;border:1px solid rgba(148,163,184,.14);border-radius:14px;background:rgba(2,6,23,.42);color:#f8fafc;padding:11px;cursor:pointer}
-    .flipradar-history-bid{color:#c4b5fd;font-weight:900}
+    .flipradar-history-list{display:grid;gap:6px}
+    .flipradar-history-empty{display:grid;gap:5px;border:1px dashed rgba(148,163,184,.24);border-radius:12px;padding:12px;color:#94a3b8;text-align:center}
+    .flipradar-history-item{display:grid;grid-template-columns:1fr auto;grid-template-areas:"time bid" "name bid" "meta bid";align-items:center;column-gap:10px;row-gap:1px;width:100%;text-align:left;border:1px solid rgba(148,163,184,.14);border-radius:11px;background:rgba(2,6,23,.42);color:#f8fafc;padding:7px 9px;cursor:pointer;min-height:58px}
+    .flipradar-history-time{grid-area:time;color:#94a3b8;font-size:10px;line-height:1.2}
+    .flipradar-history-name{grid-area:name;color:#f8fafc;font-size:11px;line-height:1.25;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .flipradar-history-meta{grid-area:meta;color:#94a3b8;font-size:10px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .flipradar-history-bid{grid-area:bid;color:#c4b5fd;font-size:11px;line-height:1.2;font-weight:900;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis;text-align:right}
     [hidden]{display:none!important}
     pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dbeafe;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
     pre:empty{display:none}

@@ -514,7 +514,7 @@
   - **變更檔案**：Agent active provider adapter／config／tests／runbook／design／PROJECT-LOG。
   - **驗收標準**：以recognition Top-1 normalized商品名稱POST到Serper Shopping；只讀bounded title/source/price-like fields並正規化為`active_listing_proxy/active_asking` evidence；不輸出links、image URLs、raw JSON或provider archive metadata；可透過env顯式切換，不與SerpApi自動fallback/fan-out；tests通過。
   - **指派 agent**：主流程依Lean backend＋QA＋doc執行。
-  - **完成結果**：新增`SerperGoogleShoppingAdapter`與`FLIPRADAR_ACTIVE_PRICE_PROVIDER=serper-shopping`開關；使用`SERPER_API_KEY` server-only header呼叫`POST https://google.serper.dev/shopping`。Adapter支援`shopping`／shopping-like response shapes、`price`與`extractedPrice`，並丟棄link/image/raw payload。Serper仍只是active asking proxy provider，不替換目前SerpApi Lens image→商品名稱層，也不作自動fallback chain。2026-07-04使用者決策：Serper path先擱置為backup，不進近期實機驗證主路徑。
+  - **完成結果**：新增`SerperGoogleShoppingAdapter`與`FLIPRADAR_ACTIVE_PRICE_PROVIDER=serper-shopping`開關；使用server-only `X_API_KEY`／`SERPER_API_KEY`／`SERPER_DEV_API_KEY` header呼叫`POST https://google.serper.dev/shopping`。Adapter支援`shopping`／shopping-like response shapes、`price`與`extractedPrice`，並丟棄link/image/raw payload。2026-07-05依使用者提供的Serper Shopping playground實測結果，Active Listings主路徑改為Serper Shopping；request body對齊模板，只送`q`與`num`，不自動fallback/fan-out。
 
 - [x] 72. 執行SerpApi Shopping Light active provider live smoke _(→RA31,RA32,RA30)
   - **依賴**：Task 70；使用者決策先使用`serpapi-google-shopping-light`；`.env`需設定`SERPAPI_API_KEY`與`FLIPRADAR_ACTIVE_PRICE_PROVIDER=serpapi-google-shopping-light`。
@@ -529,6 +529,20 @@
   - **驗收標準**：`GET /api/v1/health`回傳非敏感`active_price_provider`欄位；值只允許adapter id、`none`或`injected`類狀態，不包含API key、完整URL或provider payload；contract drift與Agent tests通過。
   - **指派 agent**：主流程依Lean backend＋QA＋doc執行。
   - **完成結果**：`HealthResponse`新增`active_price_provider`；fixture/default回`none`，測試注入comp回`injected`，live active provider回adapter id如`serpapi-google-shopping-light-active-v1`。新增測試確認live health可見active provider；contract drift、Agent full tests、Extension tests/typecheck/build皆通過。
+
+- [x] 79. 將Apify sold listings改為live async late refresh _(→RA31,RA33,RA30)
+  - **依賴**：Task 69 progressive polling；Task 71 Serper Shopping active provider；使用者確認採用「先Active、後Sold」方案。
+  - **變更檔案**：Agent app progress orchestration／Extension progress ViewModel／tests／runbook／design／PROJECT-LOG。
+  - **驗收標準**：live async scan在active provider啟用時，初始估值不被Apify sold timeout阻塞；先以`fast_priced`顯示Active Listings；Apify sold完成後以同一`scan_id`較高sequence更新為sold valuation；若Apify失敗但active valuation存在，scan安全完成且帶warning；tests/typecheck/build通過。
+  - **指派 agent**：主流程依Lean backend＋frontend＋QA＋doc執行。
+  - **完成結果**：live async path將active provider作為初始comp provider，Apify sold provider改為late refresh；late sold預設timeout在active provider啟用時提高到45秒，可由`FLIPRADAR_APIFY_SOLD_TIMEOUT_SECONDS`調整。前端`progressToScanResult`改為非`degraded` progress皆可渲染有效valuation，因此`fast_priced`可即時顯示Active Listings。新增回歸測試覆蓋active先回、sold後升級為`completed` sold valuation。
+
+- [x] 80. 導入Automation Lab eBay Sold Scraper作primary並保留legacy compare _(→RA31,RA33,RA30)
+  - **依賴**：Task 79 late sold refresh；使用者提供`automation-lab/ebay-sold-scraper` readme並要求保留原adapter、目前直接替換為新版測試、記錄log比較兩者。
+  - **變更檔案**：Agent Apify adapters／provider selection／tests／runbook／design／PROJECT-LOG。
+  - **驗收標準**：legacy `caffein.dev~ebay-sold-listings` adapter保留；新增Automation Lab adapter並作primary；可用env切回legacy；可開啟shadow compare同時記錄兩個provider的latency/raw/normalized/payload；shadow evidence不得進valuation；tests通過。
+  - **指派 agent**：主流程依Lean backend＋QA＋doc執行。
+  - **完成結果**：新增`ApifyAutomationLabSoldListingsAdapter`，呼叫`automation-lab~ebay-sold-scraper/run-sync-get-dataset-items`，input為`searchQueries`與bounded result/page settings；新增`ShadowCompareSoldProvider`，primary返回Automation Lab evidence、legacy只記錄比較log。本機`.env`設為`FLIPRADAR_SOLD_PRICE_PROVIDER=apify-automation-lab-ebay-sold`與`FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER=1`。
 
 - [x] 74. 修正MV3 progress polling GET缺Origin造成403 _(→RA28,RA30)
   - **依賴**：Task 69；使用者實機回報`Agent progress request failed (403)`。
