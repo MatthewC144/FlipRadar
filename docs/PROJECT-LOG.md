@@ -3,6 +3,90 @@
 > 最後更新：2026-07-01  
 > 對應 commit：N/A（依 repository steering，repo 尚未初始化 Git）
 
+## 2026-07-08 — vNext Performance Cache & Persistence Steps 1–8
+
+### 做了什麼
+
+- 確認 GitHub `main` 上的新文件：
+  - [FlipRadar PRD vNext](FlipRadar_PRD_vNext.md)
+  - [Performance Optimization RFC](Performance_Optimization_RFC.md)
+- 依 RFC §18 的建議順序，執行 Step 1：SQLite storage foundation、Step 2：scan job persistence、Step 3：recognition cache、Step 4：comp cache、Step 5：cache pipeline diagnostics/timing integration、Step 6：timing analyzer、Step 7：stale-while-revalidate、Step 8：Apify async lifecycle companion。
+- 新增 [performance-cache-persistence spec](../specs/performance-cache-persistence/requirements.md)，把 vNext performance 工作拆成 storage、scan jobs、recognition cache、comp cache、timing analyzer、stale-while-revalidate 與 Apify async lifecycle。
+- 新增 `services/agent/src/flipradar_agent/storage.py`：
+  - `FLIPRADAR_AGENT_DB_PATH` path resolution。
+  - 預設 `~/.flipradar/agent.db`。
+  - SQLite schema initialization。
+  - `scan_jobs`、`recognition_cache`、`comp_cache`、`provider_timings`、`provider_runs` tables。
+  - file-backed database 啟用 WAL 與 foreign keys。
+- 新增 `services/agent/tests/test_storage.py` 覆蓋 path resolution、schema creation、WAL/foreign keys、idempotent initialization。
+- 新增 `services/agent/src/flipradar_agent/jobs.py`：
+  - `ScanJobStore` create/save/read API。
+  - `ScanProgressResult` durable snapshot persistence。
+  - final/degraded progress 的 completion/error metadata。
+- 新增 `services/agent/tests/test_jobs.py` 覆蓋 create job、save progress、read progress、final error metadata。
+- `create_app(...)` 新增 optional `job_store` integration；啟用時寫入 SQLite，同時保留既有 in-memory `progress_store` 行為。
+- 新增 `services/agent/src/flipradar_agent/cache.py`：
+  - `RecognitionCache` 以 `recognition:{provider_id}:{frame_sha256}` 作為 key。
+  - 只儲存 usable recognition result；`unsupported` 不寫入 cache。
+  - 支援 TTL、fresh hit、expired、hit count 與 last hit timestamp。
+  - `CachedRecognitionAdapter` 在 cache miss 時呼叫原 recognition provider，fresh hit 時直接返回 cached result。
+- `create_app(...)` 在 SQLite persistence 啟用時會自動包上 recognition cache；可由 `FLIPRADAR_ENABLE_SQLITE_PERSISTENCE=1` 或 `FLIPRADAR_AGENT_DB_PATH` 啟用。
+- 擴充 `services/agent/src/flipradar_agent/cache.py`：
+  - `CompCache` 以 `comp:{provider_id}:{evidence_kind}:{canonical_keyword_hash}` 作為 key。
+  - 支援 active listing 與 sold transaction 不同 TTL/stale policy。
+  - 支援 `miss`、`fresh_hit`、`stale_hit`、`expired` 狀態。
+  - `CachedCompProvider` 在 fresh hit 時直接返回 cached evidence；miss/stale/expired 仍走原 provider 並更新 cache。
+- `create_app(...)` 在 SQLite persistence 啟用時會自動包上 cacheable comp providers，包括 active provider、sold provider 與 late sold provider。
+- 新增 `services/agent/src/flipradar_agent/diagnostics.py`：
+  - `ProviderTimingStore` 寫入 SQLite `provider_timings`。
+  - cache-backed recognition/comp stages 會記錄 provider ID、stage、status、duration、keyword、result count、error code 與 cache state。
+  - app 層測試驗證 manual scan 後可看到 recognition 與 comp 的 `miss` / `fresh_hit` timing rows。
+- 新增 `services/agent/scripts/analyze_timings.py`：
+  - 讀取 SQLite `provider_timings`。
+  - 輸出 provider latency p50/p90/p95/max、cache fresh hit rate、error counts、slowest keywords 與 average normalized result count。
+  - 支援 `--db` 與 `--limit`。
+- 新增 `services/agent/tests/test_analyze_timings.py` 覆蓋報表摘要與 missing database case。
+- `CachedCompProvider` 新增 stale-while-revalidate：
+  - `stale_hit` 且未 expired 時立即返回 cached evidence。
+  - 使用背景 thread 透過原 provider path refresh cache。
+  - 使用 in-memory refresh lock 避免同 provider/evidence kind/keyword 重複 refresh。
+  - refresh success/error 會寫入 `provider_timings`，cache_state=`stale_refresh`。
+- `services/agent/tests/test_cache.py` 新增 stale return、background refresh 與 duplicate refresh suppression 測試。
+- 新增 `services/agent/src/flipradar_agent/provider_runs.py`：
+  - `ProviderRunStore` durable provider run metadata。
+  - 支援 start/poll/collect lifecycle 的 upsert 與讀取。
+- 擴充 `services/agent/src/flipradar_agent/apify.py`：
+  - `ApifyRunClient.start_run(...)`
+  - `ApifyRunClient.get_run(...)`
+  - `ApifyRunClient.get_dataset_items(...)`
+  - `ApifySoldListingsAsyncProvider` 使用 Memo23 actor input shape 與既有 normalization path。
+  - 現有 sync Apify adapter 保持預設可用，未被替換。
+- 新增 `services/agent/tests/test_provider_runs.py` 與 Apify async lifecycle 測試，覆蓋 start/poll/fetch/normalize/persist。
+- 移除使用者要求刪除的本機未追蹤 PDF：`FlipRadar Product Requirements Document.pdf`。
+
+### 為什麼
+
+- PRD/RFC 指出目前性能瓶頸不是 UI，而是 critical scan path 過度依賴 live external providers。
+- 先建立本機 persistence/cache 基礎，可在不增加 provider race、不重做 UI、不依賴短 timeout 的前提下，逐步降低重複等待與 API 消耗。
+
+### 驗證方式與結果
+
+- `PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests -q`：**149 PASS**。
+- `services/agent/.venv/bin/python -m compileall -q services/agent/src`：**PASS**。
+
+### 狀態與留下的債
+
+- RFC Step 1：**完成**。
+- RFC Step 2 `scan_jobs` persistence：**完成**。
+- RFC Step 3 recognition cache：**完成**。
+- RFC Step 4 comp cache：**完成**。
+- RFC Step 5 cache pipeline diagnostics/timing integration：**完成**。
+- RFC Step 6 timing analyzer：**完成**。
+- RFC Step 7 stale-while-revalidate：**完成**。
+- RFC Step 8 Apify async lifecycle companion：**完成**。
+- 下一步：commit/push 或進一步把 async lifecycle 接入 app-level feature flag 進行端到端試跑。
+- 本輪沒有改 Extension UI，也沒有改 provider selection/race 策略。
+
 ## 2026-06-28 — Phase 0 Steering / G0
 
 ### 做了什麼

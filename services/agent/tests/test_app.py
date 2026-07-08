@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -12,6 +13,8 @@ from flipradar_agent.app import create_app
 from flipradar_agent.comp import CompQuery
 from flipradar_agent.fixtures import FixtureCompAdapter
 from flipradar_agent.graph import run_fixture_scan
+from flipradar_agent.jobs import ScanJobStore
+from flipradar_agent.storage import AgentStorage
 from flipradar_agent import recognition
 from flipradar_agent.recognition import RecognitionProviderError, RecognitionResult
 from flipradar_contracts import (
@@ -590,6 +593,200 @@ class AppTests(unittest.TestCase):
         self.assertEqual(progress.valuation.evidence_kind, "sold_transaction")
         self.assertEqual(progress.timings[-1].stage, "calculate_valuation")
         self.assertRegex(progress.updated_at, r"^\d{4}-\d{2}-\d{2}T")
+
+    def test_manual_scan_can_write_progress_to_sqlite_job_store(self) -> None:
+        scan_id = "550e8400-e29b-41d4-a716-446655440000"
+        with tempfile.TemporaryDirectory() as tmp:
+            job_store = ScanJobStore(AgentStorage(Path(tmp) / "agent.db"))
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                    job_store=job_store,
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+
+            response = client.post(
+                "/api/v1/scans",
+                data={"metadata": metadata()},
+                files={
+                    "frame": (
+                        "demo.fixture",
+                        demo_bytes("demo-confirmed.fixture"),
+                        "image/jpeg",
+                    )
+                },
+            )
+
+            self.assertEqual(response.status_code, 200)
+            persisted = job_store.get_progress(scan_id)
+            self.assertIsNotNone(persisted)
+            assert persisted is not None
+            self.assertEqual(persisted.state, "completed")
+            self.assertEqual(persisted.valuation.evidence_kind, "sold_transaction")
+
+    def test_manual_scan_reuses_sqlite_recognition_cache_when_enabled(self) -> None:
+        class CountingLiveRecognitionAdapter:
+            adapter_id = "test-live-recognition-cache"
+            recognition_mode = "live"
+
+            def __init__(self) -> None:
+                self.calls = 0
+
+            def recognize(self, frame: bytes) -> RecognitionResult:
+                self.calls += 1
+                if frame != b"\xff\xd8\xff\xe0same-live-frame":
+                    raise AssertionError("unexpected frame bytes")
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="cached-lens-test",
+                            display_name="Hot Wheels Ferrari F40",
+                            condition="carded",
+                            confidence=0.9,
+                        ),
+                    ),
+                    disposition="confirmed",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id="test",
+                    artifact_sha256=None,
+                )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            recognition_adapter = CountingLiveRecognitionAdapter()
+            job_store = ScanJobStore(AgentStorage(Path(tmp) / "agent.db"))
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                    recognition_adapter=recognition_adapter,
+                    comp_adapter=FixtureCompAdapter(),
+                    job_store=job_store,
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+            frame = b"\xff\xd8\xff\xe0same-live-frame"
+
+            for _ in range(2):
+                response = client.post(
+                    "/api/v1/scans",
+                    data={"metadata": metadata(execution_mode="live")},
+                    files={"frame": ("frame.jpg", frame, "image/jpeg")},
+                )
+                self.assertEqual(response.status_code, 200)
+
+            self.assertEqual(recognition_adapter.calls, 1)
+
+    def test_manual_scan_reuses_sqlite_comp_cache_when_enabled(self) -> None:
+        class CountingFixtureCompProvider:
+            adapter_id = "test-fixture-sold-provider"
+
+            def __init__(self) -> None:
+                self.calls = 0
+                self._fixture = FixtureCompAdapter()
+
+            def retrieve(self, query: CompQuery):
+                self.calls += 1
+                return self._fixture.retrieve(query)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            comp_adapter = CountingFixtureCompProvider()
+            job_store = ScanJobStore(AgentStorage(Path(tmp) / "agent.db"))
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                    comp_adapter=comp_adapter,
+                    job_store=job_store,
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+
+            for _ in range(2):
+                response = client.post(
+                    "/api/v1/scans",
+                    data={"metadata": metadata()},
+                    files={
+                        "frame": (
+                            "demo.fixture",
+                            demo_bytes("demo-confirmed.fixture"),
+                            "image/jpeg",
+                        )
+                    },
+                )
+                self.assertEqual(response.status_code, 200)
+
+            self.assertEqual(comp_adapter.calls, 1)
+            with job_store.storage.connect() as connection:
+                rows = connection.execute(
+                    """
+                    SELECT stage, status, cache_state, normalized_count
+                    FROM provider_timings
+                    ORDER BY id
+                    """
+                ).fetchall()
+            self.assertIn(
+                ("recognize_item", "success", "miss", 3),
+                [
+                    (
+                        row["stage"],
+                        row["status"],
+                        row["cache_state"],
+                        row["normalized_count"],
+                    )
+                    for row in rows
+                ],
+            )
+            self.assertIn(
+                ("recognize_item", "success", "fresh_hit", 3),
+                [
+                    (
+                        row["stage"],
+                        row["status"],
+                        row["cache_state"],
+                        row["normalized_count"],
+                    )
+                    for row in rows
+                ],
+            )
+            self.assertIn(
+                ("retrieve_comps", "success", "miss", 3),
+                [
+                    (
+                        row["stage"],
+                        row["status"],
+                        row["cache_state"],
+                        row["normalized_count"],
+                    )
+                    for row in rows
+                ],
+            )
+            self.assertIn(
+                ("retrieve_comps", "success", "fresh_hit", 3),
+                [
+                    (
+                        row["stage"],
+                        row["status"],
+                        row["cache_state"],
+                        row["normalized_count"],
+                    )
+                    for row in rows
+                ],
+            )
 
     def test_async_scan_accepts_then_updates_polling_snapshot(self) -> None:
         scan_id = "550e8400-e29b-41d4-a716-446655440000"

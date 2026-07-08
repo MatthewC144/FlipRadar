@@ -19,6 +19,7 @@ from .comp import (
     comp_elapsed_ms,
     comp_stage_started,
 )
+from .provider_runs import ProviderRunRecord, ProviderRunStore
 
 
 APIFY_ACTOR_ID = "caffein.dev~ebay-sold-listings"
@@ -100,6 +101,294 @@ class ApifyAdapterError(RuntimeError):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
+
+
+@dataclass(frozen=True)
+class ProviderRun:
+    provider_id: str
+    actor_id: str
+    run_id: str
+    status: str
+    default_dataset_id: str | None = None
+    request_json: dict[str, Any] | None = None
+
+
+class ApifyRunClient:
+    """Async Apify actor lifecycle client: start, inspect, fetch dataset."""
+
+    _BASE_URL = "https://api.apify.com/v2"
+
+    def __init__(
+        self,
+        credentials: ApifyCredentials | None,
+        *,
+        client: httpx.Client | None = None,
+        timeout_seconds: float = 10.0,
+        max_response_bytes: int = 1_000_000,
+    ) -> None:
+        self._credentials = credentials
+        self._client = client or httpx.Client(
+            timeout=timeout_seconds,
+            follow_redirects=False,
+            trust_env=False,
+        )
+        self._max_response_bytes = max_response_bytes
+
+    def start_run(
+        self,
+        *,
+        actor_id: str,
+        input_json: dict[str, Any],
+        provider_id: str,
+        max_items: int,
+        max_total_charge_usd: float,
+    ) -> ProviderRun:
+        if self._credentials is None:
+            raise ApifyAdapterError(
+                "COMP_AUTH_FAILED",
+                "Apify API token is not configured; async run cannot start.",
+            )
+        response = self._request(
+            "POST",
+            f"{self._BASE_URL}/actors/{actor_id}/runs",
+            params={
+                "maxItems": max_items,
+                "maxTotalChargeUsd": max_total_charge_usd,
+            },
+            json=input_json,
+        )
+        data = self._data(response)
+        run_id = data.get("id")
+        status = data.get("status")
+        if not isinstance(run_id, str) or not isinstance(status, str):
+            raise ApifyAdapterError(
+                "COMP_RESPONSE_INVALID",
+                "Apify start-run response did not include run id and status.",
+            )
+        dataset_id = data.get("defaultDatasetId")
+        return ProviderRun(
+            provider_id=provider_id,
+            actor_id=actor_id,
+            run_id=run_id,
+            status=status,
+            default_dataset_id=dataset_id if isinstance(dataset_id, str) else None,
+            request_json=input_json,
+        )
+
+    def get_run(
+        self,
+        *,
+        run_id: str,
+        provider_id: str,
+        actor_id: str,
+    ) -> ProviderRun:
+        response = self._request("GET", f"{self._BASE_URL}/actor-runs/{run_id}")
+        data = self._data(response)
+        status = data.get("status")
+        if not isinstance(status, str):
+            raise ApifyAdapterError(
+                "COMP_RESPONSE_INVALID",
+                "Apify run response did not include status.",
+            )
+        dataset_id = data.get("defaultDatasetId")
+        return ProviderRun(
+            provider_id=provider_id,
+            actor_id=actor_id,
+            run_id=run_id,
+            status=status,
+            default_dataset_id=dataset_id if isinstance(dataset_id, str) else None,
+        )
+
+    def get_dataset_items(self, dataset_id: str) -> list[Any]:
+        response = self._request(
+            "GET",
+            f"{self._BASE_URL}/datasets/{dataset_id}/items",
+            params={"clean": "true", "format": "json"},
+        )
+        if len(response.content) > self._max_response_bytes:
+            raise ApifyAdapterError(
+                "COMP_RESPONSE_INVALID",
+                "Apify dataset response exceeded the size limit.",
+            )
+        try:
+            payload = response.json()
+        except ValueError as error:
+            raise ApifyAdapterError(
+                "COMP_RESPONSE_INVALID",
+                "Apify dataset response is not valid JSON.",
+            ) from error
+        if not isinstance(payload, list):
+            raise ApifyAdapterError(
+                "COMP_RESPONSE_INVALID",
+                "Apify dataset response must be a list.",
+            )
+        return payload
+
+    def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+        if self._credentials is None:
+            raise ApifyAdapterError(
+                "COMP_AUTH_FAILED",
+                "Apify API token is not configured.",
+            )
+        try:
+            response = self._client.request(
+                method,
+                url,
+                headers={
+                    "Authorization": f"Bearer {self._credentials.api_token}",
+                    "Content-Type": "application/json",
+                },
+                **kwargs,
+            )
+        except httpx.TimeoutException as error:
+            raise ApifyAdapterError("COMP_TIMEOUT", "Apify request timed out.") from error
+        except httpx.HTTPError as error:
+            raise ApifyAdapterError("COMP_PROVIDER_ERROR", "Apify request failed.") from error
+        ApifySoldListingsAdapter._raise_for_status(response)
+        return response
+
+    @staticmethod
+    def _data(response: httpx.Response) -> dict[str, Any]:
+        try:
+            payload = response.json()
+        except ValueError as error:
+            raise ApifyAdapterError(
+                "COMP_RESPONSE_INVALID", "Apify response is not valid JSON."
+            ) from error
+        if not isinstance(payload, dict) or not isinstance(payload.get("data"), dict):
+            raise ApifyAdapterError(
+                "COMP_RESPONSE_INVALID", "Apify response must include data object."
+            )
+        return payload["data"]
+
+
+class ApifySoldListingsAsyncProvider:
+    """Async-capable Apify sold provider companion behind a feature flag."""
+
+    adapter_id = "apify-memo23-ebay-search-scraper-ppe-async-v1"
+    actor_id = APIFY_MEMO23_ACTOR_ID
+
+    def __init__(
+        self,
+        client: ApifyRunClient,
+        *,
+        run_store: ProviderRunStore | None = None,
+        marketplace: str = "ebay.com",
+        result_count: int = 20,
+        max_request_retries: int = 5,
+        max_total_charge_usd: float | None = None,
+    ) -> None:
+        self._client = client
+        self._run_store = run_store
+        self._marketplace = marketplace
+        self._result_count = result_count
+        self._max_request_retries = max_request_retries
+        self._max_total_charge_usd = (
+            max_total_charge_usd
+            if max_total_charge_usd is not None
+            else round((result_count * 0.003) + 0.03, 2)
+        )
+        self._normalizer = ApifyMemo23SoldListingsAdapter(
+            ApifyCredentials("normalizer-only"),
+            marketplace=marketplace,
+            result_count=result_count,
+        )
+
+    @classmethod
+    def from_environment(
+        cls,
+        *,
+        run_store: ProviderRunStore | None = None,
+    ) -> "ApifySoldListingsAsyncProvider":
+        return cls(
+            ApifyRunClient(ApifyCredentials.from_environment()),
+            run_store=run_store,
+        )
+
+    def start(self, query: CompQuery) -> ProviderRun:
+        input_json = self._input_json(query)
+        run = self._client.start_run(
+            actor_id=self.actor_id,
+            input_json=input_json,
+            provider_id=self.adapter_id,
+            max_items=self._result_count,
+            max_total_charge_usd=self._max_total_charge_usd,
+        )
+        self._save_run(run)
+        return run
+
+    def get_run(self, run_id: str) -> ProviderRun:
+        run = self._client.get_run(
+            run_id=run_id,
+            provider_id=self.adapter_id,
+            actor_id=self.actor_id,
+        )
+        self._save_run(run)
+        return run
+
+    def collect(self, run: ProviderRun, query: CompQuery) -> list[PriceEvidence]:
+        current = self.get_run(run.run_id) if run.status not in {"SUCCEEDED"} else run
+        if current.status != "SUCCEEDED":
+            if current.status == "TIMED-OUT":
+                raise ApifyAdapterError("COMP_TIMEOUT", "Apify async run timed out.")
+            raise ApifyAdapterError(
+                "COMP_PROVIDER_ERROR",
+                f"Apify async run is not ready: {current.status}.",
+            )
+        if not current.default_dataset_id:
+            raise ApifyAdapterError(
+                "COMP_RESPONSE_INVALID",
+                "Apify async run did not provide a dataset id.",
+            )
+        items = self._client.get_dataset_items(current.default_dataset_id)
+        evidence = self._normalizer._normalize_items(items, query=query)
+        if self._run_store is not None:
+            self._run_store.save(
+                ProviderRunRecord(
+                    provider_id=self.adapter_id,
+                    external_run_id=current.run_id,
+                    status="SUCCEEDED",
+                    result_json={
+                        "default_dataset_id": current.default_dataset_id,
+                        "raw_count": len(items),
+                        "normalized_count": len(evidence),
+                    },
+                )
+            )
+        return evidence
+
+    def _input_json(self, query: CompQuery) -> dict[str, Any]:
+        keyword = ApifySoldListingsAdapter._keyword(query)
+        return {
+            "searchQuery": keyword,
+            "marketplace": self._marketplace,
+            "mode": "sold",
+            "detailedItems": False,
+            "maxItems": self._result_count,
+            "minPrice": 0,
+            "maxRequestRetries": self._max_request_retries,
+            "proxy": {
+                "useApifyProxy": True,
+                "apifyProxyGroups": ["RESIDENTIAL"],
+                "apifyProxyCountry": "US",
+            },
+        }
+
+    def _save_run(self, run: ProviderRun) -> None:
+        if self._run_store is None:
+            return
+        self._run_store.save(
+            ProviderRunRecord(
+                provider_id=self.adapter_id,
+                external_run_id=run.run_id,
+                status=run.status,
+                request_json=run.request_json,
+                result_json={
+                    "actor_id": run.actor_id,
+                    "default_dataset_id": run.default_dataset_id,
+                },
+            )
+        )
 
 
 class ApifySoldListingsAdapter(CompProviderPort):

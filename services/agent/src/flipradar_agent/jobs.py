@@ -1,0 +1,186 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
+from flipradar_contracts import (
+    ScanProgressResult,
+    ScanRequest,
+    ScanResult,
+)
+
+from .storage import AgentStorage
+
+
+FINAL_PROGRESS_STATES = {"completed", "degraded", "failed"}
+
+
+class ScanJobStore:
+    """Durable scan progress store backed by SQLite."""
+
+    def __init__(self, storage: AgentStorage) -> None:
+        self.storage = storage
+
+    @classmethod
+    def from_environment(cls) -> ScanJobStore:
+        return cls(AgentStorage.from_environment())
+
+    def initialize(self) -> None:
+        self.storage.initialize()
+
+    def create_job(
+        self,
+        request: ScanRequest,
+        *,
+        recognition_mode: str | None = None,
+        recognition_adapter: str | None = None,
+        status: str = "pending",
+    ) -> None:
+        now = _now()
+        with self.storage.connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO scan_jobs (
+                  scan_id,
+                  status,
+                  execution_mode,
+                  recognition_mode,
+                  recognition_adapter,
+                  request_json,
+                  created_at,
+                  updated_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(scan_id) DO UPDATE SET
+                  status=excluded.status,
+                  execution_mode=excluded.execution_mode,
+                  recognition_mode=excluded.recognition_mode,
+                  recognition_adapter=excluded.recognition_adapter,
+                  request_json=excluded.request_json,
+                  updated_at=excluded.updated_at,
+                  completed_at=NULL,
+                  error_code=NULL,
+                  error_message=NULL,
+                  result_json=NULL
+                """,
+                (
+                    request.scan_id,
+                    status,
+                    request.execution_mode,
+                    recognition_mode,
+                    recognition_adapter,
+                    request.model_dump_json(),
+                    now,
+                    now,
+                ),
+            )
+            connection.commit()
+
+    def save_progress(self, progress: ScanProgressResult) -> None:
+        completed_at = _now() if progress.state in FINAL_PROGRESS_STATES else None
+        error_code = progress.error.code if progress.error is not None else None
+        error_message = progress.error.message if progress.error is not None else None
+        self._upsert_snapshot(
+            scan_id=progress.scan_id,
+            status=progress.state,
+            execution_mode=progress.execution_mode,
+            recognition_mode=progress.recognition_mode,
+            recognition_adapter=progress.recognition_adapter,
+            result_json=progress.model_dump_json(),
+            completed_at=completed_at,
+            error_code=error_code,
+            error_message=error_message,
+        )
+
+    def save_result(self, result: ScanResult) -> None:
+        progress = _progress_from_result(result)
+        self.save_progress(progress)
+
+    def get_progress(self, scan_id: str) -> ScanProgressResult | None:
+        with self.storage.connect() as connection:
+            row = connection.execute(
+                "SELECT result_json FROM scan_jobs WHERE scan_id = ?",
+                (scan_id,),
+            ).fetchone()
+        if row is None or not row["result_json"]:
+            return None
+        return ScanProgressResult.model_validate_json(row["result_json"])
+
+    def _upsert_snapshot(
+        self,
+        *,
+        scan_id: str,
+        status: str,
+        execution_mode: str,
+        recognition_mode: str | None,
+        recognition_adapter: str | None,
+        result_json: str,
+        completed_at: str | None,
+        error_code: str | None,
+        error_message: str | None,
+    ) -> None:
+        now = _now()
+        with self.storage.connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO scan_jobs (
+                  scan_id,
+                  status,
+                  execution_mode,
+                  recognition_mode,
+                  recognition_adapter,
+                  created_at,
+                  updated_at,
+                  completed_at,
+                  error_code,
+                  error_message,
+                  result_json
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(scan_id) DO UPDATE SET
+                  status=excluded.status,
+                  execution_mode=excluded.execution_mode,
+                  recognition_mode=excluded.recognition_mode,
+                  recognition_adapter=excluded.recognition_adapter,
+                  updated_at=excluded.updated_at,
+                  completed_at=excluded.completed_at,
+                  error_code=excluded.error_code,
+                  error_message=excluded.error_message,
+                  result_json=excluded.result_json
+                """,
+                (
+                    scan_id,
+                    status,
+                    execution_mode,
+                    recognition_mode,
+                    recognition_adapter,
+                    now,
+                    now,
+                    completed_at,
+                    error_code,
+                    error_message,
+                    result_json,
+                ),
+            )
+            connection.commit()
+
+
+def _progress_from_result(result: ScanResult) -> ScanProgressResult:
+    return ScanProgressResult(
+        scan_id=result.scan_id,
+        execution_mode=result.execution_mode,
+        state="degraded" if result.status == "degraded" else "completed",
+        sequence=3,
+        candidates=result.candidates,
+        evidence=result.evidence,
+        valuation=result.valuation,
+        error=result.error,
+        warnings=result.warnings or [],
+        timings=result.timings,
+        recognition_mode=result.recognition_mode,
+        recognition_adapter=result.recognition_adapter,
+        updated_at=_now(),
+    )
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()

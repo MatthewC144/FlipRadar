@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import httpx
 
@@ -12,12 +14,17 @@ from flipradar_agent.apify import (
     ApifyAutomationLabSoldListingsAdapter,
     ApifyAdapterError,
     ApifyCredentials,
+    ApifyRunClient,
+    ApifySoldListingsAsyncProvider,
     ApifyMemo23SoldListingsAdapter,
     ApifySoldListingsAdapter,
     ShadowCompareSoldProvider,
+    ProviderRun,
     title_identity_match,
 )
 from flipradar_agent.comp import CompQuery
+from flipradar_agent.provider_runs import ProviderRunStore
+from flipradar_agent.storage import AgentStorage
 from flipradar_contracts import Candidate
 
 
@@ -270,6 +277,155 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
         ]
         adapter = self.adapter(lambda _: httpx.Response(200, json=invalid))
         self.assertEqual(adapter.retrieve(query()), [])
+
+
+class ApifyAsyncLifecycleTests(unittest.TestCase):
+    credentials = ApifyCredentials("apify-test-token")
+
+    def test_run_client_starts_polls_and_fetches_dataset_items(self) -> None:
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            if request.url.path.endswith("/actors/memo23~ebay-search-scraper-ppe/runs"):
+                return httpx.Response(
+                    201,
+                    json={
+                        "data": {
+                            "id": "run-1",
+                            "status": "RUNNING",
+                            "defaultDatasetId": "dataset-1",
+                        }
+                    },
+                )
+            if request.url.path.endswith("/actor-runs/run-1"):
+                return httpx.Response(
+                    200,
+                    json={
+                        "data": {
+                            "id": "run-1",
+                            "status": "SUCCEEDED",
+                            "defaultDatasetId": "dataset-1",
+                        }
+                    },
+                )
+            if request.url.path.endswith("/datasets/dataset-1/items"):
+                return httpx.Response(200, json=memo23_items())
+            return httpx.Response(404)
+
+        client = ApifyRunClient(
+            self.credentials,
+            client=httpx.Client(transport=httpx.MockTransport(handler)),
+        )
+        provider = ApifySoldListingsAsyncProvider(client)
+
+        run = provider.start(query("Hot Wheels Ferrari F40"))
+        current = provider.get_run(run.run_id)
+        evidence = provider.collect(current, query("Hot Wheels Ferrari F40"))
+
+        self.assertEqual(run.run_id, "run-1")
+        self.assertEqual(run.status, "RUNNING")
+        self.assertEqual(current.status, "SUCCEEDED")
+        self.assertEqual(len(evidence), 1)
+        self.assertEqual(evidence[0].provider_operation, "run-sync-get-dataset-items")
+        self.assertEqual(evidence[0].provider_item_ref, "memo-sold-1")
+        start_request = requests[0]
+        self.assertEqual(start_request.method, "POST")
+        self.assertIn("maxItems=20", str(start_request.url))
+        self.assertIn("maxTotalChargeUsd=0.09", str(start_request.url))
+        self.assertEqual(
+            start_request.headers["Authorization"],
+            "Bearer apify-test-token",
+        )
+        payload = json.loads(start_request.content)
+        self.assertEqual(payload["searchQuery"], "hot wheels ferrari f40")
+        self.assertEqual(payload["mode"], "sold")
+
+    def test_async_provider_persists_run_lifecycle(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/actors/memo23~ebay-search-scraper-ppe/runs"):
+                return httpx.Response(
+                    201,
+                    json={
+                        "data": {
+                            "id": "run-1",
+                            "status": "RUNNING",
+                            "defaultDatasetId": "dataset-1",
+                        }
+                    },
+                )
+            if request.url.path.endswith("/actor-runs/run-1"):
+                return httpx.Response(
+                    200,
+                    json={
+                        "data": {
+                            "id": "run-1",
+                            "status": "SUCCEEDED",
+                            "defaultDatasetId": "dataset-1",
+                        }
+                    },
+                )
+            if request.url.path.endswith("/datasets/dataset-1/items"):
+                return httpx.Response(200, json=memo23_items())
+            return httpx.Response(404)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = AgentStorage(Path(tmp) / "agent.db")
+            storage.initialize()
+            run_store = ProviderRunStore(storage)
+            provider = ApifySoldListingsAsyncProvider(
+                ApifyRunClient(
+                    self.credentials,
+                    client=httpx.Client(transport=httpx.MockTransport(handler)),
+                ),
+                run_store=run_store,
+            )
+
+            run = provider.start(query("Hot Wheels Ferrari F40"))
+            evidence = provider.collect(run, query("Hot Wheels Ferrari F40"))
+            record = run_store.get(provider.adapter_id, "run-1")
+
+            self.assertEqual(len(evidence), 1)
+            self.assertIsNotNone(record)
+            assert record is not None
+            self.assertEqual(record.status, "SUCCEEDED")
+            self.assertEqual(record.request_json["searchQuery"], "hot wheels ferrari f40")
+            self.assertEqual(record.result_json["raw_count"], 4)
+            self.assertEqual(record.result_json["normalized_count"], 1)
+
+    def test_async_collect_requires_succeeded_run(self) -> None:
+        client = ApifyRunClient(
+            self.credentials,
+            client=httpx.Client(
+                transport=httpx.MockTransport(
+                    lambda _: httpx.Response(
+                        200,
+                        json={
+                            "data": {
+                                "id": "run-1",
+                                "status": "RUNNING",
+                                "defaultDatasetId": "dataset-1",
+                            }
+                        },
+                    )
+                )
+            ),
+        )
+        provider = ApifySoldListingsAsyncProvider(client)
+
+        with self.assertRaises(ApifyAdapterError) as raised:
+            provider.collect(
+                ProviderRun(
+                    provider_id=provider.adapter_id,
+                    actor_id=provider.actor_id,
+                    run_id="run-1",
+                    status="RUNNING",
+                    default_dataset_id="dataset-1",
+                ),
+                query("Hot Wheels Ferrari F40"),
+            )
+
+        self.assertEqual(raised.exception.code, "COMP_PROVIDER_ERROR")
 
 
 def automation_lab_items() -> list[dict[str, object]]:

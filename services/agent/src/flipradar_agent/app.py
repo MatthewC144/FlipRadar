@@ -37,9 +37,19 @@ from .apify import (
     ApifySoldListingsAdapter,
     ShadowCompareSoldProvider,
 )
+from .cache import (
+    CachedRecognitionAdapter,
+    CachedCompProvider,
+    CompCache,
+    RecognitionCache,
+    comp_cache_policy_from_environment,
+    infer_comp_evidence_kind,
+    recognition_cache_ttl_from_environment,
+)
 from .comp import CompDebugLog, CompProviderPort, CompQuery
 from .fixtures import FixtureCompAdapter
 from .graph import run_fixture_scan
+from .jobs import ScanJobStore
 from .recognition import (
     DeterministicDemoRecognitionAdapter,
     InMemoryFrameStaging,
@@ -74,9 +84,14 @@ def create_app(
     allowed_host: str = "127.0.0.1:8765",
     recognition_adapter: RecognitionPort | None = None,
     comp_adapter: CompProviderPort | None = None,
+    job_store: ScanJobStore | None = None,
 ) -> FastAPI:
     app = FastAPI(title="FlipRadar Agent", version="0.1.0")
     progress_store: dict[str, ScanProgressResult] = {}
+    if job_store is None and _sqlite_persistence_enabled_from_environment():
+        job_store = ScanJobStore.from_environment()
+    if job_store is not None:
+        job_store.initialize()
     staging = None
     if recognition_adapter is not None:
         recognition = recognition_adapter
@@ -112,6 +127,12 @@ def create_app(
         recognition = DeterministicDemoRecognitionAdapter()
     else:
         raise RuntimeError("Unsupported FLIPRADAR_RECOGNITION_PROVIDER value.")
+    if job_store is not None:
+        recognition = CachedRecognitionAdapter(
+            recognition,
+            RecognitionCache(job_store.storage),
+            ttl_seconds=recognition_cache_ttl_from_environment(),
+        )
     active_price_provider_id = "none"
     late_sold_provider: CompProviderPort | None = None
     comp_debug_log = CompDebugLog.from_environment()
@@ -148,6 +169,11 @@ def create_app(
             raise RuntimeError("Unsupported FLIPRADAR_ACTIVE_PRICE_PROVIDER value.")
     else:
         comps = FixtureCompAdapter()
+    if job_store is not None:
+        comp_cache = CompCache(job_store.storage)
+        comps = _cached_comp_provider(comps, comp_cache)
+        if late_sold_provider is not None:
+            late_sold_provider = _cached_comp_provider(late_sold_provider, comp_cache)
     configured_token = session_token or os.getenv("FLIPRADAR_SESSION_TOKEN")
     configured_origin = allowed_extension_origin or os.getenv(
         "FLIPRADAR_EXTENSION_ORIGIN"
@@ -259,14 +285,26 @@ def create_app(
         if not frame_bytes:
             raise HTTPException(status_code=422, detail="Frame is empty.")
 
-        progress_store[request.scan_id] = _captured_progress(
+        if job_store is not None:
+            job_store.create_job(
+                request,
+                recognition_mode=recognition.recognition_mode,
+                recognition_adapter=recognition.adapter_id,
+                status="captured",
+            )
+        captured = _captured_progress(
             request,
             recognition_mode=recognition.recognition_mode,
             recognition_adapter=recognition.adapter_id,
         )
+        progress_store[request.scan_id] = captured
+        if job_store is not None:
+            job_store.save_progress(captured)
 
         def save_progress(progress: ScanProgressResult) -> None:
             progress_store[progress.scan_id] = progress
+            if job_store is not None:
+                job_store.save_progress(progress)
 
         def save_fast_progress(progress: ScanProgressResult) -> None:
             if late_sold_provider is None or not progress.candidates:
@@ -289,10 +327,10 @@ def create_app(
                     recognition_mode=recognition.recognition_mode,
                     recognition_adapter=recognition.adapter_id,
                 )
-                progress_store[result.scan_id] = _progress_from_scan_result(
-                    result,
-                    sequence=1,
-                )
+                progress = _progress_from_scan_result(result, sequence=1)
+                progress_store[result.scan_id] = progress
+                if job_store is not None:
+                    job_store.save_progress(progress)
                 return
             result = run_fixture_scan(
                 request,
@@ -302,7 +340,10 @@ def create_app(
                 progress_sink=save_fast_progress,
             )
             if result.scan_id not in progress_store:
-                progress_store[result.scan_id] = _progress_from_scan_result(result)
+                progress = _progress_from_scan_result(result)
+                progress_store[result.scan_id] = progress
+                if job_store is not None:
+                    job_store.save_progress(progress)
             _refresh_late_sold_progress(
                 request=request,
                 frame_bytes=frame_bytes,
@@ -340,7 +381,10 @@ def create_app(
                 recognition_mode=recognition.recognition_mode,
                 recognition_adapter=recognition.adapter_id,
             )
-            progress_store[result.scan_id] = _progress_from_scan_result(result)
+            progress = _progress_from_scan_result(result)
+            progress_store[result.scan_id] = progress
+            if job_store is not None:
+                job_store.save_progress(progress)
             return result
         expected_mode = "live" if recognition.recognition_mode == "live" else "fixture"
         if request.execution_mode != expected_mode:
@@ -359,6 +403,16 @@ def create_app(
 
         def save_progress(progress: ScanProgressResult) -> None:
             progress_store[progress.scan_id] = progress
+            if job_store is not None:
+                job_store.save_progress(progress)
+
+        if job_store is not None:
+            job_store.create_job(
+                request,
+                recognition_mode=recognition.recognition_mode,
+                recognition_adapter=recognition.adapter_id,
+                status="running",
+            )
 
         result = await run_in_threadpool(
             run_fixture_scan,
@@ -369,12 +423,17 @@ def create_app(
             progress_sink=save_progress,
         )
         if result.scan_id not in progress_store:
-            progress_store[result.scan_id] = _progress_from_scan_result(result)
+            progress = _progress_from_scan_result(result)
+            progress_store[result.scan_id] = progress
+            if job_store is not None:
+                job_store.save_progress(progress)
         return result
 
     @app.get("/api/v1/scans/{scan_id}", response_model=ScanProgressResult)
     def scan_progress(scan_id: str) -> ScanProgressResult:
         progress = progress_store.get(scan_id)
+        if progress is None and job_store is not None:
+            progress = job_store.get_progress(scan_id)
         if progress is None:
             raise HTTPException(status_code=404, detail="Scan progress is unavailable.")
         return progress
@@ -401,6 +460,32 @@ def _progress_from_scan_result(
         recognition_mode=result.recognition_mode,
         recognition_adapter=result.recognition_adapter,
         updated_at=datetime.now(UTC).isoformat(),
+    )
+
+
+def _sqlite_persistence_enabled_from_environment() -> bool:
+    raw = os.getenv("FLIPRADAR_ENABLE_SQLITE_PERSISTENCE", "").strip().lower()
+    if raw in {"1", "true", "yes", "on"}:
+        return True
+    if raw in {"0", "false", "no", "off"}:
+        return False
+    return bool(os.getenv("FLIPRADAR_AGENT_DB_PATH", "").strip())
+
+
+def _cached_comp_provider(
+    provider: CompProviderPort,
+    cache: CompCache,
+) -> CompProviderPort:
+    evidence_kind = infer_comp_evidence_kind(provider.adapter_id)
+    if evidence_kind is None:
+        return provider
+    ttl_seconds, stale_after_seconds = comp_cache_policy_from_environment(evidence_kind)
+    return CachedCompProvider(
+        provider,
+        cache,
+        evidence_kind=evidence_kind,
+        ttl_seconds=ttl_seconds,
+        stale_after_seconds=stale_after_seconds,
     )
 
 
