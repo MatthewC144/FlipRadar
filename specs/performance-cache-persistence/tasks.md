@@ -83,3 +83,15 @@ Source: `docs/Performance_Optimization_RFC.md` §14
     - Normalize result.
     - Persist provider run lifecycle metadata.
     - Existing sync adapter remains available.
+
+- [x] Step 9 — Connect Apify async lifecycle to app-level feature flag
+  - Files:
+    - `services/agent/src/flipradar_agent/app.py`
+    - `services/agent/src/flipradar_agent/apify.py`
+    - `services/agent/tests/test_app.py`
+    - `services/agent/tests/test_apify.py`
+  - Acceptance:
+    - `FLIPRADAR_APIFY_ASYNC_RUNS=1` selects async sold provider.
+    - Default path remains existing sync sold provider.
+    - Async provider supports bounded polling `retrieve(...)` for current graph compatibility.
+    - Tests cover app provider selection and async polling retrieve.

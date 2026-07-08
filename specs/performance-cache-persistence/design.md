@@ -89,3 +89,6 @@ Add async Apify actor lifecycle behind a feature flag while keeping the existing
 - `ApifyRunClient` supports start run, inspect run, and fetch dataset items.
 - `ApifySoldListingsAsyncProvider` uses the Memo23 actor input shape and normalization path, and can persist lifecycle metadata through `ProviderRunStore`.
 - Existing sync Apify adapters remain available and unchanged as the default path.
+- Step 9 app-level async Apify feature flag is implemented.
+- When `FLIPRADAR_APIFY_ASYNC_RUNS=1`, the sold provider factory selects `ApifySoldListingsAsyncProvider`; otherwise the existing sync providers remain the default.
+- The async provider has a bounded polling `retrieve(...)` path for compatibility with the current graph while preserving the lower-level start/poll/fetch lifecycle for future progressive integration.

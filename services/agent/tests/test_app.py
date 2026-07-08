@@ -392,6 +392,109 @@ class AppTests(unittest.TestCase):
             any(item.evidence_kind == "sold_transaction" for item in progress.evidence)
         )
 
+    def test_async_apify_feature_flag_uses_async_sold_provider(self) -> None:
+        calls: list[str] = []
+
+        class LiveRecognitionAdapter:
+            adapter_id = "test-live-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes) -> RecognitionResult:
+                del frame
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="lens-test",
+                            display_name="Hot Wheels Turbo Streak 104",
+                            condition="carded",
+                            confidence=0.9,
+                        ),
+                    ),
+                    disposition="confirmed",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id="test",
+                    artifact_sha256=None,
+                )
+
+        class FakeAsyncSoldProvider:
+            adapter_id = "fake-apify-async-sold"
+
+            def __init__(self, *args: object, **kwargs: object) -> None:
+                calls.append("constructed")
+
+            def retrieve(self, query: CompQuery):
+                calls.append("retrieve")
+                assert query.candidate.display_name == "Hot Wheels Turbo Streak 104"
+                return [
+                    PriceEvidence(
+                        evidence_kind="sold_transaction",
+                        price_basis="sold_item_price",
+                        amount=Money(amount=amount, currency="USD"),
+                        source="apify_async_actor",
+                        provider_item_ref=reference,
+                        retrieved_at="2026-07-05T00:00:00Z",
+                        identity_match=0.95,
+                        provider_operation="runs+dataset-items",
+                        provider_endpoint="/v2/actors/memo23~ebay-search-scraper-ppe/runs",
+                        marketplace="ebay.com",
+                        sold_at="2026-07-04T00:00:00Z",
+                        source_title="Hot Wheels Turbo Streak 104",
+                    )
+                    for reference, amount in [
+                        ("sold-one", "12.00"),
+                        ("sold-two", "14.00"),
+                        ("sold-three", "16.00"),
+                    ]
+                ]
+
+        with (
+            patch.dict(
+                "os.environ",
+                {
+                    "APIFY_API_TOKEN": "test-apify-token",
+                    "FLIPRADAR_APIFY_ASYNC_RUNS": "1",
+                    "FLIPRADAR_SOLD_PRICE_PROVIDER": "apify-memo23-ebay-search-scraper-ppe",
+                },
+                clear=False,
+            ),
+            patch(
+                "flipradar_agent.app.ApifySoldListingsAsyncProvider",
+                FakeAsyncSoldProvider,
+            ),
+        ):
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                    recognition_adapter=LiveRecognitionAdapter(),
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+
+        response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata(execution_mode="live")},
+            files={
+                "frame": (
+                    "frame.jpg",
+                    b"\xff\xd8\xff\xe0live-frame",
+                    "image/jpeg",
+                )
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(calls, ["constructed", "retrieve"])
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.valuation.evidence_kind, "sold_transaction")
+        self.assertEqual(result.evidence[0].source, "apify_async_actor")
+
     def test_missing_pairing_configuration_is_not_ready_and_fails_closed(self) -> None:
         client = TestClient(create_app(allowed_host="testserver"))
         self.assertEqual(

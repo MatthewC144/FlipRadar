@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
@@ -277,6 +278,8 @@ class ApifySoldListingsAsyncProvider:
         result_count: int = 20,
         max_request_retries: int = 5,
         max_total_charge_usd: float | None = None,
+        poll_interval_seconds: float = 0.5,
+        max_wait_seconds: float = 45.0,
     ) -> None:
         self._client = client
         self._run_store = run_store
@@ -288,6 +291,8 @@ class ApifySoldListingsAsyncProvider:
             if max_total_charge_usd is not None
             else round((result_count * 0.003) + 0.03, 2)
         )
+        self._poll_interval_seconds = poll_interval_seconds
+        self._max_wait_seconds = max_wait_seconds
         self._normalizer = ApifyMemo23SoldListingsAdapter(
             ApifyCredentials("normalizer-only"),
             marketplace=marketplace,
@@ -304,6 +309,17 @@ class ApifySoldListingsAsyncProvider:
             ApifyRunClient(ApifyCredentials.from_environment()),
             run_store=run_store,
         )
+
+    def retrieve(self, query: CompQuery) -> list[PriceEvidence]:
+        run = self.start(query)
+        deadline = time.monotonic() + self._max_wait_seconds
+        current = run
+        while current.status not in {"SUCCEEDED", "FAILED", "TIMED-OUT", "ABORTED"}:
+            if time.monotonic() >= deadline:
+                raise ApifyAdapterError("COMP_TIMEOUT", "Apify async run polling timed out.")
+            time.sleep(self._poll_interval_seconds)
+            current = self.get_run(run.run_id)
+        return self.collect(current, query)
 
     def start(self, query: CompQuery) -> ProviderRun:
         input_json = self._input_json(query)

@@ -34,6 +34,8 @@ from .apify import (
     ApifyAutomationLabSoldListingsAdapter,
     ApifyCredentials,
     ApifyMemo23SoldListingsAdapter,
+    ApifyRunClient,
+    ApifySoldListingsAsyncProvider,
     ApifySoldListingsAdapter,
     ShadowCompareSoldProvider,
 )
@@ -50,6 +52,7 @@ from .comp import CompDebugLog, CompProviderPort, CompQuery
 from .fixtures import FixtureCompAdapter
 from .graph import run_fixture_scan
 from .jobs import ScanJobStore
+from .provider_runs import ProviderRunStore
 from .recognition import (
     DeterministicDemoRecognitionAdapter,
     InMemoryFrameStaging,
@@ -146,6 +149,7 @@ def create_app(
                 default=45.0 if active_price_provider else 8.0
             ),
             debug_log=comp_debug_log,
+            run_store=ProviderRunStore(job_store.storage) if job_store is not None else None,
         )
         if active_price_provider == "serpapi-google-shopping-light":
             active_provider = SerpApiGoogleShoppingLightAdapter(
@@ -695,8 +699,18 @@ def _sold_provider(
     *,
     timeout_seconds: float,
     debug_log: CompDebugLog | None,
+    run_store: ProviderRunStore | None = None,
 ) -> CompProviderPort:
     credentials = ApifyCredentials.from_environment()
+    if _apify_async_runs_enabled():
+        return ApifySoldListingsAsyncProvider(
+            ApifyRunClient(
+                credentials,
+                timeout_seconds=min(timeout_seconds, 10.0),
+            ),
+            run_store=run_store,
+            max_wait_seconds=timeout_seconds,
+        )
     provider = os.getenv(
         "FLIPRADAR_SOLD_PRICE_PROVIDER",
         "apify-automation-lab-ebay-sold",
@@ -746,6 +760,15 @@ def _sold_provider(
 
 def _legacy_sold_shadow_enabled() -> bool:
     return os.getenv("FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
+def _apify_async_runs_enabled() -> bool:
+    return os.getenv("FLIPRADAR_APIFY_ASYNC_RUNS", "").strip().lower() in {
         "1",
         "true",
         "yes",

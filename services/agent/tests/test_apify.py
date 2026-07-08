@@ -393,6 +393,51 @@ class ApifyAsyncLifecycleTests(unittest.TestCase):
             self.assertEqual(record.result_json["raw_count"], 4)
             self.assertEqual(record.result_json["normalized_count"], 1)
 
+    def test_async_provider_retrieve_polls_until_succeeded(self) -> None:
+        statuses = ["RUNNING", "SUCCEEDED"]
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/actors/memo23~ebay-search-scraper-ppe/runs"):
+                return httpx.Response(
+                    201,
+                    json={
+                        "data": {
+                            "id": "run-1",
+                            "status": "RUNNING",
+                            "defaultDatasetId": "dataset-1",
+                        }
+                    },
+                )
+            if request.url.path.endswith("/actor-runs/run-1"):
+                status = statuses.pop(0)
+                return httpx.Response(
+                    200,
+                    json={
+                        "data": {
+                            "id": "run-1",
+                            "status": status,
+                            "defaultDatasetId": "dataset-1",
+                        }
+                    },
+                )
+            if request.url.path.endswith("/datasets/dataset-1/items"):
+                return httpx.Response(200, json=memo23_items())
+            return httpx.Response(404)
+
+        provider = ApifySoldListingsAsyncProvider(
+            ApifyRunClient(
+                self.credentials,
+                client=httpx.Client(transport=httpx.MockTransport(handler)),
+            ),
+            poll_interval_seconds=0,
+            max_wait_seconds=1,
+        )
+
+        evidence = provider.retrieve(query("Hot Wheels Ferrari F40"))
+
+        self.assertEqual(len(evidence), 1)
+        self.assertEqual(evidence[0].provider_item_ref, "memo-sold-1")
+
     def test_async_collect_requires_succeeded_run(self) -> None:
         client = ApifyRunClient(
             self.credentials,

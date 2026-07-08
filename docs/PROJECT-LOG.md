@@ -3,14 +3,14 @@
 > 最後更新：2026-07-01  
 > 對應 commit：N/A（依 repository steering，repo 尚未初始化 Git）
 
-## 2026-07-08 — vNext Performance Cache & Persistence Steps 1–8
+## 2026-07-08 — vNext Performance Cache & Persistence Steps 1–9
 
 ### 做了什麼
 
 - 確認 GitHub `main` 上的新文件：
   - [FlipRadar PRD vNext](FlipRadar_PRD_vNext.md)
   - [Performance Optimization RFC](Performance_Optimization_RFC.md)
-- 依 RFC §18 的建議順序，執行 Step 1：SQLite storage foundation、Step 2：scan job persistence、Step 3：recognition cache、Step 4：comp cache、Step 5：cache pipeline diagnostics/timing integration、Step 6：timing analyzer、Step 7：stale-while-revalidate、Step 8：Apify async lifecycle companion。
+- 依 RFC §18 的建議順序，執行 Step 1：SQLite storage foundation、Step 2：scan job persistence、Step 3：recognition cache、Step 4：comp cache、Step 5：cache pipeline diagnostics/timing integration、Step 6：timing analyzer、Step 7：stale-while-revalidate、Step 8：Apify async lifecycle companion、Step 9：app-level Apify async feature flag。
 - 新增 [performance-cache-persistence spec](../specs/performance-cache-persistence/requirements.md)，把 vNext performance 工作拆成 storage、scan jobs、recognition cache、comp cache、timing analyzer、stale-while-revalidate 與 Apify async lifecycle。
 - 新增 `services/agent/src/flipradar_agent/storage.py`：
   - `FLIPRADAR_AGENT_DB_PATH` path resolution。
@@ -62,6 +62,9 @@
   - `ApifySoldListingsAsyncProvider` 使用 Memo23 actor input shape 與既有 normalization path。
   - 現有 sync Apify adapter 保持預設可用，未被替換。
 - 新增 `services/agent/tests/test_provider_runs.py` 與 Apify async lifecycle 測試，覆蓋 start/poll/fetch/normalize/persist。
+- `FLIPRADAR_APIFY_ASYNC_RUNS=1` 現在會讓 app sold provider factory 選用 async sold provider。
+- `ApifySoldListingsAsyncProvider.retrieve(...)` 新增 bounded polling path，讓目前 graph 可端到端使用 async lifecycle provider；未設定 flag 時仍使用 sync provider。
+- 新增測試覆蓋 app-level feature flag provider selection 與 async polling retrieve。
 - 移除使用者要求刪除的本機未追蹤 PDF：`FlipRadar Product Requirements Document.pdf`。
 
 ### 為什麼
@@ -71,7 +74,7 @@
 
 ### 驗證方式與結果
 
-- `PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests -q`：**149 PASS**。
+- `PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests -q`：**151 PASS**。
 - `services/agent/.venv/bin/python -m compileall -q services/agent/src`：**PASS**。
 
 ### 狀態與留下的債
@@ -84,7 +87,8 @@
 - RFC Step 6 timing analyzer：**完成**。
 - RFC Step 7 stale-while-revalidate：**完成**。
 - RFC Step 8 Apify async lifecycle companion：**完成**。
-- 下一步：commit/push 或進一步把 async lifecycle 接入 app-level feature flag 進行端到端試跑。
+- Step 9 app-level Apify async feature flag：**完成**。
+- 下一步：commit/push 本輪 feature-flag 接入，或用真實 token 做一次本機端到端 smoke。
 - 本輪沒有改 Extension UI，也沒有改 provider selection/race 策略。
 
 ## 2026-06-28 — Phase 0 Steering / G0
