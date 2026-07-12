@@ -135,6 +135,14 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
             "Hot Wheels Premium Car Culture Prince Skyline GT",
             "Hot Wheels Premium Car Culture Nissan Skyline GT-R",
         )
+        cleaned_page_title_hit = title_identity_match(
+            "1997 Hot Wheels Mixed Signals Series #733 1988 Street Roader #1 Of 4 Unopened. | eBay",
+            "1997 Mattel Hot Wheels Mixed Signals Street Roader Jeep Car 1 of 4 #733",
+        )
+        cleaned_page_title_set = title_identity_match(
+            "1997 Hot Wheels Mixed Signals Series #733 1988 Street Roader #1 Of 4 Unopened. | eBay",
+            "Hot Wheels Mixed Signals Complete SET OF 4 CARS #733 734 735 736 - 1997",
+        )
         profiled_miss = title_identity_match(
             "Hot Wheels Premium Car Culture Prince Skyline GT",
             "Hot Wheels Premium Car Culture Nissan Skyline GT-R",
@@ -153,6 +161,8 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
         )
 
         self.assertGreaterEqual(generic, 0.75)
+        self.assertGreaterEqual(cleaned_page_title_hit, 0.75)
+        self.assertLess(cleaned_page_title_set, 0.75)
         self.assertEqual(profiled_miss, 0.0)
         self.assertEqual(profiled_hit, 1.0)
         self.assertEqual(alias_hit, 1.0)

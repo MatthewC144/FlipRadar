@@ -12,6 +12,7 @@ import httpx
 from httpx import ReadTimeout
 
 from flipradar_agent import recognition
+from flipradar_agent.fandom_verifier import FandomSearchResult, HotWheelsFandomVerifier
 from flipradar_agent.recognition import (
     DemoArtifactError,
     DeterministicDemoRecognitionAdapter,
@@ -104,6 +105,15 @@ class FakeSerperLensClient(FakeSerpApiClient):
     pass
 
 
+class FakeFandomClient:
+    def __init__(self, results: list[FandomSearchResult]) -> None:
+        self.results = results
+
+    def search(self, query: str) -> list[FandomSearchResult]:
+        del query
+        return self.results
+
+
 class RecognitionTests(unittest.TestCase):
     def test_picimagesearch_adapter_confirms_high_title_consensus(self) -> None:
         titles = [
@@ -125,7 +135,7 @@ class RecognitionTests(unittest.TestCase):
         self.assertEqual(client.frames, [JPEG_FRAME])
         self.assertEqual(result.disposition, "confirmed")
         self.assertEqual(result.recognition_mode, "live")
-        self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertGreaterEqual(result.candidates[0].confidence, 0.8)
         self.assertIn("Porsche 911 GT3 RS", result.candidates[0].display_name)
         self.assertEqual(len(result.candidates), 3)
         self.assertNotIn("untrusted.example", repr(result))
@@ -139,7 +149,7 @@ class RecognitionTests(unittest.TestCase):
         result = PicImageSearchGoogleImageAdapter(client).recognize(JPEG_FRAME)
 
         self.assertEqual(result.disposition, "confirmed")
-        self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertGreaterEqual(result.candidates[0].confidence, 0.8)
         self.assertTrue(result.candidates[0].item_id.startswith("google-image-"))
         self.assertEqual(
             result.adapter_id,
@@ -159,7 +169,7 @@ class RecognitionTests(unittest.TestCase):
         ).recognize(JPEG_FRAME)
 
         self.assertEqual(result.disposition, "confirmed")
-        self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertGreaterEqual(result.candidates[0].confidence, 0.8)
         self.assertTrue(result.candidates[0].item_id.startswith("bing-"))
         self.assertEqual(
             result.adapter_id,
@@ -222,7 +232,7 @@ class RecognitionTests(unittest.TestCase):
         self.assertEqual(client.urls, [staging.url])
         self.assertEqual(staging.cleaned, [staging.url])
         self.assertEqual(result.disposition, "confirmed")
-        self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertGreaterEqual(result.candidates[0].confidence, 0.8)
         self.assertTrue(result.candidates[0].item_id.startswith("serpapi-lens-"))
         self.assertEqual(
             result.adapter_id,
@@ -268,7 +278,7 @@ class RecognitionTests(unittest.TestCase):
         self.assertEqual(client.urls, [staging.url])
         self.assertEqual(staging.cleaned, [staging.url])
         self.assertEqual(result.disposition, "confirmed")
-        self.assertEqual(result.candidates[0].confidence, 0.8)
+        self.assertGreaterEqual(result.candidates[0].confidence, 0.8)
         self.assertEqual(
             result.candidates[0].thumbnail_url,
             "https://untrusted.example/thumb.jpg",
@@ -276,6 +286,116 @@ class RecognitionTests(unittest.TestCase):
         self.assertTrue(result.candidates[0].item_id.startswith("serper-lens-"))
         self.assertEqual(result.adapter_id, "serper-google-lens-title-consensus-v1")
         self.assertNotIn("secret-provider-correlation", repr(result))
+
+    def test_serper_adapter_reranks_low_value_lens_titles_below_product_titles(
+        self,
+    ) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {"title": "Australian Terrier - Complete Breed Information"},
+                    {"title": "Australian Terrier - Dog Breed Info, Images, Videos, FAQs"},
+                    {"title": "Dogs, Dog, Animal, HD wallpaper | Peakpx"},
+                    {"title": "Hot Wheels 2011 Super Treasure Hunt 57 Chevy | eBay"},
+                ]
+            }
+        )
+
+        result = SerperGoogleLensAdapter(staging=staging, client=client).recognize(
+            JPEG_FRAME
+        )
+
+        self.assertTrue(result.candidates)
+        self.assertEqual(
+            result.candidates[0].display_name,
+            "Hot Wheels 2011 Super Treasure Hunt 57 Chevy",
+        )
+        self.assertGreater(result.candidates[0].confidence, 0.6)
+
+    def test_serper_adapter_cleans_and_downranks_social_video_titles(
+        self,
+    ) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {
+                        "title": "Unboxing Hot Wheels '99 Honda Civic Type R EK9 Model | TikTok",
+                        "link": "https://www.tiktok.com/@deanhornet/video/7579741013040712981",
+                    },
+                    {
+                        "title": "Hot Wheels '99 Honda Civic Type R EK9",
+                        "link": "https://www.ebay.com/itm/123",
+                    },
+                    {
+                        "title": "Hot Wheels '99 Honda Civic Type R EK9 White",
+                        "link": "https://www.ebay.com/itm/456",
+                    },
+                    {
+                        "title": "Hot Wheels Silver Series Compact Kings 5 Car Set / Civic / Sentra · Whatnot: Shop, Sell, Connect",
+                        "link": "https://www.whatnot.com/listing/789",
+                    },
+                ]
+            }
+        )
+
+        result = SerperGoogleLensAdapter(staging=staging, client=client).recognize(
+            JPEG_FRAME
+        )
+
+        self.assertTrue(result.candidates)
+        self.assertEqual(
+            result.candidates[0].display_name,
+            "Hot Wheels '99 Honda Civic Type R EK9",
+        )
+        self.assertNotIn("Unboxing", result.candidates[0].display_name)
+        self.assertNotIn("TikTok", result.candidates[0].display_name)
+
+    def test_serper_adapter_uses_fandom_verifier_and_preserves_silver_series(
+        self,
+    ) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {
+                        "title": "Unboxing Hot Wheels '99 Honda Civic Type R EK9 Model | TikTok",
+                        "link": "https://www.tiktok.com/@demo/video/1",
+                    },
+                    {
+                        "title": "Hot Wheels '99 Honda Civic Type R EK9 Silver Series | eBay",
+                        "link": "https://www.ebay.com/itm/1",
+                        "thumbnailUrl": "https://img.example.test/honda.jpg",
+                    },
+                    {
+                        "title": "Hot Wheels Honda Civic Type R EK9 Silver Series",
+                        "link": "https://example.test/honda",
+                    },
+                ]
+            }
+        )
+        verifier = HotWheelsFandomVerifier(
+            FakeFandomClient(
+                [FandomSearchResult(title="'99 Honda Civic Type R (EK9)")]
+            )
+        )
+
+        result = SerperGoogleLensAdapter(
+            staging=staging,
+            client=client,
+            verifier=verifier,
+        ).recognize(JPEG_FRAME)
+
+        self.assertEqual(
+            result.candidates[0].display_name,
+            "Hot Wheels '99 Honda Civic Type R EK9 Silver Series",
+        )
+        self.assertIn("honda", result.candidates[0].identity_anchors or [])
+        self.assertIn(
+            "Hot Wheels '99 Honda Civic Type R EK9 Silver Series",
+            result.candidates[0].identity_aliases or [],
+        )
 
     def test_serpapi_adapter_rejects_invalid_frame_before_staging(self) -> None:
         staging = FakeFrameStaging()

@@ -63,6 +63,8 @@ class SecurityGateTests(unittest.TestCase):
                 "FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL",
                 "FLIPRADAR_SERPAPI_LENS_TIMEOUT_SECONDS",
                 "FLIPRADAR_SERPER_LENS_TIMEOUT_SECONDS",
+                "FLIPRADAR_ENABLE_HOTWHEELS_FANDOM_VERIFIER",
+                "FLIPRADAR_HOTWHEELS_FANDOM_TIMEOUT_SECONDS",
                 "FLIPRADAR_APIFY_SOLD_TIMEOUT_SECONDS",
                 "FLIPRADAR_SOLD_PRICE_PROVIDER",
                 "FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER",
@@ -91,6 +93,7 @@ class SecurityGateTests(unittest.TestCase):
             "https://api.apify.com/",
             "https://api.ebay.com/",
             "https://google.serper.dev/",
+            "https://hotwheels.fandom.com/",
             "https://serpapi.com/",
             "https://www.whatnot.com/",
         )

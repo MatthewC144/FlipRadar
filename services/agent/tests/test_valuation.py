@@ -44,6 +44,7 @@ def active(
     identity_match: float = 1.0,
     price_basis: str = "active_asking",
     retrieved_at: str = "2026-07-03T00:00:00Z",
+    title: str = "Hot Wheels Porsche 911 Rallye Carded",
 ) -> PriceEvidence:
     return PriceEvidence(
         evidence_kind="active_listing_proxy",
@@ -56,7 +57,7 @@ def active(
         provider_operation="fixture",
         provider_endpoint="fixture://active",
         marketplace="DEMO",
-        source_title="Hot Wheels Porsche 911 Rallye Carded",
+        source_title=title,
     )
 
 
@@ -152,6 +153,16 @@ class SoldTransactionValuationPolicyTests(unittest.TestCase):
         self.assertTrue(is_excluded_sold_title("Hot Wheels Porsche 2-Pack"))
         self.assertTrue(is_excluded_sold_title("Pick Your Hot Wheels Porsche"))
         self.assertTrue(is_excluded_sold_title("Choose Your Hot Wheels Porsche"))
+        self.assertTrue(
+            is_excluded_sold_title("Hot Wheels Super Treasure Hunt Porsche")
+        )
+        self.assertTrue(is_excluded_sold_title("Hot Wheels Porsche Red Edition"))
+        self.assertTrue(
+            is_excluded_sold_title("Hot Wheels Porsche Target Exclusive")
+        )
+        self.assertTrue(
+            is_excluded_sold_title("Hot Wheels Car Culture Complete Set")
+        )
         self.assertFalse(is_excluded_sold_title("Hot Wheels Porsche loose"))
         self.assertFalse(is_excluded_sold_title("Hot Wheels Porsche in Protector"))
         self.assertFalse(
@@ -227,6 +238,11 @@ class ActiveListingProxyValuationPolicyTests(unittest.TestCase):
             active("bid-one", "12.00", price_basis="current_bid"),
             active("bid-two", "14.00", price_basis="current_bid"),
             active("low-match", "60.00", identity_match=0.20),
+            active(
+                "rare-variant",
+                "500.00",
+                title="Hot Wheels Super Treasure Hunt Porsche",
+            ),
         ]
 
         with self.assertRaises(InsufficientActiveListingEvidenceError):

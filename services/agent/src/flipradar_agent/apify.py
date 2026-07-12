@@ -41,6 +41,39 @@ APIFY_MEMO23_RUN_URL = (
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 _WHITESPACE = re.compile(r"\s+")
 _TOKEN = re.compile(r"[a-z0-9]+")
+_IDENTITY_TOKEN_NOISE = {
+    "a",
+    "all",
+    "and",
+    "card",
+    "carded",
+    "car",
+    "cars",
+    "collector",
+    "die",
+    "diecast",
+    "ebay",
+    "for",
+    "hotwheels",
+    "in",
+    "listing",
+    "listings",
+    "mattel",
+    "new",
+    "nos",
+    "of",
+    "on",
+    "sale",
+    "sealed",
+    "series",
+    "the",
+    "toy",
+    "unopened",
+    "vehicle",
+    "vehicles",
+    "vintage",
+    "with",
+}
 
 
 def title_identity_match(
@@ -66,11 +99,21 @@ def title_identity_match(
         )
         return 1.0 if anchor_match or alias_match else 0.0
 
-    candidate_tokens = set(_TOKEN.findall(candidate_name.casefold()))
+    candidate_tokens = _identity_match_tokens(candidate_name)
     if not candidate_tokens:
         return 0.0
-    listing_tokens = set(_TOKEN.findall(listing_title.casefold()))
+    listing_tokens = _identity_match_tokens(listing_title)
     return round(len(candidate_tokens & listing_tokens) / len(candidate_tokens), 4)
+
+
+def _identity_match_tokens(value: str) -> set[str]:
+    """Return product-identity tokens after removing marketplace/page noise."""
+    source = _CONTROL_CHARACTERS.sub(" ", value.split("|", 1)[0])
+    return {
+        token
+        for token in _TOKEN.findall(source.casefold())
+        if token not in _IDENTITY_TOKEN_NOISE
+    }
 
 
 def _bounded_profile_phrases(values: list[str] | None) -> tuple[set[str], ...]:

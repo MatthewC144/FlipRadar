@@ -17,6 +17,11 @@ from urllib.parse import urlparse
 
 from flipradar_contracts import Candidate
 
+from .fandom_verifier import (
+    HotWheelsFandomVerifier,
+    preserve_cluster_modifiers,
+)
+
 
 RecognitionDisposition = Literal["confirmed", "uncertain", "unsupported"]
 RecognitionMode = Literal["demo", "live"]
@@ -46,6 +51,80 @@ _GENERIC_RESULT_TOKENS = {
     "vehicle",
     "wheels",
 }
+_PRODUCT_SIGNAL_TOKENS = {
+    "card",
+    "carded",
+    "collector",
+    "collectible",
+    "die",
+    "diecast",
+    "ebay",
+    "hot",
+    "hw",
+    "mattel",
+    "model",
+    "premium",
+    "scale",
+    "super",
+    "th",
+    "treasure",
+    "wheels",
+}
+_LOW_VALUE_RESULT_TOKENS = {
+    "animal",
+    "breed",
+    "complete",
+    "dog",
+    "faq",
+    "faqs",
+    "hd",
+    "ideas",
+    "image",
+    "images",
+    "info",
+    "information",
+    "peakpx",
+    "photo",
+    "photos",
+    "wallpaper",
+    "wallpapers",
+}
+_LOW_VALUE_TITLE_PHRASES = (
+    "breed information",
+    "dog breed",
+    "hd wallpaper",
+    "images videos faqs",
+)
+_SOCIAL_OR_VIDEO_DOMAINS = (
+    "facebook.com",
+    "instagram.com",
+    "pinterest.",
+    "reddit.com",
+    "tiktok.com",
+    "whatnot.com",
+    "youtu.be",
+    "youtube.com",
+)
+_SOCIAL_OR_VIDEO_TITLE_PHRASES = (
+    "| tiktok",
+    "| youtube",
+    ": r/",
+    "whatnot: shop, sell, connect",
+)
+_TITLE_SUFFIX_NOISE = (
+    re.compile(r"\s*(?:[|·]\s*)?(?:tiktok|youtube|instagram|reddit)\s*$", re.I),
+    re.compile(r"\s*(?:[|·]\s*)?ebay(?:\s+[a-z]+)?\s*$", re.I),
+    re.compile(r"\s*for sale online\s*$", re.I),
+    re.compile(r"\s*·\s*whatnot: shop, sell, connect\s*$", re.I),
+)
+_TITLE_PREFIX_NOISE = re.compile(
+    r"^\s*(?:unboxing|opening|reviewing?|recent addition to)\s+",
+    re.I,
+)
+_TITLE_TRAILING_NOISE = re.compile(
+    r"\s+(?:model|video|shorts?)\s*$",
+    re.I,
+)
 
 
 @dataclass(frozen=True)
@@ -66,6 +145,7 @@ class RecognitionResult:
 class TitleHit:
     title: str
     thumbnail_url: str | None = None
+    source_domain: str | None = None
 
 
 class RecognitionPort(Protocol):
@@ -482,7 +562,15 @@ def _sanitize_title(value: object) -> str:
         return ""
     normalized = unicodedata.normalize("NFKC", value)
     normalized = _CONTROL_CHARACTERS.sub(" ", normalized)
-    return " ".join(normalized.split())[:MAX_TITLE_CHARS].strip()
+    normalized = " ".join(normalized.split()).strip()
+    for pattern in _TITLE_SUFFIX_NOISE:
+        previous = None
+        while previous != normalized:
+            previous = normalized
+            normalized = pattern.sub("", normalized).strip()
+    normalized = _TITLE_PREFIX_NOISE.sub("", normalized).strip()
+    normalized = _TITLE_TRAILING_NOISE.sub("", normalized).strip()
+    return normalized[:MAX_TITLE_CHARS].strip()
 
 
 def _identity_tokens(title: str) -> frozenset[str]:
@@ -501,6 +589,38 @@ def _titles_match(left: frozenset[str], right: frozenset[str]) -> bool:
     overlap = shared / min(len(left), len(right))
     jaccard = shared / union
     return jaccard >= 0.60 or (shared >= 3 and overlap >= 0.80)
+
+
+def _title_quality_score(title: str, source_domain: str | None = None) -> float:
+    """Score whether a Lens title looks like a product candidate.
+
+    This is intentionally a local, rule-based verifier: it improves ranking
+    without adding another external call or retaining raw provider payloads.
+    """
+
+    lowered = title.casefold()
+    tokens = set(_TOKEN.findall(unicodedata.normalize("NFKC", lowered)))
+    if not tokens:
+        return 0.0
+
+    score = 1.0
+    product_hits = len(tokens & _PRODUCT_SIGNAL_TOKENS)
+    low_value_hits = len(tokens & _LOW_VALUE_RESULT_TOKENS)
+    score += min(0.8, product_hits * 0.12)
+    score -= min(0.8, low_value_hits * 0.18)
+    if any(phrase in lowered for phrase in _LOW_VALUE_TITLE_PHRASES):
+        score -= 0.55
+    if any(phrase in lowered for phrase in _SOCIAL_OR_VIDEO_TITLE_PHRASES):
+        score -= 0.35
+    if source_domain and any(
+        domain in source_domain.casefold() for domain in _SOCIAL_OR_VIDEO_DOMAINS
+    ):
+        score -= 0.35
+    if "|" in title:
+        score += 0.06
+    if re.search(r"\b(1[/:]64|collector\s*#|#\d+|t[-\s]?hunt|sth)\b", lowered):
+        score += 0.18
+    return max(0.05, min(1.75, score))
 
 
 def _cluster_titles(titles: list[str]) -> list[list[int]]:
@@ -566,6 +686,7 @@ def _recognition_from_title_hits(
     adapter_id: str,
     artifact_id: str,
     item_id_prefix: str,
+    verifier: HotWheelsFandomVerifier | None = None,
 ) -> RecognitionResult:
     titles = [hit.title for hit in hits]
     if not titles:
@@ -579,17 +700,28 @@ def _recognition_from_title_hits(
         )
 
     clusters = _cluster_titles(titles)
+    title_scores = [
+        _title_quality_score(hit.title, hit.source_domain) for hit in hits
+    ]
     ranked_clusters = sorted(
         clusters,
         key=lambda cluster: (
+            -sum(title_scores[index] for index in cluster),
             -len(cluster),
             _representative_title(titles, cluster).casefold(),
         ),
     )
     candidates: list[Candidate] = []
+    total_score = sum(title_scores) or float(len(titles))
     for cluster in ranked_clusters[:3]:
-        display_name = _representative_title(titles, cluster)
-        confidence = round(len(cluster) / len(titles), 4)
+        display_name = preserve_cluster_modifiers(
+            _representative_title(titles, cluster),
+            [titles[index] for index in cluster],
+        )
+        confidence = round(
+            sum(title_scores[index] for index in cluster) / total_score,
+            4,
+        )
         identity = " ".join(sorted(_identity_tokens(display_name)))
         item_id = (
             f"{item_id_prefix}-"
@@ -606,15 +738,16 @@ def _recognition_from_title_hits(
             (hits[index].thumbnail_url for index in cluster if hits[index].thumbnail_url),
             None,
         )
-        candidates.append(
-            Candidate(
-                item_id=item_id,
-                display_name=display_name,
-                condition="carded",
-                confidence=confidence,
-                thumbnail_url=thumbnail_url,
-            )
+        candidate = Candidate(
+            item_id=item_id,
+            display_name=display_name,
+            condition="carded",
+            confidence=confidence,
+            thumbnail_url=thumbnail_url,
         )
+        if verifier is not None:
+            candidate = verifier.verify(candidate)
+        candidates.append(candidate)
 
     disposition: RecognitionDisposition = (
         "confirmed"
@@ -1195,10 +1328,12 @@ class SerperGoogleLensAdapter:
         staging: FrameStagingPort,
         client: SerperGoogleLensClient | Any,
         debug_log: SerpApiDebugLog | None = None,
+        verifier: HotWheelsFandomVerifier | None = None,
     ) -> None:
         self._staging = staging
         self._client = client
         self._debug_log = debug_log
+        self._verifier = verifier
 
     @classmethod
     def from_environment(
@@ -1215,6 +1350,7 @@ class SerperGoogleLensAdapter:
                 debug_log=debug_log,
             ),
             debug_log=debug_log,
+            verifier=HotWheelsFandomVerifier.from_environment(),
         )
 
     def recognize(self, frame: bytes) -> RecognitionResult:
@@ -1323,6 +1459,7 @@ class SerperGoogleLensAdapter:
             adapter_id=self.adapter_id,
             artifact_id=self.artifact_id,
             item_id_prefix=self.item_id_prefix,
+            verifier=self._verifier,
         )
         if self._debug_log is not None and debug_attempt_id is not None:
             self._debug_log.record(
@@ -1424,16 +1561,38 @@ def _safe_provider_image_url(value: object) -> str | None:
 def _normalize_serper_lens_title_hits(payload: dict[str, Any]) -> list[TitleHit]:
     hits: list[TitleHit] = []
 
-    def append(value: object, thumbnail_url: str | None = None) -> None:
+    def append(
+        value: object,
+        thumbnail_url: str | None = None,
+        source_domain: str | None = None,
+    ) -> None:
         if len(hits) >= MAX_PROVIDER_RESULTS:
             return
         title = _sanitize_title(value)
         if title:
-            hits.append(TitleHit(title=title, thumbnail_url=thumbnail_url))
+            hits.append(
+                TitleHit(
+                    title=title,
+                    thumbnail_url=thumbnail_url,
+                    source_domain=source_domain,
+                )
+            )
+
+    def source_domain_from_item(item: dict[str, object]) -> str | None:
+        for key in ("link", "url", "displayedLink", "source"):
+            value = item.get(key)
+            if not isinstance(value, str) or not value.strip():
+                continue
+            parsed = urlparse(value if "://" in value else f"//{value}")
+            domain = parsed.netloc or parsed.path
+            if domain:
+                return domain.casefold()
+        return None
 
     def append_from_item(item: object) -> None:
         if len(hits) >= MAX_PROVIDER_RESULTS or not isinstance(item, dict):
             return
+        source_domain = source_domain_from_item(item)
         thumbnail_url = _safe_provider_image_url(
             item.get("thumbnailUrl")
             or item.get("thumbnail")
@@ -1445,11 +1604,11 @@ def _normalize_serper_lens_title_hits(payload: dict[str, Any]) -> list[TitleHit]
             "name",
             "snippet",
         ):
-            append(item.get(field_name), thumbnail_url)
+            append(item.get(field_name), thumbnail_url, source_domain)
         nested = item.get("richSnippet")
         if isinstance(nested, dict):
-            append(nested.get("title"), thumbnail_url)
-            append(nested.get("name"), thumbnail_url)
+            append(nested.get("title"), thumbnail_url, source_domain)
+            append(nested.get("name"), thumbnail_url, source_domain)
 
     for collection_name in (
         "organic",

@@ -150,6 +150,26 @@ function canvasReturning(blob: Blob | null): HTMLCanvasElement {
   } as unknown as HTMLCanvasElement;
 }
 
+function inspectableCanvasReturning(blob: Blob | null): {
+  canvas: HTMLCanvasElement;
+  drawImage: ReturnType<typeof vi.fn>;
+  toBlob: ReturnType<typeof vi.fn>;
+} {
+  const drawImage = vi.fn();
+  const toBlob = vi.fn((callback: BlobCallback) => callback(blob));
+  return {
+    canvas: {
+      width: 0,
+      height: 0,
+      getContext: () => ({ drawImage }),
+      toBlob,
+      remove: vi.fn(),
+    } as unknown as HTMLCanvasElement,
+    drawImage,
+    toBlob,
+  };
+}
+
 describe("manual scan", () => {
   it("creates only a fixture-mode manual request", () => {
     expect(
@@ -192,6 +212,9 @@ describe("manual scan", () => {
     expect(panel).toContain("Recognition");
     expect(panel).toContain("Sold Listings");
     expect(panel).toContain("Active Listings");
+    expect(panel.indexOf("Active Listings")).toBeLessThan(
+      panel.indexOf("Sold Listings"),
+    );
     expect(panel).toContain("Sold range: $35.00 – $45.00");
     expect(panel).toContain("Sold median: $40.00 (3 comps)");
     expect(panel).toContain("Estimated net profit: $16.30");
@@ -377,15 +400,61 @@ describe("manual scan", () => {
 
     expect(history.scanId).toBe("scan-history");
     expect(history.productName).toBe("Fixture Hot Wheels");
-    expect(history.confidenceLabel).toContain("94%");
-    expect(history.evidenceLabel).toBe("Sold available");
+    expect(history.confidenceLabel).toBe("94%");
+    expect(history.evidenceLabel).toBe("Sold");
     expect(history.maxBidLabel).toBe("$10.83");
+  });
+
+  it("shows active pricing immediately while sold evidence is still loading", () => {
+    const fastPriced: ScanProgressResult = {
+      ...progressResult("scan-fast", 2),
+      state: "fast_priced",
+      valuation: null,
+      evidence: ["80.00", "90.00", "100.00", "110.00", "120.00"].map(
+        (amount, index) => ({
+          evidence_kind: "active_listing_proxy" as const,
+          price_basis: "active_asking" as const,
+          amount: { amount, currency: "USD" as const },
+          source: "serper_google_shopping",
+          provider_item_ref: `active-${index + 1}`,
+          retrieved_at: "2026-07-10T00:00:00Z",
+          identity_match: 0.62,
+          provider_operation: "shopping",
+          provider_endpoint: "/shopping",
+          marketplace: "google.serper.dev/shopping",
+        }),
+      ),
+    };
+
+    const dashboard = createProgressDashboardViewModel(fastPriced);
+    const panel = formatProgressPanel(fastPriced);
+
+    expect(dashboard.status).toBe("pending");
+    expect(dashboard.statusLabel).toBe("Fast estimate ready");
+    expect(dashboard.active.status).toBe("available");
+    expect(dashboard.active.badge).toBe("Available · 5 listings");
+    expect(dashboard.active.mainPriceLabel).toBe("$90.00 – $110.00");
+    expect(dashboard.active.approximateMaxBidLabel).toBe("$36.76");
+    expect(dashboard.sold.status).toBe("pending");
+    expect(dashboard.sold.badge).toBe("Verifying");
+    expect(dashboard.sold.mainPriceLabel).toBe("Sold verifying");
+    expect(dashboard.provenance).toContain("Fast estimate uses active asking prices");
+    expect(panel).toContain("Progress: fast_priced (sequence 2)");
+    expect(panel.indexOf("Active Listings")).toBeLessThan(
+      panel.indexOf("Sold Listings"),
+    );
+    expect(panel).toContain("Sold Listings\nStatus: verifying in background");
+    expect(panel).toContain("Sold range: verifying; fast estimate is already available");
+    expect(panel).toContain("Active Listings\nStatus: available");
+    expect(panel).toContain("Asking range: $90.00 – $110.00");
+    expect(panel).toContain("Approximate max bid: $36.76");
   });
 
   it("formats degraded results without stale monetary values", () => {
     const degraded: ScanResult = {
       ...completeDecisionResult(),
       status: "degraded",
+      evidence: [],
       valuation: null,
       error: {
         code: "INSUFFICIENT_SOLD_REFERENCES",
@@ -401,6 +470,46 @@ describe("manual scan", () => {
     expect(panel).toContain("Active Listings\nStatus: unavailable");
     expect(panel).not.toContain("$35.00");
     expect(panel).not.toContain("$10.83");
+  });
+
+  it("shows retrieved sold evidence separately when sold valuation is not eligible", () => {
+    const degradedWithSoldEvidence: ScanResult = {
+      ...completeDecisionResult(),
+      status: "degraded",
+      valuation: null,
+      evidence: ["3.50", "4.99", "4.60", "10.99"].map((amount, index) => ({
+        evidence_kind: "sold_transaction" as const,
+        price_basis: "sold_item_price" as const,
+        amount: { amount, currency: "USD" as const },
+        source: "apify_memo23_actor",
+        provider_item_ref: `sold-${index + 1}`,
+        retrieved_at: "2026-07-10T00:00:00Z",
+        identity_match: [0.91, 0.82, 0.8, 0.63][index],
+        provider_operation: "run-sync-get-dataset-items",
+        provider_endpoint: "/v2/actors/memo23",
+        marketplace: "ebay.com",
+        sold_at: "2026-07-03T00:00:00Z",
+        source_title: `Sold comp ${index + 1}`,
+      })),
+      error: {
+        code: "INSUFFICIENT_SOLD_REFERENCES",
+        message: "At least three matching sold references are required.",
+        retryable: false,
+      },
+    };
+
+    const dashboard = createScanDashboardViewModel(degradedWithSoldEvidence);
+    const panel = formatDecisionPanel(degradedWithSoldEvidence);
+
+    expect(dashboard.status).toBe("degraded");
+    expect(dashboard.sold.status).toBe("warning");
+    expect(dashboard.sold.badge).toBe("Retrieved · 3 comps");
+    expect(dashboard.sold.mainPriceLabel).toBe("Needs review");
+    expect(dashboard.sold.lines).toContain("Best identity match: 91%");
+    expect(panel).toContain("Sold Listings\nStatus: retrieved; valuation not eligible");
+    expect(panel).toContain("Raw sold range:");
+    expect(panel).toContain("Best identity match: 91%");
+    expect(panel).toContain("Final max bid: unavailable until sold comps pass validation");
   });
 
   it("labels a live recognition abstention without fixture provenance", () => {
@@ -618,6 +727,37 @@ describe("manual scan", () => {
     expect(canvas.width).toBe(0);
     expect(canvas.height).toBe(0);
     expect(canvas.remove).toHaveBeenCalledOnce();
+  });
+
+  it("crops and downsizes the recognition frame before encoding", async () => {
+    const blob = new Blob(["jpeg"], { type: "image/jpeg" });
+    const fixture = inspectableCanvasReturning(blob);
+
+    await expect(
+      captureVideoFrame(
+        fakeVideo({ videoWidth: 1920, videoHeight: 1080 }),
+        () => fixture.canvas,
+      ),
+    ).resolves.toBe(blob);
+
+    expect(fixture.drawImage).toHaveBeenCalledWith(
+      expect.anything(),
+      269,
+      86,
+      1382,
+      907,
+      0,
+      0,
+      960,
+      630,
+    );
+    expect(fixture.toBlob).toHaveBeenCalledWith(
+      expect.any(Function),
+      "image/jpeg",
+      0.9,
+    );
+    expect(fixture.canvas.width).toBe(0);
+    expect(fixture.canvas.height).toBe(0);
   });
 
   it("posts metadata and one frame as multipart form data", async () => {

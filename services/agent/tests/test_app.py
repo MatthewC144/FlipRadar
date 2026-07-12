@@ -9,7 +9,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from flipradar_agent.apify import ApifyAdapterError
-from flipradar_agent.app import create_app
+from flipradar_agent.app import create_app, _refresh_late_sold_progress
 from flipradar_agent.comp import CompQuery
 from flipradar_agent.fixtures import FixtureCompAdapter
 from flipradar_agent.graph import run_fixture_scan
@@ -732,6 +732,162 @@ class AppTests(unittest.TestCase):
             assert persisted is not None
             self.assertEqual(persisted.state, "completed")
             self.assertEqual(persisted.valuation.evidence_kind, "sold_transaction")
+
+    def test_late_sold_refresh_persists_final_progress_to_sqlite_job_store(self) -> None:
+        scan_id = "550e8400-e29b-41d4-a716-446655440000"
+        request = ScanRequest.model_validate_json(metadata())
+        current = ScanProgressResult(
+            scan_id=scan_id,
+            execution_mode="fixture",
+            state="fast_priced",
+            sequence=2,
+            candidates=[
+                Candidate(
+                    item_id="demo-carded-car",
+                    display_name="Synthetic Demo Carded Car",
+                    condition="carded",
+                    confidence=0.94,
+                )
+            ],
+            evidence=[],
+            valuation=None,
+            error=None,
+            warnings=[],
+            timings=[],
+            recognition_mode="demo",
+            recognition_adapter="flipradar-demo-recognition-v1",
+            updated_at="2026-07-03T00:00:00Z",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            job_store = ScanJobStore(AgentStorage(Path(tmp) / "agent.db"))
+            job_store.initialize()
+            job_store.create_job(
+                request,
+                recognition_mode="demo",
+                recognition_adapter="flipradar-demo-recognition-v1",
+                status="fast_priced",
+            )
+            job_store.save_progress(current)
+            progress_store = {scan_id: current}
+
+            _refresh_late_sold_progress(
+                request=request,
+                frame_bytes=demo_bytes("demo-confirmed.fixture"),
+                recognition_mode="demo",
+                recognition_adapter="flipradar-demo-recognition-v1",
+                late_sold_provider=FixtureCompAdapter(),
+                progress_store=progress_store,
+                job_store=job_store,
+            )
+
+            persisted = job_store.get_progress(scan_id)
+            self.assertIsNotNone(persisted)
+            assert persisted is not None
+            self.assertEqual(persisted.state, "completed")
+            self.assertEqual(persisted.sequence, 4)
+            self.assertEqual(persisted.valuation.evidence_kind, "sold_transaction")
+            self.assertEqual(len(persisted.evidence), 3)
+
+    def test_late_sold_refresh_marks_cached_sold_evidence_for_ui(self) -> None:
+        class CachedFixtureSoldProvider:
+            adapter_id = "test-cached-sold-provider"
+
+            def __init__(self, cache_state: str) -> None:
+                self.last_cache_state = cache_state
+                self._fixture = FixtureCompAdapter()
+
+            def retrieve(self, query: CompQuery):
+                return self._fixture.retrieve(query)
+
+        scan_id = "550e8400-e29b-41d4-a716-446655440000"
+        request = ScanRequest.model_validate_json(metadata())
+        current = ScanProgressResult(
+            scan_id=scan_id,
+            execution_mode="fixture",
+            state="fast_priced",
+            sequence=2,
+            candidates=[
+                Candidate(
+                    item_id="demo-carded-car",
+                    display_name="Synthetic Demo Carded Car",
+                    condition="carded",
+                    confidence=0.94,
+                )
+            ],
+            evidence=[],
+            valuation=None,
+            error=None,
+            warnings=[],
+            timings=[],
+            recognition_mode="demo",
+            recognition_adapter="flipradar-demo-recognition-v1",
+            updated_at="2026-07-03T00:00:00Z",
+        )
+        progress_store = {scan_id: current}
+
+        _refresh_late_sold_progress(
+            request=request,
+            frame_bytes=demo_bytes("demo-confirmed.fixture"),
+            recognition_mode="demo",
+            recognition_adapter="flipradar-demo-recognition-v1",
+            late_sold_provider=CachedFixtureSoldProvider("fresh_hit"),
+            progress_store=progress_store,
+        )
+
+        progress = progress_store[scan_id]
+        self.assertEqual(progress.state, "completed")
+        self.assertTrue(
+            any("served from local cache" in warning for warning in progress.warnings)
+        )
+
+    def test_late_sold_refresh_marks_stale_cache_refresh_for_ui(self) -> None:
+        class StaleCachedFixtureSoldProvider:
+            adapter_id = "test-stale-cached-sold-provider"
+            last_cache_state = "stale_hit"
+
+            def retrieve(self, query: CompQuery):
+                return FixtureCompAdapter().retrieve(query)
+
+        scan_id = "550e8400-e29b-41d4-a716-446655440000"
+        request = ScanRequest.model_validate_json(metadata())
+        current = ScanProgressResult(
+            scan_id=scan_id,
+            execution_mode="fixture",
+            state="fast_priced",
+            sequence=2,
+            candidates=[
+                Candidate(
+                    item_id="demo-carded-car",
+                    display_name="Synthetic Demo Carded Car",
+                    condition="carded",
+                    confidence=0.94,
+                )
+            ],
+            evidence=[],
+            valuation=None,
+            error=None,
+            warnings=[],
+            timings=[],
+            recognition_mode="demo",
+            recognition_adapter="flipradar-demo-recognition-v1",
+            updated_at="2026-07-03T00:00:00Z",
+        )
+        progress_store = {scan_id: current}
+
+        _refresh_late_sold_progress(
+            request=request,
+            frame_bytes=demo_bytes("demo-confirmed.fixture"),
+            recognition_mode="demo",
+            recognition_adapter="flipradar-demo-recognition-v1",
+            late_sold_provider=StaleCachedFixtureSoldProvider(),
+            progress_store=progress_store,
+        )
+
+        progress = progress_store[scan_id]
+        self.assertEqual(progress.state, "completed")
+        self.assertTrue(
+            any("refresh in the background" in warning for warning in progress.warnings)
+        )
 
     def test_manual_scan_reuses_sqlite_recognition_cache_when_enabled(self) -> None:
         class CountingLiveRecognitionAdapter:

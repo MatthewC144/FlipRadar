@@ -355,6 +355,7 @@ def create_app(
                 recognition_adapter=recognition.adapter_id,
                 late_sold_provider=late_sold_provider,
                 progress_store=progress_store,
+                job_store=job_store,
             )
 
         background_tasks.add_task(run_background_scan)
@@ -524,12 +525,18 @@ def _refresh_late_sold_progress(
     recognition_adapter: str,
     late_sold_provider: CompProviderPort | None,
     progress_store: dict[str, ScanProgressResult],
+    job_store: ScanJobStore | None = None,
 ) -> None:
     if late_sold_provider is None:
         return
     current = progress_store.get(request.scan_id)
     if current is None or not current.candidates:
         return
+
+    def persist(progress: ScanProgressResult) -> None:
+        progress_store[request.scan_id] = progress
+        if job_store is not None:
+            job_store.save_progress(progress)
 
     started = monotonic()
     try:
@@ -542,32 +549,37 @@ def _refresh_late_sold_progress(
     except Exception as error:
         timing = _stage_timing("retrieve_comps", started, "error")
         if current.valuation is not None:
-            progress_store[request.scan_id] = current.model_copy(
+            persist(
+                current.model_copy(
+                    update={
+                        "state": "completed",
+                        "sequence": max(current.sequence + 1, 4),
+                        "warnings": [
+                            *current.warnings,
+                            "Sold listings are still unavailable; active asking proxy remains the current estimate.",
+                        ],
+                        "timings": [*current.timings, timing],
+                        "updated_at": datetime.now(UTC).isoformat(),
+                    }
+                )
+            )
+            return
+        persist(
+            current.model_copy(
                 update={
-                    "state": "completed",
+                    "state": "degraded",
                     "sequence": max(current.sequence + 1, 4),
-                    "warnings": [
-                        *current.warnings,
-                        "Sold listings are still unavailable; active asking proxy remains the current estimate.",
-                    ],
+                    "error": _comp_error(error),
                     "timings": [*current.timings, timing],
                     "updated_at": datetime.now(UTC).isoformat(),
                 }
             )
-            return
-        progress_store[request.scan_id] = current.model_copy(
-            update={
-                "state": "degraded",
-                "sequence": max(current.sequence + 1, 4),
-                "error": _comp_error(error),
-                "timings": [*current.timings, timing],
-                "updated_at": datetime.now(UTC).isoformat(),
-            }
         )
         return
 
     retrieve_timing = _stage_timing("retrieve_comps", started, "success")
     combined_evidence = _merge_evidence(current.evidence, sold_evidence)
+    cache_warning = _late_sold_cache_warning(late_sold_provider)
     valuation_started = monotonic()
     try:
         valuation = SoldFirstValuationPolicy().evaluate(
@@ -578,14 +590,37 @@ def _refresh_late_sold_progress(
     except Exception as error:
         valuation_timing = _stage_timing("calculate_valuation", valuation_started, "error")
         if current.valuation is not None:
-            progress_store[request.scan_id] = current.model_copy(
+            persist(
+                current.model_copy(
+                    update={
+                        "state": "completed",
+                        "sequence": max(current.sequence + 1, 4),
+                        "evidence": combined_evidence,
+                        "warnings": [
+                            *current.warnings,
+                            *([cache_warning] if cache_warning else []),
+                            "Sold listings were retrieved but did not meet valuation thresholds; active asking proxy remains the current estimate.",
+                        ],
+                        "timings": [
+                            *current.timings,
+                            retrieve_timing,
+                            valuation_timing,
+                        ],
+                        "updated_at": datetime.now(UTC).isoformat(),
+                    }
+                )
+            )
+            return
+        persist(
+            current.model_copy(
                 update={
-                    "state": "completed",
+                    "state": "degraded",
                     "sequence": max(current.sequence + 1, 4),
                     "evidence": combined_evidence,
+                    "error": _comp_error(error),
                     "warnings": [
                         *current.warnings,
-                        "Sold listings were retrieved but did not meet valuation thresholds; active asking proxy remains the current estimate.",
+                        *([cache_warning] if cache_warning else []),
                     ],
                     "timings": [
                         *current.timings,
@@ -595,46 +630,45 @@ def _refresh_late_sold_progress(
                     "updated_at": datetime.now(UTC).isoformat(),
                 }
             )
-            return
-        progress_store[request.scan_id] = current.model_copy(
-            update={
-                "state": "degraded",
-                "sequence": max(current.sequence + 1, 4),
-                "evidence": combined_evidence,
-                "error": _comp_error(error),
-                "timings": [
-                    *current.timings,
-                    retrieve_timing,
-                    valuation_timing,
-                ],
-                "updated_at": datetime.now(UTC).isoformat(),
-            }
         )
         return
 
     valuation_timing = _stage_timing("calculate_valuation", valuation_started, "success")
     warnings = list(current.warnings)
+    if cache_warning:
+        warnings.append(cache_warning)
     if valuation.evidence_kind == "sold_transaction":
         warnings = [
             warning
             for warning in warnings
             if "active listing asking prices only" not in warning
         ]
-    progress_store[request.scan_id] = ScanProgressResult(
-        scan_id=request.scan_id,
-        execution_mode=request.execution_mode,
-        state="completed",
-        sequence=max(current.sequence + 1, 4),
-        candidates=current.candidates,
-        evidence=combined_evidence,
-        valuation=valuation,
-        error=None,
-        warnings=warnings,
-        timings=[*current.timings, retrieve_timing, valuation_timing],
-        recognition_mode=recognition_mode,
-        recognition_adapter=recognition_adapter,
-        updated_at=datetime.now(UTC).isoformat(),
+    persist(
+        ScanProgressResult(
+            scan_id=request.scan_id,
+            execution_mode=request.execution_mode,
+            state="completed",
+            sequence=max(current.sequence + 1, 4),
+            candidates=current.candidates,
+            evidence=combined_evidence,
+            valuation=valuation,
+            error=None,
+            warnings=warnings,
+            timings=[*current.timings, retrieve_timing, valuation_timing],
+            recognition_mode=recognition_mode,
+            recognition_adapter=recognition_adapter,
+            updated_at=datetime.now(UTC).isoformat(),
+        )
     )
+
+
+def _late_sold_cache_warning(provider: CompProviderPort) -> str | None:
+    state = getattr(provider, "last_cache_state", None)
+    if state == "fresh_hit":
+        return "Sold listings were served from local cache; no live sold provider call was needed."
+    if state == "stale_hit":
+        return "Sold listings were served from local cache while fresh sold comps refresh in the background."
+    return None
 
 
 def _stage_timing(stage: str, started: float, status: str) -> StageTiming:
@@ -701,6 +735,10 @@ def _sold_provider(
     debug_log: CompDebugLog | None,
     run_store: ProviderRunStore | None = None,
 ) -> CompProviderPort:
+    provider = os.getenv(
+        "FLIPRADAR_SOLD_PRICE_PROVIDER",
+        "apify-automation-lab-ebay-sold",
+    ).strip()
     credentials = ApifyCredentials.from_environment()
     if _apify_async_runs_enabled():
         return ApifySoldListingsAsyncProvider(
@@ -711,10 +749,6 @@ def _sold_provider(
             run_store=run_store,
             max_wait_seconds=timeout_seconds,
         )
-    provider = os.getenv(
-        "FLIPRADAR_SOLD_PRICE_PROVIDER",
-        "apify-automation-lab-ebay-sold",
-    ).strip()
     if provider == "apify-memo23-ebay-search-scraper-ppe":
         primary = ApifyMemo23SoldListingsAdapter(
             credentials,

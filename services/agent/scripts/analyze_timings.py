@@ -147,16 +147,19 @@ def _cache_hit_lines(rows: list[TimingRow]) -> list[str]:
     lines: list[str] = []
     for (provider_id, stage), group in sorted(grouped.items()):
         counts = Counter(row.cache_state for row in group)
-        hits = counts["fresh_hit"]
-        hit_rate = hits / len(group)
+        usable_hits = counts["fresh_hit"] + counts["stale_hit"]
+        fresh_hits = counts["fresh_hit"]
+        stale_hits = counts["stale_hit"]
+        hit_rate = usable_hits / len(group)
         state_text = ", ".join(
             f"{state}={count}" for state, count in sorted(counts.items())
         )
         lines.append(
             "- "
             f"{provider_id} / {stage}: "
-            f"fresh_hit_rate={hit_rate:.1%} "
-            f"({hits}/{len(group)}), {state_text}"
+            f"usable_hit_rate={hit_rate:.1%} "
+            f"({usable_hits}/{len(group)}; fresh={fresh_hits}, stale={stale_hits}), "
+            f"{state_text}"
         )
     return lines
 

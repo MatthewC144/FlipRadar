@@ -1204,3 +1204,87 @@
 - Provider selector新增`FLIPRADAR_SOLD_PRICE_PROVIDER=apify-memo23-ebay-search-scraper-ppe`；`FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER=1`在memo23 primary時會shadow run Automation Lab，shadow evidence不進valuation。
 - 本機`.env`切換到`FLIPRADAR_SOLD_PRICE_PROVIDER=apify-memo23-ebay-search-scraper-ppe`，方便下一次extension scan直接測速。
 - 驗證：Agent Apify adapter unittest 18 PASS；Agent full unittest 121 PASS；Python compileall PASS；Extension Vitest 35 PASS；Extension typecheck PASS；Extension production build PASS；`git diff --check` PASS。
+
+## 2026-07-10 — Fast active display and late sold persistence fix
+
+- 使用者實機觀察Active Listings明明約1–2秒回來，但UI體感仍等待10秒以上；log確認最新scan中`serper-google-shopping-active-v1`約1.4秒成功，`apify-memo23-ebay-search-scraper-ppe-async-v1`約12.2秒完成，慢點其實是late sold lane。
+- 釐清目前recognition confidence為title consensus ratio：`cluster title count / normalized title count`，不是Serper/Google原生視覺信心分數；低confidence代表Lens titles共識低，後續comp keyword容易偏泛。
+- Extension progressive dashboard調整：`fast_priced`非terminal snapshot若已有active evidence，立即顯示Active Listings為`Available`、區間與approx max bid；Sold Listings同時顯示`Loading sold comps`，避免active結果被late sold等待遮蔽。
+- `formatProgressPanel`同步顯示fast active結果：active ready時列出asking range與approx max bid，sold未回時顯示loading，sold已回但未valuation時顯示reviewing comps。
+- Agent late sold refresh修正：`_refresh_late_sold_progress()`所有成功／失敗分支都同步寫入`progress_store`與SQLite `ScanJobStore`，避免live memory有sold evidence但history／DB仍停在`fast_priced` active snapshot。
+- 補測試：backend新增late sold refresh持久化測試；extension新增`fast_priced` active-ready / sold-loading dashboard與text panel測試。
+- 驗證：Agent `services.agent.tests.test_app` 28 PASS；Extension Vitest `apps/extension/tests/main.test.ts` 36 PASS；Extension typecheck PASS。
+
+## 2026-07-10 — Rule-based comp identity validation upgrade
+
+- 使用者詢問是否可提升`identity_match`驗證且避免增加耗時；決策為先做本地rule-based改善，不加入LLM／vision verifier，避免active/sold latency增加。
+- `title_identity_match()`不再直接用完整Lens/eBay頁面標題token當分母；新增identity token cleaner，移除`| eBay`尾巴、`unopened/new/card/diecast/series/for/of`等頁面與包裝噪音，但保留品牌、型號、collector number與車名等核心tokens。
+- 最新實例試算：`1997 Hot Wheels Mixed Signals Series #733 ... | eBay`對`1997 Mattel Hot Wheels Mixed Signals Street Roader Jeep Car 1 of 4 #733`由低於0.75提升至0.91；`Complete SET OF 4`仍低於0.75，避免set/lot類結果誤進valuation。
+- Extension terminal degraded UI新增「retrieved but not valuation eligible」顯示：有raw sold evidence但valuation未通過時，Sold card顯示`Retrieved · N comps`、raw sold range、raw median、average/best identity match與needs-review原因，不再誤顯示為完全Unavailable。
+- History evidence label新增`Sold needs review`，區分sold valuation成功、sold evidence待審、active proxy與完全無evidence。
+- 驗證：Agent apify/valuation/app targeted unittest 61 PASS；Extension Vitest `apps/extension/tests/main.test.ts` 37 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-10 — Recognition frame and candidate ranking optimization
+
+- 使用者要求優化Recognition；決策先做低延遲方案，不新增LLM／vision agent、不增加Serper Lens呼叫次數。
+- Extension `captureVideoFrame()`改為送出中央偏下商品主體crop，而非完整直播frame：預設裁掉左右UI/背景與部分上下邊界，並將長邊限制為960px、JPEG quality調整為0.90。目標是讓Lens少看聊天室、主播背景、桌面與非商品區域。
+- Recognition title consensus新增本地candidate verifier/reranker：Hot Wheels／diecast／collector／Treasure Hunt／1:64等商品訊號加權，dog breed、wallpaper、FAQ、generic image result等低價值Lens結果降權。Confidence從純`cluster size / title count`改為品質加權比例。
+- 補測試覆蓋：frame crop/downsize drawImage參數；Serper Lens若同時回傳Australian Terrier / wallpaper與Hot Wheels商品title，應優先選Hot Wheels候選。
+- 驗證：Agent recognition/apify/app targeted unittest 78 PASS；Extension Vitest `apps/extension/tests/main.test.ts` 38 PASS；Extension typecheck PASS。
+
+## 2026-07-10 — Sold cache observability and stale-while-revalidate UX
+
+- 使用者要求開始實作Performance建議並確認沒有provider race；本機`.env`確認`FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER=`為空，當前sold只使用`apify-memo23-ebay-search-scraper-ppe`單一primary provider。Active與Sold為不同evidence lanes，不是同一任務競速。
+- 既有`CompCache`／`CachedCompProvider`已支援fresh hit、stale hit與background stale refresh；本次將late sold refresh接上使用者可見提示：fresh sold cache會在warnings顯示「served from local cache」，stale hit會顯示「served from local cache while fresh sold comps refresh in the background」。
+- `services/agent/scripts/analyze_timings.py`的cache section改為`usable_hit_rate`，將`fresh_hit`與`stale_hit`都視為可用快取命中，同時分列fresh/stale次數；provider_timings仍保留miss/expired/stale_refresh等狀態，便於追蹤重複scan是否真的避免Apify等待。
+- 目前本地baseline報告顯示：Apify memo23 async sold平均約12.4秒、Serper Lens約2.6秒、Serper Shopping active約1.7秒；既有18筆timing皆為miss，代表還沒有重複商品命中cache的實測樣本。
+- 驗證：Agent cache/app/analyze_timings targeted unittest 41 PASS；本機timing analyzer可成功輸出provider latency、usable cache hit rate、slow keywords與evidence counts。
+
+## 2026-07-11 — Local fast sold scraper provider
+
+- 使用者新增`/scraper_fast.py`並要求替換目前sold listing；新增`LocalFastEbaySoldScraperAdapter`，透過既有`CompProviderPort`輸出標準`sold_transaction` evidence，provider id為`local-fast-ebay-sold-scraper-v1`。
+- Provider selector新增`FLIPRADAR_SOLD_PRICE_PROVIDER=local-fast-ebay-sold-scraper`；此選項優先於`FLIPRADAR_APIFY_ASYNC_RUNS`，因此不會被Apify async路徑攔截。Apify memo23／Automation Lab／Caffein provider仍保留可切回。
+- 本機`.env`已切換到`FLIPRADAR_SOLD_PRICE_PROVIDER=local-fast-ebay-sold-scraper`，並設定`MYSHOPPINGBAY_BASE_URL=https://www.ebay.com`。使用`http://ebay.com` smoke會遇到HTTP 403；https base smoke曾在約3.4秒內回傳sold-page rows。
+- `scraper_fast.py`修正generic fallback：過濾`Shop on eBay`與`results matching fewer words` placeholder；並新增URL challenge guard，遇到`/splashui/challenge`／captcha/security challenge URL時直接視為challenge，不讓challenge頁結果進valuation。
+- 針對`/splashui/challenge`補強本機scraper：預設base URL改為`https://www.ebay.com`以降低redirect風險；搜尋前先warm-up eBay首頁以穩定persistent profile/session/locale；Chrome context加入`Accept-Language: en-US,en;q=0.9`；challenge會儲存diagnostics並在agent中映射為`COMP_RATE_LIMITED`。此處不解CAPTCHA、不繞過access control；若需要人工暖session，可用`scraper_fast.py --show-browser --manual-challenge`讓使用者自行完成驗證後重試。
+- Live validation：`hot wheels ferrari f40` headless smoke warm-up首頁200，但sold search被導向`/splashui/challenge`且安全中止；接著以`--show-browser --manual-challenge`使用同一persistent profile重跑，sold search回到正常結果頁並在約6.7秒內抓到5筆sold rows。這驗證challenge主因偏session/risk state，而非DOM parser本身失效。
+- 新增Python依賴`playwright==1.57.0`並透過`uv sync`安裝；預設使用本機Google Chrome，不下載Playwright Chromium。新增`.browser-profile/`、`diagnostics/`與ad-hoc sold listing輸出到`.gitignore`。
+- 限制：目前`scraper_fast.py`未解析實際sold date，adapter暫以`retrieved_at`作為`sold_at`以通過現有sold valuation freshness contract；後續應擴充DOM parser抓取真正sold date text。
+- 驗證：local scraper/app/cache targeted unittest 41 PASS；Agent full unittest 157 PASS；Python compileall PASS；Playwright import OK；Chrome app found；Extension typecheck PASS。
+
+## 2026-07-11 — Revert sold listings to API mode
+
+- 使用者要求調整回API模式並刪除local scraper程式；移除`/scraper_fast.py`、`LocalFastEbaySoldScraperAdapter`與對應測試，不再維護本機Playwright/eBay browser scraping路徑。
+- Agent sold provider selector移除`local-fast-ebay-sold-scraper`分支；本機`.env`切回`FLIPRADAR_SOLD_PRICE_PROVIDER=apify-memo23-ebay-search-scraper-ppe`，使用Apify API作為sold listing primary。
+- 移除local scraper相關`.env.example`設定與`playwright`依賴；runbook更新為API-mode sold listings，保留Apify memo23 primary、Automation Lab/Caffein fallback與shadow compare說明。
+
+## 2026-07-11 — Fast-estimate-first UX for slow sold APIs
+
+- 使用者指出API sold listings無法穩定5秒內返回，導致多數scan長時間停在pending；產品旅程調整為「Active/Fast Estimate先可用，Sold Verification背景驗證」，避免直播拍賣決策被慢速sold provider阻塞。
+- Extension progressive UI更新：`fast_priced`且active evidence可用時，footer顯示`Fast estimate ready`，Sold區塊顯示`Verifying`／`Sold verifying`，文案明確說明fast estimate已可使用、sold comps會背景更新。
+- Text progress panel同步更新：fast priced時Sold Listings顯示`verifying in background`與`Sold range: verifying; fast estimate is already available`，避免使用者把sold pending理解成整體結果未產生。
+- History list壓縮密度：每筆history從較高三行卡片改為40px左右的compact layout，縮短confidence/evidence文字如`94% · Active`／`94% · Sold`，同一畫面可容納更多scan。
+- 驗證：Extension Vitest `main.test.ts` 38 PASS；Extension typecheck PASS。
+
+## 2026-07-11 — Active-first dashboard ordering
+
+- 使用者確認後續UI以Active Listings為主，Sold Listings移到下方作背景驗證；Scan dashboard pricing cards改為Active Listings在上、Sold Verification在下。
+- Details與text progress/decision panel同步調整為Active Listings先於Sold Listings，避免debug文字與視覺順序不一致。
+- Active card加入更明顯的藍色主卡背景；Sold Verification卡片降低視覺權重，符合「fast estimate先決策、sold稍後驗證」的使用者旅程。
+- 驗證：Extension Vitest `main.test.ts` 38 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-11 — Social Lens title cleanup and variant-price guardrails
+
+- 使用者指出前一次Top recognition指向TikTok影片`deanhornet/video/...`；根因是Lens把社群影片頁 title 當商品名，導致comp query帶入`Unboxing`/`TikTok`等頁面噪音，並混入Super Treasure Hunt、Red Edition、2-pack、lot/set等高價變體。
+- Recognition title cleanup新增社群/影片/marketplace suffix移除：`Unboxing Hot Wheels '99 Honda Civic Type R EK9 Model | TikTok`會正規化為`Hot Wheels '99 Honda Civic Type R EK9`；Serper Lens hit會記錄source domain供本地排序降權，但不輸出provider URL。
+- Valuation title-form filter升級：除既有lot、multipack、pick/choose外，新增`super treasure hunt/STH/treasure hunt`、`red edition/target exclusive/convention`、`complete set/factory sealed/sealed case`等高價變體排除；Active Listings lane也套用相同title-form eligibility，降低active asking proxy被高價變體拉高的風險。
+- 離線重算前次Honda Civic scan：Active eligible由40降至9，center約`$15.00`；Sold eligible由20降至7，Tukey後center約`$9.49`，明顯低於原本混入STH/Red Edition/2-pack時的偏高估值。
+- 驗證：Agent full unittest 156 PASS；`git diff --check` PASS。
+
+## 2026-07-11 — MVP Hot Wheels Fandom canonical verifier
+
+- 使用者詢問Fandom是否能協助解決Lens title污染與`Silver Series`等關鍵modifier遺失；決策為維持MVP邊界，不建立catalog、不下載Fandom圖片、不做本地圖片索引，只加入可關閉的輕量canonical verifier。
+- 新增`HotWheelsFandomVerifier`：透過Hot Wheels Fandom MediaWiki search API查Top candidate文字，僅在page title與candidate tokens有保守重疊時才改寫`Candidate.display_name`，失敗／timeout時原樣回退，不阻塞scan成功。
+- Serper Lens candidate生成時新增cluster modifier保留：若同一cluster內出現`Silver Series`，代表title較短時仍會把modifier帶入查價query，避免`Hot Wheels '99 Honda Civic Type R EK9`丟失成普通車型。
+- Verifier會補`identity_anchors`與`identity_aliases`，讓後續active/sold identity match不只依賴污染過的頁面title；目前不把Fandom作為正式價格來源，也不輸出Fandom URL或raw payload。
+- 新增設定：`FLIPRADAR_ENABLE_HOTWHEELS_FANDOM_VERIFIER`預設啟用，可設`0/false/off`關閉；`FLIPRADAR_HOTWHEELS_FANDOM_TIMEOUT_SECONDS`預設1.5秒並上限5秒。

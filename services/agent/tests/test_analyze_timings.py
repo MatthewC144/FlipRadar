@@ -56,6 +56,16 @@ class AnalyzeTimingsTests(unittest.TestCase):
             )
             timings.record(
                 ProviderTiming(
+                    provider_id="serper-lens",
+                    stage="recognize_item",
+                    status="success",
+                    duration_ms=6,
+                    normalized_count=3,
+                    cache_state="stale_hit",
+                )
+            )
+            timings.record(
+                ProviderTiming(
                     provider_id="apify-sold",
                     stage="retrieve_comps",
                     status="error",
@@ -69,9 +79,9 @@ class AnalyzeTimingsTests(unittest.TestCase):
 
             report = analyzer.render_timing_report(storage.path)
 
-        self.assertIn("Rows: 3", report)
+        self.assertIn("Rows: 4", report)
         self.assertIn("serper-lens / recognize_item", report)
-        self.assertIn("fresh_hit_rate=50.0% (1/2)", report)
+        self.assertIn("usable_hit_rate=66.7% (2/3; fresh=1, stale=1)", report)
         self.assertIn("apify-sold / retrieve_comps / COMP_TIMEOUT: 1", report)
         self.assertIn("hot wheels ferrari f40", report)
         self.assertIn("avg_normalized_count", report)

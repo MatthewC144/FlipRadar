@@ -9,6 +9,14 @@ import type {
 export const AGENT_SCAN_URL = "http://127.0.0.1:8765/api/v1/scans";
 export const AGENT_ASYNC_SCAN_URL = `${AGENT_SCAN_URL}/async`;
 const HAVE_CURRENT_DATA = 2;
+const RECOGNITION_FRAME_MAX_LONG_EDGE = 960;
+const RECOGNITION_FRAME_JPEG_QUALITY = 0.9;
+const RECOGNITION_FRAME_CROP = {
+  x: 0.14,
+  y: 0.08,
+  width: 0.72,
+  height: 0.84,
+} as const;
 
 export type FrameTransport = (
   frame: Blob,
@@ -151,6 +159,22 @@ function formatSoldListingsSection(scan: ScanResult): string {
     ].join("\n");
   }
 
+  const summary = soldEvidenceSummary(scan);
+  if (summary) {
+    return [
+      "Sold Listings",
+      "Status: retrieved; valuation not eligible",
+      `Raw sold range: ${usd(summary.lower)} – ${usd(summary.upper)}`,
+      `Raw sold median: ${usd(summary.center)} (${summary.count} comps)`,
+      `Average identity match: ${percent(summary.confidence)}`,
+      `Best identity match: ${percent(summary.bestMatch)}`,
+      scan.status === "degraded" && scan.error
+        ? `Reason: ${scan.error.code} — ${scan.error.message}`
+        : "Reason: sold comps did not produce a valuation.",
+      "Final max bid: unavailable until sold comps pass validation",
+    ].join("\n");
+  }
+
   return [
     "Sold Listings",
     "Status: unavailable",
@@ -232,8 +256,8 @@ export function formatDecisionPanel(scan: ScanResult): string {
   return [
     `Status: ${scan.status} (${scan.execution_mode} / ${scan.recognition_mode} recognition)`,
     formatRecognitionSection(scan, candidates),
-    formatSoldListingsSection(scan),
     formatActiveListingsSection(scan),
+    formatSoldListingsSection(scan),
     formatAssumptions(scan),
     `Evidence provenance: ${evidenceProvenance(scan)}`,
     "Decision support only. Never auto-bids or places orders.",
@@ -257,7 +281,7 @@ export interface CandidateViewModel {
 }
 
 export interface SummaryViewModel {
-  status: "available" | "unavailable" | "pending";
+  status: "available" | "unavailable" | "pending" | "warning";
   badge: string;
   mainPriceLabel: string;
   lines: string[];
@@ -352,6 +376,15 @@ function unavailableSoldSummary(scan: ScanResult): SummaryViewModel {
   };
 }
 
+interface SoldEvidenceSummary {
+  lower: string;
+  center: string;
+  upper: string;
+  count: number;
+  confidence: number;
+  bestMatch: number;
+}
+
 interface ActiveEvidenceSummary {
   lower: string;
   center: string;
@@ -389,6 +422,41 @@ function removeTukeyOutliers(values: number[]): number[] {
   return values.filter((value) => lowerFence <= value && value <= upperFence);
 }
 
+function soldEvidenceSummary(scan: ScanResult): SoldEvidenceSummary | undefined {
+  const soldEvidence = scan.evidence.filter(
+    (item) =>
+      item.evidence_kind === "sold_transaction" &&
+      item.price_basis === "sold_item_price" &&
+      item.amount.currency === "USD" &&
+      parseUsdAmount(item.amount.amount) !== undefined,
+  );
+  if (!soldEvidence.length) {
+    return undefined;
+  }
+
+  const values = soldEvidence
+    .map((item) => parseUsdAmount(item.amount.amount))
+    .filter((amount): amount is number => amount !== undefined)
+    .sort((left, right) => left - right);
+  const filteredValues = removeTukeyOutliers(values);
+  const lower = quantile(filteredValues, 0.25);
+  const center = quantile(filteredValues, 0.5);
+  const upper = quantile(filteredValues, 0.75);
+  const confidence =
+    soldEvidence.reduce((sum, item) => sum + item.identity_match, 0) /
+    soldEvidence.length;
+  const bestMatch = Math.max(...soldEvidence.map((item) => item.identity_match));
+
+  return {
+    lower: lower.toFixed(2),
+    center: center.toFixed(2),
+    upper: upper.toFixed(2),
+    count: filteredValues.length,
+    confidence,
+    bestMatch,
+  };
+}
+
 function calculateApproximateActiveMaxBid(center: number): number {
   const sellerFeeRate = 0.15;
   const sellerFixedFee = 0.3;
@@ -414,6 +482,30 @@ function calculateApproximateActiveMaxBid(center: number): number {
     (netSaleProceeds - inboundShipping - targetProfit) /
       acquisitionMultiplier,
   );
+}
+
+function soldSummaryFromEvidence(scan: ScanResult): SummaryViewModel | undefined {
+  const summary = soldEvidenceSummary(scan);
+  if (!summary) {
+    return undefined;
+  }
+  return {
+    status: "warning",
+    badge: `Retrieved · ${summary.count} comps`,
+    mainPriceLabel: "Needs review",
+    reason:
+      scan.error?.code === "INSUFFICIENT_SOLD_REFERENCES" ||
+      scan.error?.code === "INSUFFICIENT_ACTIVE_LISTING_REFERENCES"
+        ? "Sold comps were retrieved, but not enough passed identity or quality thresholds for valuation."
+        : "Sold comps were retrieved, but valuation was not produced.",
+    lines: [
+      `Raw sold range: ${usd(summary.lower)} – ${usd(summary.upper)}`,
+      `Raw sold median: ${usd(summary.center)} (${summary.count} comps)`,
+      `Average identity match: ${percent(summary.confidence)}`,
+      `Best identity match: ${percent(summary.bestMatch)}`,
+      "Final max bid: unavailable until sold comps pass validation",
+    ],
+  };
 }
 
 function activeEvidenceSummary(
@@ -519,6 +611,61 @@ function unavailableActiveSummary(): ActiveListingSummaryViewModel {
   };
 }
 
+function pendingSoldSummary(progress: ScanProgressResult): SummaryViewModel {
+  const soldCount = progress.evidence.filter(
+    (item) => item.evidence_kind === "sold_transaction",
+  ).length;
+  if (soldCount > 0) {
+    return {
+      status: "pending",
+      badge: `Reviewing · ${soldCount} comps`,
+      mainPriceLabel: "Reviewing",
+      lines: [
+        `${soldCount} sold references retrieved`,
+        "Sold valuation is checking identity quality.",
+        "Final max bid: pending",
+      ],
+    };
+  }
+  const fastEstimateReady = progress.state === "fast_priced";
+  return {
+    status: "pending",
+    badge: fastEstimateReady ? "Verifying" : "Pending",
+    mainPriceLabel: fastEstimateReady ? "Sold verifying" : "Pending",
+    lines: [
+      fastEstimateReady
+        ? "Fast estimate is ready; sold comps continue in the background."
+        : "Sold range: pending",
+      fastEstimateReady
+        ? "Use the Active Listings estimate until sold comps update."
+        : "Final max bid: pending",
+    ],
+  };
+}
+
+function pendingActiveSummary(
+  progress: ScanProgressResult,
+): ActiveListingSummaryViewModel {
+  return {
+    status: "pending",
+    badge: progress.state === "fast_priced" ? "Fast Estimate" : "Pending",
+    mainPriceLabel: "Pending",
+    lines: ["Asking range: pending", "Approximate max bid: pending"],
+  };
+}
+
+function progressStatusLabel(progress: ScanProgressResult): string {
+  if (progress.state === "fast_priced") {
+    return activeEvidenceSummary(progressToScanResult(progress))
+      ? "Fast estimate ready"
+      : "Pricing evidence loading";
+  }
+  if (progress.state === "recognized") {
+    return "Product recognized";
+  }
+  return progress.state;
+}
+
 function optionalText(value: unknown): string | undefined {
   return value === undefined || value === null || value === ""
     ? undefined
@@ -575,7 +722,7 @@ export function createScanDashboardViewModel(
             `Policy: ${valuation.policy_version}`,
           ],
         }
-      : unavailableSoldSummary(scan);
+      : soldSummaryFromEvidence(scan) ?? unavailableSoldSummary(scan);
 
   const active: ActiveListingSummaryViewModel =
     scan.status === "complete" &&
@@ -607,28 +754,23 @@ export function createProgressDashboardViewModel(
     return createScanDashboardViewModel(progressToScanResult(progress));
   }
   const candidates = candidateViewModels(progress.candidates);
+  const scan = progressToScanResult(progress);
+  const active = activeSummaryFromEvidence(scan) ?? pendingActiveSummary(progress);
   return {
     scanId: progress.scan_id,
     status: "pending",
-    statusLabel: progress.state,
+    statusLabel: progressStatusLabel(progress),
     executionMode: progress.execution_mode,
     recognitionMode: progress.recognition_mode,
     topCandidate: candidates[0],
     candidates,
-    sold: {
-      status: "pending",
-      badge: "Pending",
-      mainPriceLabel: "Pending",
-      lines: ["Sold range: pending", "Final max bid: pending"],
-    },
-    active: {
-      status: "pending",
-      badge: "Pending",
-      mainPriceLabel: "Pending",
-      lines: ["Asking range: pending", "Approximate max bid: pending"],
-    },
+    sold: pendingSoldSummary(progress),
+    active,
     warnings: progress.warnings ?? [],
-    provenance: "Progressive scan in progress.",
+    provenance:
+      active.status === "available"
+        ? "Fast estimate uses active asking prices; sold verification runs in the background."
+        : "Progressive scan in progress.",
     disclaimer: "Decision support only. Never auto-bids or places orders.",
   };
 }
@@ -639,10 +781,12 @@ export function createScanHistoryItemViewModel(
 ): ScanHistoryItemViewModel {
   const evidenceLabel =
     dashboard.sold.status === "available"
-      ? "Sold available"
+      ? "Sold"
+      : dashboard.sold.status === "warning"
+        ? "Sold review"
       : dashboard.active.status === "available"
-        ? "Active proxy"
-        : "Evidence unavailable";
+        ? "Active"
+        : "No evidence";
   return {
     scanId: dashboard.scanId,
     timeLabel: scannedAt.toLocaleTimeString([], {
@@ -651,7 +795,7 @@ export function createScanHistoryItemViewModel(
     }),
     productName: dashboard.topCandidate?.name ?? "No confident product match",
     confidenceLabel: dashboard.topCandidate
-      ? `${percent(dashboard.topCandidate.confidence)} · ${dashboard.topCandidate.confidenceLabel}`
+      ? percent(dashboard.topCandidate.confidence)
       : "No candidate",
     evidenceLabel,
     maxBidLabel:
@@ -692,7 +836,11 @@ export function formatProgressPanel(progress: ScanProgressResult): string {
   }
 
   const candidates = formatCandidates(progress.candidates);
-  const evidenceCount = progress.evidence.length;
+  const scan = progressToScanResult(progress);
+  const activeSummary = activeEvidenceSummary(scan);
+  const soldCount = progress.evidence.filter(
+    (item) => item.evidence_kind === "sold_transaction",
+  ).length;
   return [
     `Progress: ${progress.state} (sequence ${progress.sequence})`,
     "Recognition",
@@ -701,14 +849,30 @@ export function formatProgressPanel(progress: ScanProgressResult): string {
     }`,
     `Candidates:\n${candidates}`,
     formatWarnings(progress.warnings),
-    "Sold Listings",
-    `Status: ${evidenceCount ? "retrieved; valuation pending" : "pending"}`,
-    "Sold range: pending",
-    "Final max bid: pending",
     "Active Listings",
-    `Status: ${evidenceCount ? "retrieved or pending classification" : "pending"}`,
-    "Asking range: pending",
-    "Approximate max bid: pending",
+    `Status: ${activeSummary ? "available" : "pending"}`,
+    activeSummary
+      ? `Asking range: ${usd(activeSummary.lower)} – ${usd(activeSummary.upper)}`
+      : "Asking range: pending",
+    activeSummary
+      ? `Approximate max bid: ${usd(activeSummary.approximateMaxBid)}`
+      : "Approximate max bid: pending",
+    "Sold Listings",
+    `Status: ${
+      soldCount
+        ? `retrieved ${soldCount} comps; valuation pending`
+        : progress.state === "fast_priced"
+          ? "verifying in background"
+          : "pending"
+    }`,
+    soldCount
+      ? "Sold range: reviewing identity quality"
+      : progress.state === "fast_priced"
+        ? "Sold range: verifying; fast estimate is already available"
+        : "Sold range: pending",
+    progress.state === "fast_priced"
+      ? "Final sold-verified max bid: pending"
+      : "Final max bid: pending",
     "Decision support only. Never auto-bids or places orders.",
   ]
     .filter(Boolean)
@@ -757,8 +921,13 @@ export async function captureVideoFrame(
     document.createElement("canvas"),
 ): Promise<Blob> {
   const canvas = createCanvas();
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
+  const crop = recognitionFrameCrop(video.videoWidth, video.videoHeight);
+  const scale = Math.min(
+    1,
+    RECOGNITION_FRAME_MAX_LONG_EDGE / Math.max(crop.width, crop.height),
+  );
+  canvas.width = Math.max(1, Math.round(crop.width * scale));
+  canvas.height = Math.max(1, Math.round(crop.height * scale));
 
   try {
     const context = canvas.getContext("2d");
@@ -766,9 +935,19 @@ export async function captureVideoFrame(
       throw new FrameCaptureError("Canvas capture is unavailable.");
     }
 
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    context.drawImage(
+      video,
+      crop.x,
+      crop.y,
+      crop.width,
+      crop.height,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.88),
+      canvas.toBlob(resolve, "image/jpeg", RECOGNITION_FRAME_JPEG_QUALITY),
     );
     if (!blob) {
       throw new FrameCaptureError("The livestream frame could not be encoded.");
@@ -784,6 +963,25 @@ export async function captureVideoFrame(
     canvas.height = 0;
     canvas.remove();
   }
+}
+
+function recognitionFrameCrop(
+  videoWidth: number,
+  videoHeight: number,
+): { x: number; y: number; width: number; height: number } {
+  const width = Math.max(1, Math.round(videoWidth * RECOGNITION_FRAME_CROP.width));
+  const height = Math.max(
+    1,
+    Math.round(videoHeight * RECOGNITION_FRAME_CROP.height),
+  );
+  const x = Math.max(0, Math.round(videoWidth * RECOGNITION_FRAME_CROP.x));
+  const y = Math.max(0, Math.round(videoHeight * RECOGNITION_FRAME_CROP.y));
+  return {
+    x: Math.min(x, Math.max(0, videoWidth - width)),
+    y: Math.min(y, Math.max(0, videoHeight - height)),
+    width: Math.min(width, videoWidth),
+    height: Math.min(height, videoHeight),
+  };
 }
 
 export async function postManualScan(
@@ -1278,8 +1476,8 @@ export function mountManualScanUi(
 
     const pricing = createElement("div", "flipradar-pricing-grid");
     pricing.append(
-      renderSummaryCard("Max Sold Listing", dashboard.sold, "sold"),
       renderSummaryCard("Active Listings", dashboard.active, "active"),
+      renderSummaryCard("Sold Verification", dashboard.sold, "sold"),
     );
 
     const details = createElement("section", "flipradar-card flipradar-details");
@@ -1320,7 +1518,7 @@ export function mountManualScanUi(
         : []),
     ]);
     riskDetails.append(riskLines);
-    detailsGrid.append(soldDetails, activeDetails, riskDetails);
+    detailsGrid.append(activeDetails, soldDetails, riskDetails);
     details.append(detailsGrid);
 
     const footer = createElement("footer", "flipradar-bottom-status");
@@ -1461,7 +1659,10 @@ export function mountManualScanUi(
     .flipradar-card h4{font-size:11px}
     .flipradar-main-price{margin:10px 0 2px;color:#fff;font-size:clamp(20px,5vw,24px);font-weight:900;letter-spacing:-.03em;overflow-wrap:anywhere}
     .flipradar-price-card.active .flipradar-main-price{color:#bfdbfe}
+    .flipradar-price-card.active{border-color:rgba(96,165,250,.28);background:linear-gradient(145deg,rgba(37,99,235,.18),rgba(2,6,23,.42))}
+    .flipradar-price-card.sold{background:rgba(2,6,23,.32)}
     .flipradar-price-card.unavailable .flipradar-main-price{color:#94a3b8}
+    .flipradar-price-card.warning .flipradar-main-price{color:#fde68a}
     .flipradar-max-bid{display:grid;gap:2px;margin:8px 0;color:#c4b5fd}
     .flipradar-max-bid span{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#a5b4fc}
     .flipradar-max-bid strong{font-size:20px;color:#ddd6fe}
@@ -1470,13 +1671,13 @@ export function mountManualScanUi(
     .flipradar-detail-list{margin:8px 0 0;padding-left:17px;color:#cbd5e1;font-size:11px;overflow-wrap:anywhere}
     .flipradar-details-grid{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
     .flipradar-bottom-status{display:grid;gap:4px;color:#94a3b8;font-size:10px;border-top:1px solid rgba(148,163,184,.12);padding-top:10px}
-    .flipradar-history-list{display:grid;gap:6px}
-    .flipradar-history-empty{display:grid;gap:5px;border:1px dashed rgba(148,163,184,.24);border-radius:12px;padding:12px;color:#94a3b8;text-align:center}
-    .flipradar-history-item{display:grid;grid-template-columns:1fr auto;grid-template-areas:"time bid" "name bid" "meta bid";align-items:center;column-gap:10px;row-gap:1px;width:100%;text-align:left;border:1px solid rgba(148,163,184,.14);border-radius:11px;background:rgba(2,6,23,.42);color:#f8fafc;padding:7px 9px;cursor:pointer;min-height:58px}
-    .flipradar-history-time{grid-area:time;color:#94a3b8;font-size:10px;line-height:1.2}
-    .flipradar-history-name{grid-area:name;color:#f8fafc;font-size:11px;line-height:1.25;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-    .flipradar-history-meta{grid-area:meta;color:#94a3b8;font-size:10px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-    .flipradar-history-bid{grid-area:bid;color:#c4b5fd;font-size:11px;line-height:1.2;font-weight:900;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis;text-align:right}
+    .flipradar-history-list{display:grid;gap:4px}
+    .flipradar-history-empty{display:grid;gap:4px;border:1px dashed rgba(148,163,184,.24);border-radius:10px;padding:9px;color:#94a3b8;text-align:center}
+    .flipradar-history-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"time name bid" "meta meta bid";align-items:center;column-gap:7px;row-gap:0;width:100%;text-align:left;border:1px solid rgba(148,163,184,.12);border-radius:9px;background:rgba(2,6,23,.38);color:#f8fafc;padding:4px 7px;cursor:pointer;min-height:40px}
+    .flipradar-history-time{grid-area:time;color:#94a3b8;font-size:9px;line-height:1.1;white-space:nowrap}
+    .flipradar-history-name{grid-area:name;color:#f8fafc;font-size:10px;line-height:1.15;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .flipradar-history-meta{grid-area:meta;color:#94a3b8;font-size:9px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .flipradar-history-bid{grid-area:bid;color:#c4b5fd;font-size:10px;line-height:1.1;font-weight:900;white-space:nowrap;max-width:74px;overflow:hidden;text-overflow:ellipsis;text-align:right}
     [hidden]{display:none!important}
     pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dbeafe;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
     pre:empty{display:none}

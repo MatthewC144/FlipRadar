@@ -55,9 +55,9 @@ With Serper Lens enabled, set `FLIPRADAR_RECOGNITION_PROVIDER=serper-lens` and p
 
 With `FLIPRADAR_ACTIVE_PRICE_PROVIDER=serper-shopping`, the Agent queries Serper Google Shopping with the normalized Top-1 recognition candidate name. This is the current recommended active-price provider. It calls `POST https://google.serper.dev/shopping` with server-only `X-API-KEY` and JSON body `{"q": "<normalized keyword>", "num": 40}`. `FLIPRADAR_ACTIVE_PRICE_PROVIDER=serpapi-google-shopping-light` remains implemented as a backup. These requests send text only, not the frame bytes. The adapters read bounded title/source/price-like fields and emit `active_listing_proxy` / `active_asking` evidence. Product links, thumbnails/images, raw provider JSON and provider archive IDs must not appear in `ScanResult`, logs or UI. If sold evidence is unavailable or insufficient but at least three active asking references survive filters, the UI may show an Active Listings asking proxy / approximate bid with risk warning.
 
-When an active provider is enabled, live async scans use a late sold refresh: recognition and Active Listings can render first as `fast_priced`, while Apify sold listings continue in the background and update the same scan to `completed` when sold evidence is ready. Late sold refresh defaults to a 45-second Apify timeout and can be tuned with `FLIPRADAR_APIFY_SOLD_TIMEOUT_SECONDS` up to 120 seconds. If Apify fails after Active Listings are available, the scan completes with the active proxy and a warning instead of blocking forever.
+When an active provider is enabled, live async scans use a late sold refresh: recognition and Active Listings can render first as `fast_priced`, while sold listings continue in the background and update the same scan to `completed` when sold evidence is ready. If sold lookup fails after Active Listings are available, the scan completes with the active proxy and a warning instead of blocking forever.
 
-For the current speed-first sold-listing spike, `FLIPRADAR_SOLD_PRICE_PROVIDER=apify-memo23-ebay-search-scraper-ppe` uses `memo23~ebay-search-scraper-ppe` as the primary Apify sold provider. A live benchmark for `hot wheels FERRARI F40` returned 21 raw rows in ~15s versus ~24s for `automation-lab~ebay-sold-scraper`, so memo23 is the current latency candidate. Set `FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER=1` to also run Automation Lab as a shadow provider when memo23 is primary, or legacy `caffein.dev~ebay-sold-listings` when Automation Lab is primary. Shadow evidence is logged for comparison but is not used for valuation. In debug mode, compare:
+For API-mode sold listings, set `FLIPRADAR_SOLD_PRICE_PROVIDER=apify-memo23-ebay-search-scraper-ppe`. The sold lane uses Apify through the server-side `APIFY_API_TOKEN`; no project-local browser scraper is used. Other API providers remain available as fallbacks: `apify-automation-lab-ebay-sold` and `apify-caffein-ebay-sold-listings`. `FLIPRADAR_APIFY_ASYNC_RUNS=1` applies to Apify providers and can keep sold refresh asynchronous when Active Listings are rendered first. Set `FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER=1` only when intentionally running Apify shadow comparison. Shadow evidence is logged for comparison but is not used for valuation. In debug mode, compare:
 
 - `comp-timings.ndjson`: per-provider `raw_count`, `normalized_count`, `elapsed_ms`, `status`, `error_code`.
 - `provider-payloads.ndjson`: `apify_memo23_sold_response_payload`, `apify_automation_lab_sold_response_payload` or `apify_sold_response_payload`.
@@ -73,15 +73,30 @@ cloudflared tunnel --protocol http2 --edge-ip-version 4 --url http://127.0.0.1:8
 
 Use the printed `https://*.trycloudflare.com` URL as `FLIPRADAR_FRAME_STAGING_PUBLIC_BASE_URL`, then start the Agent with `FLIPRADAR_RECOGNITION_PROVIDER=serpapi-google-lens`. The `--protocol http2 --edge-ip-version 4` flags avoid common quick-tunnel QUIC/IPv6 instability. Account-less quick tunnels are temporary; update the environment value whenever cloudflared prints a new URL.
 
-## Session cache
+## Cache and timing diagnostics
 
-The backend session cache seam is process-local memory only. It is intended to speed up repeated nearby scans in one livestream session and must not be treated as a catalog or durable product database.
+When `FLIPRADAR_ENABLE_SQLITE_PERSISTENCE=1` or `FLIPRADAR_AGENT_DB_PATH` is set, the Agent uses SQLite-backed recognition and comp caches. This is a local performance cache, not a product catalog.
 
-- TTL is configurable only within 5–30 minutes; the current default is 10 minutes.
-- Keys may include derived identity signals such as perceptual hash, recognition fingerprint and normalized keyword.
-- Values may include recognition candidates, sold evidence, active evidence, valuation, provider latency and user-facing warnings.
-- Cache stats are limited to hit/miss/set/expired/entry counts. Do not log frame bytes, staged URLs, provider API keys or raw provider payloads as cache telemetry.
-- Restarting the Agent clears the cache. There is no repo, disk, browser storage or cross-session persistence.
+- Recognition cache key is provider id + frame hash.
+- Comp cache key is provider id + evidence kind + canonical keyword.
+- Sold comp cache defaults to longer TTL than active asking cache because sold history changes slower than seller asking prices.
+- Fresh comp cache hits return immediately.
+- Stale comp cache hits return cached evidence immediately and refresh the same cache key in the background.
+- Cache stats are limited to hit/miss/stale/expired/entry counts. Do not log frame bytes, staged URLs, provider API keys or raw provider payloads as cache telemetry.
+- Use the timing analyzer to confirm speed and cache behavior:
+
+```bash
+PYTHONPATH=services/agent/src:packages/contracts/generated/python \
+  services/agent/.venv/bin/python services/agent/scripts/analyze_timings.py \
+  --db .flipradar/agent.db --limit 10
+```
+
+Expected cache states in the report:
+
+- `miss`: provider was called.
+- `fresh_hit`: cached evidence was used; no live provider call was needed.
+- `stale_hit`: cached evidence was used immediately; a background refresh was scheduled.
+- `stale_refresh`: background refresh completed or failed and was recorded separately.
 
 ## Rotation
 

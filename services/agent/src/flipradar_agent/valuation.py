@@ -16,12 +16,24 @@ _EXCLUDED_TITLE_TERMS_V1 = re.compile(
 )
 _TITLE_FORM_PATTERNS_V2 = {
     "lot": re.compile(r"\blot\b", re.IGNORECASE),
+    "set_or_case": re.compile(
+        r"\b(?:complete\s+set|factory\s+sealed|sealed\s+case|case\s+of|set\s+of)\b",
+        re.IGNORECASE,
+    ),
     "multipack": re.compile(
         r"\b[2-9](?:[ -](?:car|vehicle))?[ -]?(?:pk|pack)\b",
         re.IGNORECASE,
     ),
     "pick_choose": re.compile(
         r"\b(?:pick|choose)\s+your\b",
+        re.IGNORECASE,
+    ),
+    "rare_variant": re.compile(
+        r"\b(?:super\s+treasure\s+hunt|treasure\s+hunt|sth|t[-\s]?hunt)\b",
+        re.IGNORECASE,
+    ),
+    "retailer_exclusive": re.compile(
+        r"\b(?:red\s+edition|target\s+exclusive|target\s+red|convention)\b",
         re.IGNORECASE,
     ),
 }
@@ -442,6 +454,7 @@ class ActiveListingProxyValuationPolicy:
             and item.amount.currency == "USD"
             and amount > 0
             and identity_match >= self.config.identity_match_threshold
+            and not is_excluded_sold_title(item.source_title)
         )
 
     def _remove_outliers(self, values: list[Decimal]) -> list[Decimal]:
