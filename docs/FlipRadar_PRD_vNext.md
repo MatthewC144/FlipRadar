@@ -1,549 +1,1015 @@
 # FlipRadar PRD vNext
 
-## Architecture Review & Product Performance Improvement Proposal
+## AI-Assisted Vehicle Identification and Reliable Valuation Pipeline
 
-Status: Draft  
-Owner: FlipRadar project  
-Scope: Backend pipeline, agent architecture, provider lifecycle, cache, persistence, performance reliability  
-Out of scope: Extension UI redesign, provider race, aggressive hard timeout strategy
+**Status:** Draft  
+**Product stage:** MVP optimization and identity-accuracy improvement  
+**Primary scope:** LangGraph workflow, vehicle identification, multimodal candidate verification, cache correctness, valuation safety, performance, and observability  
+**Out of scope:** Extension UI redesign, paid-provider race, aggressive short timeouts, full job-recovery system
 
 ---
 
 ## 1. Executive Summary
 
-FlipRadar is currently built around a Chrome Extension that captures a Whatnot livestream frame and sends it to a local FastAPI agent. The agent performs product recognition, retrieves pricing evidence from external providers, applies a valuation policy, and returns a scan result.
+FlipRadar is a decision-support tool for live auctions and rapid product evaluation.
 
-The current architecture is fundamentally sound. The project already has several strong foundations:
-
-- Chrome Extension + local agent separation
-- Shared contract generation from schema into TypeScript and Python
-- Progressive scan API
-- Provider abstraction for recognition and comps
-- Timing/debug logging for provider diagnosis
-- Sold-first valuation policy with active listing fallback
-
-The main issue is not UI and not a single defective provider. The main issue is that FlipRadar currently depends too heavily on live external API responses during the critical scan path. External providers such as Google Lens, Serper, SerpAPI, and Apify can be slow, inconsistent, or expensive. Because the product is used in an auction-like decision environment, repeatedly waiting for live external providers creates poor perceived speed and fragile reliability.
-
-This PRD proposes a backend-first improvement plan that does not require Extension UI redesign, does not rely on provider race, and does not depend on very short hard timeouts.
-
-The recommended direction is:
-
-1. Cache recognition results.
-2. Cache comp evidence by canonical keyword.
-3. Add stale-while-revalidate behavior.
-4. Add SQLite-backed scan/job/cache persistence.
-5. Move slow provider work into durable background jobs.
-6. Replace Apify synchronous actor calls with async actor lifecycle where appropriate.
-7. Add performance analytics around cache hit rate, provider latency, and slow queries.
-
-The product goal is not to make slow external APIs magically fast. The product goal is to reduce how often FlipRadar needs to wait for them.
-
----
-
-## 2. Current Constraints
-
-### 2.1 Extension UI is not being changed
-
-Extension UI is explicitly out of scope for this phase. Existing UI may continue to display the current progressive status and result panel.
-
-### 2.2 Provider race is not allowed
-
-Provider race means calling multiple external providers for the same task and using whichever returns first. This is not acceptable for the current project because it increases:
-
-- API token usage
-- credit consumption
-- provider cost
-- operational complexity
-
-The target design is one selected provider per scan stage, with improved caching and persistence.
-
-### 2.3 Aggressive timeout is not the primary solution
-
-External APIs are often slow. Setting very short timeouts may reduce waiting time but can also produce no result at all. This is not acceptable if the user expects a scan result.
-
-Timeouts should still exist as safety boundaries, but the system should not depend on short timeouts as the main speed strategy.
-
-### 2.4 Current architecture should be preserved
-
-The project should continue to use:
-
-- Chrome Extension
-- Local FastAPI agent
-- Shared contracts package
-- Recognition providers
-- Comp providers
-- Valuation policy
-
-The goal is incremental evolution, not a rewrite.
-
----
-
-## 3. Current Architecture
-
-Current high-level flow:
+Current flow:
 
 ```text
-Whatnot livestream
-  -> Extension content script
-  -> Captured frame
-  -> Extension service worker
-  -> Local FastAPI agent
-  -> Recognition provider
-  -> Comp provider
-  -> Valuation policy
-  -> Scan result
+Chrome Extension captures livestream frame
+→ Local FastAPI Agent
+→ Google Lens / Serper Lens recognition
+→ Active / Sold listing retrieval
+→ Valuation policy
+→ Suggested pricing result
 ```
 
-Current backend pipeline:
+The project already includes:
+
+- Chrome Extension
+- Local FastAPI Agent
+- LangGraph pipeline
+- Recognition provider abstraction
+- Active and sold comp providers
+- Progressive scan API
+- SQLite persistence
+- Recognition cache
+- Comp cache
+- Stale-while-revalidate
+- Provider timing diagnostics
+- Apify async-run feature flag
+- JSON Schema generated TypeScript and Python contracts
+
+The primary problem is no longer only external API latency. The larger product risk is inaccurate vehicle identity. General-purpose Lens results often return visually similar products rather than an exact casting, edition, year, or SKU. If a wrong candidate enters the pricing pipeline, FlipRadar may retrieve irrelevant comps, calculate a misleading max bid, and store incorrect data in cache.
+
+The target architecture is therefore:
+
+```text
+Candidate generation
+→ Evidence-based identity verification
+→ Confidence routing
+→ Pricing only after identity confirmation
+→ Cache only verified identity
+```
+
+This PRD proposes upgrading the current three-step LangGraph pipeline into a controlled AI-assisted verification workflow. The system should prefer abstention over confident-looking wrong valuation.
+
+---
+
+## 2. Product Vision
+
+FlipRadar should not only answer:
+
+```text
+What does this image resemble?
+```
+
+It should answer:
+
+```text
+What are the plausible product identities?
+What visual and text evidence supports each candidate?
+What evidence conflicts with each candidate?
+Is identity confidence sufficient to run pricing queries safely?
+```
+
+Core product principle:
+
+> Provide valuation only when the identity evidence is sufficient. When evidence is insufficient, stop safely instead of producing a precise-looking wrong answer.
+
+---
+
+## 3. Product Principles
+
+### 3.1 Correctness over completeness
+
+A clear `ambiguous` or `unable to verify` result is safer than a wrong product identity with a precise price.
+
+### 3.2 AI verifies candidates instead of freely guessing
+
+The multimodal AI should not receive an open-ended prompt such as:
+
+```text
+What car is this?
+```
+
+It should receive a bounded task:
+
+```text
+These are the top Lens candidates. Compare them against the visible evidence and determine whether one candidate is sufficiently supported.
+```
+
+### 3.3 No paid-provider race
+
+The system must not call multiple paid recognition or pricing providers simultaneously for the same stage. This avoids:
+
+- duplicated token/API cost
+- unnecessary credit usage
+- rate-limit pressure
+- difficult provenance analysis
+
+One configured provider should remain selected per stage.
+
+### 3.4 Aggressive timeout is not the main performance strategy
+
+External providers may legitimately require substantial time. Timeouts remain safety boundaries, but the system should improve speed through:
+
+- conditional AI verification
+- better candidate gating
+- verified cache reuse
+- local frame selection
+- avoiding invalid comp queries
+
+### 3.5 Cache must preserve evidence quality
+
+A candidate result is not equivalent to a confirmed identity. Only verified identities may be reused as trusted recognition output.
+
+---
+
+## 4. Scope
+
+### 4.1 Included
+
+- LangGraph workflow expansion
+- Lens candidate generation
+- Multimodal AI candidate verifier
+- Identity confidence gate
+- Raw evidence cache
+- Candidate cache
+- Verified identity cache
+- Safer comp-cache identity
+- Multi-frame capture foundation
+- Vehicle-identification evaluation dataset
+- Scan-level trace and provider timing
+- Stale-refresh resource control
+- SQLite stability improvements
+
+### 4.2 Excluded
+
+- Extension UI redesign
+- concurrent paid-provider race
+- full restart/resume job recovery
+- distributed queue infrastructure
+- Redis, Kafka, or similar infrastructure
+- automated bidding or purchasing
+- full Hot Wheels catalog implementation in the first release
+- custom model fine-tuning in the first release
+
+SQLite remains useful for history, cache, timings, provider runs, and diagnostics, but full interrupted-job recovery is not required in this phase.
+
+---
+
+## 5. Current Problems
+
+### 5.1 Lens confidence does not equal vehicle identity confidence
+
+Current recognition confidence is largely derived from agreement among normalized search-result titles. This measures result-title consensus, not direct image-to-product certainty.
+
+A group of visually similar but incorrect results can be consistently wrong.
+
+### 5.2 Single livestream frames often contain insufficient evidence
+
+Common problems include:
+
+- vehicle occupies a small image region
+- hand or packaging obstruction
+- motion blur
+- reflections
+- livestream compression
+- unreadable packaging text
+- only one vehicle angle
+- distracting background objects
+
+### 5.3 Wrong identity contaminates the full pipeline
+
+Current failure chain:
+
+```text
+Lens returns wrong candidate
+→ wrong marketplace keyword
+→ unrelated sold/active listings
+→ wrong valuation
+→ wrong cache entry
+```
+
+Cache can therefore accelerate an error unless identity quality is verified before trusted reuse.
+
+### 5.4 Current comp cache identity is too broad
+
+A simplified canonical keyword may collapse distinct variants such as:
+
+- production year
+- series
+- colorway
+- mainline vs premium
+- chase / treasure hunt
+- carded vs loose
+- different casting versions
+- custom or reproduction items
+
+Search keywords and cache identity must be separate concepts.
+
+### 5.5 LangGraph currently has limited orchestration responsibility
+
+The current graph mainly follows:
 
 ```text
 recognize_item
-  -> retrieve_comps
-  -> calculate_valuation
+→ retrieve_comps
+→ calculate_valuation
 ```
 
-Current progressive flow:
+Complex workflow behavior is distributed across `app.py`, cache wrappers, background tasks, provider polling, and late sold refresh. LangGraph should become the primary identity and valuation decision workflow.
+
+### 5.6 Stale refresh has no global concurrency limit
+
+Current stale cache refresh uses daemon threads. Duplicate refresh for the same key is suppressed, but many different stale keys can still create many concurrent threads and provider calls.
+
+This is not the primary product problem, but a bounded executor should eventually limit concurrent refresh work.
+
+---
+
+## 6. Target Architecture
+
+Target high-level flow:
 
 ```text
-POST /api/v1/scans/async
-  -> ScanAccepted
-  -> background scan execution
-  -> GET /api/v1/scans/{scan_id}
+Capture multiple frames
+→ Evaluate frame quality
+→ Select best frame
+→ Generate Lens candidates
+→ Extract visual/text evidence
+→ Verify candidates with multimodal AI when required
+→ Identity confidence gate
+→ Retrieve pricing evidence
+→ Validate comp identity
+→ Calculate valuation
+→ Cache verified identity and valid comps
 ```
 
-The progressive API is a good foundation. However, the underlying external provider work still behaves like a slow live dependency. The system needs durable job state and cache-backed result reuse.
-
----
-
-## 4. Product Problem Statement
-
-FlipRadar is used during fast product-evaluation moments. Even if the UI remains unchanged, the system should return useful results with less repeated waiting.
-
-Current product problems:
-
-1. Re-scanning the same or similar product can repeat expensive external API calls.
-2. If the external provider is slow, the whole result is slow.
-3. If the local agent restarts, in-memory progress is lost.
-4. Provider timing logs exist, but there is no consolidated performance report.
-5. Apify synchronous actor calls block until the actor finishes.
-6. No persistent cache means the product cannot improve from previous scans.
-
----
-
-## 5. Goals
-
-### 5.1 Primary goals
-
-- Reduce average result wait time through cache reuse.
-- Reduce external API calls.
-- Improve scan reliability across agent restarts.
-- Make slow provider work resumable and observable.
-- Preserve current Extension UI.
-- Preserve existing provider abstractions.
-
-### 5.2 Secondary goals
-
-- Improve debugging of slow scans.
-- Provide measurable cache hit rate and provider latency reports.
-- Build a foundation for future local sold-comps indexing.
-
----
-
-## 6. Non-goals
-
-This phase does not include:
-
-- UI redesign
-- Provider race
-- Multi-provider parallel calling
-- Rewriting the agent into a remote backend
-- Replacing all providers
-- Building a full marketplace database immediately
-- Moving from SQLite to Redis/Postgres in the first implementation
-
----
-
-## 7. Key Product Requirements
-
-### Requirement 1: Recognition cache
-
-The agent should cache recognition results by frame hash.
-
-Recommended key:
+Target LangGraph:
 
 ```text
-sha256(normalized_frame_bytes)
+START
+  ↓
+prepare_frames
+  ↓
+select_best_frame
+  ↓
+generate_lens_candidates
+  ↓
+extract_visual_evidence
+  ↓
+route_identity_confidence
+  ├─ strong evidence → confirm_identity
+  ├─ medium evidence → verify_candidate
+  └─ weak evidence → ambiguous_result
+                         ↓
+verify_candidate
+  ↓
+route_verification
+  ├─ confirmed → retrieve_comps
+  ├─ ambiguous → ambiguous_result
+  └─ rejected → rejected_result
+                         ↓
+retrieve_comps
+  ↓
+validate_comp_identity
+  ↓
+route_comp_quality
+  ├─ valid → calculate_valuation
+  └─ invalid → degraded_result
+                         ↓
+calculate_valuation
+  ↓
+cache_verified_identity
+  ↓
+END
 ```
 
-Recommended TTL:
+The graph should use:
+
+- deterministic nodes for capture, preprocessing, provider calls, comp validation, and valuation
+- AI nodes for evidence extraction and candidate verification
+- rule-based gates for confidence, conflicts, and pricing authorization
+
+This is a controlled agentic workflow, not an unrestricted autonomous agent.
+
+---
+
+## 7. Identity Domain Model
+
+### 7.1 Identity status
+
+Add:
 
 ```text
-30 minutes
+unverified
+confirmed
+ambiguous
+rejected
+unsupported
+insufficient_image_quality
 ```
 
-Expected benefit:
+### 7.2 Decision readiness
 
-- Avoid repeated Google Lens / Serper / PicImageSearch calls when the same product frame is scanned repeatedly.
-
-Acceptance criteria:
-
-- A repeated scan of the same normalized frame can reuse recognition result.
-- Cache hit/miss is logged.
-- Cached results are clearly marked internally for diagnostics.
-
----
-
-### Requirement 2: Comp cache
-
-The agent should cache pricing evidence by canonical comp keyword.
-
-Recommended key:
+Add:
 
 ```text
-provider_id + evidence_kind + canonical_comp_keyword(candidate.display_name)
+no_result
+identity_only
+provisional
+usable_with_warning
+sold_verified
 ```
 
-Recommended TTL:
+### 7.3 Pricing basis
+
+Add:
 
 ```text
-active listing cache: 5-15 minutes
-sold listing cache: 6-24 hours
+none
+active_asking
+sold_transaction
 ```
 
-Expected benefit:
-
-- Avoid repeated Apify / Serper Shopping / SerpAPI Shopping calls for the same product keyword.
-
-Acceptance criteria:
-
-- Same candidate keyword can reuse previous comp evidence.
-- Cache hit/miss is logged.
-- Cache entry stores provider ID, keyword, evidence kind, created_at, expires_at, and normalized evidence JSON.
+These fields should become explicit contract fields rather than being inferred indirectly from errors, warnings, and evidence arrays.
 
 ---
 
-### Requirement 3: Stale-while-revalidate
+## 8. Multimodal AI Candidate Verifier
 
-If a cache entry exists but is stale, the agent may return stale data immediately and refresh in the background.
+### 8.1 Purpose
 
-Recommended behavior:
+The verifier compares Lens candidates against the captured image. It does not generate unrestricted new product names.
+
+Inputs:
+
+- one cropped and resized vehicle image
+- up to three Lens candidates
+- candidate confidence values
+- representative Lens titles
+- optional OCR text
+- optional extracted visual attributes
+
+Expected output:
+
+```json
+{
+  "status": "confirmed",
+  "selected_candidate_index": 0,
+  "confidence": 0.83,
+  "pricing_allowed": true,
+  "supporting_evidence": [
+    "Visible Skyline text on packaging",
+    "Rear wing profile supports candidate 1"
+  ],
+  "conflicts": [],
+  "missing_evidence": [
+    "Exact production year is not readable"
+  ]
+}
+```
+
+### 8.2 Required statuses
 
 ```text
-fresh cache hit -> return cached result
-stale cache hit -> return stale cached result + schedule refresh
-cache miss -> call provider normally
+confirmed
+ambiguous
+rejected
+insufficient_image_quality
 ```
 
-Expected benefit:
+### 8.3 Required behavior
 
-- Users avoid waiting for slow providers when old-but-usable data exists.
+The verifier must:
 
-Acceptance criteria:
+- select only from supplied candidates
+- abstain when evidence is insufficient
+- return supporting evidence
+- return conflicts
+- return missing evidence
+- explicitly return `pricing_allowed`
+- produce strict structured output
+- avoid long narrative output
 
-- Stale result includes internal provenance metadata.
-- Refresh does not block the user-facing scan.
-- Refresh updates cache and provider statistics.
+### 8.4 Verifier interface
+
+Create a provider-neutral port:
+
+```python
+class CandidateVerificationPort(Protocol):
+    adapter_id: str
+
+    def verify(
+        self,
+        *,
+        frame: bytes,
+        candidates: list[Candidate],
+        evidence: list[IdentityEvidence],
+    ) -> VerificationResult:
+        ...
+```
+
+Supported implementations may include:
+
+- OpenAI multimodal verifier
+- Gemini multimodal verifier
+- local vision-language model
+- deterministic test verifier
+
+LangGraph must depend on this interface rather than a specific SDK.
 
 ---
 
-### Requirement 4: Durable scan job persistence
+## 9. Conditional Verifier Routing
 
-Current progress is stored in memory. The agent should persist scan jobs in SQLite.
+AI verification adds latency and cost, so it should be conditional after evaluation data is available.
 
-Minimum job states:
+### 9.1 Direct confirm path
+
+A candidate may bypass AI verification only when all configured requirements are met, for example:
+
+- high top-candidate confidence
+- clear margin between first and second candidate
+- explicit model text or strong identity evidence
+- no year, series, or casting conflict
+- candidate name is not generic
+
+Initial experimental thresholds:
 
 ```text
-pending
-running
-recognized
-priced_from_cache
-waiting_provider
-completed
-degraded
-failed
+top confidence >= 0.85
+top-1 vs top-2 confidence gap >= 0.30
+at least one strong identity signal
+no strong identity conflict
 ```
 
-Expected benefit:
+These are starting points only and must be calibrated against real labeled scans.
 
-- Agent restart does not immediately destroy all scan state.
-- Slow scans can be audited and debugged.
+### 9.2 Multimodal verification path
 
-Acceptance criteria:
+Call the verifier when:
 
-- Each scan creates a persisted job row.
-- Progress updates are saved to SQLite.
-- `GET /api/v1/scans/{scan_id}` can read from persisted state.
+- Lens confidence is medium
+- top candidates are close
+- models are visually similar
+- packaging text is partially visible
+- titles conflict
+- evidence is promising but incomplete
+
+### 9.3 Immediate abstention path
+
+Do not call comp providers when:
+
+- no candidate exists
+- frame quality is insufficient
+- top confidence is extremely low
+- candidates cannot be visually distinguished
+- verifier returns `ambiguous`
+- verifier returns `rejected`
+- `pricing_allowed` is false
 
 ---
 
-### Requirement 5: Async Apify actor lifecycle
+## 10. Performance and Cost Impact
 
-The current Apify `run-sync-get-dataset-items` flow starts an actor, waits for it to finish, and returns dataset items in the same HTTP request.
+A multimodal verifier adds one external AI request for scans routed through verification.
 
-This is convenient but blocks the agent on slow actor completion.
+However, it may reduce:
 
-Target behavior:
+- incorrect comp-provider calls
+- unnecessary Apify runs
+- wrong cache entries
+- repeated rescans caused by bad results
+- total cost per correct result
+
+Performance should be evaluated using:
 
 ```text
-start actor run
-  -> save run_id
-  -> poll run/dataset in background
-  -> normalize dataset when ready
-  -> update comp cache and scan job
+identity precision
+wrong valuation rate
+abstention rate
+time to usable result
+verifier call rate
+comp API calls per scan
+total cost per correct result
 ```
 
-Expected benefit:
+Latency controls:
 
-- Agent HTTP request is not blocked by long Apify actor execution.
-- Actor work becomes observable and resumable.
+- verifier is conditional
+- use one cropped image
+- use 640–768 px long edge where possible
+- pass no more than three candidates
+- require compact JSON output
+- do not run comp retrieval until verification succeeds
 
-Acceptance criteria:
-
-- Apify run ID is persisted.
-- Background polling handles running/succeeded/failed/timed out states.
-- Dataset results are normalized into existing `PriceEvidence` shape.
+This sequential approach may be slower on a valid medium-confidence scan but can be faster and cheaper than performing a long comp search for an incorrect identity.
 
 ---
 
-### Requirement 6: Timing analytics
+## 11. Multi-Frame Capture
 
-The existing NDJSON logs should be supplemented with a simple timing analyzer.
+### 11.1 Goal
 
-Minimum report fields:
+Improve image quality without increasing Lens provider calls.
 
-- Provider latency p50 / p90 / p95
-- Cache hit rate
-- Slowest scan jobs
-- Error count by provider
-- Timeout count by provider
-- Normalized evidence count distribution
-- Average recognition time
-- Average comp retrieval time
+### 11.2 Proposed behavior
 
-Acceptance criteria:
-
-- A script can read debug logs and/or SQLite tables.
-- The report identifies the slowest provider and slowest keyword.
-
----
-
-## 8. Proposed Data Model
-
-### 8.1 `scan_jobs`
-
-```sql
-CREATE TABLE scan_jobs (
-  scan_id TEXT PRIMARY KEY,
-  status TEXT NOT NULL,
-  execution_mode TEXT NOT NULL,
-  recognition_mode TEXT,
-  recognition_adapter TEXT,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  completed_at TEXT,
-  error_code TEXT,
-  error_message TEXT,
-  result_json TEXT
-);
-```
-
-### 8.2 `recognition_cache`
-
-```sql
-CREATE TABLE recognition_cache (
-  cache_key TEXT PRIMARY KEY,
-  frame_sha256 TEXT NOT NULL,
-  provider_id TEXT NOT NULL,
-  recognition_mode TEXT NOT NULL,
-  result_json TEXT NOT NULL,
-  created_at TEXT NOT NULL,
-  expires_at TEXT NOT NULL,
-  hit_count INTEGER NOT NULL DEFAULT 0,
-  last_hit_at TEXT
-);
-```
-
-### 8.3 `comp_cache`
-
-```sql
-CREATE TABLE comp_cache (
-  cache_key TEXT PRIMARY KEY,
-  provider_id TEXT NOT NULL,
-  evidence_kind TEXT NOT NULL,
-  keyword TEXT NOT NULL,
-  evidence_json TEXT NOT NULL,
-  created_at TEXT NOT NULL,
-  expires_at TEXT NOT NULL,
-  stale_after TEXT NOT NULL,
-  hit_count INTEGER NOT NULL DEFAULT 0,
-  last_hit_at TEXT
-);
-```
-
-### 8.4 `provider_timings`
-
-```sql
-CREATE TABLE provider_timings (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  scan_id TEXT,
-  provider_id TEXT NOT NULL,
-  stage TEXT NOT NULL,
-  keyword TEXT,
-  status TEXT NOT NULL,
-  duration_ms INTEGER NOT NULL,
-  error_code TEXT,
-  raw_count INTEGER,
-  normalized_count INTEGER,
-  created_at TEXT NOT NULL
-);
-```
-
-### 8.5 `provider_runs`
-
-```sql
-CREATE TABLE provider_runs (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  scan_id TEXT,
-  provider_id TEXT NOT NULL,
-  external_run_id TEXT,
-  status TEXT NOT NULL,
-  request_json TEXT,
-  result_json TEXT,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  completed_at TEXT,
-  error_code TEXT,
-  error_message TEXT
-);
-```
-
----
-
-## 9. API Behavior
-
-Existing API can remain stable.
-
-### Existing endpoints
+Capture several nearby frames, for example:
 
 ```text
-POST /api/v1/scans
-POST /api/v1/scans/async
-GET /api/v1/scans/{scan_id}
-GET /api/v1/health
+T-300 ms
+T0
+T+300 ms
 ```
 
-### Recommended diagnostic endpoints
+Evaluate locally using:
 
-These can be added later and hidden behind local-only access.
+- sharpness
+- vehicle-region size
+- contrast
+- obstruction level where feasible
+
+Only the best frame is sent to Lens.
+
+Other frames may later support:
+
+- OCR
+- multimodal verification
+- cross-frame consistency
+
+### 11.3 Initial implementation
+
+The first multi-frame version should:
+
+- capture three frames
+- select one using local sharpness/quality scoring
+- call Lens once
+- avoid multi-image AI input until single-image verifier evaluation is complete
+
+---
+
+## 12. Cache Redesign
+
+### 12.1 Raw evidence cache
+
+Store evidence without claiming confirmed identity:
+
+- normalized Lens hits
+- representative titles
+- OCR text
+- frame metadata
+- provider payload summaries
+
+### 12.2 Candidate cache
+
+Store unverified candidate sets:
+
+```json
+{
+  "status": "unverified",
+  "candidates": [],
+  "provider": "...",
+  "created_at": "...",
+  "verifier_version": null
+}
+```
+
+Candidate cache can accelerate re-verification, but must not directly authorize pricing.
+
+### 12.3 Verified identity cache
+
+Write only when:
+
+- `identity_status=confirmed`
+- `pricing_allowed=true`
+- confidence meets configured threshold
+- no strong conflict exists
+- verifier or strong deterministic rules passed
+
+Suggested key inputs:
 
 ```text
-GET /api/v1/debug/cache/stats
-GET /api/v1/debug/provider/stats
-GET /api/v1/debug/jobs
+recognition provider
+normalized frame fingerprint
+candidate-set hash
+verifier adapter/version
+identity schema version
 ```
 
-These are not required for P0 but useful for debugging.
+### 12.4 Comp cache
+
+Comp cache identity should include:
+
+- provider
+- provider operation/version
+- marketplace
+- normalized verified identity
+- brand/model/casting
+- year or edition when known
+- condition
+- identity anchors
+- evidence kind
+- cache schema version
+
+Search keyword and cache identity must be generated separately.
 
 ---
 
-## 10. Recommended Roadmap
+## 13. Proposed LangGraph State
 
-### P0: Cache and persistence foundation
+```python
+class GraphState(TypedDict):
+    request: ScanRequest
 
-- Add SQLite database module.
-- Add scan job persistence.
-- Add recognition cache table and access layer.
-- Add comp cache table and access layer.
-- Add cache hit/miss logging.
-- Keep current API shape.
+    frames: list[bytes]
+    selected_frame: bytes
+    selected_frame_sha256: str
 
-### P1: Stale-while-revalidate
+    lens_hits: list[RecognitionHit]
+    candidates: list[Candidate]
 
-- Add stale cache return path.
-- Add background refresh queue.
-- Update provider timing logs with cache metadata.
-- Add timing analyzer script.
+    visual_evidence: list[IdentityEvidence]
+    ocr_texts: list[str]
 
-### P2: Async Apify lifecycle
+    verification: VerificationResult | None
+    identity_status: str
+    identity_confidence: float
+    identity_conflicts: list[str]
 
-- Add Apify actor run start flow.
-- Persist run ID.
-- Poll actor/dataset in background.
-- Normalize completed dataset into `PriceEvidence`.
-- Store results in comp cache.
+    evidence: list[PriceEvidence]
+    valuation: ValuationResult | None
 
-### P3: Local comps index
+    decision_readiness: str
+    pricing_basis: str
 
-- Store historical sold evidence locally.
-- Query local comps first.
-- Use external API only when local evidence is insufficient or stale.
+    warnings: list[str]
+    error: DomainError | None
+    timings: list[StageTiming]
+```
 
----
-
-## 11. Expected Impact
-
-Expected improvements after P0/P1:
-
-- Repeated scan latency decreases significantly.
-- External API cost decreases.
-- Provider failures become easier to diagnose.
-- Agent restarts become less destructive.
-- Slow provider calls no longer dominate every repeated scan.
-
-Expected improvements after P2/P3:
-
-- Apify slow runs become background work.
-- Sold comps become reusable local data.
-- Product reliability improves over time as cache/index grows.
-
----
-
-## 12. Risks
-
-### Cache staleness
-
-Risk: cached market data may be stale.
-
-Mitigation:
-
-- Use short TTL for active listings.
-- Use longer TTL for sold listings.
-- Track created_at/expires_at/stale_after.
-
-### Incorrect cache key
-
-Risk: two different products may collapse into same keyword.
-
-Mitigation:
-
-- Include provider ID and evidence kind in cache key.
-- Preserve source titles and identity match score.
-- Consider adding candidate identity anchors in future cache key.
-
-### SQLite migration complexity
-
-Risk: local schema migrations can become messy.
-
-Mitigation:
-
-- Start with simple versioned migrations.
-- Keep database optional for tests.
-- Use deterministic schema initialization.
-
----
-
-## 13. Final Recommendation
-
-Do not attempt to solve slow external APIs primarily with shorter timeouts or provider race.
-
-The correct product strategy is:
+Recommended nodes:
 
 ```text
-Call external providers less often.
-Persist slow work.
-Reuse previous results.
-Refresh stale data in the background.
-Measure everything.
+prepare_frames
+select_best_frame
+generate_lens_candidates
+extract_visual_evidence
+route_identity_confidence
+verify_candidate
+route_verification
+build_comp_query
+retrieve_active_comps
+retrieve_sold_comps
+validate_comp_identity
+route_comp_quality
+calculate_valuation
+cache_verified_identity
 ```
 
-This keeps API cost controlled while improving perceived performance and long-term reliability.
+---
+
+## 14. Comp Validation
+
+Identity confirmation does not automatically make all marketplace results valid.
+
+Validate each comp for:
+
+- brand match
+- model/casting match
+- identity-anchor coverage
+- edition/year consistency
+- lot vs single item
+- carded vs loose condition
+- scale mismatch
+- custom item
+- reproduction item
+- materially different variant
+
+When valid sold references are insufficient:
+
+- do not produce a sold-verified valuation
+- optionally retain an active-asking provisional estimate
+- explicitly set `pricing_basis`
+- explicitly set `decision_readiness`
+
+---
+
+## 15. Stale Refresh Resource Control
+
+Current stale refresh can remain asynchronous, but should move from unlimited daemon-thread creation to a bounded executor.
+
+Recommended initial implementation:
+
+```python
+ThreadPoolExecutor(max_workers=2)
+```
+
+Requirements:
+
+- maximum two concurrent stale refreshes
+- duplicate refresh suppression per cache key
+- refresh failure must not fail the user scan
+- provider timing records refresh status
+
+This is an engineering hardening item, not the primary identity-accuracy feature.
+
+---
+
+## 16. Persistence Scope
+
+SQLite remains in scope for:
+
+- scan history
+- caches
+- provider timings
+- provider-run metadata
+- diagnostics
+
+Full job recovery is not required in this phase. Incomplete provider work may result in a degraded/unavailable response and a later user rescan.
+
+---
+
+## 17. Observability
+
+### 17.1 Standard timing stages
+
+Use a consistent taxonomy:
+
+```text
+scan.total
+capture.frame_selection
+recognition.cache_lookup
+recognition.provider
+recognition.normalize
+identity.rule_gate
+identity.ai_verifier
+comp.cache_lookup
+comp.provider
+comp.validation
+valuation.calculate
+```
+
+### 17.2 Required dimensions
+
+Each timing event should include where applicable:
+
+- scan_id
+- provider_id
+- stage
+- duration_ms
+- status
+- cache_state
+- identity_status
+- candidate_count
+- error_code
+
+### 17.3 Core metrics
+
+Track:
+
+- Lens-only identity accuracy
+- verified identity accuracy
+- wrong valuation rate
+- abstention rate
+- verifier call rate
+- verifier confirmation rate
+- verifier rejection/ambiguity rate
+- cold-scan p50/p90
+- warm-scan p50/p90
+- recognition cache hit rate
+- verified identity cache hit rate
+- comp cache hit rate
+- external API calls per correct result
+
+---
+
+## 18. Evaluation Dataset
+
+Before optimizing thresholds, build a labeled dataset of at least 100–300 real livestream captures.
+
+Each sample should include:
+
+- original frame
+- correct brand
+- correct model/casting
+- correct year/series when known
+- Lens candidates
+- Lens confidence
+- verifier result
+- final identity status
+- whether pricing was allowed
+- generated comp query
+- final valuation correctness
+- stage latency
+
+Error taxonomy:
+
+```text
+wrong_brand
+wrong_model
+wrong_casting
+wrong_year
+wrong_edition
+wrong_condition
+ambiguous_image
+insufficient_text
+similar_visual_match
+```
+
+The dataset should be versioned and used for repeatable regression evaluation.
+
+---
+
+## 19. Success Criteria
+
+### 19.1 Accuracy
+
+Initial target:
+
+```text
+confirmed identity precision >= 90%
+wrong valuation rate reduced by at least 50% relative to Lens-only baseline
+```
+
+A higher abstention rate is acceptable if wrong valuations fall materially.
+
+### 19.2 Cost
+
+- verifier must not run on every scan after threshold calibration
+- no concurrent paid-provider race
+- verifier should reduce invalid comp calls
+- report total cost per correct result
+
+### 19.3 Performance
+
+- verifier receives one small image
+- no more than three candidates
+- structured short output only
+- comp retrieval begins only after pricing authorization
+- cold and warm latency reported separately
+
+---
+
+## 20. Feature Flags
+
+Add:
+
+```text
+FLIPRADAR_ENABLE_MULTIMODAL_VERIFIER
+FLIPRADAR_VERIFIER_PROVIDER
+FLIPRADAR_VERIFIER_MODEL
+FLIPRADAR_VERIFIER_MIN_LENS_CONFIDENCE
+FLIPRADAR_VERIFIER_DIRECT_CONFIRM_THRESHOLD
+FLIPRADAR_VERIFIER_MIN_PRICING_CONFIDENCE
+FLIPRADAR_ENABLE_MULTI_FRAME_CAPTURE
+FLIPRADAR_FRAME_CAPTURE_COUNT
+FLIPRADAR_ENABLE_VERIFIED_IDENTITY_CACHE
+```
+
+All new identity features should initially be feature-flagged for controlled evaluation.
+
+---
+
+## 21. Implementation Roadmap
+
+### Phase 0: Evaluation foundation
+
+- collect real recognition failures
+- define annotation format
+- establish Lens-only baseline
+- measure identity accuracy
+- measure wrong valuation rate
+- record cold/warm latency
+
+### Phase 1: Identity state and safety gate
+
+- add `identity_status`
+- add `decision_readiness`
+- add `pricing_basis`
+- block low-confidence candidates from comp search
+- separate raw evidence from verified identity
+- prevent unverified candidate results from entering trusted cache
+
+### Phase 2: Multimodal candidate verifier
+
+- add `verification.py`
+- add verification port
+- add one multimodal adapter
+- add deterministic fake verifier for tests
+- add LangGraph `verify_candidate` node
+- add conditional routing
+- require structured output
+- add feature flags
+- add evaluation logging
+
+### Phase 3: Multi-frame input
+
+- capture three frames
+- add local quality selection
+- call Lens only once
+- compare single-frame and selected-frame accuracy
+- defer multi-frame AI input until results justify it
+
+### Phase 4: Comp-cache correctness
+
+- separate search query from cache identity
+- include condition
+- include identity anchors
+- include provider/version and schema version
+- prevent cross-casting cache collisions
+
+### Phase 5: Local catalog retrieval
+
+- build an initial catalog subset
+- add local embedding search
+- return top-N local candidates
+- merge Lens and catalog candidate evidence
+- use AI verifier as a reranker
+
+Local catalog retrieval does not count as paid-provider race because it runs locally and does not add external provider tokens.
+
+### Phase 6: Engineering hardening
+
+- replace stale daemon-thread fan-out with bounded executor
+- add SQLite busy timeout
+- add schema migrations
+- add data-retention cleanup
+- standardize timing taxonomy
+- improve readiness health reporting
+- separate `app.py` provider factory and scan-service responsibilities
+
+---
+
+## 22. Recommended First Release
+
+The first evaluable release should contain only:
+
+```text
+Lens candidate generation
+→ identity confidence gate
+→ multimodal candidate verifier
+→ confirmed identity only enters comp retrieval
+→ only verified identity enters trusted cache
+```
+
+Do not include in the first release:
+
+- full OCR pipeline
+- complete local catalog
+- embedding retrieval
+- fine-tuning
+- full multi-frame AI input
+- full job recovery
+- paid-provider race
+
+This release should answer:
+
+- Does verifier precision materially exceed Lens-only precision?
+- Does wrong valuation rate decline?
+- What latency does verification add?
+- How often can direct-confirm bypass AI?
+- Does verification reduce invalid comp calls?
+- Is total cost per correct result improved?
+
+---
+
+## 23. Final Recommendation
+
+FlipRadar should prioritize:
+
+```text
+identity verification
+evidence quality
+confidence routing
+safe abstention
+verified cache correctness
+```
+
+It should not prioritize additional providers, shorter timeouts, or higher raw cache-hit rate until identity precision is controlled.
+
+Recommended product architecture:
+
+```text
+Lens candidates
++ cropped product image
++ optional multi-frame/local evidence
+→ LangGraph multimodal verifier
+→ identity safety gate
+→ confirmed identity only
+→ comp retrieval and validation
+→ valuation
+```
+
+LangGraph should remain and become the main controlled workflow layer, using:
+
+```text
+fixed workflow skeleton
++ AI verification nodes
++ deterministic safety gates
+```
+
+This approach preserves the AI-agent nature of the project while maintaining cost control, testability, reproducibility, and user decision safety.
