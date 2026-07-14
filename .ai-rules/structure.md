@@ -3,6 +3,34 @@
 > 狀態：**G0 已由使用者於 2026-06-28 確認，並於 2026-06-29 更新確認（限 PoC 範圍）**  
 > 本文件記錄已驗證 repo 現況與已確認的 Chrome-first monorepo 邊界。
 
+## 2026-07-14 Current-State Overlay
+
+下方早期掃描結論保留為歷史 steering，但 repo 現已是已初始化並推送 GitHub 的 Chrome-first monorepo。現行高層結構為：
+
+```text
+/
+├── .ai-rules/                         # steering docs；本 overlay 標記後續演進
+├── .codex/                            # agents + spec-dev-loop skill
+├── apps/extension/                    # Chrome MV3 extension UI/content/service-worker
+├── services/agent/                    # FastAPI + LangGraph local agent
+│   ├── src/flipradar_agent/
+│   │   ├── app.py                     # HTTP boundary / provider selection
+│   │   ├── scan_service.py            # shared sync/async orchestration
+│   │   ├── graph.py                   # LangGraph workflow
+│   │   ├── recognition.py             # Lens/Serper/SerpApi/PicImageSearch adapters
+│   │   ├── apify.py / shopping.py     # sold and active price providers
+│   │   ├── valuation.py               # deterministic sold-first valuation
+│   │   └── verification.py            # candidate verifier provider port
+│   └── tests/
+├── packages/contracts/                # JSON schema + generated Python/TS contracts
+├── specs/                             # spec-dev-loop feature specs
+├── docs/                              # decisions, PRDs/RFCs, runbooks, evidence, logs
+├── evals/comp-relevance/              # retained AI/eval datasets
+└── outputs/task*/                     # retained labeling workbooks/evidence
+```
+
+Ignored local runtime/debug directories such as `.browser-profile/`, `debug-captures/`, `diagnostics/`, `.flipradar/`, `dist*/`, `.venv/`, and `node_modules/` are not source structure. They may be deleted locally when not actively debugging, except `.env`, `.flipradar/agent.db`, dependency folders, and virtualenvs should not be removed without explicit user confirmation because they affect local operation/history.
+
 ## Repo 現況
 
 ```text

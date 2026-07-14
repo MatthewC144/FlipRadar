@@ -3,8 +3,9 @@
 Status: Draft  
 Source documents:
 
-- `docs/FlipRadar_PRD_vNext.md`
+- Superseded `docs/FlipRadar_PRD_vNext.md` (deleted in git history)
 - `docs/Performance_Optimization_RFC.md`
+- `docs/prd-flipradar-reliability-product-improvement.md`
 
 ## Scope
 

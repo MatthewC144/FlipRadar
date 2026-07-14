@@ -4,6 +4,21 @@
 > 依據：`FlipRadar_PRD.md` v0.2、repo 掃描、2026-06-28 PoC／comp 決策及 2026-06-29 recognition 隔離決策  
 > 注意：目前 repo 尚無 FlipRadar 依賴檔或產品程式碼；本文件是 Phase 1 必須遵守的技術基線。
 
+## 2026-07-14 Current-State Overlay
+
+本文件保留早期技術 steering 的硬邊界；以下為目前已落地的實作狀態，後續 agent 應以此 overlay + active specs/docs 為準：
+
+- Repo 已有完整產品碼、測試、contracts、docs/evals，並已初始化 GitHub remote。
+- Chrome Extension 使用 Vite/TypeScript/MV3；實際 bundle entrypoints 是 `apps/extension/src/content.ts` 與 `apps/extension/src/service-worker.ts`，測試直接 import `apps/extension/src/main.ts`。
+- Agent 使用 FastAPI + LangGraph；sync/async scan orchestration 已收斂到 `ScanService`。
+- Recognition live path 目前以 Serper Lens / SerpApi / PicImageSearch adapters 為可替換實作；Fandom verifier 是保守 canonical helper，不是 catalog。
+- Active asking provider 目前支援 Serper Shopping / SerpApi Google Shopping Light；Sold provider 目前支援 Apify actors（memo23 / Automation Lab / legacy Caffein）與 async lifecycle。
+- eBay Browse image-search adapter 仍保留並測試，但因 eBay Developer access 被拒，屬 blocked historical capability，不是目前 live default path。
+- Valuation 仍必須 deterministic；LLM/OpenAI verifier 只可用於 candidate identity verification，不能成為最終估值算術來源。
+- Reliability Phase 1 已落地：fast active estimate、late sold refresh、non-blocking verifier、verified-candidate repricing、provider diagnostics、SQLite cache/persistence 與 parity tests。
+
+下方「目前 repo 尚無產品程式碼」與「PoC provider 固定 eBay Browse」等語句屬 2026-06-28 歷史基線；不得覆蓋本 overlay 與後續已確認 docs/specs。
+
 ## 已確認的 PoC 技術基線
 
 | 層 | PoC 選型 | 邊界 |

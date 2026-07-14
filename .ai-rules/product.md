@@ -4,6 +4,18 @@
 > 依據：`FlipRadar_PRD.md` v0.2、`AGENTS.md`、2026-06-28 PoC 決策及 comp 基線更新  
 > 原則：本文件只固化已確認的產品方向；不阻擋 PoC 的 open questions 仍保持未決。
 
+## 2026-07-14 Current-State Overlay
+
+本文件保留早期 PoC steering 的產品邊界，但目前實作已依後續使用者決策與 PRD/RFC 演進：
+
+- 長期估值基準仍是 **eBay sold price**；目前 live sold evidence 透過 **Apify eBay sold-listings Actor** 作 experimental third-party provider，不宣稱為 eBay 官方 API 或 production 合規背書。
+- 使用者體驗採 **Active Listings fast estimate first**：先用 active asking price proxy 給可用決策，再以 late sold refresh 補強 sold market value。
+- AI 核心價值聚焦於 **車型/候選辨識與驗證**，不是讓 LLM 接管 deterministic valuation arithmetic。
+- 已加入 non-blocking verifier、candidate repricing、workflow diagnostics、SQLite persistence/cache 與 sync/async parity tests。
+- 目前 active reliability source：`docs/prd-flipradar-reliability-product-improvement.md`；performance/cache source：`docs/Performance_Optimization_RFC.md`。早期 vNext PRD 已刪除並被上述文件接續。
+
+下方早期章節中的「PoC 價格參考來源固定為 eBay Browse image search」屬歷史基線；現行程式保留 eBay Browse adapter 作 blocked historical capability，但 live path 以 Serper/SerpApi active provider + Apify sold provider 為主。
+
 ## 願景與定位
 
 FlipRadar 是在 Whatnot 直播拍賣期間使用的瀏覽器擴充功能。它從直播影像辨識收藏品，結合價格參考與成本假設，在有限決策窗口內提供候選品項、參考估值、預估淨利、建議最高出價與信心分數。長期估值基準是 eBay sold price；PoC 尚未取得 sold data，只能使用 active listing asking price 作代理參考。

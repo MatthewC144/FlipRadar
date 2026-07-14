@@ -1,14 +1,33 @@
 # FlipRadar Project Log
 
-> 最後更新：2026-07-01  
-> 對應 commit：N/A（依 repository steering，repo 尚未初始化 Git）
+> 最後更新：2026-07-14
+> 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
+
+## 2026-07-14 — Repo cleanliness audit and conservative cleanup
+
+### 做了什麼
+
+- 依使用者要求啟用 `steering_architect` / `analyzer` 方向的完整盤點，主線同步檢查 tracked source、ignored runtime artifacts、docs/spec references 與 test/import evidence。
+- 刪除未使用 extension skeleton entrypoint：`apps/extension/src/index.ts`。
+  - `apps/extension/index.html` 實際入口為 `/src/main.ts`。
+  - Chrome manifest 實際載入 built `content-script.js` / `service-worker.js`。
+  - `EXTENSION_SKELETON_READY` 無任何引用。
+- 清理 ignored local artifacts：`.DS_Store` 與 Python `__pycache__/`。
+- 新增 [repo cleanliness audit](repo-cleanliness-audit.md)，記錄保留 / 可刪 / 文件債 / regression checks。
+- 修正仍指向已刪除 `docs/FlipRadar_PRD_vNext.md` 的文件引用，改為標示 superseded 並指向 current reliability PRD。
+- `.ai-rules/product.md`、`.ai-rules/structure.md`、`.ai-rules/tech.md` 加入 2026-07-14 current-state overlay，避免後續 agent 誤用早期「尚無產品碼／eBay Browse-only」steering 基線。
+
+### 判斷
+
+- `outputs/task40/`、`outputs/task45/`、`evals/comp-relevance/`、`comp_relevance_eval*` 暫不刪除；它們是 AI/eval evidence 與 sold-comp relevance tooling，不是 runtime 垃圾。
+- generated contracts 暫不刪除；目前是 Python/TypeScript shared contract 的 committed source of truth。
 
 ## 2026-07-08 — vNext Performance Cache & Persistence Steps 1–9
 
 ### 做了什麼
 
 - 確認 GitHub `main` 上的新文件：
-  - [FlipRadar PRD vNext](FlipRadar_PRD_vNext.md)
+  - FlipRadar PRD vNext（後續已由 git commit `61f320a` 刪除／由 reliability PRD 接續）
   - [Performance Optimization RFC](Performance_Optimization_RFC.md)
 - 依 RFC §18 的建議順序，執行 Step 1：SQLite storage foundation、Step 2：scan job persistence、Step 3：recognition cache、Step 4：comp cache、Step 5：cache pipeline diagnostics/timing integration、Step 6：timing analyzer、Step 7：stale-while-revalidate、Step 8：Apify async lifecycle companion、Step 9：app-level Apify async feature flag。
 - 新增 [performance-cache-persistence spec](../specs/performance-cache-persistence/requirements.md)，把 vNext performance 工作拆成 storage、scan jobs、recognition cache、comp cache、timing analyzer、stale-while-revalidate 與 Apify async lifecycle。

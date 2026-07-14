@@ -3,7 +3,7 @@
 ## Backend Cache, Persistence, and External Provider Lifecycle
 
 Status: Draft  
-Related PRD: `docs/FlipRadar_PRD_vNext.md`  
+Related PRD: superseded `docs/FlipRadar_PRD_vNext.md` (deleted in git history); current reliability source is `docs/prd-flipradar-reliability-product-improvement.md`
 Scope: `services/agent`, provider lifecycle, cache, scan persistence, diagnostics  
 Out of scope: Extension UI redesign, provider race, aggressive timeout-only strategy
 
