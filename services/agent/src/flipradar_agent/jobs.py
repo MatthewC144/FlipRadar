@@ -176,6 +176,8 @@ def _progress_from_result(result: ScanResult) -> ScanProgressResult:
         error=result.error,
         warnings=result.warnings or [],
         timings=result.timings,
+        diagnostics=result.diagnostics,
+        candidate_verification=result.candidate_verification,
         recognition_mode=result.recognition_mode,
         recognition_adapter=result.recognition_adapter,
         updated_at=_now(),

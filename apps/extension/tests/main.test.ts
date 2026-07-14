@@ -66,6 +66,31 @@ function fixtureResult(scanId = "scan-1"): ScanResult {
     ],
     evidence: [],
     timings: [],
+    candidate_verification: {
+      verifier_id: "deterministic-candidate-verifier-v1",
+      status: "confirmed",
+      selected_candidate_index: 0,
+      confidence: 0.94,
+      pricing_allowed: true,
+      supporting_evidence: ["Top Lens candidate passes verifier threshold."],
+      conflicts: [],
+      missing_evidence: [],
+    },
+    diagnostics: {
+      provider_state: "valued",
+      recognition_cache_state: "fresh_hit",
+      comp_cache_state: "miss",
+      ai_identity_status: "confirmed",
+      ai_identity_summary: "AI identity confirmed: Fixture Hot Wheels (94%).",
+      top_candidate_confidence: 0.94,
+      identity_anchor_count: 3,
+      candidate_count: 1,
+      evidence_count: 0,
+      active_evidence_count: 0,
+      sold_evidence_count: 0,
+      price_source: "none",
+      risk_flags: [],
+    },
     recognition_mode: "demo",
     recognition_adapter: "flipradar-demo-recognition-v1",
   };
@@ -221,6 +246,11 @@ describe("manual scan", () => {
     expect(panel).toContain("Final max bid: $10.83");
     expect(panel).toContain("Confidence: 82%");
     expect(panel).toContain("Active Listings\nStatus: unavailable");
+    expect(panel).toContain("Candidate Verification");
+    expect(panel).toContain("Pricing allowed: yes");
+    expect(panel).toContain("AI / Workflow");
+    expect(panel).toContain("Identity: AI identity confirmed");
+    expect(panel).toContain("Cache: recognition fresh_hit; comps miss");
     expect(panel).toContain("not official eBay API");
     expect(panel).toContain("seller fee 0.15");
     expect(panel).toContain("Never auto-bids or places orders");
@@ -586,6 +616,7 @@ describe("manual scan", () => {
     expect(panel).toContain("Sold range: pending");
     expect(panel).toContain("Active Listings\nStatus: pending");
     expect(panel).toContain("Approximate max bid: pending");
+    expect(panel).toContain("AI / Workflow");
     expect(panel).toContain("Never auto-bids or places orders");
   });
 

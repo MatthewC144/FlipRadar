@@ -250,6 +250,58 @@ function evidenceProvenance(scan: ScanResult): string {
       : "Recorded fixture sold evidence (not a live provider result)";
 }
 
+function formatWorkflowDiagnostics(scan: ScanResult): string {
+  const diagnostics = scan.diagnostics;
+  if (!diagnostics) {
+    return "";
+  }
+  const lines = [
+    "AI / Workflow",
+    diagnostics.ai_identity_summary
+      ? `Identity: ${diagnostics.ai_identity_summary}`
+      : "",
+    diagnostics.provider_state
+      ? `Workflow state: ${diagnostics.provider_state}`
+      : "",
+    `Cache: recognition ${diagnostics.recognition_cache_state ?? "n/a"}; comps ${diagnostics.comp_cache_state ?? "n/a"}`,
+    `Evidence: active ${diagnostics.active_evidence_count ?? 0}, sold ${diagnostics.sold_evidence_count ?? 0}`,
+    diagnostics.price_source ? `Price source: ${diagnostics.price_source}` : "",
+    diagnostics.risk_flags?.length
+      ? `AI risk flags: ${diagnostics.risk_flags.join(", ")}`
+      : "",
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
+function formatCandidateVerification(scan: ScanResult): string {
+  const verification = scan.candidate_verification;
+  if (!verification) {
+    return "";
+  }
+  const selected =
+    verification.selected_candidate_index === null ||
+    verification.selected_candidate_index === undefined
+      ? "none"
+      : String(verification.selected_candidate_index + 1);
+  const lines = [
+    "Candidate Verification",
+    `Status: ${verification.status}`,
+    `Selected candidate: ${selected}`,
+    `Confidence: ${percent(verification.confidence)}`,
+    `Pricing allowed: ${verification.pricing_allowed ? "yes" : "no"}`,
+    verification.supporting_evidence.length
+      ? `Support: ${verification.supporting_evidence.join("; ")}`
+      : "",
+    verification.conflicts.length
+      ? `Conflicts: ${verification.conflicts.join("; ")}`
+      : "",
+    verification.missing_evidence.length
+      ? `Missing: ${verification.missing_evidence.join("; ")}`
+      : "",
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
 export function formatDecisionPanel(scan: ScanResult): string {
   const candidates = formatCandidates(scan.candidates);
 
@@ -258,6 +310,8 @@ export function formatDecisionPanel(scan: ScanResult): string {
     formatRecognitionSection(scan, candidates),
     formatActiveListingsSection(scan),
     formatSoldListingsSection(scan),
+    formatCandidateVerification(scan),
+    formatWorkflowDiagnostics(scan),
     formatAssumptions(scan),
     `Evidence provenance: ${evidenceProvenance(scan)}`,
     "Decision support only. Never auto-bids or places orders.",
@@ -821,6 +875,8 @@ function progressToScanResult(progress: ScanProgressResult): ScanResult {
     error: progress.error,
     warnings: progress.warnings,
     timings: progress.timings,
+    diagnostics: progress.diagnostics,
+    candidate_verification: progress.candidate_verification,
     recognition_mode: progress.recognition_mode,
     recognition_adapter: progress.recognition_adapter,
   };
@@ -849,6 +905,7 @@ export function formatProgressPanel(progress: ScanProgressResult): string {
     }`,
     `Candidates:\n${candidates}`,
     formatWarnings(progress.warnings),
+    formatWorkflowDiagnostics(scan),
     "Active Listings",
     `Status: ${activeSummary ? "available" : "pending"}`,
     activeSummary
@@ -1671,9 +1728,9 @@ export function mountManualScanUi(
     .flipradar-detail-list{margin:8px 0 0;padding-left:17px;color:#cbd5e1;font-size:11px;overflow-wrap:anywhere}
     .flipradar-details-grid{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
     .flipradar-bottom-status{display:grid;gap:4px;color:#94a3b8;font-size:10px;border-top:1px solid rgba(148,163,184,.12);padding-top:10px}
-    .flipradar-history-list{display:grid;gap:4px}
+    .flipradar-history-list{--flipradar-history-item-height:38px;--flipradar-history-gap:4px;display:grid;gap:var(--flipradar-history-gap);max-height:calc((var(--flipradar-history-item-height) * 6) + (var(--flipradar-history-gap) * 5));overflow-y:auto;overflow-x:hidden;padding-right:2px;overscroll-behavior:contain}
     .flipradar-history-empty{display:grid;gap:4px;border:1px dashed rgba(148,163,184,.24);border-radius:10px;padding:9px;color:#94a3b8;text-align:center}
-    .flipradar-history-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"time name bid" "meta meta bid";align-items:center;column-gap:7px;row-gap:0;width:100%;text-align:left;border:1px solid rgba(148,163,184,.12);border-radius:9px;background:rgba(2,6,23,.38);color:#f8fafc;padding:4px 7px;cursor:pointer;min-height:40px}
+    .flipradar-history-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"time name bid" "meta meta bid";align-items:center;column-gap:7px;row-gap:0;width:100%;text-align:left;border:1px solid rgba(148,163,184,.12);border-radius:9px;background:rgba(2,6,23,.38);color:#f8fafc;padding:3px 7px;cursor:pointer;min-height:var(--flipradar-history-item-height);height:var(--flipradar-history-item-height)}
     .flipradar-history-time{grid-area:time;color:#94a3b8;font-size:9px;line-height:1.1;white-space:nowrap}
     .flipradar-history-name{grid-area:name;color:#f8fafc;font-size:10px;line-height:1.15;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
     .flipradar-history-meta{grid-area:meta;color:#94a3b8;font-size:9px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}

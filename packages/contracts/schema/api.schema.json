@@ -154,10 +154,133 @@
       "required": ["stage", "duration_ms", "status"],
       "properties": {
         "stage": {
-          "enum": ["recognize_item", "retrieve_comps", "calculate_valuation"]
+          "enum": [
+            "recognize_item",
+            "verify_candidate",
+            "retrieve_comps",
+            "calculate_valuation"
+          ]
         },
         "duration_ms": { "type": "integer", "minimum": 0 },
         "status": { "enum": ["success", "skipped", "error"] }
+      }
+    },
+    "WorkflowDiagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider_state": {
+          "enum": [
+            "not_started",
+            "running",
+            "waiting_provider",
+            "priced_from_cache",
+            "retrieved",
+            "valued",
+            "degraded"
+          ]
+        },
+        "recognition_cache_state": {
+          "enum": [
+            "disabled",
+            "not_checked",
+            "miss",
+            "fresh_hit",
+            "stale_hit",
+            "stale_refresh",
+            "expired"
+          ]
+        },
+        "comp_cache_state": {
+          "enum": [
+            "disabled",
+            "not_checked",
+            "miss",
+            "fresh_hit",
+            "stale_hit",
+            "stale_refresh",
+            "expired"
+          ]
+        },
+        "ai_identity_status": {
+          "enum": [
+            "pending",
+            "no_candidate",
+            "low_confidence",
+            "candidate_available",
+            "confirmed"
+          ]
+        },
+        "ai_identity_summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "top_candidate_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "identity_anchor_count": { "type": "integer", "minimum": 0 },
+        "candidate_count": { "type": "integer", "minimum": 0 },
+        "evidence_count": { "type": "integer", "minimum": 0 },
+        "active_evidence_count": { "type": "integer", "minimum": 0 },
+        "sold_evidence_count": { "type": "integer", "minimum": 0 },
+        "price_source": {
+          "enum": ["none", "active_listing_proxy", "sold_transaction", "mixed"]
+        },
+        "risk_flags": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      }
+    },
+    "CandidateVerificationResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verifier_id",
+        "status",
+        "confidence",
+        "pricing_allowed",
+        "supporting_evidence",
+        "conflicts",
+        "missing_evidence"
+      ],
+      "properties": {
+        "verifier_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": {
+          "enum": [
+            "confirmed",
+            "ambiguous",
+            "rejected",
+            "insufficient_image_quality"
+          ]
+        },
+        "selected_candidate_index": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0, "maximum": 2 },
+            { "type": "null" }
+          ]
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "pricing_allowed": { "type": "boolean" },
+        "supporting_evidence": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+        },
+        "conflicts": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+        },
+        "missing_evidence": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+        }
       }
     },
     "HealthResponse": {
@@ -235,6 +358,8 @@
           "type": "array",
           "items": { "$ref": "#/$defs/StageTiming" }
         },
+        "diagnostics": { "$ref": "#/$defs/WorkflowDiagnostics" },
+        "candidate_verification": { "$ref": "#/$defs/CandidateVerificationResult" },
         "recognition_mode": { "enum": ["demo", "live"] },
         "recognition_adapter": { "type": "string", "minLength": 1, "maxLength": 128 }
       }
@@ -282,6 +407,7 @@
           "enum": [
             "captured",
             "recognized",
+            "verified",
             "fast_priced",
             "sold_priced",
             "completed",
@@ -313,6 +439,8 @@
           "type": "array",
           "items": { "$ref": "#/$defs/StageTiming" }
         },
+        "diagnostics": { "$ref": "#/$defs/WorkflowDiagnostics" },
+        "candidate_verification": { "$ref": "#/$defs/CandidateVerificationResult" },
         "recognition_mode": { "enum": ["demo", "live"] },
         "recognition_adapter": { "type": "string", "minLength": 1, "maxLength": 128 },
         "updated_at": { "type": "string", "format": "date-time" }

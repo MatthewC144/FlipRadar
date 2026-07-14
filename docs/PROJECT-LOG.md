@@ -1288,3 +1288,25 @@
 - Serper Lens candidate生成時新增cluster modifier保留：若同一cluster內出現`Silver Series`，代表title較短時仍會把modifier帶入查價query，避免`Hot Wheels '99 Honda Civic Type R EK9`丟失成普通車型。
 - Verifier會補`identity_anchors`與`identity_aliases`，讓後續active/sold identity match不只依賴污染過的頁面title；目前不把Fandom作為正式價格來源，也不輸出Fandom URL或raw payload。
 - 新增設定：`FLIPRADAR_ENABLE_HOTWHEELS_FANDOM_VERIFIER`預設啟用，可設`0/false/off`關閉；`FLIPRADAR_HOTWHEELS_FANDOM_TIMEOUT_SECONDS`預設1.5秒並上限5秒。
+
+## 2026-07-12 — LangGraph AI workflow diagnostics
+
+- 使用者強調本專案AI是核心價值；本次先不擴大成完整多agent workflow，而是把現有LangGraph scan流程補上結構化`WorkflowDiagnostics`，讓AI identity、cache/provider、evidence與風險狀態能被API、UI與history一致消費。
+- Contract新增`WorkflowDiagnostics`並掛到`ScanResult`與`ScanProgressResult`；欄位包含`ai_identity_status`、`ai_identity_summary`、top confidence、identity anchor count、active/sold evidence counts、price source、recognition/comp cache state與risk flags。
+- LangGraph三個node現在會在progressive snapshot中更新diagnostics：recognition完成後標記identity狀態；comp retrieval完成後標記price source與cache hit/miss；valuation完成後標記`valued`與active-only等風險。
+- Extension text panel新增`AI / Workflow`小節，讓使用者在一次scan內直接看到AI判斷摘要、workflow state、cache狀態、active/sold evidence數量與風險旗標；這是後續加入AI verifier/agent前的可觀測性基礎。
+
+## 2026-07-12 — LangGraph candidate verification routing
+
+- 使用者澄清AI層應用在車型辨識，而非價格evidence驗證；撤回`verify_price_evidence`方向，改為在LangGraph recognition與comp retrieval之間加入候選車型驗證路由。
+- 新增`CandidateVerificationResult` contract與`verification.py`介面；Graph只依賴`CandidateVerificationPort`，目前預設使用`deterministic-candidate-verifier-v1`，未來可替換為OpenAI/Gemini/local multimodal verifier。
+- Graph流程調整為高Lens confidence直接進comps；其餘有候選的scan進`verify_candidate`；Lens confidence低不再直接停止pricing，因Hot Wheels直播frame常見低title-consensus。只有無候選或verifier明確`pricing_allowed=false`時才阻止pricing。
+- Extension text panel新增`Candidate Verification`小節，顯示verification status、selected candidate、confidence、pricing_allowed與support/conflict/missing evidence摘要。
+- 新增環境參數：`FLIPRADAR_ENABLE_MULTIMODAL_VERIFIER`、`FLIPRADAR_VERIFIER_DIRECT_CONFIRM_THRESHOLD`，讓MVP可在不改code的情況下調整高信心直通routing。
+
+## 2026-07-13 — Abstract multimodal verifier provider
+
+- 使用者要求以抽象`FLIPRADAR_VERIFIER_PROVIDER`方式加入AI；新增provider selector，支援`deterministic`與`openai`，未知provider或缺少`OPENAI_API_KEY`時安全fallback到deterministic verifier。
+- 新增`OpenAICandidateVerifier`，透過既有`CandidateVerificationPort`接入LangGraph；Graph不依賴OpenAI SDK或特定provider，後續可新增Gemini/local verifier而不改graph流程。
+- OpenAI verifier使用Responses API的`input_text`＋base64 `input_image`請求形態；prompt明確要求只在Lens候選中選擇、不可發明第四個車名、證據不足時回`ambiguous`，並回傳嚴格JSON映射到`CandidateVerificationResult`。
+- 新增環境參數：`OPENAI_API_KEY`、`FLIPRADAR_VERIFIER_PROVIDER`、`FLIPRADAR_OPENAI_VERIFIER_MODEL`、`FLIPRADAR_OPENAI_VERIFIER_TIMEOUT_SECONDS`。

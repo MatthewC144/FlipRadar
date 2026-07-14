@@ -62,9 +62,36 @@ class DomainError(BaseModel):
 
 class StageTiming(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    stage: Literal["recognize_item", "retrieve_comps", "calculate_valuation"]
+    stage: Literal["recognize_item", "verify_candidate", "retrieve_comps", "calculate_valuation"]
     duration_ms: int
     status: Literal["success", "skipped", "error"]
+
+class WorkflowDiagnostics(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    provider_state: Literal["not_started", "running", "waiting_provider", "priced_from_cache", "retrieved", "valued", "degraded"] | None = None
+    recognition_cache_state: Literal["disabled", "not_checked", "miss", "fresh_hit", "stale_hit", "stale_refresh", "expired"] | None = None
+    comp_cache_state: Literal["disabled", "not_checked", "miss", "fresh_hit", "stale_hit", "stale_refresh", "expired"] | None = None
+    ai_identity_status: Literal["pending", "no_candidate", "low_confidence", "candidate_available", "confirmed"] | None = None
+    ai_identity_summary: str | None = None
+    top_candidate_confidence: float | None = None
+    identity_anchor_count: int | None = None
+    candidate_count: int | None = None
+    evidence_count: int | None = None
+    active_evidence_count: int | None = None
+    sold_evidence_count: int | None = None
+    price_source: Literal["none", "active_listing_proxy", "sold_transaction", "mixed"] | None = None
+    risk_flags: list[str] | None = None
+
+class CandidateVerificationResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    verifier_id: str
+    status: Literal["confirmed", "ambiguous", "rejected", "insufficient_image_quality"]
+    selected_candidate_index: int | None = None
+    confidence: float
+    pricing_allowed: bool
+    supporting_evidence: list[str]
+    conflicts: list[str]
+    missing_evidence: list[str]
 
 class HealthResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -93,6 +120,8 @@ class ScanResult(BaseModel):
     error: DomainError | None = None
     warnings: list[str] | None = None
     timings: list[StageTiming]
+    diagnostics: WorkflowDiagnostics | None = None
+    candidate_verification: CandidateVerificationResult | None = None
     recognition_mode: Literal["demo", "live"]
     recognition_adapter: str
 
@@ -109,7 +138,7 @@ class ScanProgressResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
     scan_id: str
     execution_mode: Literal["live", "fixture"]
-    state: Literal["captured", "recognized", "fast_priced", "sold_priced", "completed", "degraded"]
+    state: Literal["captured", "recognized", "verified", "fast_priced", "sold_priced", "completed", "degraded"]
     sequence: int
     candidates: list[Candidate]
     evidence: list[PriceEvidence]
@@ -117,8 +146,10 @@ class ScanProgressResult(BaseModel):
     error: DomainError | None = None
     warnings: list[str]
     timings: list[StageTiming]
+    diagnostics: WorkflowDiagnostics | None = None
+    candidate_verification: CandidateVerificationResult | None = None
     recognition_mode: Literal["demo", "live"]
     recognition_adapter: str
     updated_at: str
 
-__all__ = ["Money", "Candidate", "PriceEvidence", "PriceInterval", "ValuationResult", "DomainError", "StageTiming", "HealthResponse", "ScanRequest", "ScanResult", "ScanAccepted", "ScanProgressResult"]
+__all__ = ["Money", "Candidate", "PriceEvidence", "PriceInterval", "ValuationResult", "DomainError", "StageTiming", "WorkflowDiagnostics", "CandidateVerificationResult", "HealthResponse", "ScanRequest", "ScanResult", "ScanAccepted", "ScanProgressResult"]

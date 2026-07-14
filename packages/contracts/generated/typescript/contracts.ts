@@ -56,9 +56,36 @@ export interface DomainError {
 }
 
 export interface StageTiming {
-  stage: "recognize_item" | "retrieve_comps" | "calculate_valuation";
+  stage: "recognize_item" | "verify_candidate" | "retrieve_comps" | "calculate_valuation";
   duration_ms: number;
   status: "success" | "skipped" | "error";
+}
+
+export interface WorkflowDiagnostics {
+  provider_state?: "not_started" | "running" | "waiting_provider" | "priced_from_cache" | "retrieved" | "valued" | "degraded";
+  recognition_cache_state?: "disabled" | "not_checked" | "miss" | "fresh_hit" | "stale_hit" | "stale_refresh" | "expired";
+  comp_cache_state?: "disabled" | "not_checked" | "miss" | "fresh_hit" | "stale_hit" | "stale_refresh" | "expired";
+  ai_identity_status?: "pending" | "no_candidate" | "low_confidence" | "candidate_available" | "confirmed";
+  ai_identity_summary?: string;
+  top_candidate_confidence?: number;
+  identity_anchor_count?: number;
+  candidate_count?: number;
+  evidence_count?: number;
+  active_evidence_count?: number;
+  sold_evidence_count?: number;
+  price_source?: "none" | "active_listing_proxy" | "sold_transaction" | "mixed";
+  risk_flags?: Array<string>;
+}
+
+export interface CandidateVerificationResult {
+  verifier_id: string;
+  status: "confirmed" | "ambiguous" | "rejected" | "insufficient_image_quality";
+  selected_candidate_index?: number | null;
+  confidence: number;
+  pricing_allowed: boolean;
+  supporting_evidence: Array<string>;
+  conflicts: Array<string>;
+  missing_evidence: Array<string>;
 }
 
 export interface HealthResponse {
@@ -87,6 +114,8 @@ export interface ScanResult {
   error?: DomainError | null;
   warnings?: Array<string>;
   timings: Array<StageTiming>;
+  diagnostics?: WorkflowDiagnostics;
+  candidate_verification?: CandidateVerificationResult;
   recognition_mode: "demo" | "live";
   recognition_adapter: string;
 }
@@ -103,7 +132,7 @@ export interface ScanAccepted {
 export interface ScanProgressResult {
   scan_id: string;
   execution_mode: "live" | "fixture";
-  state: "captured" | "recognized" | "fast_priced" | "sold_priced" | "completed" | "degraded";
+  state: "captured" | "recognized" | "verified" | "fast_priced" | "sold_priced" | "completed" | "degraded";
   sequence: number;
   candidates: Array<Candidate>;
   evidence: Array<PriceEvidence>;
@@ -111,6 +140,8 @@ export interface ScanProgressResult {
   error?: DomainError | null;
   warnings: Array<string>;
   timings: Array<StageTiming>;
+  diagnostics?: WorkflowDiagnostics;
+  candidate_verification?: CandidateVerificationResult;
   recognition_mode: "demo" | "live";
   recognition_adapter: string;
   updated_at: string;

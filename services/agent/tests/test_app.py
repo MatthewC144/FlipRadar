@@ -9,7 +9,11 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from flipradar_agent.apify import ApifyAdapterError
-from flipradar_agent.app import create_app, _refresh_late_sold_progress
+from flipradar_agent.app import (
+    create_app,
+    _candidate_verifier_from_environment,
+    _refresh_late_sold_progress,
+)
 from flipradar_agent.comp import CompQuery
 from flipradar_agent.fixtures import FixtureCompAdapter
 from flipradar_agent.graph import run_fixture_scan
@@ -19,12 +23,19 @@ from flipradar_agent import recognition
 from flipradar_agent.recognition import RecognitionProviderError, RecognitionResult
 from flipradar_contracts import (
     Candidate,
+    CandidateVerificationResult,
     Money,
     PriceEvidence,
     ScanAccepted,
     ScanProgressResult,
     ScanRequest,
     ScanResult,
+    WorkflowDiagnostics,
+)
+from flipradar_agent.verification import (
+    CandidateVerificationRoutingConfig,
+    DeterministicCandidateVerifier,
+    OpenAICandidateVerifier,
 )
 
 
@@ -83,6 +94,33 @@ class AppTests(unittest.TestCase):
                 "active_price_provider": "none",
             },
         )
+
+    def test_verifier_provider_environment_selects_openai_when_configured(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_VERIFIER_PROVIDER": "openai",
+                "OPENAI_API_KEY": "test-key",
+                "FLIPRADAR_OPENAI_VERIFIER_MODEL": "test-model",
+            },
+            clear=False,
+        ):
+            verifier = _candidate_verifier_from_environment()
+
+        self.assertIsInstance(verifier, OpenAICandidateVerifier)
+
+    def test_verifier_provider_environment_falls_back_without_openai_key(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_VERIFIER_PROVIDER": "openai",
+                "OPENAI_API_KEY": "",
+            },
+            clear=False,
+        ):
+            verifier = _candidate_verifier_from_environment()
+
+        self.assertIsInstance(verifier, DeterministicCandidateVerifier)
 
     def test_injected_live_adapter_runs_bytes_to_fixture_comp_in_test(self) -> None:
         class LiveRecognitionAdapter:
@@ -754,6 +792,21 @@ class AppTests(unittest.TestCase):
             error=None,
             warnings=[],
             timings=[],
+            diagnostics=WorkflowDiagnostics(
+                provider_state="retrieved",
+                recognition_cache_state="disabled",
+                comp_cache_state="disabled",
+                ai_identity_status="confirmed",
+                ai_identity_summary="AI identity confirmed: Synthetic Demo Carded Car (94%).",
+                top_candidate_confidence=0.94,
+                identity_anchor_count=0,
+                candidate_count=1,
+                evidence_count=0,
+                active_evidence_count=0,
+                sold_evidence_count=0,
+                price_source="none",
+                risk_flags=[],
+            ),
             recognition_mode="demo",
             recognition_adapter="flipradar-demo-recognition-v1",
             updated_at="2026-07-03T00:00:00Z",
@@ -787,6 +840,7 @@ class AppTests(unittest.TestCase):
             self.assertEqual(persisted.sequence, 4)
             self.assertEqual(persisted.valuation.evidence_kind, "sold_transaction")
             self.assertEqual(len(persisted.evidence), 3)
+            self.assertEqual(persisted.diagnostics.sold_evidence_count, 3)
 
     def test_late_sold_refresh_marks_cached_sold_evidence_for_ui(self) -> None:
         class CachedFixtureSoldProvider:
@@ -1108,8 +1162,15 @@ class AppTests(unittest.TestCase):
         self.assertEqual(result.recognition_mode, "demo")
         self.assertEqual(
             [timing.stage for timing in result.timings],
-            ["recognize_item", "retrieve_comps", "calculate_valuation"],
+            [
+                "recognize_item",
+                "verify_candidate",
+                "retrieve_comps",
+                "calculate_valuation",
+            ],
         )
+        self.assertEqual(result.candidate_verification.status, "confirmed")
+        self.assertTrue(result.candidate_verification.pricing_allowed)
         self.assertIsNotNone(result.valuation)
         self.assertEqual(len(result.warnings), 1)
         self.assertIn("below 60%", result.warnings[0])
@@ -1196,9 +1257,147 @@ class AppTests(unittest.TestCase):
             [("recognized", 1), ("fast_priced", 2), ("completed", 3)],
         )
         self.assertEqual(progress[0].candidates[0].display_name, "Synthetic Demo Carded Car")
+        self.assertIsNotNone(progress[0].diagnostics)
+        self.assertEqual(progress[0].diagnostics.ai_identity_status, "confirmed")
+        self.assertEqual(progress[0].diagnostics.provider_state, "running")
         self.assertEqual(progress[1].evidence[0].evidence_kind, "sold_transaction")
+        self.assertEqual(progress[1].diagnostics.price_source, "sold_transaction")
         self.assertEqual(progress[2].valuation.evidence_kind, "sold_transaction")
+        self.assertEqual(progress[2].diagnostics.provider_state, "valued")
+        self.assertEqual(result.diagnostics.sold_evidence_count, 3)
         self.assertEqual(progress[2].timings[-1].stage, "calculate_valuation")
+
+    def test_graph_verifies_medium_confidence_candidate_before_pricing(self) -> None:
+        class MediumConfidenceRecognition:
+            adapter_id = "test-medium-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes):
+                del frame
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="candidate-a",
+                            display_name="Hot Wheels Candidate A",
+                            condition="carded",
+                            confidence=0.50,
+                        ),
+                        Candidate(
+                            item_id="candidate-b",
+                            display_name="Hot Wheels Candidate B",
+                            condition="carded",
+                            confidence=0.48,
+                        ),
+                    ),
+                    disposition="uncertain",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id=None,
+                    artifact_sha256=None,
+                )
+
+        class SelectSecondVerifier:
+            adapter_id = "test-select-second-verifier"
+
+            def verify(self, *, frame: bytes, candidates: list[Candidate]):
+                self.frame = frame
+                self.candidates = candidates
+                return CandidateVerificationResult(
+                    verifier_id=self.adapter_id,
+                    status="confirmed",
+                    selected_candidate_index=1,
+                    confidence=0.82,
+                    pricing_allowed=True,
+                    supporting_evidence=["Candidate 2 is supported by visible details."],
+                    conflicts=[],
+                    missing_evidence=[],
+                )
+
+        verifier = SelectSecondVerifier()
+        request = ScanRequest.model_validate_json(metadata(execution_mode="live"))
+        progress: list[ScanProgressResult] = []
+
+        result = run_fixture_scan(
+            request,
+            b"medium-confidence-frame",
+            recognition=MediumConfidenceRecognition(),
+            verifier=verifier,
+            verification_routing=CandidateVerificationRoutingConfig(
+                direct_confirm_threshold=0.85
+            ),
+            progress_sink=progress.append,
+        )
+
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.candidates[0].item_id, "candidate-b")
+        self.assertEqual(result.candidate_verification.status, "confirmed")
+        self.assertTrue(result.candidate_verification.pricing_allowed)
+        self.assertEqual(
+            [(item.state, item.sequence) for item in progress],
+            [
+                ("recognized", 1),
+                ("verified", 2),
+                ("fast_priced", 3),
+                ("completed", 4),
+            ],
+        )
+        self.assertEqual(
+            [timing.stage for timing in result.timings],
+            [
+                "recognize_item",
+                "verify_candidate",
+                "retrieve_comps",
+                "calculate_valuation",
+            ],
+        )
+
+    def test_graph_still_prices_low_confidence_candidate_with_verification_warning(self) -> None:
+        class LowConfidenceRecognition:
+            adapter_id = "test-low-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes):
+                del frame
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="candidate-low",
+                            display_name="Hot Wheels Low Consensus Candidate",
+                            condition="carded",
+                            confidence=0.20,
+                        ),
+                    ),
+                    disposition="uncertain",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id=None,
+                    artifact_sha256=None,
+                )
+
+        request = ScanRequest.model_validate_json(metadata(execution_mode="live"))
+        result = run_fixture_scan(
+            request,
+            b"low-confidence-frame",
+            recognition=LowConfidenceRecognition(),
+            verification_routing=CandidateVerificationRoutingConfig(
+                direct_confirm_threshold=0.85
+            ),
+        )
+
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.candidate_verification.status, "ambiguous")
+        self.assertTrue(result.candidate_verification.pricing_allowed)
+        self.assertIsNotNone(result.valuation)
+        self.assertEqual(
+            [timing.stage for timing in result.timings],
+            [
+                "recognize_item",
+                "verify_candidate",
+                "retrieve_comps",
+                "calculate_valuation",
+            ],
+        )
+        self.assertTrue(any("ambiguous" in warning for warning in result.warnings))
 
     def test_graph_degrades_when_sold_evidence_is_insufficient(self) -> None:
         class SparseCompAdapter:

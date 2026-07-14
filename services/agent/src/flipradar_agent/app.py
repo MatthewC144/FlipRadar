@@ -28,6 +28,7 @@ from flipradar_contracts import (
     ScanRequest,
     ScanResult,
     StageTiming,
+    WorkflowDiagnostics,
 )
 
 from .apify import (
@@ -71,6 +72,12 @@ from .shopping import (
     SerperShoppingCredentials,
 )
 from .valuation import SoldFirstValuationPolicy
+from .verification import (
+    CandidateVerificationPort,
+    CandidateVerificationRoutingConfig,
+    DeterministicCandidateVerifier,
+    OpenAICandidateVerifier,
+)
 
 
 MAX_FRAME_BYTES = 5 * 1024 * 1024
@@ -95,6 +102,7 @@ def create_app(
         job_store = ScanJobStore.from_environment()
     if job_store is not None:
         job_store.initialize()
+    verifier = _candidate_verifier_from_environment()
     staging = None
     if recognition_adapter is not None:
         recognition = recognition_adapter
@@ -340,6 +348,8 @@ def create_app(
                 request,
                 frame_bytes,
                 recognition=recognition,
+                verifier=verifier,
+                verification_routing=_candidate_verification_routing_from_environment(),
                 comps=comps,
                 progress_sink=save_fast_progress,
             )
@@ -462,6 +472,8 @@ def _progress_from_scan_result(
         error=result.error,
         warnings=result.warnings or [],
         timings=result.timings,
+        diagnostics=result.diagnostics,
+        candidate_verification=result.candidate_verification,
         recognition_mode=result.recognition_mode,
         recognition_adapter=result.recognition_adapter,
         updated_at=datetime.now(UTC).isoformat(),
@@ -475,6 +487,61 @@ def _sqlite_persistence_enabled_from_environment() -> bool:
     if raw in {"0", "false", "no", "off"}:
         return False
     return bool(os.getenv("FLIPRADAR_AGENT_DB_PATH", "").strip())
+
+
+def _candidate_verification_routing_from_environment() -> CandidateVerificationRoutingConfig:
+    enabled = os.getenv("FLIPRADAR_ENABLE_MULTIMODAL_VERIFIER", "1").strip().lower()
+    if enabled in {"0", "false", "no", "off"}:
+        return CandidateVerificationRoutingConfig(
+            direct_confirm_threshold=0.0,
+        )
+    return CandidateVerificationRoutingConfig(
+        direct_confirm_threshold=_bounded_float_from_environment(
+            "FLIPRADAR_VERIFIER_DIRECT_CONFIRM_THRESHOLD",
+            default=0.85,
+            minimum=0.0,
+            maximum=1.0,
+        )
+    )
+
+
+def _candidate_verifier_from_environment() -> CandidateVerificationPort:
+    provider = os.getenv("FLIPRADAR_VERIFIER_PROVIDER", "deterministic").strip().lower()
+    if provider in {"", "deterministic", "none"}:
+        return DeterministicCandidateVerifier()
+    if provider == "openai":
+        api_key = os.getenv("OPENAI_API_KEY", "").strip()
+        if not api_key:
+            return DeterministicCandidateVerifier()
+        return OpenAICandidateVerifier(
+            api_key=api_key,
+            model=os.getenv("FLIPRADAR_OPENAI_VERIFIER_MODEL", "gpt-5.6").strip()
+            or "gpt-5.6",
+            timeout_seconds=_bounded_float_from_environment(
+                "FLIPRADAR_OPENAI_VERIFIER_TIMEOUT_SECONDS",
+                default=8.0,
+                minimum=1.0,
+                maximum=30.0,
+            ),
+        )
+    return DeterministicCandidateVerifier()
+
+
+def _bounded_float_from_environment(
+    name: str,
+    *,
+    default: float,
+    minimum: float,
+    maximum: float,
+) -> float:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    return min(max(value, minimum), maximum)
 
 
 def _cached_comp_provider(
@@ -511,6 +578,19 @@ def _captured_progress(
         error=None,
         warnings=[],
         timings=[],
+        diagnostics=WorkflowDiagnostics(
+            provider_state="not_started",
+            recognition_cache_state="disabled",
+            comp_cache_state="disabled",
+            ai_identity_status="pending",
+            ai_identity_summary="Frame captured; AI recognition has not started yet.",
+            candidate_count=0,
+            evidence_count=0,
+            active_evidence_count=0,
+            sold_evidence_count=0,
+            price_source="none",
+            risk_flags=[],
+        ),
         recognition_mode=recognition_mode,
         recognition_adapter=recognition_adapter,
         updated_at=datetime.now(UTC).isoformat(),
@@ -558,6 +638,11 @@ def _refresh_late_sold_progress(
                             *current.warnings,
                             "Sold listings are still unavailable; active asking proxy remains the current estimate.",
                         ],
+                        "diagnostics": _late_sold_diagnostics(
+                            current,
+                            provider=late_sold_provider,
+                            provider_state="degraded",
+                        ),
                         "timings": [*current.timings, timing],
                         "updated_at": datetime.now(UTC).isoformat(),
                     }
@@ -570,6 +655,11 @@ def _refresh_late_sold_progress(
                     "state": "degraded",
                     "sequence": max(current.sequence + 1, 4),
                     "error": _comp_error(error),
+                    "diagnostics": _late_sold_diagnostics(
+                        current,
+                        provider=late_sold_provider,
+                        provider_state="degraded",
+                    ),
                     "timings": [*current.timings, timing],
                     "updated_at": datetime.now(UTC).isoformat(),
                 }
@@ -601,6 +691,12 @@ def _refresh_late_sold_progress(
                             *([cache_warning] if cache_warning else []),
                             "Sold listings were retrieved but did not meet valuation thresholds; active asking proxy remains the current estimate.",
                         ],
+                        "diagnostics": _late_sold_diagnostics(
+                            current,
+                            evidence=combined_evidence,
+                            provider=late_sold_provider,
+                            provider_state="retrieved",
+                        ),
                         "timings": [
                             *current.timings,
                             retrieve_timing,
@@ -622,6 +718,12 @@ def _refresh_late_sold_progress(
                         *current.warnings,
                         *([cache_warning] if cache_warning else []),
                     ],
+                    "diagnostics": _late_sold_diagnostics(
+                        current,
+                        evidence=combined_evidence,
+                        provider=late_sold_provider,
+                        provider_state="degraded",
+                    ),
                     "timings": [
                         *current.timings,
                         retrieve_timing,
@@ -655,6 +757,13 @@ def _refresh_late_sold_progress(
             error=None,
             warnings=warnings,
             timings=[*current.timings, retrieve_timing, valuation_timing],
+            diagnostics=_late_sold_diagnostics(
+                current,
+                evidence=combined_evidence,
+                provider=late_sold_provider,
+                provider_state="valued",
+            ),
+            candidate_verification=current.candidate_verification,
             recognition_mode=recognition_mode,
             recognition_adapter=recognition_adapter,
             updated_at=datetime.now(UTC).isoformat(),
@@ -669,6 +778,63 @@ def _late_sold_cache_warning(provider: CompProviderPort) -> str | None:
     if state == "stale_hit":
         return "Sold listings were served from local cache while fresh sold comps refresh in the background."
     return None
+
+
+def _late_sold_diagnostics(
+    current: ScanProgressResult,
+    *,
+    provider: CompProviderPort,
+    provider_state: str,
+    evidence: list[PriceEvidence] | None = None,
+) -> WorkflowDiagnostics | None:
+    diagnostics = current.diagnostics
+    if diagnostics is None:
+        return None
+    merged_evidence = list(current.evidence if evidence is None else evidence)
+    active_count = sum(
+        1 for item in merged_evidence if item.evidence_kind == "active_listing_proxy"
+    )
+    sold_count = sum(
+        1 for item in merged_evidence if item.evidence_kind == "sold_transaction"
+    )
+    has_active = active_count > 0
+    has_sold = sold_count > 0
+    price_source = (
+        "mixed"
+        if has_active and has_sold
+        else "sold_transaction"
+        if has_sold
+        else "active_listing_proxy"
+        if has_active
+        else "none"
+    )
+    comp_cache_state = getattr(provider, "last_cache_state", None)
+    if comp_cache_state not in {
+        "disabled",
+        "not_checked",
+        "miss",
+        "fresh_hit",
+        "stale_hit",
+        "stale_refresh",
+        "expired",
+    }:
+        comp_cache_state = diagnostics.comp_cache_state
+    risk_flags = list(diagnostics.risk_flags or [])
+    if has_active and not has_sold and "active_price_only" not in risk_flags:
+        risk_flags.append("active_price_only")
+    if comp_cache_state == "stale_hit" and "stale_comp_cache" not in risk_flags:
+        risk_flags.append("stale_comp_cache")
+    return diagnostics.model_copy(
+        update={
+            "provider_state": provider_state,
+            "comp_cache_state": comp_cache_state,
+            "evidence_count": len(merged_evidence),
+            "active_evidence_count": active_count,
+            "sold_evidence_count": sold_count,
+            "price_source": price_source,
+            "risk_flags": risk_flags[:8],
+        }
+    )
 
 
 def _stage_timing(stage: str, started: float, status: str) -> StageTiming:
@@ -830,6 +996,19 @@ def _auto_mode_result(
         ),
         warnings=[],
         timings=[],
+        diagnostics=WorkflowDiagnostics(
+            provider_state="degraded",
+            recognition_cache_state="disabled",
+            comp_cache_state="disabled",
+            ai_identity_status="no_candidate",
+            ai_identity_summary="Auto mode is outside the MVP; no AI recognition was run.",
+            candidate_count=0,
+            evidence_count=0,
+            active_evidence_count=0,
+            sold_evidence_count=0,
+            price_source="none",
+            risk_flags=[],
+        ),
         recognition_mode=recognition_mode,
         recognition_adapter=recognition_adapter,
     )
