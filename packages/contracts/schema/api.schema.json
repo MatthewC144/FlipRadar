@@ -158,7 +158,9 @@
             "recognize_item",
             "verify_candidate",
             "retrieve_comps",
-            "calculate_valuation"
+            "calculate_valuation",
+            "retrieve_repriced_comps",
+            "calculate_repriced_valuation"
           ]
         },
         "duration_ms": { "type": "integer", "minimum": 0 },
@@ -228,6 +230,41 @@
         "sold_evidence_count": { "type": "integer", "minimum": 0 },
         "price_source": {
           "enum": ["none", "active_listing_proxy", "sold_transaction", "mixed"]
+        },
+        "requested_recognition_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "effective_recognition_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "requested_comp_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "effective_comp_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "requested_verifier_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "effective_verifier_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "verifier_fallback_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
         },
         "risk_flags": {
           "type": "array",
@@ -407,8 +444,10 @@
           "enum": [
             "captured",
             "recognized",
+            "verification_pending",
             "verified",
             "fast_priced",
+            "repricing",
             "sold_priced",
             "completed",
             "degraded"

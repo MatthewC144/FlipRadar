@@ -56,7 +56,7 @@ export interface DomainError {
 }
 
 export interface StageTiming {
-  stage: "recognize_item" | "verify_candidate" | "retrieve_comps" | "calculate_valuation";
+  stage: "recognize_item" | "verify_candidate" | "retrieve_comps" | "calculate_valuation" | "retrieve_repriced_comps" | "calculate_repriced_valuation";
   duration_ms: number;
   status: "success" | "skipped" | "error";
 }
@@ -74,6 +74,13 @@ export interface WorkflowDiagnostics {
   active_evidence_count?: number;
   sold_evidence_count?: number;
   price_source?: "none" | "active_listing_proxy" | "sold_transaction" | "mixed";
+  requested_recognition_provider?: string;
+  effective_recognition_provider?: string;
+  requested_comp_provider?: string;
+  effective_comp_provider?: string;
+  requested_verifier_provider?: string;
+  effective_verifier_provider?: string;
+  verifier_fallback_reason?: string;
   risk_flags?: Array<string>;
 }
 
@@ -132,7 +139,7 @@ export interface ScanAccepted {
 export interface ScanProgressResult {
   scan_id: string;
   execution_mode: "live" | "fixture";
-  state: "captured" | "recognized" | "verified" | "fast_priced" | "sold_priced" | "completed" | "degraded";
+  state: "captured" | "recognized" | "verification_pending" | "verified" | "fast_priced" | "repricing" | "sold_priced" | "completed" | "degraded";
   sequence: number;
   candidates: Array<Candidate>;
   evidence: Array<PriceEvidence>;

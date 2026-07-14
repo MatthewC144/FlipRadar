@@ -89,6 +89,14 @@ function fixtureResult(scanId = "scan-1"): ScanResult {
       active_evidence_count: 0,
       sold_evidence_count: 0,
       price_source: "none",
+      requested_recognition_provider: "demo",
+      effective_recognition_provider: "flipradar-demo-recognition-v1",
+      requested_comp_provider: "fixture",
+      effective_comp_provider: "flipradar-fixture-comp-v1",
+      requested_verifier_provider: "openai",
+      effective_verifier_provider: "deterministic-candidate-verifier-v1",
+      verifier_fallback_reason:
+        "OPENAI_API_KEY is not configured; deterministic verifier was used.",
       risk_flags: [],
     },
     recognition_mode: "demo",
@@ -251,6 +259,10 @@ describe("manual scan", () => {
     expect(panel).toContain("AI / Workflow");
     expect(panel).toContain("Identity: AI identity confirmed");
     expect(panel).toContain("Cache: recognition fresh_hit; comps miss");
+    expect(panel).toContain(
+      "Verifier provider: requested openai; effective deterministic-candidate-verifier-v1",
+    );
+    expect(panel).toContain("Verifier fallback: OPENAI_API_KEY is not configured");
     expect(panel).toContain("not official eBay API");
     expect(panel).toContain("seller fee 0.15");
     expect(panel).toContain("Never auto-bids or places orders");
@@ -357,15 +369,32 @@ describe("manual scan", () => {
 
     const panel = formatDecisionPanel(soldWithActiveEvidence);
     const dashboard = createScanDashboardViewModel(soldWithActiveEvidence);
+    const history = createScanHistoryItemViewModel(
+      dashboard,
+      new Date("2026-07-05T02:31:00Z"),
+    );
 
     expect(panel).toContain("Sold Listings\nStatus: available");
     expect(panel).toContain("Active Listings\nStatus: available");
     expect(panel).toContain("Asking range: $90.00 – $110.00");
+    expect(panel).toContain("upgraded from earlier active asking estimate");
     expect(dashboard.sold.status).toBe("available");
+    expect(dashboard.sold.badge).toBe("Sold verified");
+    expect(dashboard.sold.lines).toContain(
+      "Updated from active asking proxy to sold market value.",
+    );
     expect(dashboard.active.status).toBe("available");
+    expect(dashboard.statusLabel).toBe(
+      "Sold verified · upgraded from active estimate",
+    );
+    expect(dashboard.provenance).toContain(
+      "Sold market value upgraded from earlier active asking estimate",
+    );
     expect(dashboard.active.badge).toBe("Available · 5 listings");
     expect(dashboard.active.mainPriceLabel).toBe("$90.00 – $110.00");
     expect(dashboard.active.approximateMaxBidLabel).toBe("$36.76");
+    expect(history.evidenceLabel).toBe("Sold");
+    expect(history.maxBidLabel).toBe("$10.83");
   });
 
   it("builds an active proxy dashboard view model with visible risk labels", () => {
@@ -478,6 +507,37 @@ describe("manual scan", () => {
     expect(panel).toContain("Active Listings\nStatus: available");
     expect(panel).toContain("Asking range: $90.00 – $110.00");
     expect(panel).toContain("Approximate max bid: $36.76");
+  });
+
+  it("shows verification pending as a fast estimate state", () => {
+    const pending: ScanProgressResult = {
+      ...progressResult("scan-verify", 3),
+      state: "verification_pending",
+      valuation: null,
+      evidence: ["80.00", "90.00", "100.00"].map((amount, index) => ({
+        evidence_kind: "active_listing_proxy" as const,
+        price_basis: "active_asking" as const,
+        amount: { amount, currency: "USD" as const },
+        source: "serper_google_shopping",
+        provider_item_ref: `active-${index + 1}`,
+        retrieved_at: "2026-07-10T00:00:00Z",
+        identity_match: 0.62,
+        provider_operation: "shopping",
+        provider_endpoint: "/shopping",
+        marketplace: "google.serper.dev/shopping",
+      })),
+    };
+
+    const dashboard = createProgressDashboardViewModel(pending);
+    const panel = formatProgressPanel(pending);
+
+    expect(dashboard.status).toBe("pending");
+    expect(dashboard.statusLabel).toBe(
+      "Fast estimate ready · checking exact version",
+    );
+    expect(dashboard.sold.badge).toBe("Verifying");
+    expect(panel).toContain("Progress: verification_pending (sequence 3)");
+    expect(panel).toContain("Sold Listings\nStatus: verifying in background");
   });
 
   it("formats degraded results without stale monetary values", () => {
@@ -649,6 +709,79 @@ describe("manual scan", () => {
       "recognized",
       "completed",
     ]);
+  });
+
+  it("keeps polling through verification pending until verified", async () => {
+    const fastPriced: ScanProgressResult = {
+      ...progressResult("scan-verify", 2),
+      state: "fast_priced",
+    };
+    const pending: ScanProgressResult = {
+      ...progressResult("scan-verify", 3),
+      state: "verification_pending",
+    };
+    const verified: ScanProgressResult = {
+      ...progressResult("scan-verify", 4),
+      state: "verified",
+    };
+    const progressTransport = vi
+      .fn()
+      .mockResolvedValueOnce(fastPriced)
+      .mockResolvedValueOnce(pending)
+      .mockResolvedValueOnce(verified);
+    const updates: ScanProgressResult[] = [];
+
+    await expect(
+      pollScanProgress(acceptedResult("scan-verify"), {
+        progressTransport,
+        wait: vi.fn(async () => undefined),
+        onProgress: (progress) => updates.push(progress),
+      }),
+    ).resolves.toMatchObject({ state: "verified", sequence: 4 });
+
+    expect(updates.map((update) => update.state)).toEqual([
+      "fast_priced",
+      "verification_pending",
+      "verified",
+    ]);
+  });
+
+  it("keeps polling through repricing until verified", async () => {
+    const pending: ScanProgressResult = {
+      ...progressResult("scan-reprice", 3),
+      state: "verification_pending",
+    };
+    const repricing: ScanProgressResult = {
+      ...progressResult("scan-reprice", 4),
+      state: "repricing",
+    };
+    const verified: ScanProgressResult = {
+      ...progressResult("scan-reprice", 6),
+      state: "verified",
+    };
+    const progressTransport = vi
+      .fn()
+      .mockResolvedValueOnce(pending)
+      .mockResolvedValueOnce(repricing)
+      .mockResolvedValueOnce(verified);
+    const updates: ScanProgressResult[] = [];
+
+    await expect(
+      pollScanProgress(acceptedResult("scan-reprice"), {
+        progressTransport,
+        wait: vi.fn(async () => undefined),
+        onProgress: (progress) => updates.push(progress),
+      }),
+    ).resolves.toMatchObject({ state: "verified", sequence: 6 });
+
+    expect(updates.map((update) => update.state)).toEqual([
+      "verification_pending",
+      "repricing",
+      "verified",
+    ]);
+    expect(createProgressDashboardViewModel(repricing).statusLabel).toBe(
+      "Verified candidate · repricing",
+    );
   });
 
   it("keeps polling long enough for live provider timeout degradation", async () => {

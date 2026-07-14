@@ -47,6 +47,7 @@ class GraphState(TypedDict):
     candidates: list[Candidate]
     candidate_verification: CandidateVerificationResult | None
     evidence: list[PriceEvidence]
+    repriced_evidence: list[PriceEvidence]
     valuation: ValuationResult | None
     error: DomainError | None
     warnings: list[str]
@@ -57,8 +58,10 @@ class GraphState(TypedDict):
 ProgressState = Literal[
     "captured",
     "recognized",
+    "verification_pending",
     "verified",
     "fast_priced",
+    "repricing",
     "sold_priced",
     "completed",
     "degraded",
@@ -152,6 +155,7 @@ def _workflow_diagnostics(
     comps: CompProviderPort,
     provider_state: str,
     risk_flags: list[str] | None = None,
+    provider_selection: dict[str, str | None] | None = None,
 ) -> WorkflowDiagnostics:
     candidates = state.get("candidates", [])
     candidate_verification = state.get("candidate_verification")
@@ -163,6 +167,7 @@ def _workflow_diagnostics(
         1 for item in evidence if item.evidence_kind == "active_listing_proxy"
     )
     sold_count = sum(1 for item in evidence if item.evidence_kind == "sold_transaction")
+    provider_selection = provider_selection or {}
     return WorkflowDiagnostics(
         provider_state=provider_state,
         recognition_cache_state=recognition_cache_state,
@@ -176,6 +181,13 @@ def _workflow_diagnostics(
         active_evidence_count=active_count,
         sold_evidence_count=sold_count,
         price_source=_price_source(evidence),
+        requested_recognition_provider=provider_selection.get("requested_recognition_provider"),
+        effective_recognition_provider=provider_selection.get("effective_recognition_provider"),
+        requested_comp_provider=provider_selection.get("requested_comp_provider"),
+        effective_comp_provider=provider_selection.get("effective_comp_provider"),
+        requested_verifier_provider=provider_selection.get("requested_verifier_provider"),
+        effective_verifier_provider=provider_selection.get("effective_verifier_provider"),
+        verifier_fallback_reason=provider_selection.get("verifier_fallback_reason"),
         risk_flags=_risk_flags(
             candidates=candidates,
             evidence=evidence,
@@ -187,6 +199,21 @@ def _workflow_diagnostics(
     )
 
 
+def _verification_requests_repricing(
+    verification: CandidateVerificationResult | None,
+    candidates: list[Candidate],
+) -> bool:
+    if (
+        verification is None
+        or not verification.pricing_allowed
+        or verification.status != "confirmed"
+        or verification.selected_candidate_index in {None, 0}
+    ):
+        return False
+    selected = verification.selected_candidate_index
+    return isinstance(selected, int) and 0 <= selected < len(candidates)
+
+
 def build_fixture_graph(
     recognition: RecognitionPort | None = None,
     verifier: CandidateVerificationPort | None = None,
@@ -194,12 +221,25 @@ def build_fixture_graph(
     comps: CompProviderPort | None = None,
     valuation: ValuationPolicy | None = None,
     progress_sink: ProgressSink | None = None,
+    provider_selection: dict[str, str | None] | None = None,
 ) -> Any:
     recognition = recognition or DeterministicDemoRecognitionAdapter()
     verifier = verifier or DeterministicCandidateVerifier()
     verification_routing = verification_routing or CandidateVerificationRoutingConfig()
     comps = comps or FixtureCompAdapter()
     valuation = valuation or SoldFirstValuationPolicy()
+    provider_selection = provider_selection or {
+        "requested_recognition_provider": recognition.adapter_id,
+        "effective_recognition_provider": recognition.adapter_id,
+        "requested_comp_provider": getattr(comps, "adapter_id", "unknown-comp-provider"),
+        "effective_comp_provider": getattr(comps, "adapter_id", "unknown-comp-provider"),
+        "requested_verifier_provider": getattr(verifier, "adapter_id", "unknown-verifier"),
+        "effective_verifier_provider": getattr(verifier, "adapter_id", "unknown-verifier"),
+        "verifier_fallback_reason": None,
+    }
+
+    def workflow_diagnostics(**kwargs: Any) -> WorkflowDiagnostics:
+        return _workflow_diagnostics(**kwargs, provider_selection=provider_selection)
 
     def emit_progress(
         state: GraphState,
@@ -252,7 +292,7 @@ def build_fixture_graph(
                     *state["timings"],
                     _timing("recognize_item", started, "error"),
                 ],
-                "diagnostics": _workflow_diagnostics(
+                "diagnostics": workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
@@ -283,7 +323,7 @@ def build_fixture_graph(
                     *state["timings"],
                     _timing("recognize_item", started, "error"),
                 ],
-                "diagnostics": _workflow_diagnostics(
+                "diagnostics": workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
@@ -320,7 +360,7 @@ def build_fixture_graph(
                     *state["timings"],
                     _timing("recognize_item", started, "error"),
                 ],
-                "diagnostics": _workflow_diagnostics(
+                "diagnostics": workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
@@ -355,7 +395,7 @@ def build_fixture_graph(
                 *state["timings"],
                 _timing("recognize_item", started, "success"),
             ],
-            "diagnostics": _workflow_diagnostics(
+            "diagnostics": workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
@@ -373,9 +413,17 @@ def build_fixture_graph(
     def after_recognition(state: GraphState) -> str:
         if state.get("error") or not state.get("candidates"):
             return "degraded"
-        top = state["candidates"][0]
+        return "retrieve_comps"
+
+    def should_verify_after_valuation(state: GraphState) -> str:
+        if state.get("error") or state.get("valuation") is None:
+            return "done"
+        candidates = state.get("candidates", [])
+        if not candidates:
+            return "done"
+        top = candidates[0]
         if top.confidence >= verification_routing.direct_confirm_threshold:
-            return "retrieve_comps"
+            return "done"
         return "verify_candidate"
 
     def verify_candidate(state: GraphState) -> dict[str, Any]:
@@ -399,62 +447,72 @@ def build_fixture_graph(
 
         warnings = list(state["warnings"])
         candidates = list(state["candidates"])
-        error = None
+        selected_candidate_index = verification.selected_candidate_index
+        reprice_requested = _verification_requests_repricing(
+            verification,
+            candidates,
+        )
         if verification.pricing_allowed:
-            candidates = reorder_candidates_by_verification(candidates, verification)
             if verification.status != "confirmed":
                 warnings.append(
-                    "Candidate verification is ambiguous; pricing was still retrieved, but this estimate is high-risk and should be manually verified."
+                    "Exact version was not verified; the fast estimate remains available and should be manually checked."
+                )
+            elif reprice_requested:
+                candidates = reorder_candidates_by_verification(candidates, verification)
+                warnings.append(
+                    "Verifier selected a different candidate; repricing with the verified candidate."
+                )
+            elif selected_candidate_index not in {None, 0}:
+                warnings.append(
+                    "Verifier suggested a different candidate, but it was not a valid repricing target."
                 )
         else:
             warnings.append(
-                "The captured image does not provide enough verified vehicle evidence to price this item safely."
-            )
-            error = DomainError(
-                code="IDENTIFICATION_UNCERTAIN",
-                message="Candidate verification did not allow pricing for this frame.",
-                retryable=False,
+                "Exact version was not verified; verifier failure did not remove the fast estimate."
             )
 
         diagnostic_state = {
             **state,
             "candidates": candidates,
             "candidate_verification": verification,
-            "error": error,
             "warnings": warnings,
         }
         updates = {
             "candidates": candidates,
             "candidate_verification": verification,
-            "error": error,
             "warnings": warnings,
             "timings": [
                 *state["timings"],
                 _timing("verify_candidate", started, "success"),
             ],
-            "diagnostics": _workflow_diagnostics(
+            "diagnostics": workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
-                provider_state="running" if error is None else "degraded",
+                provider_state="valued",
             ),
         }
         emit_progress(
             state,
             updates,
-            progress_state="verified" if error is None else "degraded",
-            sequence=2,
+            progress_state="repricing" if reprice_requested else "verified",
+            sequence=_valuation_sequence(state) + 1,
         )
         return updates
 
     def after_verification(state: GraphState) -> str:
-        return "degraded" if state.get("error") else "retrieve_comps"
+        if _verification_requests_repricing(
+            state.get("candidate_verification"),
+            state.get("candidates", []),
+        ):
+            return "retrieve_repriced_comps"
+        return "done"
 
     def _comp_sequence(state: GraphState) -> int:
-        return 3 if state.get("candidate_verification") is not None else 2
+        return 2
 
     def _valuation_sequence(state: GraphState) -> int:
-        return 4 if state.get("candidate_verification") is not None else 3
+        return 3
 
     def retrieve_comps(state: GraphState) -> dict[str, Any]:
         started = monotonic()
@@ -494,7 +552,7 @@ def build_fixture_graph(
                     *state["timings"],
                     _timing("retrieve_comps", started, "error"),
                 ],
-                "diagnostics": _workflow_diagnostics(
+                "diagnostics": workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
@@ -516,7 +574,7 @@ def build_fixture_graph(
                 *state["timings"],
                 _timing("retrieve_comps", started, "success"),
             ],
-            "diagnostics": _workflow_diagnostics(
+            "diagnostics": workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
@@ -534,6 +592,77 @@ def build_fixture_graph(
             sequence=_comp_sequence(state),
         )
         return updates
+
+    def retrieve_repriced_comps(state: GraphState) -> dict[str, Any]:
+        started = monotonic()
+        try:
+            evidence = comps.retrieve(
+                CompQuery(
+                    frame=state["frame"],
+                    candidate=state["candidates"][0],
+                )
+            )
+        except Exception:
+            warnings = [
+                *state["warnings"],
+                "Repricing with the verified candidate failed; keeping the fast estimate.",
+            ]
+            diagnostic_state = {
+                **state,
+                "warnings": warnings,
+            }
+            updates = {
+                "warnings": warnings,
+                "timings": [
+                    *state["timings"],
+                    _timing("retrieve_repriced_comps", started, "error"),
+                ],
+                "diagnostics": workflow_diagnostics(
+                    state=diagnostic_state,
+                    recognition=recognition,
+                    comps=comps,
+                    provider_state="valued",
+                    risk_flags=["repricing_failed_fast_estimate_retained"],
+                ),
+            }
+            emit_progress(
+                state,
+                updates,
+                progress_state="verified",
+                sequence=5,
+            )
+            return updates
+        diagnostic_state = {**state, "repriced_evidence": evidence}
+        updates = {
+            "repriced_evidence": evidence,
+            "timings": [
+                *state["timings"],
+                _timing("retrieve_repriced_comps", started, "success"),
+            ],
+            "diagnostics": workflow_diagnostics(
+                state=diagnostic_state,
+                recognition=recognition,
+                comps=comps,
+                provider_state="retrieved",
+            ),
+        }
+        emit_progress(
+            state,
+            updates,
+            progress_state="repricing",
+            sequence=5,
+        )
+        return updates
+
+    def after_repriced_comps(state: GraphState) -> str:
+        last_timing = state.get("timings", [])[-1] if state.get("timings") else None
+        if (
+            last_timing is not None
+            and last_timing.stage == "retrieve_repriced_comps"
+            and last_timing.status == "error"
+        ):
+            return "done"
+        return "calculate_repriced_valuation"
 
     def after_comps(state: GraphState) -> str:
         return "degraded" if state.get("error") else "calculate_valuation"
@@ -566,7 +695,7 @@ def build_fixture_graph(
                     *state["timings"],
                     _timing("calculate_valuation", started, "error"),
                 ],
-                "diagnostics": _workflow_diagnostics(
+                "diagnostics": workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
@@ -600,7 +729,7 @@ def build_fixture_graph(
                     *state["timings"],
                     _timing("calculate_valuation", started, "error"),
                 ],
-                "diagnostics": _workflow_diagnostics(
+                "diagnostics": workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
@@ -631,7 +760,7 @@ def build_fixture_graph(
                     *state["timings"],
                     _timing("calculate_valuation", started, "error"),
                 ],
-                "diagnostics": _workflow_diagnostics(
+                "diagnostics": workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
@@ -665,7 +794,90 @@ def build_fixture_graph(
                 *state["timings"],
                 _timing("calculate_valuation", started, "success"),
             ],
-            "diagnostics": _workflow_diagnostics(
+            "diagnostics": workflow_diagnostics(
+                state=diagnostic_state,
+                recognition=recognition,
+                comps=comps,
+                provider_state="valued",
+            ),
+        }
+        progress_state: ProgressState = (
+            "verification_pending"
+            if should_verify_after_valuation(diagnostic_state) == "verify_candidate"
+            else "completed"
+        )
+        emit_progress(
+            state,
+            updates,
+            progress_state=progress_state,
+            sequence=_valuation_sequence(state),
+        )
+        return updates
+
+    def calculate_repriced_valuation(state: GraphState) -> dict[str, Any]:
+        started = monotonic()
+        try:
+            result = valuation.evaluate(
+                state["repriced_evidence"],
+                identification_confidence=state["candidates"][0].confidence,
+                contemplated_bid=state["request"].contemplated_bid,
+            )
+        except Exception:
+            warnings = [
+                *state["warnings"],
+                "Repriced evidence could not be valued safely; keeping the fast estimate.",
+            ]
+            diagnostic_state = {
+                **state,
+                "warnings": warnings,
+            }
+            updates = {
+                "warnings": warnings,
+                "timings": [
+                    *state["timings"],
+                    _timing("calculate_repriced_valuation", started, "error"),
+                ],
+                "diagnostics": workflow_diagnostics(
+                    state=diagnostic_state,
+                    recognition=recognition,
+                    comps=comps,
+                    provider_state="valued",
+                    risk_flags=["repricing_failed_fast_estimate_retained"],
+                ),
+            }
+            emit_progress(
+                state,
+                updates,
+                progress_state="verified",
+                sequence=6,
+            )
+            return updates
+        warnings = [
+            *state["warnings"],
+            "Estimate updated after verifier selected a different candidate.",
+        ]
+        if result.evidence_kind == "active_listing_proxy":
+            warnings.append(
+                (
+                    "Sold listings were unavailable or insufficient; this estimate "
+                    "uses active listing asking prices only and is not sold market value."
+                )
+            )
+        diagnostic_state = {
+            **state,
+            "evidence": state["repriced_evidence"],
+            "valuation": result,
+            "warnings": warnings,
+        }
+        updates = {
+            "evidence": state["repriced_evidence"],
+            "valuation": result,
+            "warnings": warnings,
+            "timings": [
+                *state["timings"],
+                _timing("calculate_repriced_valuation", started, "success"),
+            ],
+            "diagnostics": workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
@@ -675,8 +887,8 @@ def build_fixture_graph(
         emit_progress(
             state,
             updates,
-            progress_state="completed",
-            sequence=_valuation_sequence(state),
+            progress_state="verified",
+            sequence=6,
         )
         return updates
 
@@ -684,7 +896,9 @@ def build_fixture_graph(
     graph.add_node("recognize_item", recognize_item)
     graph.add_node("verify_candidate", verify_candidate)
     graph.add_node("retrieve_comps", retrieve_comps)
+    graph.add_node("retrieve_repriced_comps", retrieve_repriced_comps)
     graph.add_node("calculate_valuation", calculate_valuation)
+    graph.add_node("calculate_repriced_valuation", calculate_repriced_valuation)
     graph.add_node("degraded", lambda state: {})
     graph.add_edge(START, "recognize_item")
     graph.add_conditional_edges(
@@ -692,14 +906,8 @@ def build_fixture_graph(
         after_recognition,
         {
             "retrieve_comps": "retrieve_comps",
-            "verify_candidate": "verify_candidate",
             "degraded": "degraded",
         },
-    )
-    graph.add_conditional_edges(
-        "verify_candidate",
-        after_verification,
-        {"retrieve_comps": "retrieve_comps", "degraded": "degraded"},
     )
     graph.add_conditional_edges(
         "retrieve_comps",
@@ -709,7 +917,22 @@ def build_fixture_graph(
             "degraded": "degraded",
         },
     )
-    graph.add_edge("calculate_valuation", END)
+    graph.add_conditional_edges(
+        "calculate_valuation",
+        should_verify_after_valuation,
+        {"verify_candidate": "verify_candidate", "done": END},
+    )
+    graph.add_conditional_edges(
+        "verify_candidate",
+        after_verification,
+        {"retrieve_repriced_comps": "retrieve_repriced_comps", "done": END},
+    )
+    graph.add_conditional_edges(
+        "retrieve_repriced_comps",
+        after_repriced_comps,
+        {"calculate_repriced_valuation": "calculate_repriced_valuation", "done": END},
+    )
+    graph.add_edge("calculate_repriced_valuation", END)
     graph.add_edge("degraded", END)
     return graph.compile()
 
@@ -723,6 +946,7 @@ def run_fixture_scan(
     comps: CompProviderPort | None = None,
     valuation: ValuationPolicy | None = None,
     progress_sink: ProgressSink | None = None,
+    provider_selection: dict[str, str | None] | None = None,
 ) -> ScanResult:
     recognition = recognition or DeterministicDemoRecognitionAdapter()
     initial: GraphState = {
@@ -731,6 +955,7 @@ def run_fixture_scan(
         "candidates": [],
         "candidate_verification": None,
         "evidence": [],
+        "repriced_evidence": [],
         "valuation": None,
         "error": None,
         "warnings": [],
@@ -744,6 +969,7 @@ def run_fixture_scan(
         comps=comps,
         valuation=valuation,
         progress_sink=progress_sink,
+        provider_selection=provider_selection,
     ).invoke(initial)
     degraded = final.get("error") is not None
     return ScanResult(

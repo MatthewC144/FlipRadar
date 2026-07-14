@@ -241,9 +241,23 @@ function formatAssumptions(scan: ScanResult): string {
 }
 
 function evidenceProvenance(scan: ScanResult): string {
+  const hasActiveEvidence = scan.evidence.some(
+    (item) => item.evidence_kind === "active_listing_proxy",
+  );
+  const hasApifySoldEvidence = scan.evidence.some(
+    (item) => item.source === "apify_community_actor",
+  );
+  if (
+    scan.valuation?.evidence_kind === "sold_transaction" &&
+    hasActiveEvidence
+  ) {
+    return hasApifySoldEvidence
+      ? "Sold market value upgraded from earlier active asking estimate; active listings remain visible as non-sold context. Sold evidence from Apify Community Actor is experimental and not the official eBay API."
+      : "Sold market value upgraded from earlier active asking estimate; active listings remain visible as non-sold context.";
+  }
   return scan.evidence.some((item) => item.source === "apify_community_actor")
     ? "Experimental third-party sold evidence (Apify Community Actor; not official eBay API)"
-    : scan.evidence.some((item) => item.evidence_kind === "active_listing_proxy")
+    : hasActiveEvidence
       ? "Active listing proxy evidence (seller asking prices; not sold history)"
     : scan.execution_mode === "live"
       ? "Live recognition attempt; sold evidence was not requested or unavailable"
@@ -266,6 +280,18 @@ function formatWorkflowDiagnostics(scan: ScanResult): string {
     `Cache: recognition ${diagnostics.recognition_cache_state ?? "n/a"}; comps ${diagnostics.comp_cache_state ?? "n/a"}`,
     `Evidence: active ${diagnostics.active_evidence_count ?? 0}, sold ${diagnostics.sold_evidence_count ?? 0}`,
     diagnostics.price_source ? `Price source: ${diagnostics.price_source}` : "",
+    diagnostics.requested_recognition_provider || diagnostics.effective_recognition_provider
+      ? `Recognition provider: requested ${diagnostics.requested_recognition_provider ?? "n/a"}; effective ${diagnostics.effective_recognition_provider ?? "n/a"}`
+      : "",
+    diagnostics.requested_comp_provider || diagnostics.effective_comp_provider
+      ? `Price provider: requested ${diagnostics.requested_comp_provider ?? "n/a"}; effective ${diagnostics.effective_comp_provider ?? "n/a"}`
+      : "",
+    diagnostics.requested_verifier_provider || diagnostics.effective_verifier_provider
+      ? `Verifier provider: requested ${diagnostics.requested_verifier_provider ?? "n/a"}; effective ${diagnostics.effective_verifier_provider ?? "n/a"}`
+      : "",
+    diagnostics.verifier_fallback_reason
+      ? `Verifier fallback: ${diagnostics.verifier_fallback_reason}`
+      : "",
     diagnostics.risk_flags?.length
       ? `AI risk flags: ${diagnostics.risk_flags.join(", ")}`
       : "",
@@ -681,7 +707,10 @@ function pendingSoldSummary(progress: ScanProgressResult): SummaryViewModel {
       ],
     };
   }
-  const fastEstimateReady = progress.state === "fast_priced";
+  const fastEstimateReady =
+    progress.state === "fast_priced" ||
+    progress.state === "verification_pending" ||
+    progress.state === "verified";
   return {
     status: "pending",
     badge: fastEstimateReady ? "Verifying" : "Pending",
@@ -702,7 +731,12 @@ function pendingActiveSummary(
 ): ActiveListingSummaryViewModel {
   return {
     status: "pending",
-    badge: progress.state === "fast_priced" ? "Fast Estimate" : "Pending",
+    badge:
+      progress.state === "fast_priced" ||
+      progress.state === "verification_pending" ||
+      progress.state === "verified"
+        ? "Fast Estimate"
+        : "Pending",
     mainPriceLabel: "Pending",
     lines: ["Asking range: pending", "Approximate max bid: pending"],
   };
@@ -713,6 +747,15 @@ function progressStatusLabel(progress: ScanProgressResult): string {
     return activeEvidenceSummary(progressToScanResult(progress))
       ? "Fast estimate ready"
       : "Pricing evidence loading";
+  }
+  if (progress.state === "verification_pending") {
+    return "Fast estimate ready · checking exact version";
+  }
+  if (progress.state === "repricing") {
+    return "Verified candidate · repricing";
+  }
+  if (progress.state === "verified") {
+    return "Exact version check complete";
   }
   if (progress.state === "recognized") {
     return "Product recognized";
@@ -756,16 +799,26 @@ export function createScanDashboardViewModel(
 ): ScanDashboardViewModel {
   const candidates = candidateViewModels(scan.candidates);
   const valuation = scan.valuation;
+  const hasActiveEvidence = scan.evidence.some(
+    (item) => item.evidence_kind === "active_listing_proxy",
+  );
+  const upgradedFromActiveEstimate =
+    scan.status === "complete" &&
+    valuation?.evidence_kind === "sold_transaction" &&
+    hasActiveEvidence;
   const sold: SummaryViewModel =
     scan.status === "complete" &&
     valuation?.evidence_kind === "sold_transaction"
       ? {
           status: "available",
-          badge: "Available",
+          badge: upgradedFromActiveEstimate ? "Sold verified" : "Available",
           mainPriceLabel: usd(valuation.primary_interval.upper.amount),
           lines: [
             `Sold range: ${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
             `Sold median: ${usd(valuation.primary_interval.center.amount)} (${valuation.primary_interval.sample_count} comps)`,
+            ...(upgradedFromActiveEstimate
+              ? ["Updated from active asking proxy to sold market value."]
+              : []),
             `Estimated net profit: ${
               valuation.estimated_net_profit
                 ? usd(valuation.estimated_net_profit.amount)
@@ -787,7 +840,9 @@ export function createScanDashboardViewModel(
   return {
     scanId: scan.scan_id,
     status: scan.status === "complete" ? "complete" : "degraded",
-    statusLabel: scan.status,
+    statusLabel: upgradedFromActiveEstimate
+      ? "Sold verified · upgraded from active estimate"
+      : scan.status,
     executionMode: scan.execution_mode,
     recognitionMode: scan.recognition_mode,
     topCandidate: candidates[0],
@@ -852,16 +907,24 @@ export function createScanHistoryItemViewModel(
       ? percent(dashboard.topCandidate.confidence)
       : "No candidate",
     evidenceLabel,
-    maxBidLabel:
-      dashboard.active.approximateMaxBidLabel ??
-      dashboard.sold.lines.find((line) => line.startsWith("Final max bid:"))?.replace(
-        "Final max bid: ",
-        "",
-      ) ??
-      "Max bid unavailable",
+    maxBidLabel: historyMaxBidLabel(dashboard),
     status: dashboard.status,
     dashboard,
   };
+}
+
+function historyMaxBidLabel(dashboard: ScanDashboardViewModel): string {
+  const soldMaxBid = dashboard.sold.lines
+    .find((line) => line.startsWith("Final max bid:"))
+    ?.replace("Final max bid: ", "");
+  if (dashboard.sold.status === "available" && soldMaxBid) {
+    return soldMaxBid;
+  }
+  return (
+    dashboard.active.approximateMaxBidLabel ??
+    soldMaxBid ??
+    "Max bid unavailable"
+  );
 }
 
 function progressToScanResult(progress: ScanProgressResult): ScanResult {
@@ -883,7 +946,11 @@ function progressToScanResult(progress: ScanProgressResult): ScanResult {
 }
 
 function isTerminalProgress(progress: ScanProgressResult): boolean {
-  return progress.state === "completed" || progress.state === "degraded";
+  return (
+    progress.state === "completed" ||
+    progress.state === "verified" ||
+    progress.state === "degraded"
+  );
 }
 
 export function formatProgressPanel(progress: ScanProgressResult): string {
@@ -918,16 +985,19 @@ export function formatProgressPanel(progress: ScanProgressResult): string {
     `Status: ${
       soldCount
         ? `retrieved ${soldCount} comps; valuation pending`
-        : progress.state === "fast_priced"
+        : progress.state === "fast_priced" ||
+            progress.state === "verification_pending"
           ? "verifying in background"
           : "pending"
     }`,
     soldCount
       ? "Sold range: reviewing identity quality"
-      : progress.state === "fast_priced"
+      : progress.state === "fast_priced" ||
+          progress.state === "verification_pending"
         ? "Sold range: verifying; fast estimate is already available"
         : "Sold range: pending",
-    progress.state === "fast_priced"
+    progress.state === "fast_priced" ||
+    progress.state === "verification_pending"
       ? "Final sold-verified max bid: pending"
       : "Final max bid: pending",
     "Decision support only. Never auto-bids or places orders.",
@@ -1895,18 +1965,19 @@ export function mountManualScanUi(
           return;
         }
         status.dataset.state = "ready";
+        const progressSucceeded =
+          progress.state === "completed" || progress.state === "verified";
         status.textContent =
-          progress.state === "completed"
+          progressSucceeded
             ? "Manual scan complete"
             : "Manual scan degraded";
         connection.textContent =
-          progress.state === "completed" ? "Complete" : "Degraded";
+          progressSucceeded ? "Complete" : "Degraded";
         const dashboard = createProgressDashboardViewModel(progress);
         renderDashboard(dashboard);
         rememberDashboard(dashboard);
         if (e2eMode) {
-          host.dataset.e2eState =
-            progress.state === "completed" ? "complete" : "degraded";
+          host.dataset.e2eState = progressSucceeded ? "complete" : "degraded";
         }
         return;
       }

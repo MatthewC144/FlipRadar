@@ -12,15 +12,19 @@ from flipradar_agent.apify import ApifyAdapterError
 from flipradar_agent.app import (
     create_app,
     _candidate_verifier_from_environment,
-    _refresh_late_sold_progress,
 )
 from flipradar_agent.comp import CompQuery
 from flipradar_agent.fixtures import FixtureCompAdapter
 from flipradar_agent.graph import run_fixture_scan
 from flipradar_agent.jobs import ScanJobStore
+from flipradar_agent.scan_service import ScanService
 from flipradar_agent.storage import AgentStorage
 from flipradar_agent import recognition
-from flipradar_agent.recognition import RecognitionProviderError, RecognitionResult
+from flipradar_agent.recognition import (
+    DeterministicDemoRecognitionAdapter,
+    RecognitionProviderError,
+    RecognitionResult,
+)
 from flipradar_contracts import (
     Candidate,
     CandidateVerificationResult,
@@ -43,9 +47,10 @@ def metadata(
     mode: str = "manual",
     contemplated_bid: str | None = None,
     execution_mode: str = "fixture",
+    scan_id: str = "550e8400-e29b-41d4-a716-446655440000",
 ) -> str:
     value = {
-        "scan_id": "550e8400-e29b-41d4-a716-446655440000",
+        "scan_id": scan_id,
         "mode": mode,
         "captured_at": "2026-06-29T12:00:00Z",
         "execution_mode": execution_mode,
@@ -65,6 +70,64 @@ EXTENSION_ORIGIN = f"chrome-extension://{'a' * 32}"
 
 def demo_bytes(name: str) -> bytes:
     return (ARTIFACTS / name).read_bytes()
+
+
+def scan_service_for_late_sold(
+    progress_store: dict[str, ScanProgressResult],
+    *,
+    job_store: ScanJobStore | None = None,
+) -> ScanService:
+    recognition_adapter = DeterministicDemoRecognitionAdapter()
+    verifier = DeterministicCandidateVerifier()
+    comps = FixtureCompAdapter()
+    return ScanService(
+        progress_store=progress_store,
+        job_store=job_store,
+        recognition=recognition_adapter,
+        verifier=verifier,
+        verification_routing=CandidateVerificationRoutingConfig(),
+        comps=comps,
+        provider_selection={
+            "requested_recognition_provider": "demo",
+            "effective_recognition_provider": recognition_adapter.adapter_id,
+            "requested_comp_provider": "fixture",
+            "effective_comp_provider": comps.adapter_id,
+            "requested_verifier_provider": verifier.adapter_id,
+            "effective_verifier_provider": verifier.adapter_id,
+            "verifier_fallback_reason": None,
+        },
+    )
+
+
+class StableSoldCompAdapter:
+    adapter_id = "stable-sold-comp"
+
+    def __init__(self) -> None:
+        self.queries: list[CompQuery] = []
+
+    def retrieve(self, query: CompQuery):
+        self.queries.append(query)
+        return [
+            PriceEvidence(
+                evidence_kind="sold_transaction",
+                price_basis="sold_item_price",
+                amount=Money(amount=amount, currency="USD"),
+                source="test_sold_provider",
+                provider_item_ref=reference,
+                retrieved_at="2026-07-04T00:00:00Z",
+                sold_at="2026-07-03T00:00:00Z",
+                identity_match=0.95,
+                provider_operation="sold-search",
+                provider_endpoint="/sold",
+                marketplace="ebay.com",
+                source_title=query.candidate.display_name,
+            )
+            for reference, amount in [
+                ("sold-one", "35.00"),
+                ("sold-two", "40.00"),
+                ("sold-three", "45.00"),
+            ]
+        ]
 
 
 class AppTests(unittest.TestCase):
@@ -121,6 +184,52 @@ class AppTests(unittest.TestCase):
             verifier = _candidate_verifier_from_environment()
 
         self.assertIsInstance(verifier, DeterministicCandidateVerifier)
+
+    def test_verifier_fallback_is_exposed_in_diagnostics(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_VERIFIER_PROVIDER": "openai",
+                "OPENAI_API_KEY": "",
+            },
+            clear=False,
+        ):
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+
+        response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files={
+                "frame": (
+                    "demo.fixture",
+                    demo_bytes("demo-confirmed.fixture"),
+                    "image/jpeg",
+                )
+            },
+        )
+
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.diagnostics.requested_verifier_provider, "openai")
+        self.assertEqual(
+            result.diagnostics.effective_verifier_provider,
+            "deterministic-candidate-verifier-v1",
+        )
+        self.assertIn(
+            "OPENAI_API_KEY",
+            result.diagnostics.verifier_fallback_reason,
+        )
 
     def test_injected_live_adapter_runs_bytes_to_fixture_comp_in_test(self) -> None:
         class LiveRecognitionAdapter:
@@ -428,6 +537,400 @@ class AppTests(unittest.TestCase):
         )
         self.assertTrue(
             any(item.evidence_kind == "sold_transaction" for item in progress.evidence)
+        )
+
+    def test_sync_active_result_matches_async_fast_snapshot_before_late_sold_refresh(self) -> None:
+        calls: list[str] = []
+        captured_fast_snapshots: list[ScanProgressResult] = []
+        async_id = "550e8400-e29b-41d4-a716-446655440021"
+
+        class LiveRecognitionAdapter:
+            adapter_id = "test-live-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes) -> RecognitionResult:
+                del frame
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="lens-test",
+                            display_name="Hot Wheels Turbo Streak 104",
+                            condition="carded",
+                            confidence=0.9,
+                        ),
+                    ),
+                    disposition="confirmed",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id="test",
+                    artifact_sha256=None,
+                )
+
+        class FakeSerperActiveProvider:
+            adapter_id = "fake-serper-active"
+
+            def __init__(self, credentials, **_: object) -> None:
+                del credentials
+
+            def retrieve(self, query: CompQuery):
+                calls.append("active")
+                assert query.candidate.display_name == "Hot Wheels Turbo Streak 104"
+                return [
+                    PriceEvidence(
+                        evidence_kind="active_listing_proxy",
+                        price_basis="active_asking",
+                        amount=Money(amount=amount, currency="USD"),
+                        source="serper_google_shopping",
+                        provider_item_ref=reference,
+                        retrieved_at="2026-07-05T00:00:00Z",
+                        identity_match=0.95,
+                        provider_operation="shopping",
+                        provider_endpoint="/shopping",
+                        marketplace="google.serper.dev/shopping",
+                        source_title="Hot Wheels Turbo Streak 104",
+                    )
+                    for reference, amount in [
+                        ("active-one", "40.00"),
+                        ("active-two", "50.00"),
+                        ("active-three", "60.00"),
+                    ]
+                ]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            job_store = ScanJobStore(AgentStorage(Path(tmp) / "agent.db"))
+
+            class FakeApifySoldProvider:
+                adapter_id = "fake-apify-sold"
+
+                def __init__(self, credentials, **_: object) -> None:
+                    del credentials
+
+                def retrieve(self, query: CompQuery):
+                    calls.append("sold")
+                    assert query.candidate.display_name == "Hot Wheels Turbo Streak 104"
+                    progress = job_store.get_progress(async_id)
+                    assert progress is not None
+                    captured_fast_snapshots.append(progress)
+                    return [
+                        PriceEvidence(
+                            evidence_kind="sold_transaction",
+                            price_basis="sold_item_price",
+                            amount=Money(amount=amount, currency="USD"),
+                            source="apify_community_actor",
+                            provider_item_ref=reference,
+                            retrieved_at="2026-07-05T00:00:00Z",
+                            identity_match=0.95,
+                            provider_operation="run-sync-get-dataset-items",
+                            provider_endpoint="/v2/actors/caffein.dev~ebay-sold-listings/run-sync-get-dataset-items",
+                            marketplace="ebay.com",
+                            sold_at="2026-07-04T00:00:00Z",
+                            source_title="Hot Wheels Turbo Streak 104",
+                        )
+                        for reference, amount in [
+                            ("sold-one", "12.00"),
+                            ("sold-two", "14.00"),
+                            ("sold-three", "16.00"),
+                        ]
+                    ]
+
+            with (
+                patch.dict(
+                    "os.environ",
+                    {
+                        "APIFY_API_TOKEN": "test-apify-token",
+                        "X_API_KEY": "test-serper-key",
+                        "FLIPRADAR_ACTIVE_PRICE_PROVIDER": "serper-shopping",
+                        "FLIPRADAR_APIFY_ASYNC_RUNS": "0",
+                    },
+                    clear=False,
+                ),
+                patch(
+                    "flipradar_agent.app.ApifyAutomationLabSoldListingsAdapter",
+                    FakeApifySoldProvider,
+                ),
+                patch(
+                    "flipradar_agent.app.SerperGoogleShoppingAdapter",
+                    FakeSerperActiveProvider,
+                ),
+            ):
+                client = TestClient(
+                    create_app(
+                        session_token=SESSION_TOKEN,
+                        allowed_extension_origin=EXTENSION_ORIGIN,
+                        allowed_host="testserver",
+                        recognition_adapter=LiveRecognitionAdapter(),
+                        job_store=job_store,
+                    ),
+                    headers={
+                        "origin": EXTENSION_ORIGIN,
+                        "x-flipradar-session": SESSION_TOKEN,
+                    },
+                )
+
+            frame = b"\xff\xd8\xff\xe0live-frame"
+            sync_response = client.post(
+                "/api/v1/scans",
+                data={
+                    "metadata": metadata(
+                        execution_mode="live",
+                        scan_id="550e8400-e29b-41d4-a716-446655440020",
+                    )
+                },
+                files={"frame": ("frame.jpg", frame, "image/jpeg")},
+            )
+            self.assertEqual(sync_response.status_code, 200)
+            sync_result = ScanResult.model_validate(sync_response.json())
+
+            async_response = client.post(
+                "/api/v1/scans/async",
+                data={"metadata": metadata(execution_mode="live", scan_id=async_id)},
+                files={"frame": ("frame.jpg", frame, "image/jpeg")},
+            )
+            self.assertEqual(async_response.status_code, 200)
+            async_progress = ScanProgressResult.model_validate(
+                client.get(f"/api/v1/scans/{async_id}").json()
+            )
+
+        self.assertEqual(calls, ["active", "sold"])
+        self.assertEqual(len(captured_fast_snapshots), 1)
+        fast_snapshot = captured_fast_snapshots[0]
+        self.assertEqual(fast_snapshot.state, "fast_priced")
+        self.assertEqual(sync_result.status, "complete")
+        self.assertEqual(sync_result.valuation.evidence_kind, "active_listing_proxy")
+        self.assertEqual(fast_snapshot.valuation.evidence_kind, "active_listing_proxy")
+        self.assertEqual(
+            [candidate.model_dump(exclude={"thumbnail_url"}) for candidate in sync_result.candidates],
+            [candidate.model_dump(exclude={"thumbnail_url"}) for candidate in fast_snapshot.candidates],
+        )
+        self.assertEqual(
+            [item.model_dump() for item in sync_result.evidence],
+            [item.model_dump() for item in fast_snapshot.evidence],
+        )
+        self.assertEqual(sync_result.valuation.model_dump(), fast_snapshot.valuation.model_dump())
+        self.assertEqual(sync_result.warnings, fast_snapshot.warnings)
+        self.assertEqual(sync_result.diagnostics.comp_cache_state, "miss")
+        self.assertEqual(fast_snapshot.diagnostics.comp_cache_state, "fresh_hit")
+        self.assertEqual(
+            sync_result.diagnostics.model_dump(
+                exclude={
+                    "provider_state",
+                    "recognition_cache_state",
+                    "comp_cache_state",
+                }
+            ),
+            fast_snapshot.diagnostics.model_dump(
+                exclude={
+                    "provider_state",
+                    "recognition_cache_state",
+                    "comp_cache_state",
+                }
+            ),
+        )
+        self.assertEqual(
+            [timing.stage for timing in sync_result.timings],
+            [timing.stage for timing in fast_snapshot.timings],
+        )
+        self.assertEqual(async_progress.state, "completed")
+        self.assertEqual(async_progress.valuation.evidence_kind, "sold_transaction")
+        self.assertFalse(async_progress.valuation.not_sold_history)
+        self.assertEqual(async_progress.valuation.primary_interval.center.amount, "14.00")
+        self.assertTrue(
+            any(item.evidence_kind == "active_listing_proxy" for item in async_progress.evidence)
+        )
+        self.assertTrue(
+            any(item.evidence_kind == "sold_transaction" for item in async_progress.evidence)
+        )
+
+    def test_sync_and_async_fixture_scans_have_parity(self) -> None:
+        client = TestClient(
+            create_app(
+                session_token=SESSION_TOKEN,
+                allowed_extension_origin=EXTENSION_ORIGIN,
+                allowed_host="testserver",
+            ),
+            headers={
+                "origin": EXTENSION_ORIGIN,
+                "x-flipradar-session": SESSION_TOKEN,
+            },
+        )
+        frame = demo_bytes("demo-confirmed.fixture")
+        sync_id = "550e8400-e29b-41d4-a716-446655440010"
+        async_id = "550e8400-e29b-41d4-a716-446655440011"
+
+        sync_response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata(scan_id=sync_id)},
+            files={"frame": ("demo.fixture", frame, "image/jpeg")},
+        )
+        self.assertEqual(sync_response.status_code, 200)
+        sync_result = ScanResult.model_validate(sync_response.json())
+
+        async_response = client.post(
+            "/api/v1/scans/async",
+            data={"metadata": metadata(scan_id=async_id)},
+            files={"frame": ("demo.fixture", frame, "image/jpeg")},
+        )
+        self.assertEqual(async_response.status_code, 200)
+        async_progress = ScanProgressResult.model_validate(
+            client.get(f"/api/v1/scans/{async_id}").json()
+        )
+
+        self.assertEqual(sync_result.status, "complete")
+        self.assertEqual(async_progress.state, "completed")
+        self.assertEqual(
+            [candidate.model_dump(exclude={"thumbnail_url"}) for candidate in sync_result.candidates],
+            [candidate.model_dump(exclude={"thumbnail_url"}) for candidate in async_progress.candidates],
+        )
+        self.assertEqual(
+            [item.model_dump() for item in sync_result.evidence],
+            [item.model_dump() for item in async_progress.evidence],
+        )
+        self.assertEqual(
+            sync_result.valuation.model_dump(),
+            async_progress.valuation.model_dump(),
+        )
+        self.assertEqual(sync_result.warnings, async_progress.warnings)
+        self.assertEqual(
+            sync_result.candidate_verification.model_dump()
+            if sync_result.candidate_verification
+            else None,
+            async_progress.candidate_verification.model_dump()
+            if async_progress.candidate_verification
+            else None,
+        )
+        self.assertEqual(
+            sync_result.diagnostics.model_dump(exclude={"provider_state"}),
+            async_progress.diagnostics.model_dump(exclude={"provider_state"}),
+        )
+        self.assertEqual(
+            [timing.stage for timing in sync_result.timings],
+            [timing.stage for timing in async_progress.timings],
+        )
+
+    def test_sync_and_async_repricing_scans_have_parity(self) -> None:
+        class MediumConfidenceRecognition:
+            adapter_id = "test-medium-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes):
+                del frame
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="candidate-a",
+                            display_name="Hot Wheels Candidate A",
+                            condition="carded",
+                            confidence=0.50,
+                        ),
+                        Candidate(
+                            item_id="candidate-b",
+                            display_name="Hot Wheels Candidate B",
+                            condition="carded",
+                            confidence=0.48,
+                        ),
+                    ),
+                    disposition="uncertain",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id=None,
+                    artifact_sha256=None,
+                )
+
+        class SelectSecondVerifier:
+            adapter_id = "test-select-second-verifier"
+
+            def verify(self, *, frame: bytes, candidates: list[Candidate]):
+                del frame
+                self.candidates = candidates
+                return CandidateVerificationResult(
+                    verifier_id=self.adapter_id,
+                    status="confirmed",
+                    selected_candidate_index=1,
+                    confidence=0.82,
+                    pricing_allowed=True,
+                    supporting_evidence=["Candidate 2 is supported by visible details."],
+                    conflicts=[],
+                    missing_evidence=[],
+                )
+
+        client = TestClient(
+            create_app(
+                session_token=SESSION_TOKEN,
+                allowed_extension_origin=EXTENSION_ORIGIN,
+                allowed_host="testserver",
+                recognition_adapter=MediumConfidenceRecognition(),
+                comp_adapter=StableSoldCompAdapter(),
+                verifier_adapter=SelectSecondVerifier(),
+            ),
+            headers={
+                "origin": EXTENSION_ORIGIN,
+                "x-flipradar-session": SESSION_TOKEN,
+            },
+        )
+        frame = b"\xff\xd8\xff\xe0medium-confidence-frame"
+        sync_id = "550e8400-e29b-41d4-a716-446655440012"
+        async_id = "550e8400-e29b-41d4-a716-446655440013"
+
+        sync_response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata(execution_mode="live", scan_id=sync_id)},
+            files={"frame": ("frame.jpg", frame, "image/jpeg")},
+        )
+        self.assertEqual(sync_response.status_code, 200)
+        sync_result = ScanResult.model_validate(sync_response.json())
+
+        async_response = client.post(
+            "/api/v1/scans/async",
+            data={"metadata": metadata(execution_mode="live", scan_id=async_id)},
+            files={"frame": ("frame.jpg", frame, "image/jpeg")},
+        )
+        self.assertEqual(async_response.status_code, 200)
+        async_progress = ScanProgressResult.model_validate(
+            client.get(f"/api/v1/scans/{async_id}").json()
+        )
+
+        self.assertEqual(sync_result.status, "complete")
+        self.assertEqual(async_progress.state, "verified")
+        self.assertEqual(sync_result.candidates[0].item_id, "candidate-b")
+        self.assertEqual(async_progress.candidates[0].item_id, "candidate-b")
+        self.assertTrue(
+            any("Estimate updated" in warning for warning in sync_result.warnings)
+        )
+        self.assertEqual(sync_result.warnings, async_progress.warnings)
+        self.assertEqual(
+            [candidate.model_dump(exclude={"thumbnail_url"}) for candidate in sync_result.candidates],
+            [candidate.model_dump(exclude={"thumbnail_url"}) for candidate in async_progress.candidates],
+        )
+        self.assertEqual(
+            [item.model_dump() for item in sync_result.evidence],
+            [item.model_dump() for item in async_progress.evidence],
+        )
+        self.assertEqual(
+            sync_result.valuation.model_dump(),
+            async_progress.valuation.model_dump(),
+        )
+        self.assertEqual(
+            sync_result.candidate_verification.model_dump(),
+            async_progress.candidate_verification.model_dump(),
+        )
+        self.assertEqual(
+            sync_result.diagnostics.model_dump(exclude={"provider_state"}),
+            async_progress.diagnostics.model_dump(exclude={"provider_state"}),
+        )
+        self.assertEqual(
+            [timing.stage for timing in sync_result.timings],
+            [
+                "recognize_item",
+                "retrieve_comps",
+                "calculate_valuation",
+                "verify_candidate",
+                "retrieve_repriced_comps",
+                "calculate_repriced_valuation",
+            ],
+        )
+        self.assertEqual(
+            [timing.stage for timing in sync_result.timings],
+            [timing.stage for timing in async_progress.timings],
         )
 
     def test_async_apify_feature_flag_uses_async_sold_provider(self) -> None:
@@ -823,14 +1326,13 @@ class AppTests(unittest.TestCase):
             job_store.save_progress(current)
             progress_store = {scan_id: current}
 
-            _refresh_late_sold_progress(
-                request=request,
-                frame_bytes=demo_bytes("demo-confirmed.fixture"),
-                recognition_mode="demo",
-                recognition_adapter="flipradar-demo-recognition-v1",
-                late_sold_provider=FixtureCompAdapter(),
-                progress_store=progress_store,
+            scan_service_for_late_sold(
+                progress_store,
                 job_store=job_store,
+            ).refresh_late_sold(
+                request,
+                demo_bytes("demo-confirmed.fixture"),
+                late_sold_provider=FixtureCompAdapter(),
             )
 
             persisted = job_store.get_progress(scan_id)
@@ -879,13 +1381,10 @@ class AppTests(unittest.TestCase):
         )
         progress_store = {scan_id: current}
 
-        _refresh_late_sold_progress(
-            request=request,
-            frame_bytes=demo_bytes("demo-confirmed.fixture"),
-            recognition_mode="demo",
-            recognition_adapter="flipradar-demo-recognition-v1",
+        scan_service_for_late_sold(progress_store).refresh_late_sold(
+            request,
+            demo_bytes("demo-confirmed.fixture"),
             late_sold_provider=CachedFixtureSoldProvider("fresh_hit"),
-            progress_store=progress_store,
         )
 
         progress = progress_store[scan_id]
@@ -928,13 +1427,10 @@ class AppTests(unittest.TestCase):
         )
         progress_store = {scan_id: current}
 
-        _refresh_late_sold_progress(
-            request=request,
-            frame_bytes=demo_bytes("demo-confirmed.fixture"),
-            recognition_mode="demo",
-            recognition_adapter="flipradar-demo-recognition-v1",
+        scan_service_for_late_sold(progress_store).refresh_late_sold(
+            request,
+            demo_bytes("demo-confirmed.fixture"),
             late_sold_provider=StaleCachedFixtureSoldProvider(),
-            progress_store=progress_store,
         )
 
         progress = progress_store[scan_id]
@@ -1164,9 +1660,9 @@ class AppTests(unittest.TestCase):
             [timing.stage for timing in result.timings],
             [
                 "recognize_item",
-                "verify_candidate",
                 "retrieve_comps",
                 "calculate_valuation",
+                "verify_candidate",
             ],
         )
         self.assertEqual(result.candidate_verification.status, "confirmed")
@@ -1267,7 +1763,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(result.diagnostics.sold_evidence_count, 3)
         self.assertEqual(progress[2].timings[-1].stage, "calculate_valuation")
 
-    def test_graph_verifies_medium_confidence_candidate_before_pricing(self) -> None:
+    def test_graph_prices_medium_confidence_candidate_before_verification(self) -> None:
         class MediumConfidenceRecognition:
             adapter_id = "test-medium-recognition"
             recognition_mode = "live"
@@ -1325,6 +1821,7 @@ class AppTests(unittest.TestCase):
             verification_routing=CandidateVerificationRoutingConfig(
                 direct_confirm_threshold=0.85
             ),
+            comps=StableSoldCompAdapter(),
             progress_sink=progress.append,
         )
 
@@ -1332,22 +1829,32 @@ class AppTests(unittest.TestCase):
         self.assertEqual(result.candidates[0].item_id, "candidate-b")
         self.assertEqual(result.candidate_verification.status, "confirmed")
         self.assertTrue(result.candidate_verification.pricing_allowed)
+        self.assertEqual(result.candidate_verification.selected_candidate_index, 1)
+        self.assertTrue(
+            any("Estimate updated" in warning for warning in result.warnings)
+        )
         self.assertEqual(
             [(item.state, item.sequence) for item in progress],
             [
                 ("recognized", 1),
-                ("verified", 2),
-                ("fast_priced", 3),
-                ("completed", 4),
+                ("fast_priced", 2),
+                ("verification_pending", 3),
+                ("repricing", 4),
+                ("repricing", 5),
+                ("verified", 6),
             ],
         )
+        self.assertEqual(progress[1].candidates[0].item_id, "candidate-a")
+        self.assertEqual(progress[-1].candidates[0].item_id, "candidate-b")
         self.assertEqual(
             [timing.stage for timing in result.timings],
             [
                 "recognize_item",
-                "verify_candidate",
                 "retrieve_comps",
                 "calculate_valuation",
+                "verify_candidate",
+                "retrieve_repriced_comps",
+                "calculate_repriced_valuation",
             ],
         )
 
@@ -1382,6 +1889,7 @@ class AppTests(unittest.TestCase):
             verification_routing=CandidateVerificationRoutingConfig(
                 direct_confirm_threshold=0.85
             ),
+            comps=StableSoldCompAdapter(),
         )
 
         self.assertEqual(result.status, "complete")
@@ -1392,12 +1900,73 @@ class AppTests(unittest.TestCase):
             [timing.stage for timing in result.timings],
             [
                 "recognize_item",
-                "verify_candidate",
                 "retrieve_comps",
                 "calculate_valuation",
+                "verify_candidate",
             ],
         )
-        self.assertTrue(any("ambiguous" in warning for warning in result.warnings))
+        self.assertTrue(any("Exact version" in warning for warning in result.warnings))
+
+    def test_graph_preserves_fast_estimate_when_verifier_fails(self) -> None:
+        class LowConfidenceRecognition:
+            adapter_id = "test-low-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes):
+                del frame
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="candidate-low",
+                            display_name="Hot Wheels Low Consensus Candidate",
+                            condition="carded",
+                            confidence=0.20,
+                        ),
+                    ),
+                    disposition="uncertain",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id=None,
+                    artifact_sha256=None,
+                )
+
+        class FailingVerifier:
+            adapter_id = "test-failing-verifier"
+
+            def verify(self, *, frame: bytes, candidates: list[Candidate]):
+                del frame, candidates
+                raise RuntimeError("verifier unavailable")
+
+        request = ScanRequest.model_validate_json(metadata(execution_mode="live"))
+        progress: list[ScanProgressResult] = []
+
+        result = run_fixture_scan(
+            request,
+            b"low-confidence-frame",
+            recognition=LowConfidenceRecognition(),
+            verifier=FailingVerifier(),
+            verification_routing=CandidateVerificationRoutingConfig(
+                direct_confirm_threshold=0.85
+            ),
+            comps=StableSoldCompAdapter(),
+            progress_sink=progress.append,
+        )
+
+        self.assertEqual(result.status, "complete")
+        self.assertIsNotNone(result.valuation)
+        self.assertIsNone(result.error)
+        self.assertEqual(result.candidate_verification.status, "ambiguous")
+        self.assertFalse(result.candidate_verification.pricing_allowed)
+        self.assertEqual(
+            [(item.state, item.sequence) for item in progress],
+            [
+                ("recognized", 1),
+                ("fast_priced", 2),
+                ("verification_pending", 3),
+                ("verified", 4),
+            ],
+        )
+        self.assertTrue(any("did not remove the fast estimate" in warning for warning in result.warnings))
 
     def test_graph_degrades_when_sold_evidence_is_insufficient(self) -> None:
         class SparseCompAdapter:

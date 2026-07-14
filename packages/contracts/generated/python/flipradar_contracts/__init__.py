@@ -62,7 +62,7 @@ class DomainError(BaseModel):
 
 class StageTiming(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    stage: Literal["recognize_item", "verify_candidate", "retrieve_comps", "calculate_valuation"]
+    stage: Literal["recognize_item", "verify_candidate", "retrieve_comps", "calculate_valuation", "retrieve_repriced_comps", "calculate_repriced_valuation"]
     duration_ms: int
     status: Literal["success", "skipped", "error"]
 
@@ -80,6 +80,13 @@ class WorkflowDiagnostics(BaseModel):
     active_evidence_count: int | None = None
     sold_evidence_count: int | None = None
     price_source: Literal["none", "active_listing_proxy", "sold_transaction", "mixed"] | None = None
+    requested_recognition_provider: str | None = None
+    effective_recognition_provider: str | None = None
+    requested_comp_provider: str | None = None
+    effective_comp_provider: str | None = None
+    requested_verifier_provider: str | None = None
+    effective_verifier_provider: str | None = None
+    verifier_fallback_reason: str | None = None
     risk_flags: list[str] | None = None
 
 class CandidateVerificationResult(BaseModel):
@@ -138,7 +145,7 @@ class ScanProgressResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
     scan_id: str
     execution_mode: Literal["live", "fixture"]
-    state: Literal["captured", "recognized", "verified", "fast_priced", "sold_priced", "completed", "degraded"]
+    state: Literal["captured", "recognized", "verification_pending", "verified", "fast_priced", "repricing", "sold_priced", "completed", "degraded"]
     sequence: int
     candidates: list[Candidate]
     evidence: list[PriceEvidence]

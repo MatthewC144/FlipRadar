@@ -11,7 +11,7 @@ from flipradar_contracts import (
 from .storage import AgentStorage
 
 
-FINAL_PROGRESS_STATES = {"completed", "degraded", "failed"}
+FINAL_PROGRESS_STATES = {"completed", "verified", "degraded", "failed"}
 
 
 class ScanJobStore:

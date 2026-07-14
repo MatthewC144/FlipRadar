@@ -1310,3 +1310,79 @@
 - 新增`OpenAICandidateVerifier`，透過既有`CandidateVerificationPort`接入LangGraph；Graph不依賴OpenAI SDK或特定provider，後續可新增Gemini/local verifier而不改graph流程。
 - OpenAI verifier使用Responses API的`input_text`＋base64 `input_image`請求形態；prompt明確要求只在Lens候選中選擇、不可發明第四個車名、證據不足時回`ambiguous`，並回傳嚴格JSON映射到`CandidateVerificationResult`。
 - 新增環境參數：`OPENAI_API_KEY`、`FLIPRADAR_VERIFIER_PROVIDER`、`FLIPRADAR_OPENAI_VERIFIER_MODEL`、`FLIPRADAR_OPENAI_VERIFIER_TIMEOUT_SECONDS`。
+
+## 2026-07-14 — Reliability PRD Phase 1: non-blocking verifier
+
+- 讀取`docs/prd-flipradar-reliability-product-improvement.md`後，優先落地Phase 1中最影響直播體驗的規則：Verifier不得阻塞首次價格結果，低信心候選仍可先查價並產生Fast Estimate。
+- LangGraph主流程由`recognize → verify → comps → valuation`改為`recognize → comps → valuation → optional verify`；Fast Estimate會先於verifier完成出現，讓Extension可先呈現可用估值。
+- Verifier failure或`pricing_allowed=false`不再把已產生的valuation改成degraded；系統保留Fast Estimate並新增warning，說明exact version未驗證。
+- 若後段verifier選到非Top-1候選，暫不自動重排候選或改估值，避免UI顯示A商品但價格其實來自B商品；後續需依PRD補上material identity changed時的repricing policy。
+- 驗證：Agent full unittest 167 PASS；Extension Vitest `main.test.ts` 38 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-14 — Verification progress semantics
+
+- Contract新增`verification_pending` progress state，語義為Fast Estimate已可使用，但exact version verifier正在非阻塞執行；`verified`則成為成功terminal state之一。
+- LangGraph對需要驗證的低／中信心候選改為`recognized → fast_priced → verification_pending → verified`；高信心直通候選仍保持`recognized → fast_priced → completed`。
+- Extension polling不再於`verification_pending`停止，會持續等到`verified`或其他terminal state；UI文案顯示`Fast estimate ready · checking exact version`，避免使用者誤以為估值還不可用。
+- 驗證：Contract drift check PASS；Agent full unittest 167 PASS；Extension Vitest `main.test.ts` 40 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-14 — Verified-candidate repricing
+
+- Contract新增`repricing` progress state；當verifier明確confirmed且選中非Top-1有效候選時，Fast Estimate保留，workflow進入`repricing`並用verified candidate重新查價與估值。
+- Repricing採保守替換策略：repriced evidence先存在暫存state，只有`calculate_repriced_valuation`成功後才替換正式`evidence`與`valuation`；若repricing provider或valuation失敗，保留原Fast Estimate並加warning，不讓scan degraded。
+- Extension新增`Verified candidate · repricing`狀態文案，polling會穿過`verification_pending`與`repricing`直到`verified`。
+- 驗證：Contract drift check PASS；Agent full unittest 167 PASS；Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-14 — Requested/effective provider diagnostics
+
+- WorkflowDiagnostics新增provider selection欄位：requested/effective recognition provider、requested/effective price provider、requested/effective verifier provider與verifier fallback reason。
+- Verifier selector不再silent fallback：當`FLIPRADAR_VERIFIER_PROVIDER=openai`但`OPENAI_API_KEY`缺失時，仍安全使用deterministic verifier，但API/UI會顯示fallback reason；未知verifier provider也會記錄fallback原因。
+- 修正sync scan route未傳入app factory verifier的問題；sync與async現在共用同一個verifier instance、routing config與provider_selection metadata，降低PRD指出的sync/async行為分裂風險。
+- Extension `AI / Workflow`小節新增provider requested/effective與fallback顯示，方便使用者直接確認是否真的用到OpenAI verifier或已 fallback。
+- 驗證：Contract drift check PASS；Agent full unittest 168 PASS；Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-14 — Unified ScanService first slice
+
+- 新增`services/agent/src/flipradar_agent/scan_service.py`，把sync/async共用的progress store、job store、captured snapshot、graph invocation與progress persistence收斂到`ScanService`。
+- `app.py` route現在主要負責HTTP validation與background task wiring；sync與async正常scan都透過`ScanService.run_scan()`，共用recognition、verifier、routing config、comps與provider_selection。
+- `ScanService.capture()`會建立包含provider selection metadata的captured progress snapshot，讓`captured`階段也能看到requested/effective provider狀態。
+- SQLite job final states新增`verified`，避免non-blocking verifier成功終態未被標記完成。
+- Late sold refresh暫時仍保留在`app.py` helper，作為下一步抽取目標，避免一次性搬移過多狀態邏輯。
+- 驗證：Contract drift check PASS；Agent full unittest 168 PASS；Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-14 — ScanService owns late sold refresh
+
+- 將late sold refresh orchestration從`app.py`搬入`ScanService.refresh_late_sold()`，包含sold provider retrieval、active fast estimate fallback、sold valuation upgrade、cache warning、diagnostics更新與job persistence。
+- `app.py`不再保留`_refresh_late_sold_progress`、late-sold diagnostics、merge evidence與comp error helper；route只在background task中呼叫`scan_service.refresh_late_sold(...)`。
+- Late sold refresh tests改為透過`ScanService`驗證，避免測試依賴app route private helper；保留既有行為：sold成功升級為completed，cache/stale warning仍會顯示。
+- 驗證：Contract drift check PASS；Agent full unittest 168 PASS；Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-14 — Sync/async fixture parity test
+
+- 新增`test_sync_and_async_fixture_scans_have_parity`，以同一fixture frame、同一app config分別呼叫`POST /api/v1/scans`與`POST /api/v1/scans/async`，再比較final candidates、evidence、valuation、warnings、candidate verification、diagnostics與timing stage序列。
+- Parity test使用不同scan_id避免job/progress store collision，但保證輸入frame與provider配置一致；這保護PRD Phase 1要求的sync/async final result一致性。
+- 目前測試覆蓋fixture穩定路徑；後續可擴充live active+late sold與verifier repricing parity。
+- 驗證：Agent full unittest 169 PASS；Contract drift check PASS；Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-14 — Sync/async verifier repricing parity test
+
+- `create_app()`新增可選`verifier_adapter`注入點，production預設仍從`FLIPRADAR_VERIFIER_PROVIDER`與環境變數選擇verifier；測試可用deterministic adapter覆蓋低信心與repricing分支。
+- 新增`test_sync_and_async_repricing_scans_have_parity`，模擬live recognition先以Candidate A產生Fast Estimate，後段verifier confirmed Candidate B，再進入`repricing → verified`。
+- 測試比較sync與async final snapshot的candidate排序、sold evidence、valuation、warnings、candidate verification、provider diagnostics與timing stage序列，確保ScanService重構後兩條API路徑在AI verifier/repricing分支一致。
+- 驗證：Agent full unittest 170 PASS；Contract drift check PASS；Contracts typecheck PASS；Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-14 — Active fast snapshot / late sold refresh parity
+
+- 新增`test_sync_active_result_matches_async_fast_snapshot_before_late_sold_refresh`，覆蓋live active provider先出Fast Estimate、async背景再執行late sold refresh的實際使用路徑。
+- 測試以fake Serper active provider與fake Apify sold provider避免外部API；sync route回傳active-only結果，async route在sold provider被呼叫前從SQLite job store捕捉`fast_priced` snapshot。
+- 驗證sync active result與async fast snapshot的candidates、active evidence、valuation、warnings、provider diagnostics核心欄位與timing stage一致；cache state則明確允許sync為`miss`、async為`fresh_hit`，符合SQLite comp cache行為。
+- Async final progress仍會升級為`sold_transaction` valuation，並保留active與sold evidence，確保「先快出active proxy，再補sold market value」的UX路徑被測試鎖住。
+- 驗證：Agent full unittest 171 PASS；Contract drift check PASS；Contracts typecheck PASS；Contracts Node test PASS；Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-14 — UI sold-upgrade clarity for active-fast flow
+
+- Extension dashboard在sold valuation與active evidence同時存在時，狀態文案改為`Sold verified · upgraded from active estimate`，Sold card badge改為`Sold verified`，並在sold details加入「Updated from active asking proxy to sold market value」。
+- Evidence provenance在active-fast後補sold的情境改為明確說明「sold market value upgraded from earlier active asking estimate」，避免使用者把active asking price與sold market value混為同一種價格。
+- 修正history max bid選擇邏輯：當sold evidence已available時，history優先顯示sold `Final max bid`；只有sold不可用時才使用active approximate max bid，避免late sold升級後history仍顯示active proxy價格。
+- 補強extension test，鎖住active evidence保留、sold upgrade文案、dashboard provenance與history sold max bid優先順序。
+- 驗證：Agent full unittest 171 PASS；Contract drift check PASS；Contracts typecheck PASS；Contracts Node test PASS；Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。

@@ -4,7 +4,6 @@ import os
 import re
 import secrets
 from datetime import UTC, datetime
-from time import monotonic
 
 from fastapi import (
     BackgroundTasks,
@@ -22,12 +21,10 @@ from starlette.concurrency import run_in_threadpool
 from flipradar_contracts import (
     DomainError,
     HealthResponse,
-    PriceEvidence,
     ScanAccepted,
     ScanProgressResult,
     ScanRequest,
     ScanResult,
-    StageTiming,
     WorkflowDiagnostics,
 )
 
@@ -49,9 +46,8 @@ from .cache import (
     infer_comp_evidence_kind,
     recognition_cache_ttl_from_environment,
 )
-from .comp import CompDebugLog, CompProviderPort, CompQuery
+from .comp import CompDebugLog, CompProviderPort
 from .fixtures import FixtureCompAdapter
-from .graph import run_fixture_scan
 from .jobs import ScanJobStore
 from .provider_runs import ProviderRunStore
 from .recognition import (
@@ -65,13 +61,13 @@ from .recognition import (
     SerpApiGoogleLensAdapter,
     SerperGoogleLensAdapter,
 )
+from .scan_service import ScanService, _progress_from_scan_result as service_progress_from_scan_result
 from .shopping import (
     SerpApiGoogleShoppingLightAdapter,
     SerpApiShoppingCredentials,
     SerperGoogleShoppingAdapter,
     SerperShoppingCredentials,
 )
-from .valuation import SoldFirstValuationPolicy
 from .verification import (
     CandidateVerificationPort,
     CandidateVerificationRoutingConfig,
@@ -94,6 +90,7 @@ def create_app(
     allowed_host: str = "127.0.0.1:8765",
     recognition_adapter: RecognitionPort | None = None,
     comp_adapter: CompProviderPort | None = None,
+    verifier_adapter: CandidateVerificationPort | None = None,
     job_store: ScanJobStore | None = None,
 ) -> FastAPI:
     app = FastAPI(title="FlipRadar Agent", version="0.1.0")
@@ -102,7 +99,15 @@ def create_app(
         job_store = ScanJobStore.from_environment()
     if job_store is not None:
         job_store.initialize()
-    verifier = _candidate_verifier_from_environment()
+    if verifier_adapter is not None:
+        verifier = verifier_adapter
+        verifier_selection = {
+            "requested_verifier_provider": "injected",
+            "effective_verifier_provider": verifier.adapter_id,
+            "verifier_fallback_reason": None,
+        }
+    else:
+        verifier, verifier_selection = _candidate_verifier_with_selection_from_environment()
     staging = None
     if recognition_adapter is not None:
         recognition = recognition_adapter
@@ -186,6 +191,22 @@ def create_app(
         comps = _cached_comp_provider(comps, comp_cache)
         if late_sold_provider is not None:
             late_sold_provider = _cached_comp_provider(late_sold_provider, comp_cache)
+    provider_selection = _provider_selection(
+        recognition=recognition,
+        comps=comps,
+        verifier_selection=verifier_selection,
+        recognition_injected=recognition_adapter is not None,
+        comp_injected=comp_adapter is not None,
+    )
+    scan_service = ScanService(
+        progress_store=progress_store,
+        job_store=job_store,
+        recognition=recognition,
+        verifier=verifier,
+        verification_routing=_candidate_verification_routing_from_environment(),
+        comps=comps,
+        provider_selection=provider_selection,
+    )
     configured_token = session_token or os.getenv("FLIPRADAR_SESSION_TOKEN")
     configured_origin = allowed_extension_origin or os.getenv(
         "FLIPRADAR_EXTENSION_ORIGIN"
@@ -297,40 +318,8 @@ def create_app(
         if not frame_bytes:
             raise HTTPException(status_code=422, detail="Frame is empty.")
 
-        if job_store is not None:
-            job_store.create_job(
-                request,
-                recognition_mode=recognition.recognition_mode,
-                recognition_adapter=recognition.adapter_id,
-                status="captured",
-            )
-        captured = _captured_progress(
-            request,
-            recognition_mode=recognition.recognition_mode,
-            recognition_adapter=recognition.adapter_id,
-        )
-        progress_store[request.scan_id] = captured
-        if job_store is not None:
-            job_store.save_progress(captured)
-
-        def save_progress(progress: ScanProgressResult) -> None:
-            progress_store[progress.scan_id] = progress
-            if job_store is not None:
-                job_store.save_progress(progress)
-
-        def save_fast_progress(progress: ScanProgressResult) -> None:
-            if late_sold_provider is None or not progress.candidates:
-                save_progress(progress)
-                return
-            if progress.state in {"completed", "degraded"}:
-                progress = progress.model_copy(
-                    update={
-                        "state": "fast_priced",
-                        "error": None,
-                        "updated_at": datetime.now(UTC).isoformat(),
-                    }
-                )
-            save_progress(progress)
+        scan_service.create_job(request, status="captured")
+        scan_service.capture(request)
 
         def run_background_scan() -> None:
             if request.mode == "auto":
@@ -339,33 +328,19 @@ def create_app(
                     recognition_mode=recognition.recognition_mode,
                     recognition_adapter=recognition.adapter_id,
                 )
-                progress = _progress_from_scan_result(result, sequence=1)
-                progress_store[result.scan_id] = progress
-                if job_store is not None:
-                    job_store.save_progress(progress)
+                scan_service.save_progress(
+                    service_progress_from_scan_result(result, sequence=1)
+                )
                 return
-            result = run_fixture_scan(
+            scan_service.run_scan(
                 request,
                 frame_bytes,
-                recognition=recognition,
-                verifier=verifier,
-                verification_routing=_candidate_verification_routing_from_environment(),
-                comps=comps,
-                progress_sink=save_fast_progress,
+                fast_progress_for_late_sold=late_sold_provider is not None,
             )
-            if result.scan_id not in progress_store:
-                progress = _progress_from_scan_result(result)
-                progress_store[result.scan_id] = progress
-                if job_store is not None:
-                    job_store.save_progress(progress)
-            _refresh_late_sold_progress(
-                request=request,
-                frame_bytes=frame_bytes,
-                recognition_mode=recognition.recognition_mode,
-                recognition_adapter=recognition.adapter_id,
+            scan_service.refresh_late_sold(
+                request,
+                frame_bytes,
                 late_sold_provider=late_sold_provider,
-                progress_store=progress_store,
-                job_store=job_store,
             )
 
         background_tasks.add_task(run_background_scan)
@@ -396,10 +371,7 @@ def create_app(
                 recognition_mode=recognition.recognition_mode,
                 recognition_adapter=recognition.adapter_id,
             )
-            progress = _progress_from_scan_result(result)
-            progress_store[result.scan_id] = progress
-            if job_store is not None:
-                job_store.save_progress(progress)
+            scan_service.save_progress(service_progress_from_scan_result(result))
             return result
         expected_mode = "live" if recognition.recognition_mode == "live" else "fixture"
         if request.execution_mode != expected_mode:
@@ -416,32 +388,13 @@ def create_app(
         if not frame_bytes:
             raise HTTPException(status_code=422, detail="Frame is empty.")
 
-        def save_progress(progress: ScanProgressResult) -> None:
-            progress_store[progress.scan_id] = progress
-            if job_store is not None:
-                job_store.save_progress(progress)
-
-        if job_store is not None:
-            job_store.create_job(
-                request,
-                recognition_mode=recognition.recognition_mode,
-                recognition_adapter=recognition.adapter_id,
-                status="running",
-            )
+        scan_service.create_job(request, status="running")
 
         result = await run_in_threadpool(
-            run_fixture_scan,
+            scan_service.run_scan,
             request,
             frame_bytes,
-            recognition=recognition,
-            comps=comps,
-            progress_sink=save_progress,
         )
-        if result.scan_id not in progress_store:
-            progress = _progress_from_scan_result(result)
-            progress_store[result.scan_id] = progress
-            if job_store is not None:
-                job_store.save_progress(progress)
         return result
 
     @app.get("/api/v1/scans/{scan_id}", response_model=ScanProgressResult)
@@ -454,30 +407,6 @@ def create_app(
         return progress
 
     return app
-
-
-def _progress_from_scan_result(
-    result: ScanResult,
-    *,
-    sequence: int = 1,
-) -> ScanProgressResult:
-    return ScanProgressResult(
-        scan_id=result.scan_id,
-        execution_mode=result.execution_mode,
-        state="degraded" if result.status == "degraded" else "completed",
-        sequence=sequence,
-        candidates=result.candidates,
-        evidence=result.evidence,
-        valuation=result.valuation,
-        error=result.error,
-        warnings=result.warnings or [],
-        timings=result.timings,
-        diagnostics=result.diagnostics,
-        candidate_verification=result.candidate_verification,
-        recognition_mode=result.recognition_mode,
-        recognition_adapter=result.recognition_adapter,
-        updated_at=datetime.now(UTC).isoformat(),
-    )
 
 
 def _sqlite_persistence_enabled_from_environment() -> bool:
@@ -506,14 +435,33 @@ def _candidate_verification_routing_from_environment() -> CandidateVerificationR
 
 
 def _candidate_verifier_from_environment() -> CandidateVerificationPort:
+    verifier, _ = _candidate_verifier_with_selection_from_environment()
+    return verifier
+
+
+def _candidate_verifier_with_selection_from_environment() -> tuple[
+    CandidateVerificationPort,
+    dict[str, str | None],
+]:
     provider = os.getenv("FLIPRADAR_VERIFIER_PROVIDER", "deterministic").strip().lower()
+    requested = provider or "deterministic"
     if provider in {"", "deterministic", "none"}:
-        return DeterministicCandidateVerifier()
+        verifier = DeterministicCandidateVerifier()
+        return verifier, {
+            "requested_verifier_provider": requested,
+            "effective_verifier_provider": verifier.adapter_id,
+            "verifier_fallback_reason": None,
+        }
     if provider == "openai":
         api_key = os.getenv("OPENAI_API_KEY", "").strip()
         if not api_key:
-            return DeterministicCandidateVerifier()
-        return OpenAICandidateVerifier(
+            verifier = DeterministicCandidateVerifier()
+            return verifier, {
+                "requested_verifier_provider": requested,
+                "effective_verifier_provider": verifier.adapter_id,
+                "verifier_fallback_reason": "OPENAI_API_KEY is not configured; deterministic verifier was used.",
+            }
+        verifier = OpenAICandidateVerifier(
             api_key=api_key,
             model=os.getenv("FLIPRADAR_OPENAI_VERIFIER_MODEL", "gpt-5.6").strip()
             or "gpt-5.6",
@@ -524,7 +472,48 @@ def _candidate_verifier_from_environment() -> CandidateVerificationPort:
                 maximum=30.0,
             ),
         )
-    return DeterministicCandidateVerifier()
+        return verifier, {
+            "requested_verifier_provider": requested,
+            "effective_verifier_provider": verifier.adapter_id,
+            "verifier_fallback_reason": None,
+        }
+    verifier = DeterministicCandidateVerifier()
+    return verifier, {
+        "requested_verifier_provider": requested,
+        "effective_verifier_provider": verifier.adapter_id,
+        "verifier_fallback_reason": f"Unsupported verifier provider '{requested}'; deterministic verifier was used.",
+    }
+
+
+def _provider_selection(
+    *,
+    recognition: RecognitionPort,
+    comps: CompProviderPort,
+    verifier_selection: dict[str, str | None],
+    recognition_injected: bool,
+    comp_injected: bool,
+) -> dict[str, str | None]:
+    requested_recognition = (
+        "injected"
+        if recognition_injected
+        else os.getenv("FLIPRADAR_RECOGNITION_PROVIDER", "demo").strip() or "demo"
+    )
+    requested_comp = (
+        "injected"
+        if comp_injected
+        else (
+            os.getenv("FLIPRADAR_ACTIVE_PRICE_PROVIDER", "").strip()
+            or os.getenv("FLIPRADAR_SOLD_PRICE_PROVIDER", "").strip()
+            or "default"
+        )
+    )
+    return {
+        "requested_recognition_provider": requested_recognition,
+        "effective_recognition_provider": recognition.adapter_id,
+        "requested_comp_provider": requested_comp,
+        "effective_comp_provider": getattr(comps, "adapter_id", "unknown-comp-provider"),
+        **verifier_selection,
+    }
 
 
 def _bounded_float_from_environment(
@@ -558,327 +547,6 @@ def _cached_comp_provider(
         evidence_kind=evidence_kind,
         ttl_seconds=ttl_seconds,
         stale_after_seconds=stale_after_seconds,
-    )
-
-
-def _captured_progress(
-    request: ScanRequest,
-    *,
-    recognition_mode: str,
-    recognition_adapter: str,
-) -> ScanProgressResult:
-    return ScanProgressResult(
-        scan_id=request.scan_id,
-        execution_mode=request.execution_mode,
-        state="captured",
-        sequence=0,
-        candidates=[],
-        evidence=[],
-        valuation=None,
-        error=None,
-        warnings=[],
-        timings=[],
-        diagnostics=WorkflowDiagnostics(
-            provider_state="not_started",
-            recognition_cache_state="disabled",
-            comp_cache_state="disabled",
-            ai_identity_status="pending",
-            ai_identity_summary="Frame captured; AI recognition has not started yet.",
-            candidate_count=0,
-            evidence_count=0,
-            active_evidence_count=0,
-            sold_evidence_count=0,
-            price_source="none",
-            risk_flags=[],
-        ),
-        recognition_mode=recognition_mode,
-        recognition_adapter=recognition_adapter,
-        updated_at=datetime.now(UTC).isoformat(),
-    )
-
-
-def _refresh_late_sold_progress(
-    *,
-    request: ScanRequest,
-    frame_bytes: bytes,
-    recognition_mode: str,
-    recognition_adapter: str,
-    late_sold_provider: CompProviderPort | None,
-    progress_store: dict[str, ScanProgressResult],
-    job_store: ScanJobStore | None = None,
-) -> None:
-    if late_sold_provider is None:
-        return
-    current = progress_store.get(request.scan_id)
-    if current is None or not current.candidates:
-        return
-
-    def persist(progress: ScanProgressResult) -> None:
-        progress_store[request.scan_id] = progress
-        if job_store is not None:
-            job_store.save_progress(progress)
-
-    started = monotonic()
-    try:
-        sold_evidence = late_sold_provider.retrieve(
-            CompQuery(
-                frame=frame_bytes,
-                candidate=current.candidates[0],
-            )
-        )
-    except Exception as error:
-        timing = _stage_timing("retrieve_comps", started, "error")
-        if current.valuation is not None:
-            persist(
-                current.model_copy(
-                    update={
-                        "state": "completed",
-                        "sequence": max(current.sequence + 1, 4),
-                        "warnings": [
-                            *current.warnings,
-                            "Sold listings are still unavailable; active asking proxy remains the current estimate.",
-                        ],
-                        "diagnostics": _late_sold_diagnostics(
-                            current,
-                            provider=late_sold_provider,
-                            provider_state="degraded",
-                        ),
-                        "timings": [*current.timings, timing],
-                        "updated_at": datetime.now(UTC).isoformat(),
-                    }
-                )
-            )
-            return
-        persist(
-            current.model_copy(
-                update={
-                    "state": "degraded",
-                    "sequence": max(current.sequence + 1, 4),
-                    "error": _comp_error(error),
-                    "diagnostics": _late_sold_diagnostics(
-                        current,
-                        provider=late_sold_provider,
-                        provider_state="degraded",
-                    ),
-                    "timings": [*current.timings, timing],
-                    "updated_at": datetime.now(UTC).isoformat(),
-                }
-            )
-        )
-        return
-
-    retrieve_timing = _stage_timing("retrieve_comps", started, "success")
-    combined_evidence = _merge_evidence(current.evidence, sold_evidence)
-    cache_warning = _late_sold_cache_warning(late_sold_provider)
-    valuation_started = monotonic()
-    try:
-        valuation = SoldFirstValuationPolicy().evaluate(
-            combined_evidence,
-            identification_confidence=current.candidates[0].confidence,
-            contemplated_bid=request.contemplated_bid,
-        )
-    except Exception as error:
-        valuation_timing = _stage_timing("calculate_valuation", valuation_started, "error")
-        if current.valuation is not None:
-            persist(
-                current.model_copy(
-                    update={
-                        "state": "completed",
-                        "sequence": max(current.sequence + 1, 4),
-                        "evidence": combined_evidence,
-                        "warnings": [
-                            *current.warnings,
-                            *([cache_warning] if cache_warning else []),
-                            "Sold listings were retrieved but did not meet valuation thresholds; active asking proxy remains the current estimate.",
-                        ],
-                        "diagnostics": _late_sold_diagnostics(
-                            current,
-                            evidence=combined_evidence,
-                            provider=late_sold_provider,
-                            provider_state="retrieved",
-                        ),
-                        "timings": [
-                            *current.timings,
-                            retrieve_timing,
-                            valuation_timing,
-                        ],
-                        "updated_at": datetime.now(UTC).isoformat(),
-                    }
-                )
-            )
-            return
-        persist(
-            current.model_copy(
-                update={
-                    "state": "degraded",
-                    "sequence": max(current.sequence + 1, 4),
-                    "evidence": combined_evidence,
-                    "error": _comp_error(error),
-                    "warnings": [
-                        *current.warnings,
-                        *([cache_warning] if cache_warning else []),
-                    ],
-                    "diagnostics": _late_sold_diagnostics(
-                        current,
-                        evidence=combined_evidence,
-                        provider=late_sold_provider,
-                        provider_state="degraded",
-                    ),
-                    "timings": [
-                        *current.timings,
-                        retrieve_timing,
-                        valuation_timing,
-                    ],
-                    "updated_at": datetime.now(UTC).isoformat(),
-                }
-            )
-        )
-        return
-
-    valuation_timing = _stage_timing("calculate_valuation", valuation_started, "success")
-    warnings = list(current.warnings)
-    if cache_warning:
-        warnings.append(cache_warning)
-    if valuation.evidence_kind == "sold_transaction":
-        warnings = [
-            warning
-            for warning in warnings
-            if "active listing asking prices only" not in warning
-        ]
-    persist(
-        ScanProgressResult(
-            scan_id=request.scan_id,
-            execution_mode=request.execution_mode,
-            state="completed",
-            sequence=max(current.sequence + 1, 4),
-            candidates=current.candidates,
-            evidence=combined_evidence,
-            valuation=valuation,
-            error=None,
-            warnings=warnings,
-            timings=[*current.timings, retrieve_timing, valuation_timing],
-            diagnostics=_late_sold_diagnostics(
-                current,
-                evidence=combined_evidence,
-                provider=late_sold_provider,
-                provider_state="valued",
-            ),
-            candidate_verification=current.candidate_verification,
-            recognition_mode=recognition_mode,
-            recognition_adapter=recognition_adapter,
-            updated_at=datetime.now(UTC).isoformat(),
-        )
-    )
-
-
-def _late_sold_cache_warning(provider: CompProviderPort) -> str | None:
-    state = getattr(provider, "last_cache_state", None)
-    if state == "fresh_hit":
-        return "Sold listings were served from local cache; no live sold provider call was needed."
-    if state == "stale_hit":
-        return "Sold listings were served from local cache while fresh sold comps refresh in the background."
-    return None
-
-
-def _late_sold_diagnostics(
-    current: ScanProgressResult,
-    *,
-    provider: CompProviderPort,
-    provider_state: str,
-    evidence: list[PriceEvidence] | None = None,
-) -> WorkflowDiagnostics | None:
-    diagnostics = current.diagnostics
-    if diagnostics is None:
-        return None
-    merged_evidence = list(current.evidence if evidence is None else evidence)
-    active_count = sum(
-        1 for item in merged_evidence if item.evidence_kind == "active_listing_proxy"
-    )
-    sold_count = sum(
-        1 for item in merged_evidence if item.evidence_kind == "sold_transaction"
-    )
-    has_active = active_count > 0
-    has_sold = sold_count > 0
-    price_source = (
-        "mixed"
-        if has_active and has_sold
-        else "sold_transaction"
-        if has_sold
-        else "active_listing_proxy"
-        if has_active
-        else "none"
-    )
-    comp_cache_state = getattr(provider, "last_cache_state", None)
-    if comp_cache_state not in {
-        "disabled",
-        "not_checked",
-        "miss",
-        "fresh_hit",
-        "stale_hit",
-        "stale_refresh",
-        "expired",
-    }:
-        comp_cache_state = diagnostics.comp_cache_state
-    risk_flags = list(diagnostics.risk_flags or [])
-    if has_active and not has_sold and "active_price_only" not in risk_flags:
-        risk_flags.append("active_price_only")
-    if comp_cache_state == "stale_hit" and "stale_comp_cache" not in risk_flags:
-        risk_flags.append("stale_comp_cache")
-    return diagnostics.model_copy(
-        update={
-            "provider_state": provider_state,
-            "comp_cache_state": comp_cache_state,
-            "evidence_count": len(merged_evidence),
-            "active_evidence_count": active_count,
-            "sold_evidence_count": sold_count,
-            "price_source": price_source,
-            "risk_flags": risk_flags[:8],
-        }
-    )
-
-
-def _stage_timing(stage: str, started: float, status: str) -> StageTiming:
-    return StageTiming(
-        stage=stage,
-        duration_ms=max(0, int((monotonic() - started) * 1000)),
-        status=status,
-    )
-
-
-def _merge_evidence(
-    first: list[PriceEvidence],
-    second: list[PriceEvidence],
-) -> list[PriceEvidence]:
-    evidence: list[PriceEvidence] = []
-    seen: set[tuple[str, str, str]] = set()
-    for item in [*first, *second]:
-        key = (item.evidence_kind, item.source, item.provider_item_ref)
-        if key in seen:
-            continue
-        seen.add(key)
-        evidence.append(item)
-    return evidence
-
-
-def _comp_error(error: Exception) -> DomainError:
-    allowed_codes = {
-        "EBAY_AUTH_FAILED",
-        "COMP_AUTH_FAILED",
-        "COMP_RATE_LIMITED",
-        "COMP_TIMEOUT",
-        "COMP_PROVIDER_ERROR",
-        "COMP_RESPONSE_INVALID",
-        "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
-        "INSUFFICIENT_SOLD_REFERENCES",
-    }
-    code = getattr(error, "code", "COMP_PROVIDER_ERROR")
-    if code not in allowed_codes:
-        code = "COMP_PROVIDER_ERROR"
-    return DomainError(
-        code=code,
-        message="The configured comp provider could not return evidence.",
-        retryable=code
-        in {"COMP_RATE_LIMITED", "COMP_TIMEOUT", "COMP_PROVIDER_ERROR"},
     )
 
 
