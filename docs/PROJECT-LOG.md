@@ -1745,3 +1745,10 @@
 - Extension dashboard主圖來源調整為`active listing image → sold listing image → recognition thumbnail → captured frame fallback`，並在candidate chips顯示圖片來源，避免scan後主圖仍顯示無法代表商品的直播截圖。
 - Lightbox文字從captured-frame導向改成matched-product-image導向，提醒使用者仍需和直播商品人工比對。
 - 驗證：Contract drift check PASS；Agent focused shopping/apify tests 38 PASS；Extension typecheck PASS；Extension Vitest `main.test.ts` 42 PASS。Agent full unittest在本機Python環境缺`langgraph`時停止於`test_app` import，與本次image_url改動無關。
+
+## 2026-07-28 — Active asking extreme-price evidence guardrail
+
+- 根據最新`debug-captures/serper`紀錄確認：active provider通常約`0.7–1.6s`返回，價格偏高主因不是API速度，而是普通單台Hot Wheels active listing中混入`$50+`甚至`$320`等非合理mainline asking。
+- 在deterministic evidence relevance verifier新增active-only guardrail：若證據是active asking、價格超過`$100`、且identity/title未明確包含`Super Treasure Hunt`、`Treasure Hunt`、`RLC`、`chase`、`convention`等高價variant訊號，則拒絕進入valuation evidence，原因為`active_asking_extreme_for_non_rare_identity`。
+- 保留稀有款例外：STH/RLC/chase等高價variant仍可通過，不把高價本身視為錯誤。
+- 更新`evidence_relevance.hotwheels.jsonl`，加入Kowloon’d Hypervan `$320.90`負例與Cadillac Cien Super Treasure Hunt `$149.00`正例，讓未來deterministic或AI-backed verifier都能用同一eval追蹤。

@@ -17,11 +17,12 @@ def evidence(
     *,
     identity_match: float = 0.95,
     reference: str = "item",
+    amount: str = "12.00",
 ) -> PriceEvidence:
     return PriceEvidence(
         evidence_kind="active_listing_proxy",
         price_basis="active_asking",
-        amount=Money(amount="12.00", currency="USD"),
+        amount=Money(amount=amount, currency="USD"),
         source="serper_google_shopping",
         provider_item_ref=reference,
         retrieved_at="2026-07-21T00:00:00Z",
@@ -62,10 +63,50 @@ class DeterministicEvidenceRelevanceVerifierTests(unittest.TestCase):
             "marketplace_listing_form_ineligible",
             result.rejection_reasons,
         )
+
+    def test_rejects_extreme_active_asking_for_non_rare_single_item(self) -> None:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+
+        result = verifier.verify(
+            normalized_identity="hot wheels kowloon d hypervan hw metro",
+            evidence=[
+                evidence(
+                    "Hot Wheels Kowloon'd Hypervan HW Metro",
+                    amount="6.00",
+                    reference="normal-mainline",
+                ),
+                evidence(
+                    "Hot Wheels Kowloon'd Hypervan *2034226546682",
+                    amount="320.90",
+                    reference="extreme-mainline",
+                ),
+            ],
+        )
+
+        self.assertEqual(result.accepted_count, 1)
+        self.assertEqual(result.accepted_evidence[0].provider_item_ref, "normal-mainline")
+        self.assertEqual(result.rejected_count, 1)
         self.assertIn(
-            "identity_match_below_evidence_threshold",
+            "active_asking_extreme_for_non_rare_identity",
             result.rejection_reasons,
         )
+
+    def test_allows_extreme_active_asking_for_high_value_variant(self) -> None:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+
+        result = verifier.verify(
+            normalized_identity="hot wheels cadillac cien super treasure hunt",
+            evidence=[
+                evidence(
+                    "2004 Hot Wheels Cadillac Cien Super Treasure Hunt",
+                    amount="149.00",
+                    reference="sth",
+                )
+            ],
+        )
+
+        self.assertEqual(result.accepted_count, 1)
+        self.assertEqual(result.rejected_count, 0)
 
     def test_allows_listing_form_when_identity_itself_is_a_set(self) -> None:
         verifier = DeterministicEvidenceRelevanceVerifier()

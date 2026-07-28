@@ -23,7 +23,7 @@ class EvidenceRelevanceEvalTests(unittest.TestCase):
         report = evaluate_cases(load_jsonl(FIXTURE_PATH))
 
         self.assertEqual(report["schema_version"], "evidence-relevance-v1")
-        self.assertEqual(report["sample_count"], 8)
+        self.assertEqual(report["sample_count"], 10)
         acceptance = report["acceptance"]
         self.assertEqual(acceptance["confusion_matrix"]["false_positive"], 0)
         self.assertEqual(acceptance["confusion_matrix"]["false_negative"], 0)

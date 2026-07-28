@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 import json
 import re
 from typing import Any
@@ -11,6 +12,24 @@ import httpx
 from flipradar_contracts import EvidenceDecision, PriceEvidence
 
 
+_ACTIVE_NON_RARE_SINGLE_ITEM_CEILING = Decimal("100.00")
+_HIGH_VALUE_VARIANT = re.compile(
+    r"\b(?:"
+    r"super\s+treasure\s+hunt|"
+    r"treasure\s+hunt|"
+    r"s[./\-\s]?t[./\-\s]?h|"
+    r"t[./\-\s]?hunt|"
+    r"rlc|"
+    r"red\s+line\s+club|"
+    r"chase|"
+    r"convention|"
+    r"collector\s+edition|"
+    r"mail[-\s]?in|"
+    r"employee\s+exclusive|"
+    r"prototype"
+    r")\b",
+    re.IGNORECASE,
+)
 _LISTING_FORM_PATTERNS = {
     "lot": re.compile(r"\blot\b", re.IGNORECASE),
     "set_or_case": re.compile(
@@ -167,6 +186,11 @@ class DeterministicEvidenceRelevanceVerifier:
         identity_forms = _listing_forms(normalized_identity or "")
         if title_forms - identity_forms:
             reasons.append("marketplace_listing_form_ineligible")
+        if _is_extreme_active_asking_for_non_rare_single(
+            normalized_identity=normalized_identity,
+            evidence=evidence,
+        ):
+            reasons.append("active_asking_extreme_for_non_rare_identity")
         return reasons
 
 
@@ -335,6 +359,27 @@ def _listing_forms(value: str) -> set[str]:
         for name, pattern in _LISTING_FORM_PATTERNS.items()
         if pattern.search(value)
     }
+
+
+def _is_extreme_active_asking_for_non_rare_single(
+    *,
+    normalized_identity: str | None,
+    evidence: PriceEvidence,
+) -> bool:
+    if (
+        evidence.evidence_kind != "active_listing_proxy"
+        or evidence.price_basis != "active_asking"
+        or evidence.amount.currency != "USD"
+    ):
+        return False
+    try:
+        amount = Decimal(evidence.amount.amount)
+    except (InvalidOperation, TypeError, ValueError):
+        return False
+    if amount <= _ACTIVE_NON_RARE_SINGLE_ITEM_CEILING:
+        return False
+    combined_identity = f"{normalized_identity or ''} {evidence.source_title or ''}"
+    return not _HIGH_VALUE_VARIANT.search(combined_identity)
 
 
 def _extract_response_text(payload: dict[str, Any]) -> str:

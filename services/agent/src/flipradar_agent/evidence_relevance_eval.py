@@ -25,6 +25,7 @@ class EvidenceRelevanceCase:
     identity_match: float
     evidence_kind: str
     expected_accepted: bool
+    amount: str = "12.00"
 
 
 def load_jsonl(path: Path) -> list[EvidenceRelevanceCase]:
@@ -149,6 +150,7 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
         "identity_match",
         "evidence_kind",
         "expected_accepted",
+        "amount",
         "label_notes",
     }
     if set(item) - allowed:
@@ -161,6 +163,7 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
     identity_match = item.get("identity_match")
     evidence_kind = item.get("evidence_kind")
     expected_accepted = item.get("expected_accepted")
+    amount = item.get("amount", "12.00")
     if not isinstance(case_id, str) or not case_id.strip():
         raise EvidenceRelevanceDatasetError(f"line {line_number}: invalid case_id")
     if not isinstance(normalized_identity, str) or not normalized_identity.strip():
@@ -179,6 +182,8 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
         raise EvidenceRelevanceDatasetError(
             f"line {line_number}: expected_accepted must be boolean"
         )
+    if not isinstance(amount, str) or not amount.strip():
+        raise EvidenceRelevanceDatasetError(f"line {line_number}: invalid amount")
     return EvidenceRelevanceCase(
         case_id=case_id.strip(),
         normalized_identity=normalized_identity.strip(),
@@ -186,6 +191,7 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
         identity_match=float(identity_match),
         evidence_kind=evidence_kind,
         expected_accepted=expected_accepted,
+        amount=amount.strip(),
     )
 
 
@@ -197,7 +203,7 @@ def _price_evidence(case: EvidenceRelevanceCase) -> PriceEvidence:
             if case.evidence_kind == "sold_transaction"
             else "active_asking"
         ),
-        amount=Money(amount="12.00", currency="USD"),
+        amount=Money(amount=case.amount, currency="USD"),
         source="eval_fixture",
         provider_item_ref=case.case_id,
         retrieved_at="2026-07-21T00:00:00Z",
@@ -234,4 +240,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
