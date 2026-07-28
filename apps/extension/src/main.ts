@@ -1,5 +1,7 @@
 import type {
+  IdentityCorrectionRequest,
   Money,
+  ProductIdentity,
   ScanAccepted,
   ScanProgressResult,
   ScanRequest,
@@ -8,6 +10,8 @@ import type {
 
 export const AGENT_SCAN_URL = "http://127.0.0.1:8765/api/v1/scans";
 export const AGENT_ASYNC_SCAN_URL = `${AGENT_SCAN_URL}/async`;
+export const AGENT_CORRECTION_URL = (scanId: string): string =>
+  `${AGENT_SCAN_URL}/${encodeURIComponent(scanId)}/corrections`;
 const HAVE_CURRENT_DATA = 2;
 const RECOGNITION_FRAME_MAX_LONG_EDGE = 960;
 const RECOGNITION_FRAME_JPEG_QUALITY = 0.9;
@@ -27,6 +31,10 @@ export type AsyncFrameTransport = (
   metadata: ScanRequest,
 ) => Promise<ScanAccepted>;
 export type ProgressTransport = (scanId: string) => Promise<ScanProgressResult>;
+export type CorrectionTransport = (
+  scanId: string,
+  correction: IdentityCorrectionRequest,
+) => Promise<ScanProgressResult>;
 export type ProgressWait = (milliseconds: number) => Promise<void>;
 
 export interface ProgressiveScanUpdate {
@@ -290,6 +298,18 @@ function formatWorkflowDiagnostics(scan: ScanResult): string {
     diagnostics.normalized_identity
       ? `Normalized identity: ${diagnostics.normalized_identity}`
       : "",
+    diagnostics.identity_version
+      ? `Identity version: ${diagnostics.identity_version}`
+      : "",
+    diagnostics.primary_pricing_query
+      ? `Primary pricing query: ${diagnostics.primary_pricing_query}`
+      : "",
+    diagnostics.pricing_query_version
+      ? `Pricing query version: ${diagnostics.pricing_query_version}`
+      : "",
+    diagnostics.required_pricing_anchors?.length
+      ? `Required pricing anchors: ${diagnostics.required_pricing_anchors.join(", ")}`
+      : "",
     diagnostics.identity_normalizer_provider
       ? `Identity normalizer: ${diagnostics.identity_normalizer_provider}`
       : "",
@@ -442,6 +462,23 @@ export interface AssumptionsViewModel {
   identityThreshold?: string;
 }
 
+export interface ProductIdentityViewModel {
+  title: string;
+  rows: Array<{ label: string; value: string; uncertain: boolean }>;
+  uncertainFields: string[];
+  query?: string;
+  version?: string;
+}
+
+export interface EvidenceDecisionViewModel {
+  evidenceId: string;
+  title: string;
+  kind: string;
+  accepted: boolean;
+  reasons: string[];
+  score: number;
+}
+
 export interface ScanDashboardViewModel {
   scanId: string;
   status: DashboardStatus;
@@ -450,6 +487,9 @@ export interface ScanDashboardViewModel {
   recognitionMode: string;
   topCandidate?: CandidateViewModel;
   candidates: CandidateViewModel[];
+  identity?: ProductIdentityViewModel;
+  productIdentity?: ProductIdentity;
+  rejectedComparisons: EvidenceDecisionViewModel[];
   primaryImage?: ProductImageViewModel;
   sold: SummaryViewModel;
   active: ActiveListingSummaryViewModel;
@@ -510,6 +550,80 @@ function candidateViewModels(
       confidence: candidate.confidence,
       confidenceLabel: confidenceLabel(candidate.confidence),
       thumbnailUrl: candidate.thumbnail_url,
+    }));
+}
+
+function productIdentityViewModel(scan: ScanResult): ProductIdentityViewModel | undefined {
+  const identity = scan.product_identity;
+  const diagnostics = scan.diagnostics;
+  if (!identity && !diagnostics?.normalized_identity) {
+    return undefined;
+  }
+  const uncertain = new Set(identity?.uncertain_fields ?? []);
+  const rows = [
+    identity?.casting || identity?.model_name
+      ? {
+          label: "Casting",
+          value: identity.casting ?? identity.model_name ?? "",
+          uncertain: uncertain.has("casting") || uncertain.has("model_name"),
+        }
+      : undefined,
+    identity?.release_year
+      ? {
+          label: "Year",
+          value: String(identity.release_year),
+          uncertain: uncertain.has("release_year"),
+        }
+      : undefined,
+    identity?.color
+      ? { label: "Color", value: identity.color, uncertain: uncertain.has("color") }
+      : undefined,
+    identity?.rarity_variant
+      ? {
+          label: "Variant",
+          value: identity.rarity_variant,
+          uncertain: uncertain.has("rarity_variant"),
+        }
+      : undefined,
+    identity?.packaging
+      ? {
+          label: "Packaging",
+          value: identity.packaging,
+          uncertain: uncertain.has("packaging"),
+        }
+      : undefined,
+  ].filter((row): row is { label: string; value: string; uncertain: boolean } =>
+    Boolean(row?.value),
+  );
+  const fallbackTitle = diagnostics?.normalized_identity ?? "Identity pending";
+  return {
+    title:
+      identity?.brand && (identity.casting || identity.model_name)
+        ? `${identity.brand} · ${identity.casting ?? identity.model_name}`
+        : fallbackTitle,
+    rows,
+    uncertainFields: [...uncertain],
+    query: scan.pricing_query_plan?.primary_query ?? diagnostics?.primary_pricing_query,
+    version: identity?.identity_version ?? diagnostics?.identity_version,
+  };
+}
+
+function evidenceDecisionViewModels(scan: ScanResult): EvidenceDecisionViewModel[] {
+  return (scan.evidence_decisions ?? [])
+    .filter((decision) => !decision.accepted)
+    .slice(0, 5)
+    .map((decision) => ({
+      evidenceId: decision.evidence_id,
+      title: decision.source_title ?? decision.evidence_id,
+      kind:
+        decision.evidence_kind === "sold_transaction"
+          ? "Sold"
+          : decision.evidence_kind === "active_listing_proxy"
+            ? "Active"
+            : "Evidence",
+      accepted: decision.accepted,
+      reasons: decision.rejection_reasons,
+      score: decision.relevance_score,
     }));
 }
 
@@ -971,6 +1085,9 @@ export function createScanDashboardViewModel(
     recognitionMode: scan.recognition_mode,
     topCandidate: candidates[0],
     candidates,
+    identity: productIdentityViewModel(scan),
+    productIdentity: scan.product_identity,
+    rejectedComparisons: evidenceDecisionViewModels(scan),
     primaryImage: primaryProductImage(scan, candidates),
     sold,
     active,
@@ -1000,6 +1117,9 @@ export function createProgressDashboardViewModel(
     recognitionMode: progress.recognition_mode,
     topCandidate: candidates[0],
     candidates,
+    identity: productIdentityViewModel(scan),
+    productIdentity: scan.product_identity,
+    rejectedComparisons: evidenceDecisionViewModels(scan),
     primaryImage: primaryProductImage(scan, candidates),
     sold: pendingSoldSummary(progress),
     active,
@@ -1125,6 +1245,14 @@ export function createDiagnosticsPayload(
           null,
         selected_pricing_keyword:
           dashboard.diagnostics?.selected_pricing_keyword ?? null,
+        normalized_identity: dashboard.diagnostics?.normalized_identity ?? null,
+        identity_version: dashboard.diagnostics?.identity_version ?? null,
+        primary_pricing_query:
+          dashboard.diagnostics?.primary_pricing_query ?? null,
+        pricing_query_version:
+          dashboard.diagnostics?.pricing_query_version ?? null,
+        required_pricing_anchors:
+          dashboard.diagnostics?.required_pricing_anchors ?? [],
         recognition_cache_state:
           dashboard.diagnostics?.recognition_cache_state ?? null,
         comp_cache_state: dashboard.diagnostics?.comp_cache_state ?? null,
@@ -1141,6 +1269,13 @@ export function createDiagnosticsPayload(
           dashboard.diagnostics?.sold_rejection_reasons ?? [],
         risk_flags: dashboard.diagnostics?.risk_flags ?? [],
       },
+      evidence_decisions: dashboard.rejectedComparisons.map((decision) => ({
+        evidence_id: decision.evidenceId,
+        title: decision.title,
+        kind: decision.kind,
+        relevance_score: decision.score,
+        rejection_reasons: decision.reasons,
+      })),
       timings: dashboard.timings.map((timing) => ({
         stage: timing.stage,
         status: timing.status,
@@ -1161,11 +1296,14 @@ function progressToScanResult(progress: ScanProgressResult): ScanResult {
     status: progress.state === "degraded" ? "degraded" : "complete",
     candidates: progress.candidates,
     evidence: progress.evidence,
+    evidence_decisions: progress.evidence_decisions,
     valuation: progress.valuation,
     error: progress.error,
     warnings: progress.warnings,
     timings: progress.timings,
     diagnostics: progress.diagnostics,
+    product_identity: progress.product_identity,
+    pricing_query_plan: progress.pricing_query_plan,
     candidate_verification: progress.candidate_verification,
     recognition_mode: progress.recognition_mode,
     recognition_adapter: progress.recognition_adapter,
@@ -1456,6 +1594,39 @@ export async function getScanProgress(
   return progress;
 }
 
+export async function postIdentityCorrection(
+  scanId: string,
+  correction: IdentityCorrectionRequest,
+  options: {
+    fetchImpl?: typeof fetch;
+    sessionToken?: string;
+  } = {},
+): Promise<ScanProgressResult> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const response = await fetchImpl(AGENT_CORRECTION_URL(scanId), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.sessionToken
+        ? { "X-FlipRadar-Session": options.sessionToken }
+        : {}),
+    },
+    body: JSON.stringify(correction),
+  });
+  if (!response.ok) {
+    throw new Error(`Agent correction request failed (${response.status}).`);
+  }
+  const progress = (await response.json()) as ScanProgressResult;
+  if (
+    progress.scan_id !== scanId ||
+    typeof progress.sequence !== "number" ||
+    !Array.isArray(progress.candidates)
+  ) {
+    throw new Error("Agent returned an invalid correction result.");
+  }
+  return progress;
+}
+
 function defaultProgressWait(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
@@ -1726,6 +1897,106 @@ export function mountManualScanUi(
       isMinimized ? "Expand FlipRadar panel" : "Minimize FlipRadar panel",
     );
     minimizeButton.setAttribute("aria-expanded", String(!isMinimized));
+      };
+
+  const readSessionToken = async (): Promise<string | undefined> => {
+    const chromeApi = globalThis.chrome;
+    if (!chromeApi?.storage?.session?.get) {
+      return undefined;
+    }
+    try {
+      const values = await chromeApi.storage.session.get("flipradarSessionToken");
+      const token = values?.flipradarSessionToken;
+      return typeof token === "string" && token ? token : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
+  const promptCorrectedIdentity = (
+    identity: ProductIdentity | undefined,
+  ): ProductIdentity | undefined => {
+    if (!identity) {
+      return undefined;
+    }
+    const casting = window.prompt("Casting / model name", identity.casting ?? "")?.trim();
+    if (casting === undefined) {
+      return undefined;
+    }
+    const yearText = window.prompt(
+      "Release year (blank if unknown)",
+      identity.release_year ? String(identity.release_year) : "",
+    )?.trim();
+    if (yearText === undefined) {
+      return undefined;
+    }
+    const color = window.prompt("Color (blank if unknown)", identity.color ?? "")?.trim();
+    if (color === undefined) {
+      return undefined;
+    }
+    const rarity = window.prompt(
+      "Variant / rarity (blank if unknown)",
+      identity.rarity_variant ?? "",
+    )?.trim();
+    if (rarity === undefined) {
+      return undefined;
+    }
+    const releaseYear = yearText ? Number.parseInt(yearText, 10) : undefined;
+    const uncertain = new Set(identity.uncertain_fields ?? []);
+    if (casting) uncertain.delete("casting");
+    if (releaseYear && Number.isFinite(releaseYear)) uncertain.delete("release_year");
+    if (color) uncertain.delete("color");
+    if (rarity) uncertain.delete("rarity_variant");
+    return {
+      ...identity,
+      casting: casting || undefined,
+      model_name: casting || identity.model_name,
+      release_year:
+        releaseYear && Number.isFinite(releaseYear) ? releaseYear : undefined,
+      color: color || undefined,
+      rarity_variant: rarity || undefined,
+      uncertain_fields: [...uncertain],
+    };
+  };
+
+  const applyIdentityCorrection = async (
+    dashboard: ScanDashboardViewModel,
+  ): Promise<void> => {
+    const corrected = promptCorrectedIdentity(dashboard.productIdentity);
+    if (!corrected) {
+      status.textContent = dashboard.productIdentity
+        ? "Identity correction cancelled"
+        : "No structured identity is available to edit yet.";
+      return;
+    }
+    status.dataset.state = "busy";
+    status.textContent = "Repricing corrected identity…";
+    setSystemStatus("live");
+    try {
+      const progress = await postIdentityCorrection(
+        dashboard.scanId,
+        { product_identity: corrected },
+        { sessionToken: await readSessionToken() },
+      );
+      const nextDashboard = createProgressDashboardViewModel(progress);
+      renderDashboard(nextDashboard);
+      rememberDashboard(nextDashboard);
+      status.dataset.state = "ready";
+      status.textContent =
+        progress.state === "completed" || progress.state === "verified"
+          ? "Identity correction repriced"
+          : "Identity correction degraded";
+      setSystemStatus(
+        progress.state === "completed" || progress.state === "verified"
+          ? "live"
+          : "degraded",
+      );
+    } catch (error) {
+      status.dataset.state = "error";
+      status.textContent =
+        error instanceof Error ? error.message : "Identity correction failed.";
+      setSystemStatus("degraded");
+    }
   };
 
   const renderResult = (text: string): void => {
@@ -1940,6 +2211,98 @@ export function mountManualScanUi(
       createElement("span", `flipradar-meter-value ${tier}`, valueLabel),
     );
     return row;
+  };
+
+  const renderIdentityCard = (
+    dashboard: ScanDashboardViewModel,
+  ): HTMLElement | undefined => {
+    const identity = dashboard.identity;
+    if (!identity) {
+      return undefined;
+    }
+    const card = createElement("section", "flipradar-identity-card");
+    const headerRow = createElement("div", "flipradar-identity-header");
+    headerRow.append(
+      createElement("p", "flipradar-identity-eyebrow", "Product identity"),
+      createElement("p", "flipradar-identity-version", identity.version ?? "unversioned"),
+    );
+    card.append(headerRow, createElement("h4", "flipradar-identity-title", identity.title));
+    if (dashboard.productIdentity) {
+      const action = createElement(
+        "button",
+        "flipradar-identity-action",
+        "Edit & re-run pricing",
+      );
+      action.type = "button";
+      action.addEventListener("click", () => {
+        void applyIdentityCorrection(dashboard);
+      });
+      card.append(action);
+    }
+    if (identity.rows.length > 0) {
+      const grid = createElement("div", "flipradar-identity-grid");
+      for (const row of identity.rows) {
+        const item = createElement(
+          "div",
+          `flipradar-identity-field ${row.uncertain ? "uncertain" : "confirmed"}`,
+        );
+        item.append(
+          createElement("span", "flipradar-identity-label", row.label),
+          createElement("strong", undefined, row.value),
+        );
+        grid.append(item);
+      }
+      card.append(grid);
+    }
+    if (identity.uncertainFields.length > 0) {
+      card.append(
+        createElement(
+          "p",
+          "flipradar-identity-uncertain",
+          `Uncertain: ${identity.uncertainFields.slice(0, 5).join(", ")}`,
+        ),
+      );
+    }
+    if (identity.query) {
+      card.append(
+        createElement(
+          "p",
+          "flipradar-identity-query",
+          `Pricing query: ${identity.query}`,
+        ),
+      );
+    }
+    return card;
+  };
+
+  const renderRejectedComparisons = (
+    decisions: EvidenceDecisionViewModel[],
+  ): HTMLElement | undefined => {
+    if (!decisions.length) {
+      return undefined;
+    }
+    const card = createElement("section", "flipradar-rejected-card");
+    card.append(
+      createElement("p", "flipradar-identity-eyebrow", "Rejected comparisons"),
+    );
+    const list = createElement("div", "flipradar-rejected-list");
+    for (const decision of decisions) {
+      const item = createElement("div", "flipradar-rejected-item");
+      item.append(
+        createElement("span", "flipradar-rejected-kind", decision.kind),
+        createElement("strong", undefined, decision.title),
+        createElement(
+          "p",
+          undefined,
+          decision.reasons.length
+            ? decision.reasons.join(", ")
+            : `Low relevance score (${percent(decision.score)})`,
+        ),
+      );
+      list.append(item);
+    }
+    card.append(list);
+    return card;
   };
 
   const renderIdleDashboard = (): void => {
@@ -2180,7 +2543,16 @@ export function mountManualScanUi(
       ),
     );
 
-    root.append(visual, priceArea);
+    root.append(visual);
+    const identityCard = renderIdentityCard(dashboard);
+    if (identityCard) {
+      root.append(identityCard);
+    }
+    root.append(priceArea);
+    const rejectedCard = renderRejectedComparisons(dashboard.rejectedComparisons);
+    if (rejectedCard) {
+      root.append(rejectedCard);
+    }
     if (notices.childElementCount > 0) {
       root.append(notices);
     }
@@ -2402,6 +2774,27 @@ export function mountManualScanUi(
     .flipradar-match-chip{border-radius:20px;padding:2.5px 8px;font-size:10px;font-weight:500}
     .flipradar-match-chip.good{color:var(--good-lt);background:var(--good-bg)}.flipradar-match-chip.warn{color:var(--warn-lt);background:var(--warn-bg)}.flipradar-match-chip.bad{color:var(--bad-lt);background:var(--bad-bg)}.flipradar-match-chip.idle{color:var(--text-3);background:var(--ink-800)}
     .flipradar-visual-helper{color:var(--text-3);font-size:11.5px}
+    .flipradar-identity-card{margin-top:14px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.022);padding:11px 12px;display:grid;gap:8px;min-width:0}
+    .flipradar-identity-header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+    .flipradar-identity-eyebrow{color:var(--text-3);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+    .flipradar-identity-version{color:var(--text-3);font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px}
+    .flipradar-identity-title{margin:0;color:var(--text-1);font-size:12.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+    .flipradar-identity-action{justify-self:start;border:1px solid var(--border-strong);border-radius:9px;background:var(--ink-800);color:var(--text-2);font:inherit;font-size:10.5px;font-weight:600;padding:6px 8px;cursor:pointer}
+    .flipradar-identity-action:hover,.flipradar-identity-action:focus-visible{background:var(--ink-750);color:var(--text-1);outline:2px solid rgba(110,139,247,.55);outline-offset:2px}
+    .flipradar-identity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .flipradar-identity-field{display:grid;gap:2px;border-radius:9px;background:var(--ink-850);padding:7px 8px;min-width:0}
+    .flipradar-identity-field.uncertain{background:var(--warn-bg)}
+    .flipradar-identity-label{color:var(--text-3);font-size:9.5px}
+    .flipradar-identity-field strong{color:var(--text-2);font-size:11px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .flipradar-identity-field.uncertain strong{color:var(--warn-lt)}
+    .flipradar-identity-uncertain,.flipradar-identity-query{color:var(--text-3);font-size:10.5px;line-height:1.45;overflow-wrap:anywhere}
+    .flipradar-identity-query{border-top:1px solid var(--border);padding-top:7px}
+    .flipradar-rejected-card{margin-top:12px;border:1px solid var(--border);border-radius:13px;background:rgba(234,111,106,.045);padding:11px 12px;display:grid;gap:8px;min-width:0}
+    .flipradar-rejected-list{display:grid;gap:7px;min-width:0}
+    .flipradar-rejected-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:start;border-radius:9px;background:rgba(15,23,42,.42);padding:7px 8px;min-width:0}
+    .flipradar-rejected-kind{grid-row:1 / span 2;color:var(--bad-lt);background:var(--bad-bg);border-radius:999px;padding:2px 6px;font-size:9.5px;font-weight:600;white-space:nowrap}
+    .flipradar-rejected-item strong{color:var(--text-2);font-size:11px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .flipradar-rejected-item p{color:var(--text-3);font-size:10.5px;line-height:1.35;overflow-wrap:anywhere}
     .flipradar-price-area{position:relative;margin-top:20px;border:1px solid var(--border);border-radius:15px;background:rgba(255,255,255,.025);overflow:hidden}
     .flipradar-price-area.single{display:block}
     .flipradar-price-area.split{display:grid;grid-template-columns:1fr 1fr}

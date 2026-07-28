@@ -41,6 +41,7 @@ from flipradar_contracts import (
     DomainError,
     Money,
     PriceEvidence,
+    ProductIdentity,
     ScanAccepted,
     ScanProgressResult,
     ScanRequest,
@@ -513,6 +514,45 @@ class AppTests(unittest.TestCase):
             "marketplace_category_or_picklist_title",
             result.diagnostics.sold_rejection_reasons,
         )
+
+    def test_identity_correction_endpoint_rebuilds_query_and_reprices(self) -> None:
+        response = self.client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files={
+                "frame": (
+                    "demo.fixture",
+                    demo_bytes("demo-confirmed.fixture"),
+                    "image/jpeg",
+                )
+            },
+        )
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(result.status, "complete")
+        self.assertIsNotNone(result.product_identity)
+        assert result.product_identity is not None
+
+        corrected_identity = result.product_identity.model_copy(
+            update={
+                "casting": "Corrected Demo Car",
+                "model_name": "Corrected Demo Car",
+                "color": "Red",
+                "uncertain_fields": [],
+            }
+        )
+        correction = self.client.post(
+            f"/api/v1/scans/{result.scan_id}/corrections",
+            json={"product_identity": corrected_identity.model_dump()},
+        )
+
+        self.assertEqual(correction.status_code, 200)
+        progress = ScanProgressResult.model_validate(correction.json())
+        self.assertEqual(progress.state, "completed")
+        self.assertEqual(progress.product_identity.casting, "Corrected Demo Car")
+        self.assertIn("corrected demo car", progress.pricing_query_plan.primary_query)
+        self.assertEqual(progress.sequence, 4)
+        self.assertIsNotNone(progress.valuation)
+        self.assertIn("user_identity_correction", progress.diagnostics.risk_flags)
 
     def test_injected_live_adapter_runs_bytes_to_fixture_comp_in_test(self) -> None:
         class LiveRecognitionAdapter:
@@ -1205,6 +1245,7 @@ class AppTests(unittest.TestCase):
             [
                 "recognize_item",
                 "normalize_identity",
+                "build_pricing_query_plan",
                 "retrieve_comps",
                 "verify_evidence_relevance",
                 "calculate_valuation",
@@ -1489,6 +1530,7 @@ class AppTests(unittest.TestCase):
             [
                 "recognize_item",
                 "normalize_identity",
+                "build_pricing_query_plan",
                 "retrieve_comps",
                 "verify_evidence_relevance",
                 "calculate_valuation",
@@ -2044,6 +2086,7 @@ class AppTests(unittest.TestCase):
             [
                 "recognize_item",
                 "normalize_identity",
+                "build_pricing_query_plan",
                 "retrieve_comps",
                 "verify_evidence_relevance",
                 "calculate_valuation",
@@ -2121,6 +2164,16 @@ class AppTests(unittest.TestCase):
             adapter.query.candidate.item_id,
             result.candidates[0].item_id,
         )
+        self.assertIsNotNone(result.product_identity)
+        self.assertIsNotNone(result.pricing_query_plan)
+        self.assertEqual(
+            adapter.query.candidate.display_name,
+            result.pricing_query_plan.primary_query,
+        )
+        self.assertEqual(
+            result.diagnostics.primary_pricing_query,
+            result.pricing_query_plan.primary_query,
+        )
 
     def test_graph_emits_progressive_snapshots_after_each_node(self) -> None:
         request = ScanRequest.model_validate_json(metadata())
@@ -2137,6 +2190,19 @@ class AppTests(unittest.TestCase):
             [(item.state, item.sequence) for item in progress],
             [("recognized", 1), ("fast_priced", 2), ("completed", 3)],
         )
+        self.assertEqual(
+            [timing.stage for timing in result.timings],
+            [
+                "recognize_item",
+                "normalize_identity",
+                "build_pricing_query_plan",
+                "retrieve_comps",
+                "verify_evidence_relevance",
+                "calculate_valuation",
+            ],
+        )
+        self.assertIsNotNone(progress[-1].product_identity)
+        self.assertIsNotNone(progress[-1].pricing_query_plan)
         self.assertEqual(progress[0].candidates[0].display_name, "Synthetic Demo Carded Car")
         self.assertIsNotNone(progress[0].diagnostics)
         self.assertEqual(progress[0].diagnostics.ai_identity_status, "confirmed")
@@ -2236,6 +2302,7 @@ class AppTests(unittest.TestCase):
             [
                 "recognize_item",
                 "normalize_identity",
+                "build_pricing_query_plan",
                 "retrieve_comps",
                 "verify_evidence_relevance",
                 "calculate_valuation",
@@ -2288,6 +2355,7 @@ class AppTests(unittest.TestCase):
             [
                 "recognize_item",
                 "normalize_identity",
+                "build_pricing_query_plan",
                 "retrieve_comps",
                 "verify_evidence_relevance",
                 "calculate_valuation",
@@ -2379,6 +2447,7 @@ class AppTests(unittest.TestCase):
             [
                 "recognize_item",
                 "normalize_identity",
+                "build_pricing_query_plan",
                 "retrieve_comps",
                 "verify_evidence_relevance",
                 "calculate_valuation",
@@ -2431,6 +2500,7 @@ class AppTests(unittest.TestCase):
             [
                 "recognize_item",
                 "normalize_identity",
+                "build_pricing_query_plan",
                 "retrieve_comps",
                 "verify_evidence_relevance",
                 "calculate_valuation",
@@ -2457,9 +2527,71 @@ class AppTests(unittest.TestCase):
         self.assertIsNone(result.valuation)
         self.assertEqual(
             [timing.stage for timing in result.timings],
-            ["recognize_item", "normalize_identity", "retrieve_comps"],
+            ["recognize_item", "normalize_identity", "build_pricing_query_plan", "retrieve_comps"],
         )
         self.assertEqual(result.timings[-1].status, "error")
+
+    def test_graph_returns_rejected_evidence_decisions_without_valuation_input(self) -> None:
+        class MixedEvidenceCompAdapter:
+            adapter_id = "mixed-evidence-comp"
+
+            def retrieve(self, query: CompQuery):
+                del query
+                return [
+                    PriceEvidence(
+                        evidence_kind="sold_transaction",
+                        price_basis="sold_item_price",
+                        amount=Money(amount=amount, currency="USD"),
+                        source="test_sold_provider",
+                        provider_item_ref=reference,
+                        retrieved_at="2026-07-04T00:00:00Z",
+                        sold_at="2026-07-03T00:00:00Z",
+                        identity_match=0.95,
+                        provider_operation="sold-search",
+                        provider_endpoint="/sold",
+                        marketplace="ebay.com",
+                        source_title="Synthetic Demo Carded Car",
+                    )
+                    for reference, amount in [
+                        ("sold-one", "35.00"),
+                        ("sold-two", "40.00"),
+                        ("sold-three", "45.00"),
+                    ]
+                ] + [
+                    PriceEvidence(
+                        evidence_kind="sold_transaction",
+                        price_basis="sold_item_price",
+                        amount=Money(amount="999.00", currency="USD"),
+                        source="test_sold_provider",
+                        provider_item_ref="sold-lot",
+                        retrieved_at="2026-07-04T00:00:00Z",
+                        sold_at="2026-07-03T00:00:00Z",
+                        identity_match=0.95,
+                        provider_operation="sold-search",
+                        provider_endpoint="/sold",
+                        marketplace="ebay.com",
+                        source_title="Synthetic Demo Carded Car Lot of 5",
+                    )
+                ]
+
+        request = ScanRequest.model_validate_json(metadata())
+        result = run_fixture_scan(
+            request,
+            demo_bytes("demo-confirmed.fixture"),
+            comps=MixedEvidenceCompAdapter(),
+        )
+
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(len(result.evidence), 3)
+        self.assertTrue(result.evidence_decisions)
+        rejected = [
+            decision
+            for decision in result.evidence_decisions
+            if decision.evidence_id == "sold-lot"
+        ][0]
+        self.assertFalse(rejected.accepted)
+        self.assertIn("marketplace_listing_form_ineligible", rejected.rejection_reasons)
+        self.assertEqual(rejected.source_title, "Synthetic Demo Carded Car Lot of 5")
 
     def test_graph_stops_before_comps_on_recognition_timeout(self) -> None:
         class TimeoutRecognitionAdapter:

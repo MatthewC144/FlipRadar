@@ -5,7 +5,11 @@ from time import monotonic
 
 from flipradar_contracts import (
     DomainError,
+    EvidenceDecision,
+    Money,
     PriceEvidence,
+    PricingQueryPlan,
+    ProductIdentity,
     ScanProgressResult,
     ScanRequest,
     ScanResult,
@@ -17,7 +21,7 @@ from .comp import CompProviderPort, CompQuery
 from .comp import canonical_comp_keyword
 from .evidence_relevance import EvidenceRelevanceVerifierPort
 from .graph import _candidate_for_pricing, run_fixture_scan
-from .identity import IdentityNormalizerPort
+from .identity import IdentityNormalizerPort, build_pricing_query_plan
 from .jobs import ScanJobStore
 from .recognition import RecognitionPort
 from .valuation import SoldFirstValuationPolicy
@@ -151,6 +155,7 @@ class ScanService:
                         current.candidates[0],
                         None,
                         self.identity_normalizer,
+                        current.pricing_query_plan,
                     ),
                 )
             )
@@ -313,6 +318,7 @@ class ScanService:
                 sequence=max(current.sequence + 1, 4),
                 candidates=current.candidates,
                 evidence=combined_evidence,
+                evidence_decisions=current.evidence_decisions,
                 valuation=valuation,
                 error=None,
                 warnings=warnings,
@@ -323,12 +329,169 @@ class ScanService:
                     provider=late_sold_provider,
                     provider_state="valued",
                 ),
+                product_identity=current.product_identity,
+                pricing_query_plan=current.pricing_query_plan,
                 candidate_verification=current.candidate_verification,
                 recognition_mode=self.recognition.recognition_mode,
                 recognition_adapter=self.recognition.adapter_id,
                 updated_at=_now(),
             )
         )
+
+    def apply_identity_correction(
+        self,
+        *,
+        scan_id: str,
+        product_identity: ProductIdentity,
+        contemplated_bid: Money | None = None,
+    ) -> ScanProgressResult:
+        current = self.progress_store.get(scan_id)
+        if current is None and self.job_store is not None:
+            current = self.job_store.get_progress(scan_id)
+        if current is None:
+            raise KeyError(scan_id)
+        if not current.candidates:
+            raise ValueError("Identity correction requires an existing candidate.")
+
+        query_plan = build_pricing_query_plan(product_identity)
+        retrieve_started = monotonic()
+        try:
+            evidence = self.comps.retrieve(
+                CompQuery(
+                    frame=b"",
+                    candidate=current.candidates[0].model_copy(
+                        update={"display_name": query_plan.primary_query}
+                    ),
+                )
+            )
+            retrieve_timing = _stage_timing("retrieve_comps", retrieve_started, "success")
+        except Exception as error:
+            retrieve_timing = _stage_timing("retrieve_comps", retrieve_started, "error")
+            progress = current.model_copy(
+                update={
+                    "state": "degraded",
+                    "sequence": current.sequence + 1,
+                    "product_identity": product_identity,
+                    "pricing_query_plan": query_plan,
+                    "error": _comp_error(error),
+                    "warnings": [
+                        *current.warnings,
+                        "Identity correction was saved, but repricing failed.",
+                    ],
+                    "timings": [*current.timings, retrieve_timing],
+                    "updated_at": _now(),
+                    "diagnostics": _correction_diagnostics(
+                        current,
+                        product_identity=product_identity,
+                        query_plan=query_plan,
+                        evidence=[],
+                        evidence_decisions=[],
+                        provider_state="degraded",
+                    ),
+                }
+            )
+            self.save_progress(progress)
+            return progress
+
+        verify_started = monotonic()
+        relevance = self.evidence_verifier.verify(
+            normalized_identity=query_plan.primary_query,
+            evidence=evidence,
+        )
+        accepted_evidence = list(relevance.accepted_evidence)
+        evidence_decisions = list(relevance.decisions(evidence))
+        verify_timing = _stage_timing(
+            "verify_evidence_relevance",
+            verify_started,
+            "success",
+        )
+
+        valuation_started = monotonic()
+        warnings = [
+            *current.warnings,
+            "Product identity was manually corrected; pricing was rerun from the corrected query.",
+        ]
+        try:
+            valuation = SoldFirstValuationPolicy().evaluate(
+                accepted_evidence,
+                identification_confidence=current.candidates[0].confidence,
+                contemplated_bid=contemplated_bid,
+            )
+            valuation_timing = _stage_timing(
+                "calculate_valuation",
+                valuation_started,
+                "success",
+            )
+            if valuation.evidence_kind == "active_listing_proxy":
+                warnings.append(
+                    "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+                )
+            progress = current.model_copy(
+                update={
+                    "state": "completed",
+                    "sequence": current.sequence + 1,
+                    "product_identity": product_identity,
+                    "pricing_query_plan": query_plan,
+                    "evidence": accepted_evidence,
+                    "evidence_decisions": evidence_decisions,
+                    "valuation": valuation,
+                    "error": None,
+                    "warnings": list(dict.fromkeys(warnings)),
+                    "timings": [
+                        *current.timings,
+                        retrieve_timing,
+                        verify_timing,
+                        valuation_timing,
+                    ],
+                    "updated_at": _now(),
+                    "diagnostics": _correction_diagnostics(
+                        current,
+                        product_identity=product_identity,
+                        query_plan=query_plan,
+                        evidence=accepted_evidence,
+                        evidence_decisions=evidence_decisions,
+                        provider_state="valued",
+                    ),
+                }
+            )
+            self.save_progress(progress)
+            return progress
+        except Exception as error:
+            valuation_timing = _stage_timing(
+                "calculate_valuation",
+                valuation_started,
+                "error",
+            )
+            progress = current.model_copy(
+                update={
+                    "state": "degraded",
+                    "sequence": current.sequence + 1,
+                    "product_identity": product_identity,
+                    "pricing_query_plan": query_plan,
+                    "evidence": accepted_evidence,
+                    "evidence_decisions": evidence_decisions,
+                    "valuation": None,
+                    "error": _comp_error(error),
+                    "warnings": list(dict.fromkeys(warnings)),
+                    "timings": [
+                        *current.timings,
+                        retrieve_timing,
+                        verify_timing,
+                        valuation_timing,
+                    ],
+                    "updated_at": _now(),
+                    "diagnostics": _correction_diagnostics(
+                        current,
+                        product_identity=product_identity,
+                        query_plan=query_plan,
+                        evidence=accepted_evidence,
+                        evidence_decisions=evidence_decisions,
+                        provider_state="degraded",
+                    ),
+                }
+            )
+            self.save_progress(progress)
+            return progress
 
 
 def _progress_from_scan_result(
@@ -343,11 +506,14 @@ def _progress_from_scan_result(
         sequence=sequence,
         candidates=result.candidates,
         evidence=result.evidence,
+        evidence_decisions=result.evidence_decisions,
         valuation=result.valuation,
         error=result.error,
         warnings=result.warnings or [],
         timings=result.timings,
         diagnostics=result.diagnostics,
+        product_identity=result.product_identity,
+        pricing_query_plan=result.pricing_query_plan,
         candidate_verification=result.candidate_verification,
         recognition_mode=result.recognition_mode,
         recognition_adapter=result.recognition_adapter,
@@ -563,6 +729,61 @@ def _comp_provider_diagnostics(provider: object) -> dict[str, object]:
         ),
         "sold_rejection_reasons": reasons if isinstance(reasons, list) else None,
     }
+
+
+def _correction_diagnostics(
+    current: ScanProgressResult,
+    *,
+    product_identity: ProductIdentity,
+    query_plan: PricingQueryPlan,
+    evidence: list[PriceEvidence],
+    evidence_decisions: list[EvidenceDecision],
+    provider_state: str,
+) -> WorkflowDiagnostics:
+    diagnostics = current.diagnostics or WorkflowDiagnostics()
+    active_count = sum(
+        1 for item in evidence if item.evidence_kind == "active_listing_proxy"
+    )
+    sold_count = sum(1 for item in evidence if item.evidence_kind == "sold_transaction")
+    rejected = [decision for decision in evidence_decisions if not decision.accepted]
+    risk_flags = list(diagnostics.risk_flags or [])
+    if "user_identity_correction" not in risk_flags:
+        risk_flags.append("user_identity_correction")
+    if active_count and not sold_count and "active_price_only" not in risk_flags:
+        risk_flags.append("active_price_only")
+    price_source = "none"
+    if active_count and sold_count:
+        price_source = "mixed"
+    elif sold_count:
+        price_source = "sold_transaction"
+    elif active_count:
+        price_source = "active_listing_proxy"
+    return diagnostics.model_copy(
+        update={
+            "provider_state": provider_state,
+            "evidence_count": len(evidence),
+            "active_evidence_count": active_count,
+            "sold_evidence_count": sold_count,
+            "price_source": price_source,
+            "selected_pricing_keyword": query_plan.primary_query,
+            "normalized_identity": query_plan.primary_query,
+            "identity_version": product_identity.identity_version,
+            "pricing_query_version": query_plan.query_version,
+            "primary_pricing_query": query_plan.primary_query,
+            "required_pricing_anchors": query_plan.required_anchors,
+            "evidence_raw_count": len(evidence_decisions),
+            "evidence_accepted_count": len(evidence),
+            "evidence_rejected_count": len(rejected),
+            "evidence_rejection_reasons": list(
+                dict.fromkeys(
+                    reason
+                    for decision in rejected
+                    for reason in decision.rejection_reasons
+                )
+            )[:8],
+            "risk_flags": risk_flags[:8],
+        }
+    )
 
 
 def _provider_with_attribute(provider: object, attribute: str) -> object | None:

@@ -26,6 +26,7 @@ import {
   pollScanProgress,
   postManualScan,
   postManualScanAsync,
+  postIdentityCorrection,
   runTrustedProgressiveManualScan,
   runTrustedManualScan,
   scanProgressUrl,
@@ -66,6 +67,21 @@ function fixtureResult(scanId = "scan-1"): ScanResult {
       },
     ],
     evidence: [],
+    evidence_decisions: [
+      {
+        evidence_id: "active-lot-1",
+        accepted: false,
+        relevance_score: 0.0,
+        matched_anchors: [],
+        missing_anchors: [],
+        conflicting_fields: [],
+        rejection_reasons: ["marketplace_listing_form_ineligible"],
+        verifier_provider: "deterministic-evidence-relevance-v1",
+        verifier_version: "deterministic-evidence-relevance-v1",
+        evidence_kind: "active_listing_proxy",
+        source_title: "Hot Wheels Fixture Lot of 5 Cars",
+      },
+    ],
     timings: [],
     candidate_verification: {
       verifier_id: "deterministic-candidate-verifier-v1",
@@ -92,6 +108,11 @@ function fixtureResult(scanId = "scan-1"): ScanResult {
       price_source: "none",
       selected_candidate_name: "Fixture Hot Wheels",
       selected_pricing_keyword: "fixture hot wheels",
+      normalized_identity: "fixture hot wheels",
+      identity_version: "hotwheels-identity-v1",
+      pricing_query_version: "hotwheels-query-v2",
+      primary_pricing_query: "hot wheels fixture hot wheels red 2021",
+      required_pricing_anchors: ["Fixture Hot Wheels"],
       sold_raw_count: 20,
       sold_accepted_count: 3,
       sold_rejected_count: 17,
@@ -108,6 +129,42 @@ function fixtureResult(scanId = "scan-1"): ScanResult {
       verifier_fallback_reason:
         "OPENAI_API_KEY is not configured; deterministic verifier was used.",
       risk_flags: [],
+    },
+    product_identity: {
+      category: "diecast",
+      brand: "Hot Wheels",
+      product_family: "Hot Wheels",
+      casting: "Fixture Hot Wheels",
+      model_name: "Fixture Hot Wheels",
+      release_year: 2021,
+      color: "Red",
+      packaging: "Carded",
+      condition: "carded",
+      source_candidate_ids: ["hw-1"],
+      field_confidence: {
+        brand: 0.98,
+        casting: 0.82,
+        release_year: 0.72,
+        color: 0.68,
+        rarity_variant: 0.35,
+      },
+      uncertain_fields: ["rarity_variant"],
+      normalization_provider: "deterministic-identity-normalizer-v1",
+      identity_version: "hotwheels-identity-v1",
+    },
+    pricing_query_plan: {
+      primary_query: "hot wheels fixture hot wheels red 2021",
+      fallback_queries: [
+        "hot wheels fixture hot wheels red",
+        "hot wheels fixture hot wheels 2021",
+        "hot wheels fixture hot wheels",
+      ],
+      required_anchors: ["Fixture Hot Wheels"],
+      optional_anchors: ["Red", "2021"],
+      excluded_terms: ["lot", "custom", "repaint"],
+      packaging_filter: "Carded",
+      condition_filter: "carded",
+      query_version: "hotwheels-query-v2",
     },
     recognition_mode: "demo",
     recognition_adapter: "flipradar-demo-recognition-v1",
@@ -354,6 +411,26 @@ describe("manual scan", () => {
     expect(dashboard.topCandidate?.name).toBe("Fixture Hot Wheels");
     expect(dashboard.topCandidate?.confidenceLabel).toBe("High Confidence");
     expect(dashboard.topCandidate?.thumbnailUrl).toBe("https://example.invalid/thumb.jpg");
+    expect(dashboard.identity?.title).toBe("Hot Wheels · Fixture Hot Wheels");
+    expect(dashboard.identity?.rows).toContainEqual({
+      label: "Year",
+      value: "2021",
+      uncertain: false,
+    });
+    expect(dashboard.identity?.rows).toContainEqual({
+      label: "Color",
+      value: "Red",
+      uncertain: false,
+    });
+    expect(dashboard.identity?.uncertainFields).toContain("rarity_variant");
+    expect(dashboard.identity?.query).toBe("hot wheels fixture hot wheels red 2021");
+    expect(dashboard.rejectedComparisons).toHaveLength(1);
+    expect(dashboard.rejectedComparisons[0].title).toBe(
+      "Hot Wheels Fixture Lot of 5 Cars",
+    );
+    expect(dashboard.rejectedComparisons[0].reasons).toContain(
+      "marketplace_listing_form_ineligible",
+    );
     expect(dashboard.primaryImage?.url).toBe("https://example.invalid/sold-image.jpg");
     expect(dashboard.primaryImage?.sourceLabel).toBe("Sold listing image");
     expect(dashboard.sold.status).toBe("available");
@@ -385,6 +462,22 @@ describe("manual scan", () => {
     const payload = JSON.parse(createDiagnosticsPayload(dashboard));
 
     expect(payload.workflow.selected_pricing_keyword).toBe("fixture hot wheels");
+    expect(payload.workflow.normalized_identity).toBe("fixture hot wheels");
+    expect(payload.workflow.identity_version).toBe("hotwheels-identity-v1");
+    expect(payload.workflow.primary_pricing_query).toBe(
+      "hot wheels fixture hot wheels red 2021",
+    );
+    expect(payload.workflow.pricing_query_version).toBe("hotwheels-query-v2");
+    expect(payload.workflow.required_pricing_anchors).toEqual(["Fixture Hot Wheels"]);
+    expect(payload.evidence_decisions).toEqual([
+      {
+        evidence_id: "active-lot-1",
+        title: "Hot Wheels Fixture Lot of 5 Cars",
+        kind: "Active",
+        relevance_score: 0,
+        rejection_reasons: ["marketplace_listing_form_ineligible"],
+      },
+    ]);
     expect(payload.workflow.sold_raw_count).toBe(20);
     expect(payload.workflow.sold_accepted_count).toBe(3);
     expect(payload.workflow.sold_rejected_count).toBe(17);
@@ -403,6 +496,52 @@ describe("manual scan", () => {
         duration_ms: 1200,
       },
     ]);
+  });
+
+  it("posts corrected product identity for repricing", async () => {
+    const fetchImpl = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      expect(String(_url)).toBe(
+        "http://127.0.0.1:8765/api/v1/scans/scan-1/corrections",
+      );
+      expect(init?.method).toBe("POST");
+      expect((init?.headers as Record<string, string>)["X-FlipRadar-Session"]).toBe(
+        "session-token",
+      );
+      const body = JSON.parse(String(init?.body));
+      expect(body.product_identity.casting).toBe("Corrected Fixture");
+      return new Response(
+        JSON.stringify({
+          ...progressResult("scan-1", 4),
+          product_identity: {
+            ...fixtureResult().product_identity,
+            casting: "Corrected Fixture",
+            model_name: "Corrected Fixture",
+          },
+          pricing_query_plan: {
+            ...fixtureResult().pricing_query_plan,
+            primary_query: "hot wheels corrected fixture red 2021",
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+
+    const progress = await postIdentityCorrection(
+      "scan-1",
+      {
+        product_identity: {
+          ...fixtureResult().product_identity!,
+          casting: "Corrected Fixture",
+          model_name: "Corrected Fixture",
+        },
+      },
+      { fetchImpl: fetchImpl as unknown as typeof fetch, sessionToken: "session-token" },
+    );
+
+    expect(progress.product_identity?.casting).toBe("Corrected Fixture");
+    expect(progress.pricing_query_plan?.primary_query).toBe(
+      "hot wheels corrected fixture red 2021",
+    );
   });
 
   it("shows active listing evidence even when sold valuation is primary", () => {

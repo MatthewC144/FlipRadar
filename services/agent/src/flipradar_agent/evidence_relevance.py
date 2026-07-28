@@ -8,7 +8,7 @@ from typing import Protocol
 
 import httpx
 
-from flipradar_contracts import PriceEvidence
+from flipradar_contracts import EvidenceDecision, PriceEvidence
 
 
 _LISTING_FORM_PATTERNS = {
@@ -67,6 +67,33 @@ class EvidenceRelevanceResult:
         for item in self.items:
             reasons.extend(item.rejection_reasons)
         return tuple(dict.fromkeys(reasons))
+
+    def decisions(self, evidence: list[PriceEvidence]) -> tuple[EvidenceDecision, ...]:
+        by_ref = {item.provider_item_ref: item for item in evidence}
+        decisions: list[EvidenceDecision] = []
+        for item in self.items:
+            evidence_item = by_ref.get(item.provider_item_ref)
+            reasons = list(item.rejection_reasons)
+            decisions.append(
+                EvidenceDecision(
+                    evidence_id=item.provider_item_ref,
+                    accepted=item.accepted,
+                    relevance_score=1.0 if item.accepted else 0.0,
+                    matched_anchors=[],
+                    missing_anchors=[],
+                    conflicting_fields=[],
+                    rejection_reasons=reasons,
+                    verifier_provider=self.provider_id,
+                    verifier_version=self.provider_id,
+                    evidence_kind=(
+                        evidence_item.evidence_kind if evidence_item is not None else None
+                    ),
+                    source_title=(
+                        evidence_item.source_title if evidence_item is not None else None
+                    ),
+                )
+            )
+        return tuple(decisions)
 
 
 class EvidenceRelevanceVerifierPort(Protocol):

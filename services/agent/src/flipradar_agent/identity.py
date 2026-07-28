@@ -8,7 +8,7 @@ from typing import Protocol
 
 import httpx
 
-from flipradar_contracts import PriceEvidence
+from flipradar_contracts import Candidate, PriceEvidence, PricingQueryPlan, ProductIdentity
 
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 _WHITESPACE = re.compile(r"\s+")
@@ -68,6 +68,49 @@ _NOISE_TOKENS = {
     "yellow",
 }
 _KEEP_BRAND_TOKENS = {"hot", "wheels", "matchbox", "johnny", "lightning"}
+_IDENTITY_VERSION = "hotwheels-identity-v1"
+_QUERY_VERSION = "hotwheels-query-v2"
+_DEFAULT_EXCLUDED_TERMS = (
+    "lot",
+    "lots",
+    "bundle",
+    "set",
+    "case",
+    "case pack",
+    "box set",
+    "custom",
+    "repaint",
+    "restored",
+    "damaged",
+    "parts",
+    "pick your",
+    "choose your",
+)
+_COLOR_TOKENS = {
+    "black",
+    "blue",
+    "brown",
+    "gold",
+    "gray",
+    "green",
+    "grey",
+    "orange",
+    "pink",
+    "purple",
+    "red",
+    "silver",
+    "white",
+    "yellow",
+}
+_RARITY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "Super Treasure Hunt",
+        re.compile(r"\b(?:super\s+treasure\s+hunt|sth|s[./\-\s]?t[./\-\s]?h)\b", re.IGNORECASE),
+    ),
+    ("Treasure Hunt", re.compile(r"\b(?:treasure\s+hunt|t[./\-\s]?hunt)\b", re.IGNORECASE)),
+    ("Premium", re.compile(r"\bpremium\b", re.IGNORECASE)),
+    ("Mainline", re.compile(r"\bmainline\b", re.IGNORECASE)),
+)
 
 
 @dataclass(frozen=True)
@@ -87,6 +130,115 @@ class IdentityNormalizerPort(Protocol):
     def normalize(self, candidate_name: str) -> IdentityNormalizationResult:
         """Return a marketplace-searchable identity for pricing providers."""
         ...
+
+
+def build_product_identity(
+    *,
+    candidate: Candidate,
+    normalization: IdentityNormalizationResult,
+) -> ProductIdentity:
+    """Build the first formal ProductIdentity from a retrieval candidate.
+
+    This remains intentionally deterministic and conservative. It extracts only
+    anchors visible in the candidate title/normalizer output and marks weak
+    fields uncertain instead of inventing exact variants.
+    """
+
+    raw_text = f"{candidate.display_name} {normalization.pricing_keyword}"
+    tokens = _TOKEN.findall(raw_text.casefold())
+    field_confidence: dict[str, str | int | float | bool] = {}
+    uncertain_fields: list[str] = []
+
+    brand = _detect_brand(tokens)
+    field_confidence["brand"] = 0.98 if brand == "Hot Wheels" else 0.55
+    if brand != "Hot Wheels":
+        uncertain_fields.append("brand")
+
+    release_year = _detect_release_year(tokens)
+    if release_year is None:
+        field_confidence["release_year"] = 0.0
+        uncertain_fields.append("release_year")
+    else:
+        field_confidence["release_year"] = 0.72
+
+    rarity_variant = _detect_rarity(raw_text)
+    if rarity_variant is None:
+        field_confidence["rarity_variant"] = 0.35
+        uncertain_fields.append("rarity_variant")
+    else:
+        field_confidence["rarity_variant"] = 0.82
+
+    color = _detect_color(tokens)
+    if color is None:
+        field_confidence["color"] = 0.0
+        uncertain_fields.append("color")
+    else:
+        field_confidence["color"] = 0.68
+
+    packaging = "Carded" if _looks_carded(raw_text) or candidate.condition == "carded" else None
+    field_confidence["packaging"] = 0.76 if packaging else 0.0
+    if packaging is None:
+        uncertain_fields.append("packaging")
+
+    casting = _derive_casting(normalization.pricing_keyword, brand=brand, release_year=release_year)
+    if not casting:
+        casting = normalization.normalized_identity or candidate.display_name
+    field_confidence["casting"] = max(0.35, min(0.9, normalization.confidence))
+    if field_confidence["casting"] < 0.6:
+        uncertain_fields.append("casting")
+
+    identifiers = _detect_identifiers(raw_text)
+    return ProductIdentity(
+        category="diecast" if brand in {"Hot Wheels", "Matchbox"} else "collectible",
+        brand=brand,
+        product_family="Hot Wheels" if brand == "Hot Wheels" else brand,
+        casting=casting,
+        model_name=casting,
+        release_year=release_year,
+        color=color,
+        rarity_variant=rarity_variant,
+        packaging=packaging,
+        condition=candidate.condition,
+        identifiers=identifiers,
+        source_candidate_ids=[candidate.item_id],
+        field_confidence=field_confidence,
+        uncertain_fields=list(dict.fromkeys(uncertain_fields)),
+        normalization_provider=normalization.provider_id,
+        identity_version=_IDENTITY_VERSION,
+    )
+
+
+def build_pricing_query_plan(identity: ProductIdentity) -> PricingQueryPlan:
+    """Create a bounded, explainable pricing query plan from ProductIdentity."""
+
+    required_anchors = [identity.casting] if identity.casting else [identity.brand]
+    optional_anchors: list[str] = []
+    if identity.color:
+        optional_anchors.append(identity.color)
+    if identity.release_year:
+        optional_anchors.append(str(identity.release_year))
+    if identity.rarity_variant and identity.rarity_variant not in {"Mainline"}:
+        optional_anchors.append(identity.rarity_variant)
+    if identity.series:
+        optional_anchors.append(identity.series)
+    if identity.identifiers:
+        optional_anchors.extend(identity.identifiers[:2])
+
+    primary_terms = _dedupe_terms(
+        [identity.brand, identity.casting or identity.model_name or "", *optional_anchors]
+    )
+    fallback_queries = _fallback_queries(identity=identity, optional_anchors=optional_anchors)
+    return PricingQueryPlan(
+        primary_query=_query_text(" ".join(primary_terms))[:160],
+        fallback_queries=[_query_text(query)[:160] for query in fallback_queries],
+        required_anchors=[anchor for anchor in required_anchors if anchor],
+        optional_anchors=optional_anchors[:12],
+        excluded_terms=list(_DEFAULT_EXCLUDED_TERMS),
+        packaging_filter=identity.packaging,
+        condition_filter=identity.condition,
+        variant_filter=identity.rarity_variant,
+        query_version=_QUERY_VERSION,
+    )
 
 
 @dataclass(frozen=True)
@@ -435,3 +587,112 @@ def _normalization_confidence(
     brand_bonus = 0.18 if tokens[:2] == ["hot", "wheels"] else 0.0
     cleanup_penalty = min(0.25, len(signals) * 0.03)
     return round(max(0.2, min(1.0, 0.55 + retained_ratio * 0.35 + brand_bonus - cleanup_penalty)), 4)
+
+
+def _detect_brand(tokens: list[str]) -> str:
+    if "hot" in tokens and "wheels" in tokens:
+        return "Hot Wheels"
+    if "matchbox" in tokens:
+        return "Matchbox"
+    if "johnny" in tokens and "lightning" in tokens:
+        return "Johnny Lightning"
+    return "Unknown"
+
+
+def _detect_release_year(tokens: list[str]) -> int | None:
+    for token in tokens:
+        if not (token.isdigit() and len(token) == 4):
+            continue
+        year = int(token)
+        if 1968 <= year <= 2035:
+            return year
+    return None
+
+
+def _detect_rarity(text: str) -> str | None:
+    for label, pattern in _RARITY_PATTERNS:
+        if pattern.search(text):
+            return label
+    return None
+
+
+def _detect_color(tokens: list[str]) -> str | None:
+    for token in tokens:
+        if token in _COLOR_TOKENS:
+            return "Gray" if token == "grey" else token.title()
+    return None
+
+
+def _looks_carded(text: str) -> bool:
+    return bool(
+        re.search(r"\b(?:carded|moc|nip|blister|on\s+card)\b", text, re.IGNORECASE)
+    )
+
+
+def _detect_identifiers(text: str) -> list[str]:
+    identifiers: list[str] = []
+    for match in re.finditer(r"#\s*([a-z0-9][a-z0-9\-]{0,16})", text, re.IGNORECASE):
+        identifiers.append(f"#{match.group(1)}")
+    for match in re.finditer(r"\b(\d{1,3}/\d{1,3})\b", text):
+        identifiers.append(match.group(1))
+    return list(dict.fromkeys(identifiers))[:12]
+
+
+def _derive_casting(
+    pricing_keyword: str,
+    *,
+    brand: str,
+    release_year: int | None,
+) -> str:
+    tokens = _TOKEN.findall(pricing_keyword.casefold())
+    drop = set()
+    if brand == "Hot Wheels":
+        drop.update({"hot", "wheels"})
+    elif brand == "Matchbox":
+        drop.add("matchbox")
+    if release_year is not None:
+        drop.add(str(release_year))
+    drop.update({"premium", "mainline", "super", "treasure", "hunt", "sth", "carded"})
+    drop.update(_COLOR_TOKENS)
+    core = [token for token in tokens if token not in drop]
+    if not core:
+        return ""
+    return " ".join(core[:8]).title()
+
+
+def _dedupe_terms(values: list[str]) -> list[str]:
+    terms: list[str] = []
+    seen: set[str] = set()
+    for value in values:
+        cleaned = _WHITESPACE.sub(" ", value).strip()
+        if not cleaned:
+            continue
+        key = cleaned.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        terms.append(cleaned)
+    return terms
+
+
+def _fallback_queries(
+    *,
+    identity: ProductIdentity,
+    optional_anchors: list[str],
+) -> list[str]:
+    base = _dedupe_terms([identity.brand, identity.casting or identity.model_name or ""])
+    if not base:
+        return []
+    fallbacks: list[str] = []
+    if identity.color:
+        fallbacks.append(" ".join(_dedupe_terms([*base, identity.color])))
+    if identity.release_year:
+        fallbacks.append(" ".join(_dedupe_terms([*base, str(identity.release_year)])))
+    if optional_anchors:
+        fallbacks.append(" ".join(_dedupe_terms([*base, *optional_anchors[:2]])))
+    fallbacks.append(" ".join(base))
+    return list(dict.fromkeys(query for query in fallbacks if query))[:5]
+
+
+def _query_text(value: str) -> str:
+    return _WHITESPACE.sub(" ", value).strip().casefold()

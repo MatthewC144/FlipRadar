@@ -14,6 +14,7 @@
     "agent:test": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests",
     "agent:eval:sold-relevance": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.comp_relevance_eval_v2 services/agent/tests/fixtures/sold_comp_relevance_v2.hotwheels_regression.jsonl",
     "agent:eval:identity-normalization": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.identity_normalization_eval services/agent/tests/fixtures/identity_normalization.hotwheels.jsonl",
+    "agent:eval:identity-query-plan": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.identity_query_plan_eval services/agent/tests/fixtures/identity_query_plan.hotwheels.jsonl",
     "agent:eval:evidence-relevance": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.evidence_relevance_eval services/agent/tests/fixtures/evidence_relevance.hotwheels.jsonl"
   }
 }

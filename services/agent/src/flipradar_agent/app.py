@@ -21,6 +21,7 @@ from starlette.concurrency import run_in_threadpool
 from flipradar_contracts import (
     DomainError,
     HealthResponse,
+    IdentityCorrectionRequest,
     ScanAccepted,
     ScanProgressResult,
     ScanRequest,
@@ -444,6 +445,28 @@ def create_app(
         if progress is None:
             raise HTTPException(status_code=404, detail="Scan progress is unavailable.")
         return progress
+
+    @app.post(
+        "/api/v1/scans/{scan_id}/corrections",
+        response_model=ScanProgressResult,
+    )
+    def correct_identity(
+        scan_id: str,
+        correction: IdentityCorrectionRequest,
+    ) -> ScanProgressResult:
+        try:
+            return scan_service.apply_identity_correction(
+                scan_id=scan_id,
+                product_identity=correction.product_identity,
+                contemplated_bid=correction.contemplated_bid,
+            )
+        except KeyError as error:
+            raise HTTPException(
+                status_code=404,
+                detail="Scan progress is unavailable.",
+            ) from error
+        except ValueError as error:
+            raise HTTPException(status_code=409, detail=str(error)) from error
 
     return app
 

@@ -76,6 +76,143 @@
         "image_url": { "type": "string", "minLength": 1, "maxLength": 2048 }
       }
     },
+    "ProductIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "brand",
+        "source_candidate_ids",
+        "field_confidence",
+        "uncertain_fields",
+        "normalization_provider",
+        "identity_version"
+      ],
+      "properties": {
+        "category": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "product_family": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "casting": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "model_name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "release_year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+        "series": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "subseries": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "color": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "finish": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "wheel_variant": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "rarity_variant": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "packaging": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "condition": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "retailer_exclusive": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "identifiers": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "source_candidate_ids": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "field_confidence": {
+          "type": "object",
+          "additionalProperties": { "type": ["number", "string", "boolean"] }
+        },
+        "uncertain_fields": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "normalization_provider": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "identity_version": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "PricingQueryPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_query",
+        "fallback_queries",
+        "required_anchors",
+        "optional_anchors",
+        "excluded_terms",
+        "query_version"
+      ],
+      "properties": {
+        "primary_query": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "fallback_queries": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+        },
+        "required_anchors": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+        },
+        "optional_anchors": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+        },
+        "excluded_terms": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "packaging_filter": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "condition_filter": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "variant_filter": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "query_version": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "EvidenceDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "accepted",
+        "relevance_score",
+        "matched_anchors",
+        "missing_anchors",
+        "conflicting_fields",
+        "rejection_reasons",
+        "verifier_provider",
+        "verifier_version"
+      ],
+      "properties": {
+        "evidence_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "accepted": { "type": "boolean" },
+        "relevance_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "matched_anchors": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+        },
+        "missing_anchors": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+        },
+        "conflicting_fields": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+        },
+        "rejection_reasons": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+        },
+        "verifier_provider": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "verifier_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "evidence_kind": {
+          "enum": ["active_listing_proxy", "sold_transaction"]
+        },
+        "source_title": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
     "PriceInterval": {
       "type": "object",
       "additionalProperties": false,
@@ -158,6 +295,7 @@
           "enum": [
             "recognize_item",
             "normalize_identity",
+            "build_pricing_query_plan",
             "verify_evidence_relevance",
             "verify_candidate",
             "retrieve_comps",
@@ -268,6 +406,26 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 160
+        },
+        "identity_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "pricing_query_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "primary_pricing_query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "required_pricing_anchors": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
         },
         "risk_explanation": {
           "type": "string",
@@ -433,6 +591,15 @@
         "execution_mode": { "enum": ["live", "fixture"] }
       }
     },
+    "IdentityCorrectionRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_identity"],
+      "properties": {
+        "product_identity": { "$ref": "#/$defs/ProductIdentity" },
+        "contemplated_bid": { "$ref": "#/$defs/Money" }
+      }
+    },
     "ScanResult": {
       "type": "object",
       "additionalProperties": false,
@@ -459,6 +626,10 @@
           "type": "array",
           "items": { "$ref": "#/$defs/PriceEvidence" }
         },
+        "evidence_decisions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EvidenceDecision" }
+        },
         "valuation": {
           "anyOf": [{ "$ref": "#/$defs/ValuationResult" }, { "type": "null" }]
         },
@@ -475,6 +646,8 @@
           "items": { "$ref": "#/$defs/StageTiming" }
         },
         "diagnostics": { "$ref": "#/$defs/WorkflowDiagnostics" },
+        "product_identity": { "$ref": "#/$defs/ProductIdentity" },
+        "pricing_query_plan": { "$ref": "#/$defs/PricingQueryPlan" },
         "candidate_verification": { "$ref": "#/$defs/CandidateVerificationResult" },
         "recognition_mode": { "enum": ["demo", "live"] },
         "recognition_adapter": { "type": "string", "minLength": 1, "maxLength": 128 }
@@ -542,6 +715,10 @@
           "type": "array",
           "items": { "$ref": "#/$defs/PriceEvidence" }
         },
+        "evidence_decisions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EvidenceDecision" }
+        },
         "valuation": {
           "anyOf": [{ "$ref": "#/$defs/ValuationResult" }, { "type": "null" }]
         },
@@ -558,6 +735,8 @@
           "items": { "$ref": "#/$defs/StageTiming" }
         },
         "diagnostics": { "$ref": "#/$defs/WorkflowDiagnostics" },
+        "product_identity": { "$ref": "#/$defs/ProductIdentity" },
+        "pricing_query_plan": { "$ref": "#/$defs/PricingQueryPlan" },
         "candidate_verification": { "$ref": "#/$defs/CandidateVerificationResult" },
         "recognition_mode": { "enum": ["demo", "live"] },
         "recognition_adapter": { "type": "string", "minLength": 1, "maxLength": 128 },

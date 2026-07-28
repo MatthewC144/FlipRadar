@@ -9,8 +9,10 @@ from flipradar_agent.identity import (
     DeterministicIdentityNormalizer,
     DeterministicRiskExplainer,
     OpenAIIdentityNormalizer,
+    build_pricing_query_plan,
+    build_product_identity,
 )
-from flipradar_contracts import Money, PriceEvidence
+from flipradar_contracts import Candidate, Money, PriceEvidence
 
 
 class DeterministicIdentityNormalizerTests(unittest.TestCase):
@@ -47,6 +49,48 @@ class DeterministicIdentityNormalizerTests(unittest.TestCase):
 
         self.assertEqual(result.pricing_keyword, "")
         self.assertIn("normalization_empty", result.warnings)
+
+    def test_builds_structured_hot_wheels_product_identity(self) -> None:
+        candidate = Candidate(
+            item_id="lens-1",
+            display_name="2021 Hot Wheels '99 Honda Civic Type R Silver Series MOC | eBay",
+            condition="carded",
+            confidence=0.64,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(candidate.display_name)
+
+        identity = build_product_identity(
+            candidate=candidate,
+            normalization=normalization,
+        )
+
+        self.assertEqual(identity.identity_version, "hotwheels-identity-v1")
+        self.assertEqual(identity.brand, "Hot Wheels")
+        self.assertEqual(identity.release_year, 2021)
+        self.assertEqual(identity.color, "Silver")
+        self.assertEqual(identity.packaging, "Carded")
+        self.assertEqual(identity.source_candidate_ids, ["lens-1"])
+        self.assertIn("rarity_variant", identity.uncertain_fields)
+        self.assertGreater(identity.field_confidence["casting"], 0.5)
+
+    def test_builds_bounded_pricing_query_plan_from_identity(self) -> None:
+        candidate = Candidate(
+            item_id="lens-2",
+            display_name="2023 Hot Wheels Premium Custom '62 Chevy Pickup Pink",
+            condition="carded",
+            confidence=0.78,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(candidate.display_name)
+        identity = build_product_identity(candidate=candidate, normalization=normalization)
+
+        plan = build_pricing_query_plan(identity)
+
+        self.assertEqual(plan.query_version, "hotwheels-query-v2")
+        self.assertIn("custom 62 chevy pickup", plan.primary_query)
+        self.assertEqual(plan.packaging_filter, "Carded")
+        self.assertIn(identity.casting, plan.required_anchors)
+        self.assertIn("Pink", plan.optional_anchors)
+        self.assertIn("lot", plan.excluded_terms)
 
 
 class DeterministicRiskExplainerTests(unittest.TestCase):

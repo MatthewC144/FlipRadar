@@ -1,7 +1,51 @@
 # FlipRadar Project Log
 
-> 最後更新：2026-07-21
+> 最後更新：2026-07-28
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
+
+## 2026-07-28 — Production portfolio P0 kickoff: structured identity and query plan
+
+- 依 `docs/FlipRadar_Production_Oriented_Portfolio_PRD.md` 啟動 P0 Core Technical Depth；本輪採 Lean Industrial，不啟動額外 subagent。
+- 新增 `specs/production-portfolio-core/` 三件套，將 PRD 的 Structured Product Identity、Canonical PricingQueryPlan、pricing traceability 與 repricing consistency 切成可驗收需求/設計/任務。
+- Contract 新增 `ProductIdentity` 與 `PricingQueryPlan`，並在 `ScanResult` / `ScanProgressResult` 中以 optional 欄位回傳；`WorkflowDiagnostics` 新增 identity/query version、primary pricing query 與 required anchors。
+- 後端新增 deterministic `build_product_identity` 與 `build_pricing_query_plan`：將 Lens candidate 轉成有 field confidence、uncertain fields、source candidate ids 與 bounded query anchors 的 domain object。
+- LangGraph workflow 新增 `build_pricing_query_plan` stage；comp provider 收到 `PricingQueryPlan.primary_query`，不再直接使用 raw visual-search title 查價。
+- Repricing path 補強：若 candidate verifier 選擇不同候選，會重新建立 identity/query plan 後再查價，避免舊 query 污染新候選。
+- Extension diagnostics 與 Copy diagnostics payload 顯示 primary pricing query、query version 與 required anchors，便於後續分析 active/sold 價格失準。
+
+## 2026-07-28 — Product identity visible in decision dashboard
+
+- 接續 production portfolio P0，將 `ProductIdentity` 從 API/debug payload 推進到主 decision dashboard 可見區塊。
+- Frontend 新增 `ProductIdentityViewModel`，顯示 Casting、Year、Color、Variant、Packaging、uncertain fields、identity version 與實際 pricing query。
+- Sync 與 async progress dashboard 都透過同一個 `productIdentityViewModel()` fallback：若舊 scan 尚無 `product_identity`，會退回 diagnostics 的 `normalized_identity`。
+- 主 UI 在 candidate image/name 下方新增 compact Product identity card；欄位採兩欄網格與 `overflow-wrap:anywhere`，避免撐寬 floating dashboard。
+- `createDiagnosticsPayload()` 測試補強 identity/query trace assertions，確保 Copy diagnostics 可以回報實際查價 query 與 required anchors。
+
+## 2026-07-28 — EvidenceDecision trace and rejected comparisons UI
+
+- Contract 新增 `EvidenceDecision`，並讓 `ScanResult` / `ScanProgressResult` 以 optional `evidence_decisions` 回傳 accepted/rejected evidence gate 結果。
+- Evidence relevance pipeline 現在會把每筆 provider evidence 轉成 decision record：`evidence_id`、accepted、relevance score、rejection reasons、verifier provider/version、evidence kind 與 source title。
+- LangGraph `verify_evidence_relevance` node 保留 `evidence_decisions`，但 valuation 仍只接收 accepted evidence，確保 rejected listing 不污染 max bid。
+- Async progress、job store derived progress、late sold refresh path 會保留既有 evidence decisions，避免背景 sold update 清掉前端可觀測性。
+- Extension dashboard 新增 compact `Rejected comparisons` 區塊，顯示最多 5 筆 rejected evidence title/kind/reason；Copy diagnostics payload 同步包含 rejected comparison 摘要。
+- 補強 frontend/backend tests，覆蓋 rejected evidence decision 回傳、UI view model 與 diagnostics payload。
+
+## 2026-07-28 — User-editable identity correction and repricing loop
+
+- Contract 新增 `IdentityCorrectionRequest`，支援前端送出 corrected `ProductIdentity` 與 optional contemplated bid。
+- Agent 新增 `POST /api/v1/scans/{scan_id}/corrections`：讀取既有 scan progress，保存 corrected identity，重建 `PricingQueryPlan`，重新 retrieve comps，重新跑 evidence relevance gate，再用 deterministic valuation 產生更新後 progress。
+- Correction path 的 valuation 仍只接收 accepted evidence；若 repricing 或 valuation 失敗，會保留 corrected identity/query plan 並回 degraded result。
+- `WorkflowDiagnostics` 會更新 corrected primary pricing query、identity/query version、evidence counts、rejection reasons 與 `user_identity_correction` risk flag。
+- Extension Product identity card 新增 `Edit & re-run pricing`，目前用 minimal prompt flow 編輯 casting、release year、color、rarity variant；後續可替換為專用 modal，不需改 backend contract。
+- 補強 tests：backend endpoint 驗證 correction 會 rebuild query/reprice；frontend client test 驗證 correction URL/header/body 與 progress response。
+
+## 2026-07-28 — Hot Wheels identity/query plan regression dataset
+
+- 新增 `identity_query_plan_eval.py`，把 PRD 要求的 structured `ProductIdentity` 與 canonical `PricingQueryPlan` 轉成可重跑 domain eval。
+- 新增 `services/agent/tests/fixtures/identity_query_plan.hotwheels.jsonl`，共 30 筆 cases，覆蓋 Honda Civic、Ferrari F40、Custom '62 Chevy、Treasure Hunt / Super Treasure Hunt、Mini Truck、Mazda RX7/Cosmo、JDM、premium/mainline、screen-time、color/year/identifier 與 Matchbox control case。
+- 新增 `test_identity_query_plan_eval.py`，驗證 dataset schema、duplicate case id 防呆與 30/30 exact match gate。
+- `package.json` 新增 `agent:eval:identity-query-plan`，供 CI 或本地 regression gate 執行。
+- 驗證：Identity query plan eval 30/30 PASS，exact match rate 1.0。
 
 ## 2026-07-19 — MVP platform foundation planning baseline
 

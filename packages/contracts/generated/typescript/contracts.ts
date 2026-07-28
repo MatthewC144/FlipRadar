@@ -31,6 +31,57 @@ export interface PriceEvidence {
   image_url?: string;
 }
 
+export interface ProductIdentity {
+  category: string;
+  brand: string;
+  product_family?: string;
+  casting?: string;
+  model_name?: string;
+  release_year?: number;
+  series?: string;
+  subseries?: string;
+  color?: string;
+  finish?: string;
+  wheel_variant?: string;
+  rarity_variant?: string;
+  packaging?: string;
+  condition?: string;
+  region?: string;
+  retailer_exclusive?: string;
+  identifiers?: Array<string>;
+  source_candidate_ids: Array<string>;
+  field_confidence: Record<string, string | number | boolean>;
+  uncertain_fields: Array<string>;
+  normalization_provider: string;
+  identity_version: string;
+}
+
+export interface PricingQueryPlan {
+  primary_query: string;
+  fallback_queries: Array<string>;
+  required_anchors: Array<string>;
+  optional_anchors: Array<string>;
+  excluded_terms: Array<string>;
+  packaging_filter?: string;
+  condition_filter?: string;
+  variant_filter?: string;
+  query_version: string;
+}
+
+export interface EvidenceDecision {
+  evidence_id: string;
+  accepted: boolean;
+  relevance_score: number;
+  matched_anchors: Array<string>;
+  missing_anchors: Array<string>;
+  conflicting_fields: Array<string>;
+  rejection_reasons: Array<string>;
+  verifier_provider: string;
+  verifier_version: string;
+  evidence_kind?: "active_listing_proxy" | "sold_transaction";
+  source_title?: string;
+}
+
 export interface PriceInterval {
   lower: Money;
   center: Money;
@@ -57,7 +108,7 @@ export interface DomainError {
 }
 
 export interface StageTiming {
-  stage: "recognize_item" | "normalize_identity" | "verify_evidence_relevance" | "verify_candidate" | "retrieve_comps" | "calculate_valuation" | "retrieve_repriced_comps" | "calculate_repriced_valuation";
+  stage: "recognize_item" | "normalize_identity" | "build_pricing_query_plan" | "verify_evidence_relevance" | "verify_candidate" | "retrieve_comps" | "calculate_valuation" | "retrieve_repriced_comps" | "calculate_repriced_valuation";
   duration_ms: number;
   status: "success" | "skipped" | "error";
 }
@@ -82,6 +133,10 @@ export interface WorkflowDiagnostics {
   effective_identity_provider?: string;
   identity_provider_fallback_reason?: string;
   normalized_identity?: string;
+  identity_version?: string;
+  pricing_query_version?: string;
+  primary_pricing_query?: string;
+  required_pricing_anchors?: Array<string>;
   risk_explanation?: string;
   sold_raw_count?: number;
   sold_accepted_count?: number;
@@ -132,17 +187,25 @@ export interface ScanRequest {
   execution_mode: "live" | "fixture";
 }
 
+export interface IdentityCorrectionRequest {
+  product_identity: ProductIdentity;
+  contemplated_bid?: Money;
+}
+
 export interface ScanResult {
   scan_id: string;
   execution_mode: "live" | "fixture";
   status: "complete" | "degraded";
   candidates: Array<Candidate>;
   evidence: Array<PriceEvidence>;
+  evidence_decisions?: Array<EvidenceDecision>;
   valuation?: ValuationResult | null;
   error?: DomainError | null;
   warnings?: Array<string>;
   timings: Array<StageTiming>;
   diagnostics?: WorkflowDiagnostics;
+  product_identity?: ProductIdentity;
+  pricing_query_plan?: PricingQueryPlan;
   candidate_verification?: CandidateVerificationResult;
   recognition_mode: "demo" | "live";
   recognition_adapter: string;
@@ -164,11 +227,14 @@ export interface ScanProgressResult {
   sequence: number;
   candidates: Array<Candidate>;
   evidence: Array<PriceEvidence>;
+  evidence_decisions?: Array<EvidenceDecision>;
   valuation?: ValuationResult | null;
   error?: DomainError | null;
   warnings: Array<string>;
   timings: Array<StageTiming>;
   diagnostics?: WorkflowDiagnostics;
+  product_identity?: ProductIdentity;
+  pricing_query_plan?: PricingQueryPlan;
   candidate_verification?: CandidateVerificationResult;
   recognition_mode: "demo" | "live";
   recognition_adapter: string;

@@ -10,7 +10,10 @@ from flipradar_contracts import (
     Candidate,
     CandidateVerificationResult,
     DomainError,
+    EvidenceDecision,
     PriceEvidence,
+    PricingQueryPlan,
+    ProductIdentity,
     ScanProgressResult,
     ScanRequest,
     ScanResult,
@@ -29,6 +32,8 @@ from .fixtures import FixtureCompAdapter
 from .identity import DeterministicIdentityNormalizer
 from .identity import IdentityNormalizationResult
 from .identity import IdentityNormalizerPort
+from .identity import build_pricing_query_plan
+from .identity import build_product_identity
 from .identity import explain_pricing_risk
 from .recognition import (
     DeterministicDemoRecognitionAdapter,
@@ -55,8 +60,11 @@ class GraphState(TypedDict):
     frame: bytes
     candidates: list[Candidate]
     identity_normalization: IdentityNormalizationResult | None
+    product_identity: ProductIdentity | None
+    pricing_query_plan: PricingQueryPlan | None
     candidate_verification: CandidateVerificationResult | None
     evidence: list[PriceEvidence]
+    evidence_decisions: list[EvidenceDecision]
     evidence_relevance: EvidenceRelevanceResult | None
     repriced_evidence: list[PriceEvidence]
     valuation: ValuationResult | None
@@ -228,6 +236,26 @@ def _workflow_diagnostics(
         normalized_identity=(
             normalized.normalized_identity if normalized is not None else None
         ),
+        identity_version=(
+            state.get("product_identity").identity_version
+            if state.get("product_identity") is not None
+            else None
+        ),
+        pricing_query_version=(
+            state.get("pricing_query_plan").query_version
+            if state.get("pricing_query_plan") is not None
+            else None
+        ),
+        primary_pricing_query=(
+            state.get("pricing_query_plan").primary_query
+            if state.get("pricing_query_plan") is not None
+            else None
+        ),
+        required_pricing_anchors=(
+            state.get("pricing_query_plan").required_anchors
+            if state.get("pricing_query_plan") is not None
+            else None
+        ),
         risk_explanation=risk_explanation.summary,
         sold_raw_count=provider_stats.get("sold_raw_count"),
         sold_accepted_count=provider_stats.get("sold_accepted_count"),
@@ -325,7 +353,10 @@ def _candidate_for_pricing(
     candidate: Candidate,
     normalization: IdentityNormalizationResult | None,
     normalizer: IdentityNormalizerPort,
+    query_plan: PricingQueryPlan | None = None,
 ) -> Candidate:
+    if query_plan is not None and query_plan.primary_query.strip():
+        return candidate.model_copy(update={"display_name": query_plan.primary_query.strip()})
     active_normalization = normalization
     if (
         active_normalization is None
@@ -413,11 +444,14 @@ def build_fixture_graph(
                 sequence=sequence,
                 candidates=merged.get("candidates", []),
                 evidence=merged.get("evidence", []),
+                evidence_decisions=merged.get("evidence_decisions"),
                 valuation=merged.get("valuation"),
                 error=merged.get("error"),
                 warnings=merged.get("warnings", []),
                 timings=merged.get("timings", []),
                 diagnostics=merged.get("diagnostics"),
+                product_identity=merged.get("product_identity"),
+                pricing_query_plan=merged.get("pricing_query_plan"),
                 candidate_verification=merged.get("candidate_verification"),
                 recognition_mode=recognition.recognition_mode,
                 recognition_adapter=recognition.adapter_id,
@@ -608,6 +642,10 @@ def build_fixture_graph(
         }
         updates = {
             "identity_normalization": identity_normalization,
+            "product_identity": build_product_identity(
+                candidate=candidates[0],
+                normalization=identity_normalization,
+            ),
             "warnings": warnings,
             "timings": [
                 *state["timings"],
@@ -622,7 +660,47 @@ def build_fixture_graph(
         }
         return updates
 
+    def build_pricing_query_plan_node(state: GraphState) -> dict[str, Any]:
+        started = monotonic()
+        identity = state.get("product_identity")
+        if identity is None:
+            updates = {
+                "pricing_query_plan": None,
+                "timings": [
+                    *state["timings"],
+                    _timing("build_pricing_query_plan", started, "skipped"),
+                ],
+                "diagnostics": workflow_diagnostics(
+                    state=state,
+                    recognition=recognition,
+                    comps=comps,
+                    provider_state="running",
+                ),
+            }
+            return updates
+        query_plan = build_pricing_query_plan(identity)
+        diagnostic_state = {**state, "pricing_query_plan": query_plan}
+        updates = {
+            "pricing_query_plan": query_plan,
+            "timings": [
+                *state["timings"],
+                _timing("build_pricing_query_plan", started, "success"),
+            ],
+            "diagnostics": workflow_diagnostics(
+                state=diagnostic_state,
+                recognition=recognition,
+                comps=comps,
+                provider_state="running",
+            ),
+        }
+        return updates
+
     def after_identity_normalization(state: GraphState) -> str:
+        if state.get("error") or not state.get("candidates"):
+            return "degraded"
+        return "build_pricing_query_plan"
+
+    def after_pricing_query_plan(state: GraphState) -> str:
         if state.get("error") or not state.get("candidates"):
             return "degraded"
         return "retrieve_comps"
@@ -682,15 +760,31 @@ def build_fixture_graph(
             warnings.append(
                 "Exact version was not verified; verifier failure did not remove the fast estimate."
             )
+        identity_normalization = state.get("identity_normalization")
+        product_identity = state.get("product_identity")
+        pricing_query_plan = state.get("pricing_query_plan")
+        if reprice_requested and candidates:
+            identity_normalization = identity_normalizer.normalize(candidates[0].display_name)
+            product_identity = build_product_identity(
+                candidate=candidates[0],
+                normalization=identity_normalization,
+            )
+            pricing_query_plan = build_pricing_query_plan(product_identity)
 
         diagnostic_state = {
             **state,
             "candidates": candidates,
+            "identity_normalization": identity_normalization,
+            "product_identity": product_identity,
+            "pricing_query_plan": pricing_query_plan,
             "candidate_verification": verification,
             "warnings": warnings,
         }
         updates = {
             "candidates": candidates,
+            "identity_normalization": identity_normalization,
+            "product_identity": product_identity,
+            "pricing_query_plan": pricing_query_plan,
             "candidate_verification": verification,
             "warnings": warnings,
             "timings": [
@@ -736,6 +830,7 @@ def build_fixture_graph(
                         state["candidates"][0],
                         state.get("identity_normalization"),
                         identity_normalizer,
+                        state.get("pricing_query_plan"),
                     ),
                 )
             )
@@ -819,6 +914,7 @@ def build_fixture_graph(
                         state["candidates"][0],
                         state.get("identity_normalization"),
                         identity_normalizer,
+                        state.get("pricing_query_plan"),
                     ),
                 )
             )
@@ -918,14 +1014,17 @@ def build_fixture_graph(
                 "Evidence relevance verifier failed; provider evidence was passed through for deterministic valuation.",
             ]
         filtered_evidence = list(relevance.accepted_evidence)
+        evidence_decisions = list(relevance.decisions(state.get("evidence", [])))
         diagnostic_state = {
             **state,
             "evidence": filtered_evidence,
+            "evidence_decisions": evidence_decisions,
             "evidence_relevance": relevance,
             "warnings": warnings,
         }
         updates = {
             "evidence": filtered_evidence,
+            "evidence_decisions": evidence_decisions,
             "evidence_relevance": relevance,
             "warnings": warnings,
             "timings": [
@@ -1172,6 +1271,7 @@ def build_fixture_graph(
     graph = StateGraph(GraphState)
     graph.add_node("recognize_item", recognize_item)
     graph.add_node("normalize_identity", normalize_identity_node)
+    graph.add_node("build_pricing_query_plan", build_pricing_query_plan_node)
     graph.add_node("verify_evidence_relevance", verify_evidence_relevance_node)
     graph.add_node("verify_candidate", verify_candidate)
     graph.add_node("retrieve_comps", retrieve_comps)
@@ -1191,6 +1291,14 @@ def build_fixture_graph(
     graph.add_conditional_edges(
         "normalize_identity",
         after_identity_normalization,
+        {
+            "build_pricing_query_plan": "build_pricing_query_plan",
+            "degraded": "degraded",
+        },
+    )
+    graph.add_conditional_edges(
+        "build_pricing_query_plan",
+        after_pricing_query_plan,
         {
             "retrieve_comps": "retrieve_comps",
             "degraded": "degraded",
@@ -1248,8 +1356,11 @@ def run_fixture_scan(
         "frame": frame,
         "candidates": [],
         "identity_normalization": None,
+        "product_identity": None,
+        "pricing_query_plan": None,
         "candidate_verification": None,
         "evidence": [],
+        "evidence_decisions": [],
         "evidence_relevance": None,
         "repriced_evidence": [],
         "valuation": None,
@@ -1276,11 +1387,14 @@ def run_fixture_scan(
         status="degraded" if degraded else "complete",
         candidates=final.get("candidates", []),
         evidence=final.get("evidence", []),
+        evidence_decisions=final.get("evidence_decisions", []),
         valuation=None if degraded else final.get("valuation"),
         error=final.get("error"),
         warnings=final.get("warnings", []),
         timings=final.get("timings", []),
         diagnostics=final.get("diagnostics"),
+        product_identity=final.get("product_identity"),
+        pricing_query_plan=final.get("pricing_query_plan"),
         candidate_verification=final.get("candidate_verification"),
         recognition_mode=recognition.recognition_mode,
         recognition_adapter=recognition.adapter_id,
