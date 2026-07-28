@@ -28,6 +28,7 @@ export interface PriceEvidence {
   marketplace: string;
   sold_at?: string;
   source_title?: string;
+  image_url?: string;
 }
 
 export interface PriceInterval {
@@ -56,7 +57,7 @@ export interface DomainError {
 }
 
 export interface StageTiming {
-  stage: "recognize_item" | "verify_candidate" | "retrieve_comps" | "calculate_valuation" | "retrieve_repriced_comps" | "calculate_repriced_valuation";
+  stage: "recognize_item" | "normalize_identity" | "verify_evidence_relevance" | "verify_candidate" | "retrieve_comps" | "calculate_valuation" | "retrieve_repriced_comps" | "calculate_repriced_valuation";
   duration_ms: number;
   status: "success" | "skipped" | "error";
 }
@@ -74,6 +75,26 @@ export interface WorkflowDiagnostics {
   active_evidence_count?: number;
   sold_evidence_count?: number;
   price_source?: "none" | "active_listing_proxy" | "sold_transaction" | "mixed";
+  selected_candidate_name?: string;
+  selected_pricing_keyword?: string;
+  identity_normalizer_provider?: string;
+  requested_identity_provider?: string;
+  effective_identity_provider?: string;
+  identity_provider_fallback_reason?: string;
+  normalized_identity?: string;
+  risk_explanation?: string;
+  sold_raw_count?: number;
+  sold_accepted_count?: number;
+  sold_rejected_count?: number;
+  sold_rejection_reasons?: Array<string>;
+  evidence_relevance_provider?: string;
+  requested_evidence_verifier_provider?: string;
+  effective_evidence_verifier_provider?: string;
+  evidence_verifier_fallback_reason?: string;
+  evidence_raw_count?: number;
+  evidence_accepted_count?: number;
+  evidence_rejected_count?: number;
+  evidence_rejection_reasons?: Array<string>;
   requested_recognition_provider?: string;
   effective_recognition_provider?: string;
   requested_comp_provider?: string;

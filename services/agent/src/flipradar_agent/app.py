@@ -47,7 +47,17 @@ from .cache import (
     recognition_cache_ttl_from_environment,
 )
 from .comp import CompDebugLog, CompProviderPort
+from .evidence_relevance import (
+    DeterministicEvidenceRelevanceVerifier,
+    EvidenceRelevanceVerifierPort,
+    OpenAIEvidenceRelevanceVerifier,
+)
 from .fixtures import FixtureCompAdapter
+from .identity import (
+    DeterministicIdentityNormalizer,
+    IdentityNormalizerPort,
+    OpenAIIdentityNormalizer,
+)
 from .jobs import ScanJobStore
 from .provider_runs import ProviderRunStore
 from .recognition import (
@@ -71,6 +81,7 @@ from .shopping import (
 from .verification import (
     CandidateVerificationPort,
     CandidateVerificationRoutingConfig,
+    DisabledCandidateVerifier,
     DeterministicCandidateVerifier,
     OpenAICandidateVerifier,
 )
@@ -91,6 +102,8 @@ def create_app(
     recognition_adapter: RecognitionPort | None = None,
     comp_adapter: CompProviderPort | None = None,
     verifier_adapter: CandidateVerificationPort | None = None,
+    identity_normalizer_adapter: IdentityNormalizerPort | None = None,
+    evidence_verifier_adapter: EvidenceRelevanceVerifierPort | None = None,
     job_store: ScanJobStore | None = None,
 ) -> FastAPI:
     app = FastAPI(title="FlipRadar Agent", version="0.1.0")
@@ -108,6 +121,28 @@ def create_app(
         }
     else:
         verifier, verifier_selection = _candidate_verifier_with_selection_from_environment()
+    if identity_normalizer_adapter is not None:
+        identity_normalizer = identity_normalizer_adapter
+        identity_selection = {
+            "requested_identity_provider": "injected",
+            "effective_identity_provider": identity_normalizer.adapter_id,
+            "identity_provider_fallback_reason": None,
+        }
+    else:
+        identity_normalizer, identity_selection = (
+            _identity_normalizer_with_selection_from_environment()
+        )
+    if evidence_verifier_adapter is not None:
+        evidence_verifier = evidence_verifier_adapter
+        evidence_verifier_selection = {
+            "requested_evidence_verifier_provider": "injected",
+            "effective_evidence_verifier_provider": evidence_verifier.adapter_id,
+            "evidence_verifier_fallback_reason": None,
+        }
+    else:
+        evidence_verifier, evidence_verifier_selection = (
+            _evidence_verifier_with_selection_from_environment()
+        )
     staging = None
     if recognition_adapter is not None:
         recognition = recognition_adapter
@@ -195,6 +230,8 @@ def create_app(
         recognition=recognition,
         comps=comps,
         verifier_selection=verifier_selection,
+        identity_selection=identity_selection,
+        evidence_verifier_selection=evidence_verifier_selection,
         recognition_injected=recognition_adapter is not None,
         comp_injected=comp_adapter is not None,
     )
@@ -203,6 +240,8 @@ def create_app(
         job_store=job_store,
         recognition=recognition,
         verifier=verifier,
+        identity_normalizer=identity_normalizer,
+        evidence_verifier=evidence_verifier,
         verification_routing=_candidate_verification_routing_from_environment(),
         comps=comps,
         provider_selection=provider_selection,
@@ -445,6 +484,13 @@ def _candidate_verifier_with_selection_from_environment() -> tuple[
 ]:
     provider = os.getenv("FLIPRADAR_VERIFIER_PROVIDER", "deterministic").strip().lower()
     requested = provider or "deterministic"
+    if provider in {"disabled", "off"}:
+        verifier = DisabledCandidateVerifier()
+        return verifier, {
+            "requested_verifier_provider": requested,
+            "effective_verifier_provider": verifier.adapter_id,
+            "verifier_fallback_reason": None,
+        }
     if provider in {"", "deterministic", "none"}:
         verifier = DeterministicCandidateVerifier()
         return verifier, {
@@ -485,11 +531,109 @@ def _candidate_verifier_with_selection_from_environment() -> tuple[
     }
 
 
+def _identity_normalizer_with_selection_from_environment() -> tuple[
+    IdentityNormalizerPort,
+    dict[str, str | None],
+]:
+    provider = os.getenv("FLIPRADAR_IDENTITY_PROVIDER", "deterministic").strip().lower()
+    requested = provider or "deterministic"
+    if provider in {"", "deterministic", "none"}:
+        normalizer = DeterministicIdentityNormalizer()
+        return normalizer, {
+            "requested_identity_provider": requested,
+            "effective_identity_provider": normalizer.adapter_id,
+            "identity_provider_fallback_reason": None,
+        }
+    if provider == "openai":
+        api_key = os.getenv("OPENAI_API_KEY", "").strip()
+        if not api_key:
+            normalizer = DeterministicIdentityNormalizer()
+            return normalizer, {
+                "requested_identity_provider": requested,
+                "effective_identity_provider": normalizer.adapter_id,
+                "identity_provider_fallback_reason": "OPENAI_API_KEY is not configured; deterministic identity normalizer was used.",
+            }
+        normalizer = OpenAIIdentityNormalizer(
+            api_key=api_key,
+            model=os.getenv("FLIPRADAR_OPENAI_IDENTITY_MODEL", "gpt-5.6").strip()
+            or "gpt-5.6",
+            timeout_seconds=_bounded_float_from_environment(
+                "FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS",
+                default=4.0,
+                minimum=1.0,
+                maximum=15.0,
+            ),
+        )
+        return normalizer, {
+            "requested_identity_provider": requested,
+            "effective_identity_provider": normalizer.adapter_id,
+            "identity_provider_fallback_reason": None,
+        }
+    normalizer = DeterministicIdentityNormalizer()
+    return normalizer, {
+        "requested_identity_provider": requested,
+        "effective_identity_provider": normalizer.adapter_id,
+        "identity_provider_fallback_reason": f"Unsupported identity provider '{requested}'; deterministic identity normalizer was used.",
+    }
+
+
+def _evidence_verifier_with_selection_from_environment() -> tuple[
+    EvidenceRelevanceVerifierPort,
+    dict[str, str | None],
+]:
+    provider = (
+        os.getenv("FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER", "deterministic")
+        .strip()
+        .lower()
+    )
+    requested = provider or "deterministic"
+    if provider in {"", "deterministic", "none"}:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+        return verifier, {
+            "requested_evidence_verifier_provider": requested,
+            "effective_evidence_verifier_provider": verifier.adapter_id,
+            "evidence_verifier_fallback_reason": None,
+        }
+    if provider == "openai":
+        api_key = os.getenv("OPENAI_API_KEY", "").strip()
+        if not api_key:
+            verifier = DeterministicEvidenceRelevanceVerifier()
+            return verifier, {
+                "requested_evidence_verifier_provider": requested,
+                "effective_evidence_verifier_provider": verifier.adapter_id,
+                "evidence_verifier_fallback_reason": "OPENAI_API_KEY is not configured; deterministic evidence verifier was used.",
+            }
+        verifier = OpenAIEvidenceRelevanceVerifier(
+            api_key=api_key,
+            model=os.getenv("FLIPRADAR_OPENAI_EVIDENCE_MODEL", "gpt-5.6").strip()
+            or "gpt-5.6",
+            timeout_seconds=_bounded_float_from_environment(
+                "FLIPRADAR_OPENAI_EVIDENCE_TIMEOUT_SECONDS",
+                default=4.0,
+                minimum=1.0,
+                maximum=15.0,
+            ),
+        )
+        return verifier, {
+            "requested_evidence_verifier_provider": requested,
+            "effective_evidence_verifier_provider": verifier.adapter_id,
+            "evidence_verifier_fallback_reason": None,
+        }
+    verifier = DeterministicEvidenceRelevanceVerifier()
+    return verifier, {
+        "requested_evidence_verifier_provider": requested,
+        "effective_evidence_verifier_provider": verifier.adapter_id,
+        "evidence_verifier_fallback_reason": f"Unsupported evidence verifier provider '{requested}'; deterministic evidence verifier was used.",
+    }
+
+
 def _provider_selection(
     *,
     recognition: RecognitionPort,
     comps: CompProviderPort,
     verifier_selection: dict[str, str | None],
+    identity_selection: dict[str, str | None],
+    evidence_verifier_selection: dict[str, str | None],
     recognition_injected: bool,
     comp_injected: bool,
 ) -> dict[str, str | None]:
@@ -513,6 +657,8 @@ def _provider_selection(
         "requested_comp_provider": requested_comp,
         "effective_comp_provider": getattr(comps, "adapter_id", "unknown-comp-provider"),
         **verifier_selection,
+        **identity_selection,
+        **evidence_verifier_selection,
     }
 
 

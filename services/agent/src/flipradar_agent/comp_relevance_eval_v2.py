@@ -7,9 +7,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Iterable, Mapping
 
-from .apify import title_identity_match
-from .valuation import is_excluded_sold_title
-
+from .apify import sold_listing_relevance
 
 SCHEMA_VERSION = "sold-comp-relevance-v2"
 DEFAULT_IDENTITY_THRESHOLD = Decimal("0.75")
@@ -123,7 +121,7 @@ def evaluate_cases(
         )
         if profile is not None:
             profile_hits += 1
-        identity_match = title_identity_match(
+        relevance = sold_listing_relevance(
             case.candidate_name,
             case.listing_title,
             identity_anchors=(
@@ -137,15 +135,12 @@ def evaluate_cases(
                 else None
             ),
         )
+        identity_match = relevance.identity_match
         predicted_candidate_match = (
             Decimal(str(identity_match)) >= identity_threshold
         )
         predicted_valuation_eligible = (
-            predicted_candidate_match
-            and not is_excluded_sold_title(
-                case.listing_title,
-                candidate_name=case.candidate_name,
-            )
+            predicted_candidate_match and relevance.accepted
         )
         rows.append(
             {

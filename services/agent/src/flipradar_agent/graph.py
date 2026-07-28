@@ -20,7 +20,16 @@ from flipradar_contracts import (
 )
 
 from .comp import CompProviderPort, CompQuery
+from .evidence_relevance import (
+    DeterministicEvidenceRelevanceVerifier,
+    EvidenceRelevanceResult,
+    EvidenceRelevanceVerifierPort,
+)
 from .fixtures import FixtureCompAdapter
+from .identity import DeterministicIdentityNormalizer
+from .identity import IdentityNormalizationResult
+from .identity import IdentityNormalizerPort
+from .identity import explain_pricing_risk
 from .recognition import (
     DeterministicDemoRecognitionAdapter,
     CONFIRMATION_THRESHOLD,
@@ -45,8 +54,10 @@ class GraphState(TypedDict):
     request: ScanRequest
     frame: bytes
     candidates: list[Candidate]
+    identity_normalization: IdentityNormalizationResult | None
     candidate_verification: CandidateVerificationResult | None
     evidence: list[PriceEvidence]
+    evidence_relevance: EvidenceRelevanceResult | None
     repriced_evidence: list[PriceEvidence]
     valuation: ValuationResult | None
     error: DomainError | None
@@ -154,11 +165,13 @@ def _workflow_diagnostics(
     recognition: RecognitionPort,
     comps: CompProviderPort,
     provider_state: str,
+    identity_normalizer: IdentityNormalizerPort,
     risk_flags: list[str] | None = None,
     provider_selection: dict[str, str | None] | None = None,
 ) -> WorkflowDiagnostics:
     candidates = state.get("candidates", [])
     candidate_verification = state.get("candidate_verification")
+    evidence_relevance = state.get("evidence_relevance")
     evidence = state.get("evidence", [])
     top = candidates[0] if candidates else None
     recognition_cache_state = _provider_cache_state(recognition)
@@ -168,6 +181,25 @@ def _workflow_diagnostics(
     )
     sold_count = sum(1 for item in evidence if item.evidence_kind == "sold_transaction")
     provider_selection = provider_selection or {}
+    provider_stats = _comp_provider_diagnostics(comps)
+    normalized = state.get("identity_normalization")
+    if normalized is None and top is not None:
+        normalized = identity_normalizer.normalize(top.display_name)
+    risk_flags = _risk_flags(
+        candidates=candidates,
+        evidence=evidence,
+        recognition_cache_state=recognition_cache_state,
+        comp_cache_state=comp_cache_state,
+        existing=risk_flags,
+        candidate_verification=candidate_verification,
+    )
+    risk_explanation = explain_pricing_risk(
+        flags=risk_flags,
+        normalized_identity=(
+            normalized.normalized_identity if normalized is not None else None
+        ),
+        evidence=evidence,
+    )
     return WorkflowDiagnostics(
         provider_state=provider_state,
         recognition_cache_state=recognition_cache_state,
@@ -181,6 +213,52 @@ def _workflow_diagnostics(
         active_evidence_count=active_count,
         sold_evidence_count=sold_count,
         price_source=_price_source(evidence),
+        selected_candidate_name=top.display_name if top is not None else None,
+        selected_pricing_keyword=(
+            normalized.pricing_keyword if normalized is not None else None
+        ),
+        identity_normalizer_provider=(
+            normalized.provider_id if normalized is not None else None
+        ),
+        requested_identity_provider=provider_selection.get("requested_identity_provider"),
+        effective_identity_provider=provider_selection.get("effective_identity_provider"),
+        identity_provider_fallback_reason=provider_selection.get(
+            "identity_provider_fallback_reason"
+        ),
+        normalized_identity=(
+            normalized.normalized_identity if normalized is not None else None
+        ),
+        risk_explanation=risk_explanation.summary,
+        sold_raw_count=provider_stats.get("sold_raw_count"),
+        sold_accepted_count=provider_stats.get("sold_accepted_count"),
+        sold_rejected_count=provider_stats.get("sold_rejected_count"),
+        sold_rejection_reasons=provider_stats.get("sold_rejection_reasons"),
+        evidence_relevance_provider=(
+            evidence_relevance.provider_id if evidence_relevance is not None else None
+        ),
+        requested_evidence_verifier_provider=provider_selection.get(
+            "requested_evidence_verifier_provider"
+        ),
+        effective_evidence_verifier_provider=provider_selection.get(
+            "effective_evidence_verifier_provider"
+        ),
+        evidence_verifier_fallback_reason=provider_selection.get(
+            "evidence_verifier_fallback_reason"
+        ),
+        evidence_raw_count=(
+            evidence_relevance.raw_count if evidence_relevance is not None else None
+        ),
+        evidence_accepted_count=(
+            evidence_relevance.accepted_count if evidence_relevance is not None else None
+        ),
+        evidence_rejected_count=(
+            evidence_relevance.rejected_count if evidence_relevance is not None else None
+        ),
+        evidence_rejection_reasons=(
+            list(evidence_relevance.rejection_reasons[:8])
+            if evidence_relevance is not None
+            else None
+        ),
         requested_recognition_provider=provider_selection.get("requested_recognition_provider"),
         effective_recognition_provider=provider_selection.get("effective_recognition_provider"),
         requested_comp_provider=provider_selection.get("requested_comp_provider"),
@@ -188,15 +266,44 @@ def _workflow_diagnostics(
         requested_verifier_provider=provider_selection.get("requested_verifier_provider"),
         effective_verifier_provider=provider_selection.get("effective_verifier_provider"),
         verifier_fallback_reason=provider_selection.get("verifier_fallback_reason"),
-        risk_flags=_risk_flags(
-            candidates=candidates,
-            evidence=evidence,
-            recognition_cache_state=recognition_cache_state,
-            comp_cache_state=comp_cache_state,
-            existing=risk_flags,
-            candidate_verification=candidate_verification,
-        ),
+        risk_flags=list(risk_explanation.flags),
     )
+
+
+def _comp_provider_diagnostics(provider: object) -> dict[str, Any]:
+    source = _provider_with_attribute(provider, "last_raw_count")
+    if source is None:
+        return {}
+    raw_count = getattr(source, "last_raw_count", None)
+    accepted_count = getattr(source, "last_normalized_count", None)
+    rejected_count = getattr(source, "last_rejected_count", None)
+    reasons = getattr(source, "last_rejection_reasons", None)
+    return {
+        "sold_raw_count": raw_count if isinstance(raw_count, int) else None,
+        "sold_accepted_count": (
+            accepted_count if isinstance(accepted_count, int) else None
+        ),
+        "sold_rejected_count": (
+            rejected_count if isinstance(rejected_count, int) else None
+        ),
+        "sold_rejection_reasons": reasons if isinstance(reasons, list) else None,
+    }
+
+
+def _provider_with_attribute(provider: object, attribute: str) -> object | None:
+    if hasattr(provider, attribute):
+        return provider
+    inner = getattr(provider, "_inner", None)
+    if inner is not None and inner is not provider:
+        found = _provider_with_attribute(inner, attribute)
+        if found is not None:
+            return found
+    primary = getattr(provider, "primary", None)
+    if primary is not None and primary is not provider:
+        found = _provider_with_attribute(primary, attribute)
+        if found is not None:
+            return found
+    return None
 
 
 def _verification_requests_repricing(
@@ -214,12 +321,31 @@ def _verification_requests_repricing(
     return isinstance(selected, int) and 0 <= selected < len(candidates)
 
 
+def _candidate_for_pricing(
+    candidate: Candidate,
+    normalization: IdentityNormalizationResult | None,
+    normalizer: IdentityNormalizerPort,
+) -> Candidate:
+    active_normalization = normalization
+    if (
+        active_normalization is None
+        or active_normalization.original_name != candidate.display_name
+    ):
+        active_normalization = normalizer.normalize(candidate.display_name)
+    keyword = active_normalization.pricing_keyword.strip()
+    if not keyword or keyword == candidate.display_name:
+        return candidate
+    return candidate.model_copy(update={"display_name": keyword})
+
+
 def build_fixture_graph(
     recognition: RecognitionPort | None = None,
     verifier: CandidateVerificationPort | None = None,
     verification_routing: CandidateVerificationRoutingConfig | None = None,
     comps: CompProviderPort | None = None,
     valuation: ValuationPolicy | None = None,
+    identity_normalizer: IdentityNormalizerPort | None = None,
+    evidence_verifier: EvidenceRelevanceVerifierPort | None = None,
     progress_sink: ProgressSink | None = None,
     provider_selection: dict[str, str | None] | None = None,
 ) -> Any:
@@ -228,6 +354,8 @@ def build_fixture_graph(
     verification_routing = verification_routing or CandidateVerificationRoutingConfig()
     comps = comps or FixtureCompAdapter()
     valuation = valuation or SoldFirstValuationPolicy()
+    identity_normalizer = identity_normalizer or DeterministicIdentityNormalizer()
+    evidence_verifier = evidence_verifier or DeterministicEvidenceRelevanceVerifier()
     provider_selection = provider_selection or {
         "requested_recognition_provider": recognition.adapter_id,
         "effective_recognition_provider": recognition.adapter_id,
@@ -236,10 +364,36 @@ def build_fixture_graph(
         "requested_verifier_provider": getattr(verifier, "adapter_id", "unknown-verifier"),
         "effective_verifier_provider": getattr(verifier, "adapter_id", "unknown-verifier"),
         "verifier_fallback_reason": None,
+        "requested_identity_provider": getattr(
+            identity_normalizer,
+            "adapter_id",
+            "unknown-identity-provider",
+        ),
+        "effective_identity_provider": getattr(
+            identity_normalizer,
+            "adapter_id",
+            "unknown-identity-provider",
+        ),
+        "identity_provider_fallback_reason": None,
+        "requested_evidence_verifier_provider": getattr(
+            evidence_verifier,
+            "adapter_id",
+            "unknown-evidence-verifier",
+        ),
+        "effective_evidence_verifier_provider": getattr(
+            evidence_verifier,
+            "adapter_id",
+            "unknown-evidence-verifier",
+        ),
+        "evidence_verifier_fallback_reason": None,
     }
 
     def workflow_diagnostics(**kwargs: Any) -> WorkflowDiagnostics:
-        return _workflow_diagnostics(**kwargs, provider_selection=provider_selection)
+        return _workflow_diagnostics(
+            **kwargs,
+            identity_normalizer=identity_normalizer,
+            provider_selection=provider_selection,
+        )
 
     def emit_progress(
         state: GraphState,
@@ -413,6 +567,64 @@ def build_fixture_graph(
     def after_recognition(state: GraphState) -> str:
         if state.get("error") or not state.get("candidates"):
             return "degraded"
+        return "normalize_identity"
+
+    def normalize_identity_node(state: GraphState) -> dict[str, Any]:
+        started = monotonic()
+        candidates = state.get("candidates", [])
+        if not candidates:
+            updates = {
+                "identity_normalization": None,
+                "timings": [
+                    *state["timings"],
+                    _timing("normalize_identity", started, "skipped"),
+                ],
+                "diagnostics": workflow_diagnostics(
+                    state=state,
+                    recognition=recognition,
+                    comps=comps,
+                    provider_state="running",
+                ),
+            }
+            return updates
+        warnings = list(state["warnings"])
+        try:
+            identity_normalization = identity_normalizer.normalize(
+                candidates[0].display_name
+            )
+            timing_status = "success"
+        except Exception:
+            identity_normalization = DeterministicIdentityNormalizer().normalize(
+                candidates[0].display_name
+            )
+            timing_status = "error"
+            warnings.append(
+                "Identity normalization provider failed; deterministic pricing keyword was used."
+            )
+        diagnostic_state = {
+            **state,
+            "identity_normalization": identity_normalization,
+            "warnings": warnings,
+        }
+        updates = {
+            "identity_normalization": identity_normalization,
+            "warnings": warnings,
+            "timings": [
+                *state["timings"],
+                _timing("normalize_identity", started, timing_status),
+            ],
+            "diagnostics": workflow_diagnostics(
+                state=diagnostic_state,
+                recognition=recognition,
+                comps=comps,
+                provider_state="running",
+            ),
+        }
+        return updates
+
+    def after_identity_normalization(state: GraphState) -> str:
+        if state.get("error") or not state.get("candidates"):
+            return "degraded"
         return "retrieve_comps"
 
     def should_verify_after_valuation(state: GraphState) -> str:
@@ -520,7 +732,11 @@ def build_fixture_graph(
             evidence = comps.retrieve(
                 CompQuery(
                     frame=state["frame"],
-                    candidate=state["candidates"][0],
+                    candidate=_candidate_for_pricing(
+                        state["candidates"][0],
+                        state.get("identity_normalization"),
+                        identity_normalizer,
+                    ),
                 )
             )
         except Exception as error:
@@ -599,7 +815,11 @@ def build_fixture_graph(
             evidence = comps.retrieve(
                 CompQuery(
                     frame=state["frame"],
-                    candidate=state["candidates"][0],
+                    candidate=_candidate_for_pricing(
+                        state["candidates"][0],
+                        state.get("identity_normalization"),
+                        identity_normalizer,
+                    ),
                 )
             )
         except Exception:
@@ -665,6 +885,63 @@ def build_fixture_graph(
         return "calculate_repriced_valuation"
 
     def after_comps(state: GraphState) -> str:
+        return "degraded" if state.get("error") else "verify_evidence_relevance"
+
+    def verify_evidence_relevance_node(state: GraphState) -> dict[str, Any]:
+        started = monotonic()
+        normalized = state.get("identity_normalization")
+        try:
+            relevance = evidence_verifier.verify(
+                normalized_identity=(
+                    normalized.normalized_identity if normalized is not None else None
+                ),
+                evidence=state.get("evidence", []),
+            )
+            timing_status = "success"
+            warnings = list(state["warnings"])
+        except Exception:
+            relevance = EvidenceRelevanceResult(
+                provider_id=getattr(
+                    evidence_verifier,
+                    "adapter_id",
+                    "unknown-evidence-relevance-verifier",
+                ),
+                raw_count=len(state.get("evidence", [])),
+                accepted_count=len(state.get("evidence", [])),
+                rejected_count=0,
+                accepted_evidence=tuple(state.get("evidence", [])),
+                items=(),
+            )
+            timing_status = "error"
+            warnings = [
+                *state["warnings"],
+                "Evidence relevance verifier failed; provider evidence was passed through for deterministic valuation.",
+            ]
+        filtered_evidence = list(relevance.accepted_evidence)
+        diagnostic_state = {
+            **state,
+            "evidence": filtered_evidence,
+            "evidence_relevance": relevance,
+            "warnings": warnings,
+        }
+        updates = {
+            "evidence": filtered_evidence,
+            "evidence_relevance": relevance,
+            "warnings": warnings,
+            "timings": [
+                *state["timings"],
+                _timing("verify_evidence_relevance", started, timing_status),
+            ],
+            "diagnostics": workflow_diagnostics(
+                state=diagnostic_state,
+                recognition=recognition,
+                comps=comps,
+                provider_state="retrieved",
+            ),
+        }
+        return updates
+
+    def after_evidence_relevance(state: GraphState) -> str:
         return "degraded" if state.get("error") else "calculate_valuation"
 
     def calculate_valuation(state: GraphState) -> dict[str, Any]:
@@ -894,6 +1171,8 @@ def build_fixture_graph(
 
     graph = StateGraph(GraphState)
     graph.add_node("recognize_item", recognize_item)
+    graph.add_node("normalize_identity", normalize_identity_node)
+    graph.add_node("verify_evidence_relevance", verify_evidence_relevance_node)
     graph.add_node("verify_candidate", verify_candidate)
     graph.add_node("retrieve_comps", retrieve_comps)
     graph.add_node("retrieve_repriced_comps", retrieve_repriced_comps)
@@ -905,6 +1184,14 @@ def build_fixture_graph(
         "recognize_item",
         after_recognition,
         {
+            "normalize_identity": "normalize_identity",
+            "degraded": "degraded",
+        },
+    )
+    graph.add_conditional_edges(
+        "normalize_identity",
+        after_identity_normalization,
+        {
             "retrieve_comps": "retrieve_comps",
             "degraded": "degraded",
         },
@@ -913,9 +1200,14 @@ def build_fixture_graph(
         "retrieve_comps",
         after_comps,
         {
-            "calculate_valuation": "calculate_valuation",
+            "verify_evidence_relevance": "verify_evidence_relevance",
             "degraded": "degraded",
         },
+    )
+    graph.add_conditional_edges(
+        "verify_evidence_relevance",
+        after_evidence_relevance,
+        {"calculate_valuation": "calculate_valuation", "degraded": "degraded"},
     )
     graph.add_conditional_edges(
         "calculate_valuation",
@@ -947,14 +1239,18 @@ def run_fixture_scan(
     valuation: ValuationPolicy | None = None,
     progress_sink: ProgressSink | None = None,
     provider_selection: dict[str, str | None] | None = None,
+    identity_normalizer: IdentityNormalizerPort | None = None,
+    evidence_verifier: EvidenceRelevanceVerifierPort | None = None,
 ) -> ScanResult:
     recognition = recognition or DeterministicDemoRecognitionAdapter()
     initial: GraphState = {
         "request": request,
         "frame": frame,
         "candidates": [],
+        "identity_normalization": None,
         "candidate_verification": None,
         "evidence": [],
+        "evidence_relevance": None,
         "repriced_evidence": [],
         "valuation": None,
         "error": None,
@@ -970,6 +1266,8 @@ def run_fixture_scan(
         valuation=valuation,
         progress_sink=progress_sink,
         provider_selection=provider_selection,
+        identity_normalizer=identity_normalizer,
+        evidence_verifier=evidence_verifier,
     ).invoke(initial)
     degraded = final.get("error") is not None
     return ScanResult(

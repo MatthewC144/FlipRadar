@@ -352,6 +352,83 @@ class RecognitionTests(unittest.TestCase):
         self.assertNotIn("Unboxing", result.candidates[0].display_name)
         self.assertNotIn("TikTok", result.candidates[0].display_name)
 
+    def test_serper_adapter_prefers_casting_over_series_only_car_culture_title(
+        self,
+    ) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {
+                        "title": "Hot Wheels '68 Mazda Cosmo Sport white Japan Historics 3 2020 new in package | eBay",
+                        "link": "https://www.ebay.com/itm/1",
+                    },
+                    {
+                        "title": "1968 Mazda Cosmo Sport | Hot Wheels Wiki | Fandom",
+                        "link": "https://hotwheels.fandom.com/wiki/1968_Mazda_Cosmo_Sport",
+                    },
+                    {
+                        "title": "68 MAZDA COSMO SPORT #5☆white☆JAPAN HISTORICS 3☆2020 Hot Wheels CAR CULTURE | eBay",
+                        "link": "https://www.ebay.com/itm/2",
+                    },
+                    {
+                        "title": "2020 Hot Wheels Premium Japan Historics 3 '68 | Mercari",
+                        "link": "https://www.mercari.com/us/item/demo",
+                    },
+                ]
+            }
+        )
+
+        result = SerperGoogleLensAdapter(staging=staging, client=client).recognize(
+            JPEG_FRAME
+        )
+
+        self.assertTrue(result.candidates)
+        self.assertIn("Mazda Cosmo", result.candidates[0].display_name)
+        self.assertNotEqual(
+            result.candidates[0].display_name,
+            "Hot Wheels 2020 Car Culture",
+        )
+
+    def test_serper_adapter_prefers_rx7_casting_over_2022_car_culture_series(
+        self,
+    ) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {
+                        "title": "Hot Wheels Car Culture Ronin Run 1995 Mazda RX7 1:64 Model Car - Blue (HCK13)",
+                        "link": "https://www.ebay.com/p/20057988904",
+                    },
+                    {
+                        "title": "Amazon.co.jp: Hot Wheels '95 MAZDA RX7 RONIN RUN MAZDA 2 PACK : Hobbies",
+                        "link": "https://www.amazon.co.jp/dp/demo",
+                    },
+                    {
+                        "title": "Hot Wheels '95 Mazda RX-7 Dark Blue 2017 #336 Then and Now #3 New | eBay",
+                        "link": "https://www.ebay.com/itm/1",
+                    },
+                    {
+                        "title": "Hot Wheels '95 Mazda RX7 – Car Culture Series 1/5 Diecast Mazda 787b",
+                        "link": "https://example.test/rx7",
+                    },
+                ]
+            }
+        )
+
+        result = SerperGoogleLensAdapter(staging=staging, client=client).recognize(
+            JPEG_FRAME
+        )
+
+        self.assertTrue(result.candidates)
+        self.assertIn("mazda", result.candidates[0].display_name.casefold())
+        self.assertIn("rx7", result.candidates[0].display_name.casefold())
+        self.assertNotEqual(
+            result.candidates[0].display_name,
+            "Hot Wheels 2022 Car Culture",
+        )
+
     def test_serper_adapter_uses_fandom_verifier_and_preserves_silver_series(
         self,
     ) -> None:
@@ -394,6 +471,51 @@ class RecognitionTests(unittest.TestCase):
         self.assertIn("honda", result.candidates[0].identity_anchors or [])
         self.assertIn(
             "Hot Wheels '99 Honda Civic Type R EK9 Silver Series",
+            result.candidates[0].identity_aliases or [],
+        )
+
+    def test_serper_adapter_keeps_specific_pricing_anchors_when_fandom_is_shorter(
+        self,
+    ) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {
+                        "title": "Hot Wheels Mini Truck #697 HW '98 Low 'N Cool Series 1/4 Yellow VHTF! | eBay",
+                        "link": "https://www.ebay.com/itm/1",
+                        "thumbnailUrl": "https://img.example.test/mini-truck.jpg",
+                    },
+                    {
+                        "title": "Hot Wheels - 1998 Low N Cool Series Mini Truck Yellow Custom 18779-0910G1 | eBay",
+                        "link": "https://www.ebay.com/itm/2",
+                    },
+                    {
+                        "title": "Hot Wheels Low N Cool Series Mini Truck",
+                        "link": "https://www.whatnot.com/listing/3",
+                    },
+                ]
+            }
+        )
+        verifier = HotWheelsFandomVerifier(
+            FakeFandomClient([FandomSearchResult(title="Mini Truck")])
+        )
+
+        result = SerperGoogleLensAdapter(
+            staging=staging,
+            client=client,
+            verifier=verifier,
+        ).recognize(JPEG_FRAME)
+
+        self.assertTrue(result.candidates)
+        display_name = result.candidates[0].display_name.casefold()
+        self.assertIn("mini truck", display_name)
+        self.assertIn("1998", display_name)
+        self.assertIn("low", display_name)
+        self.assertIn("cool", display_name)
+        self.assertNotEqual(result.candidates[0].display_name, "Hot Wheels Mini Truck")
+        self.assertIn(
+            "Hot Wheels Mini Truck",
             result.candidates[0].identity_aliases or [],
         )
 

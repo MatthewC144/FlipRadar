@@ -34,6 +34,7 @@ class PriceEvidence(BaseModel):
     marketplace: str
     sold_at: str | None = None
     source_title: str | None = None
+    image_url: str | None = None
 
 class PriceInterval(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -62,7 +63,7 @@ class DomainError(BaseModel):
 
 class StageTiming(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    stage: Literal["recognize_item", "verify_candidate", "retrieve_comps", "calculate_valuation", "retrieve_repriced_comps", "calculate_repriced_valuation"]
+    stage: Literal["recognize_item", "normalize_identity", "verify_evidence_relevance", "verify_candidate", "retrieve_comps", "calculate_valuation", "retrieve_repriced_comps", "calculate_repriced_valuation"]
     duration_ms: int
     status: Literal["success", "skipped", "error"]
 
@@ -80,6 +81,26 @@ class WorkflowDiagnostics(BaseModel):
     active_evidence_count: int | None = None
     sold_evidence_count: int | None = None
     price_source: Literal["none", "active_listing_proxy", "sold_transaction", "mixed"] | None = None
+    selected_candidate_name: str | None = None
+    selected_pricing_keyword: str | None = None
+    identity_normalizer_provider: str | None = None
+    requested_identity_provider: str | None = None
+    effective_identity_provider: str | None = None
+    identity_provider_fallback_reason: str | None = None
+    normalized_identity: str | None = None
+    risk_explanation: str | None = None
+    sold_raw_count: int | None = None
+    sold_accepted_count: int | None = None
+    sold_rejected_count: int | None = None
+    sold_rejection_reasons: list[str] | None = None
+    evidence_relevance_provider: str | None = None
+    requested_evidence_verifier_provider: str | None = None
+    effective_evidence_verifier_provider: str | None = None
+    evidence_verifier_fallback_reason: str | None = None
+    evidence_raw_count: int | None = None
+    evidence_accepted_count: int | None = None
+    evidence_rejected_count: int | None = None
+    evidence_rejection_reasons: list[str] | None = None
     requested_recognition_provider: str | None = None
     effective_recognition_provider: str | None = None
     requested_comp_provider: str | None = None

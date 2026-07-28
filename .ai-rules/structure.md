@@ -3,6 +3,49 @@
 > 狀態：**G0 已由使用者於 2026-06-28 確認，並於 2026-06-29 更新確認（限 PoC 範圍）**  
 > 本文件記錄已驗證 repo 現況與已確認的 Chrome-first monorepo 邊界。
 
+## 2026-07-19 MVP Platform Foundation Baseline
+
+本 repo 現在是已成形的 Chrome-first MVP monorepo。後續結構調整應以「保持邊界清楚、讓平台能力可測可診斷」為目標，不應再以早期空 repo / PoC-only 結構作為 current fact。
+
+### Current source structure
+
+```text
+/
+├── .ai-rules/                         # product / tech / structure steering
+├── .codex/                            # custom agents + spec-dev-loop skill
+├── apps/extension/                    # Chrome MV3 extension, content UI, service worker, tests
+├── services/agent/                    # FastAPI + LangGraph local agent
+│   ├── src/flipradar_agent/
+│   │   ├── app.py                     # HTTP boundary and provider selection
+│   │   ├── scan_service.py            # shared sync/async orchestration
+│   │   ├── graph.py                   # LangGraph workflow
+│   │   ├── recognition.py             # visual search recognition adapters
+│   │   ├── comp.py                    # provider-neutral comp query/debug utilities
+│   │   ├── apify.py                   # sold listing provider adapters
+│   │   ├── shopping.py                # active asking provider adapters
+│   │   ├── valuation.py               # deterministic valuation
+│   │   ├── verification.py            # verifier provider abstraction
+│   │   ├── cache.py                   # recognition/comp cache wrappers
+│   │   ├── storage.py                 # SQLite storage foundation
+│   │   ├── jobs.py                    # scan job/progress persistence
+│   │   └── provider_runs.py           # provider lifecycle metadata
+│   └── tests/
+├── packages/contracts/                # JSON schema and generated TS/Python contracts
+├── specs/                             # Lean Industrial feature/platform specs
+├── docs/                              # project log, PRDs/RFCs, decisions, runbooks, evidence
+├── evals/                             # retained evaluation fixtures/tools
+└── outputs/                           # retained labeling/evidence artifacts
+```
+
+### Structural rules for next phase
+
+- `specs/mvp-platform-foundation/mvp-brief.md` owns the next platform foundation task list.
+- Product code should not move just to look cleaner; refactors must preserve behavior and tests.
+- Provider-specific response parsing stays inside provider adapters.
+- Cross-boundary data belongs in `packages/contracts/schema/api.schema.json` first, then generated outputs.
+- Local runtime artifacts (`debug-captures/`, `.venv/`, `.uv-cache/`, `dist/`, `.flipradar/`, `node_modules/`, `__pycache__/`) are not source structure.
+- Debug/eval artifacts may be retained when they support sold relevance or AI-eval evidence; do not delete them as “noise” without checking their role.
+
 ## 2026-07-14 Current-State Overlay
 
 下方早期掃描結論保留為歷史 steering，但 repo 現已是已初始化並推送 GitHub 的 Chrome-first monorepo。現行高層結構為：

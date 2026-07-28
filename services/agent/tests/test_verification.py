@@ -5,11 +5,35 @@ import unittest
 
 import httpx
 
-from flipradar_agent.verification import OpenAICandidateVerifier
+from flipradar_agent.verification import (
+    DisabledCandidateVerifier,
+    OpenAICandidateVerifier,
+)
 from flipradar_contracts import Candidate
 
 
 class OpenAICandidateVerifierTests(unittest.TestCase):
+    def test_disabled_verifier_preserves_pricing_without_identity_refinement(self) -> None:
+        verifier = DisabledCandidateVerifier()
+
+        result = verifier.verify(
+            frame=b"fake-jpeg",
+            candidates=[
+                Candidate(
+                    item_id="a",
+                    display_name="Hot Wheels Candidate A",
+                    condition="carded",
+                    confidence=0.31,
+                )
+            ],
+        )
+
+        self.assertEqual(result.verifier_id, "disabled-candidate-verifier-v1")
+        self.assertEqual(result.status, "ambiguous")
+        self.assertEqual(result.selected_candidate_index, 0)
+        self.assertTrue(result.pricing_allowed)
+        self.assertIn("disabled", result.missing_evidence[0])
+
     def test_posts_image_and_candidates_to_responses_api(self) -> None:
         requests: list[httpx.Request] = []
 

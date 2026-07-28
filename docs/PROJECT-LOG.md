@@ -1,7 +1,160 @@
 # FlipRadar Project Log
 
-> 最後更新：2026-07-14
+> 最後更新：2026-07-21
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
+
+## 2026-07-19 — MVP platform foundation planning baseline
+
+### 做了什麼
+
+- 依使用者要求使用 `spec-dev-loop` 的 **Lean Industrial / MVP Mode** 執行下一階段技術棧與基礎建設規劃。
+- 讀取 repo 現況、`.codex/agents` prompt、`.ai-rules/*`、`docs/Performance_Optimization_RFC.md`、`docs/prd-flipradar-reliability-product-improvement.md`、現有 `specs/` 與主要 package/pyproject。
+- 啟用 `steering_architect` 做 high-level stack audit；結論指出 FlipRadar 已從空 PoC 進入 Chrome Extension + FastAPI/LangGraph Agent + Contracts + SQLite/cache + provider adapters 的 MVP platform 階段。
+- 新增 [MVP Platform Foundation brief](../specs/mvp-platform-foundation/mvp-brief.md)，作為後續技術棧/基礎建設工作的主控規劃。
+- 更新 `.ai-rules/product.md`、`.ai-rules/tech.md`、`.ai-rules/structure.md` 的 2026-07-19 current baseline，避免後續 agent 誤用早期 PoC-only / eBay Browse-only / 空 repo 描述。
+
+### 判斷
+
+- 下一階段不應先大量新增 provider；P0 應優先解決 sold evidence reliability、diagnostics、canonical query builder 與 evidence relevance gate。
+- AI 的最大價值應放在 identity/query/evidence refinement，不應阻塞 first estimate，也不應負責 deterministic valuation arithmetic。
+- Active-first / sold-late-refresh 是目前最適合 MVP 直播決策旅程的產品形態。
+
+### 驗證方式
+
+- 本輪為規劃/文件變更，未修改產品碼。
+- 已保留既有未提交前端/UI 變更，不覆蓋使用者或前序工作。
+
+### 下一步
+
+- 執行 `specs/mvp-platform-foundation/mvp-brief.md` Tasks 3–6：canonical query builder、sold evidence relevance gate、noisy sold regression fixtures、diagnostics rejection summary。
+
+## 2026-07-19 — Sold evidence relevance gate
+
+### 做了什麼
+
+- 執行 `specs/mvp-platform-foundation/mvp-brief.md` Tasks 3–6。
+- 調整 `canonical_comp_keyword()`：Hot Wheels title 不再過早截斷 7 個 token，並支援「年份 + Hot Wheels」開頭的 title，保留 `Ford Mustang GT HC27`、`Custom '62 Chevy Pickup Lucas Oil` 等價格關鍵 identity anchors。
+- 新增 `sold_listing_relevance()`：
+  - 低於 identity threshold 的 sold listing 不進入 `PriceEvidence`。
+  - 排除 category / pick-list / broad Mainlines 類 title。
+  - 排除 lot / choose / set / multipack 等 valuation-ineligible title form。
+  - 排除未在 candidate 中出現的 prototype / factory test run 等特殊高價 outlier。
+  - 要求短 model anchor token 在 listing title 中可找到，降低 broad query 的錯誤污染。
+- 將 relevance gate 接入 Apify sold adapters 的 normalization 階段；rejected sold rows 不會再進入 valuation。
+- Apify debug timing log 新增 `rejected_count` 與 `rejection_sample`，可看到 rejected item id、title、identity score 與原因。
+- 新增 Hot Wheels regression fixture：`sold_comp_relevance_v2.hotwheels_regression.jsonl`，覆蓋 Mustang/Plymouth GTX、Mainlines pick-list、Custom '62 Chevy prototype outlier 與正例。
+- `comp_relevance_eval_v2` 改用同一套 sold listing relevance 判斷，避免 eval 與 production filter 分叉。
+
+### 為什麼
+
+- 近期 log 顯示 Apify sold provider 常有回傳，但 broad keyword 與 permissive normalization 會讓 unrelated sold comps 進入估值，例如 Mustang query 命中 Plymouth GTX / Mainlines pick-list，或 Custom '62 Chevy query 命中 prototype/factory-test 高價 outlier。
+- MVP 階段寧可讓 sold verification 顯示 insufficient relevant evidence，也不要用錯誤成交價污染 active-first 決策。
+
+### 驗證方式與結果
+
+- `PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services.agent.tests.test_apify services.agent.tests.test_comp_relevance_eval services.agent.tests.test_comp_relevance_eval_v2 -q`：**36 PASS**。
+- `PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests -q`：**177 PASS**。
+
+### 狀態與留下的債
+
+- Tasks 3–6：**完成**。
+- 下一步：Tasks 7–9，定義更正式的 scan diagnostics summary，並讓 UI copy diagnostics 更完整地呈現 selected keyword、accepted/rejected evidence 與 provider timing。
+
+## 2026-07-19 — Scan diagnostics summary contract and copy payload
+
+### 做了什麼
+
+- 執行 `specs/mvp-platform-foundation/mvp-brief.md` Tasks 7–9。
+- 擴充 `WorkflowDiagnostics` contract，新增 compact scan diagnostics 欄位：
+  - `selected_candidate_name`
+  - `selected_pricing_keyword`
+  - `sold_raw_count`
+  - `sold_accepted_count`
+  - `sold_rejected_count`
+  - `sold_rejection_reasons`
+- 重新生成 TypeScript/Python contracts。
+- LangGraph workflow diagnostics 現在會帶出 selected candidate、canonical pricing keyword 與 sold gate summary。
+- Late sold refresh diagnostics 也會合併 sold provider raw/accepted/rejected summary，避免 fast estimate 與 late sold refresh 兩條路徑診斷不一致。
+- Extension dashboard view model 保留原始 `diagnostics` 與 `timings`。
+- 新增可測的 `createDiagnosticsPayload(...)`，Copy diagnostics 會輸出 workflow、provider evidence counts、sold rejection reasons 與 stage timings。
+- `formatWorkflowDiagnostics(...)` 文字版也顯示 selected keyword 與 sold evidence gate summary。
+
+### 為什麼
+
+- 之前 debug log 已能看到 provider 細節，但使用者在 UI 或貼回診斷時不容易知道「這次 scan 為什麼價格/候選/售價證據長這樣」。
+- 這輪把 diagnostics 變成跨 Agent/Extension contract 的 MVP 能力，支援後續 AI verifier、query builder 與 evidence filter 調優。
+
+### 驗證方式與結果
+
+- `node packages/contracts/scripts/generate-contracts.mjs --check`：**PASS**。
+- `PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services.agent.tests.test_app services.agent.tests.test_apify services.agent.tests.test_comp_relevance_eval_v2 -q`：**72 PASS**。
+- `PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests -q`：**178 PASS**。
+- `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：**PASS**。
+- `node_modules/.bin/vitest run tests/main.test.ts` from `apps/extension/`：**42 PASS**。
+
+### 狀態與留下的債
+
+- Tasks 7–9：**完成**。
+- 下一步：Tasks 10–12，正式化 `FLIPRADAR_VERIFIER_PROVIDER` 的 AI verifier abstraction，讓 AI 專注 identity/query/evidence refinement，而不是 deterministic valuation arithmetic。
+
+## 2026-07-19 — AI verifier abstraction and execution checklist
+
+### 做了什麼
+
+- 新增 [Platform Foundation Checklist](platform-foundation-checklist.md)，讓每輪都能看到已完成、當前焦點與下一步。
+- 執行 `specs/mvp-platform-foundation/mvp-brief.md` Tasks 10–12。
+- 新增 `DisabledCandidateVerifier`，正式支援 `FLIPRADAR_VERIFIER_PROVIDER=disabled|off`。
+- `disabled` verifier 是明確 no-op policy，不是 silent fallback：它保留 fast estimate，回報 verifier disabled，不阻塞 pricing。
+- `FLIPRADAR_VERIFIER_PROVIDER` 現在 MVP 支援：
+  - unset / `deterministic`
+  - `disabled` / `off`
+  - `openai` with deterministic fallback when API key is missing
+- 新增 [AI verifier abstraction decision](decisions/ai-verifier-abstraction.md)，記錄 AI 的責任邊界：identity/query/evidence refinement 可以 AI 化，valuation arithmetic 不交給 AI。
+- 補測試確認 disabled provider selection 與 disabled verifier 行為。
+- 既有 OpenAI verifier 測試使用 mocked HTTP client 與 synthetic frame，不需要真實 OpenAI API key。
+
+### 為什麼
+
+- 這讓 FlipRadar 的 AI 層更適合履歷說明：AI verifier 是 LangGraph workflow 的 optional refinement node，而不是阻塞首個估值或取代 deterministic valuation 的黑盒。
+- `disabled` provider 讓後續可做 performance / UX 對照：fast estimate only vs. deterministic verifier vs. future OpenAI verifier。
+
+### 驗證方式與結果
+
+- `PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services.agent.tests.test_verification services.agent.tests.test_app -q`：**44 PASS**。
+- `PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests -q`：**180 PASS**。
+- `node packages/contracts/scripts/generate-contracts.mjs --check`：**PASS**。
+- `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：**PASS**。
+- `node_modules/.bin/vitest run tests/main.test.ts` from `apps/extension/`：**42 PASS**。
+
+### 狀態與留下的債
+
+- Tasks 10–12：**完成**。
+- 下一步：Tasks 13–15，整理 scan state machine、SQLite/in-memory progress ownership，以及 active-first/sold-late UI 穩定化。
+
+## 2026-07-19 — Scan lifecycle and UX stabilization docs
+
+### 做了什麼
+
+- 執行 `specs/mvp-platform-foundation/mvp-brief.md` Tasks 13–15。
+- 新增 [Scan lifecycle runbook](runbooks/scan-lifecycle.md)，正式記錄 `captured → recognized → fast_priced → verification_pending/verified/repricing → completed/degraded` 的 state machine 與 late sold refresh 行為。
+- 新增 [Progress persistence ownership decision](decisions/progress-persistence-ownership.md)，釐清 MVP 階段 in-memory `progress_store` 與 SQLite `ScanJobStore` 的責任分工。
+- 新增 [Active-first / Sold-late UI decision](decisions/active-first-sold-late-ui.md)，固定 UI 語義：Active Listings 是快速決策主卡，Sold Listings 是下方驗證/升級 lane，History 保持緊湊。
+- 更新 [Platform Foundation Checklist](platform-foundation-checklist.md)，Tasks 13–15 已完成，下一步為 Tasks 16–18。
+
+### 為什麼
+
+- 這些文件讓後續 LangGraph/Agent 優化可以安全推進：每個狀態、儲存責任、UI 區塊語義都可被引用，不需要每次從程式碼反推。
+- 對履歷敘事而言，這讓 FlipRadar 更像一個可觀測、可演進的 AI decision-support workflow，而不是臨時拼接的 API demo。
+
+### 驗證方式與結果
+
+- 本輪為文件/架構決策更新，未修改產品碼。
+- 依據現有程式碼與已通過測試的行為整理：`ScanService`、`ScanJobStore`、Extension active-first dashboard/history、late sold refresh 與 diagnostics。
+
+### 狀態與留下的債
+
+- Tasks 13–15：**完成**。
+- 下一步：Tasks 16–18，將 sold relevance fixtures、local verification commands 與 optional live provider smoke test 整理成可重複執行的 MVP verification gate。
 
 ## 2026-07-14 — Repo cleanliness audit and conservative cleanup
 
@@ -1405,3 +1558,146 @@
 - 修正history max bid選擇邏輯：當sold evidence已available時，history優先顯示sold `Final max bid`；只有sold不可用時才使用active approximate max bid，避免late sold升級後history仍顯示active proxy價格。
 - 補強extension test，鎖住active evidence保留、sold upgrade文案、dashboard provenance與history sold max bid優先順序。
 - 驗證：Agent full unittest 171 PASS；Contract drift check PASS；Contracts typecheck PASS；Contracts Node test PASS；Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-18 — Frontend active-listings redesign
+
+- 依`flipradar-frontend-spec.md`重構Chrome extension injected panel：固定392px overlay、indigo/violet品牌色、semantic status colors、Inter字體設定與完整頁高版面。
+- Scan tab改為Active-first決策支援介面：product match gauge、Active listings hero price、低信心banner、ID match/Sold comps meters、Sold range/Reference confidence stats與單一Diagnostic details accordion。
+- Header system status pill改為`idle/live/degraded`，與單次scan的match confidence及sold availability解耦；Sold comps unavailable不再阻塞Active listings price的呈現。
+- History tab改為緊湊row：32px thumbnail/icon chip、商品名稱、時間、asking price與match% badge；history語意由舊的max bid改為active asking price，符合「最大數字不代表建議出價」的產品要求。
+- 驗證：Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-18 — Scan Panel PRD v7 optimization
+
+- 依`/Users/yuchen/Downloads/flipradar-prd.md`將Scan tab從v5 gauge/accordion版推進到v7產品流：大圖視覺確認、Active-first price area、visible notices與support-only diagnostics copy。
+- Capture流程新增session-local frame preview object URL；每次frame capture成功後以本地blob URL顯示136px商品/畫面確認圖，並提供lightbox讓使用者放大比較直播商品。
+- Pricing display改為：無sold資料時單一Active listings price；有sold資料時Active listings與Sold (30d)左右split顯示，避免把active asking與sold transaction混淆。
+- 低信心與sold verification failed改為always-visible notices，移除primary flow中的diagnostic accordion；footer新增低調`Copy diagnostic info for support`，複製structured debug JSON。
+- History thumbnail優先使用本次captured frame preview，其次才 fallback 到provider thumbnail；history仍維持asking price與match badge，不顯示任何bid建議。
+- 驗證：Extension Vitest `main.test.ts` 41 PASS；Extension typecheck PASS；Extension production build PASS。
+
+## 2026-07-19 — MVP platform verification gate
+
+- 完成`specs/mvp-platform-foundation/mvp-brief.md` Tasks 16–18：sold relevance fixture已升級為可重跑eval target，本地驗證流程與live provider smoke策略已文件化。
+- Root script新增`pnpm agent:eval:sold-relevance`，用`services/agent/tests/fixtures/sold_comp_relevance_v2.hotwheels_regression.jsonl`驗證Hot Wheels sold evidence relevance，避免不相關sold listing污染估值。
+- 新增`docs/runbooks/local-verification.md`，明確列出contract drift、agent tests、extension typecheck、extension Vitest與sold relevance eval的本地命令。
+- 新增`docs/runbooks/live-provider-smoke.md`，把Serper Lens、Serper Shopping與Apify sold listing live smoke定義為手動/可選，避免API成本、限流與市場資料波動進入required CI。
+- 新增`docs/evidence/platform-foundation-verification.md`作為MVP foundation驗證證據索引。
+
+## 2026-07-20 — AI identity layer first slice
+
+- 新增`specs/ai-identity-layer/`，定義AI身份層的Lean requirements/design/tasks：normalize noisy Lens titles、保持pricing non-blocking、只解釋風險不接管估值公式、保留provider abstraction。
+- 新增`services/agent/src/flipradar_agent/identity.py`，提供`IdentityNormalizerPort`、deterministic identity normalizer、`RiskExplainerPort`與deterministic risk explainer；目前不新增外部API call，作為未來OpenAI/多模態provider接入點。
+- `canonical_comp_keyword()`改為透過identity normalizer產生pricing keyword，因此Serper Shopping active與Apify sold provider會共用同一個正規化入口。
+- `WorkflowDiagnostics`新增`identity_normalizer_provider`、`normalized_identity`、`risk_explanation`，Extension support diagnostics會顯示實際normalized identity與風險說明。
+- 新增`services/agent/tests/test_identity.py`與`docs/ai-identity-layer-checklist.md`、`docs/evidence/ai-identity-layer-verification.md`。
+- 驗證：Contract generation PASS；Contract drift check PASS；Agent focused tests 72 PASS；Agent full unittest 184 PASS；Extension typecheck PASS；Extension Vitest `main.test.ts` 42 PASS；Sold relevance eval PASS。
+
+## 2026-07-20 — Identity normalization eval gate
+
+- 新增`services/agent/src/flipradar_agent/identity_normalization_eval.py`，把`raw Lens/page title → expected pricing keyword`升級為可重跑eval target。
+- 新增`services/agent/tests/fixtures/identity_normalization.hotwheels.jsonl`，覆蓋eBay suffix、Hot Wheels Honda Civic Type R、Ferrari F40、Treasure Hunt Mustang、Custom '62 Chevy與Fandom page title等MVP高風險案例。
+- Root script新增`pnpm agent:eval:identity-normalization`，未來接入OpenAI/多模態identity provider前可先和deterministic normalizer比較。
+- Eval首次暴露`Diecast Car`未被清理的問題；最終採用`diecast car`片語清理，而非全域刪除`car`單字，避免誤傷`Synthetic Demo Car`等合理標題。
+- 驗證：Identity normalization eval 6/6 exact match PASS；Agent full unittest 186 PASS；Extension typecheck PASS；Extension Vitest `main.test.ts` 42 PASS；Contract drift check PASS；Sold relevance eval PASS。
+
+## 2026-07-20 — Model-backed identity provider seam
+
+- 新增`OpenAIIdentityNormalizer`，作為OpenAI-compatible identity provider seam；它只輸出`normalized_identity`與`pricing_keyword`，不查價、不估值、不接管max-bid arithmetic。
+- 新增`FLIPRADAR_IDENTITY_PROVIDER=deterministic|openai`、`FLIPRADAR_OPENAI_IDENTITY_MODEL`與`FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS`；若設定`openai`但`OPENAI_API_KEY`缺失，安全fallback到deterministic normalizer。
+- `create_app()`、`ScanService`與LangGraph workflow新增`identity_normalizer`注入點，sync/async/captured diagnostics都能顯示requested/effective identity provider與fallback reason。
+- Extension support diagnostics新增Identity provider requested/effective與fallback顯示，方便確認實際是否啟用AI identity seam。
+- 補強mock HTTP/unit tests與app fallback tests，確保目前沒有OpenAI key也可完整執行。
+- 驗證：Agent full unittest 190 PASS；Extension typecheck PASS；Extension Vitest `main.test.ts` 42 PASS；Contract drift check PASS；Identity normalization eval 6/6 PASS；Sold relevance eval PASS。
+
+## 2026-07-21 — LangGraph normalize_identity node
+
+- 將identity normalization從diagnostics/helper提升為LangGraph顯式node：`recognize_item → normalize_identity → retrieve_comps → calculate_valuation`。
+- Contract `StageTiming.stage`新增`normalize_identity`，讓debug/timing與履歷架構圖都能看到AI identity layer的實際運行位置。
+- `retrieve_comps`與late sold refresh現在都使用normalized pricing keyword建立`CompQuery`，確保active/sold查價路徑一致。
+- 若identity provider runtime失敗，workflow會記錄`normalize_identity` error timing，fallback到deterministic normalizer並繼續pricing，不讓AI provider阻塞MVP估值。
+- 驗證：App focused tests 44 PASS；Agent full unittest 190 PASS；Extension typecheck PASS；Extension Vitest `main.test.ts` 42 PASS；Contract drift check PASS；Identity normalization eval 6/6 PASS；Sold relevance eval PASS。
+
+## 2026-07-21 — LangGraph verify_evidence_relevance node
+
+- 新增`services/agent/src/flipradar_agent/evidence_relevance.py`，提供`EvidenceRelevanceVerifierPort`與deterministic verifier；目前拒絕低identity match與lot/set/multipack/pick-list等不適合單品估值的marketplace listing form。
+- LangGraph workflow新增`verify_evidence_relevance` node，執行位置為`retrieve_comps → verify_evidence_relevance → calculate_valuation`；valuation只接收accepted evidence。
+- Contract `StageTiming.stage`新增`verify_evidence_relevance`，`WorkflowDiagnostics`新增evidence relevance provider、raw/accepted/rejected counts與rejection reasons。
+- Extension support diagnostics顯示Evidence relevance gate，方便複製log時確認價格evidence在進入valuation前是否被過濾。
+- Verifier runtime失敗時會記錄error timing並pass-through provider evidence，避免非核心AI gate阻塞MVP估值。
+- 驗證：Evidence relevance focused tests 46 PASS；Agent full unittest 192 PASS；Extension typecheck PASS；Extension Vitest `main.test.ts` 42 PASS；Contract drift check PASS；Identity normalization eval 6/6 PASS；Sold relevance eval PASS。
+
+## 2026-07-21 — Evidence relevance eval gate
+
+- 新增`services/agent/src/flipradar_agent/evidence_relevance_eval.py`，將`normalized_identity + source_title + identity_match → expected_accepted`變成可重跑eval target。
+- 新增`services/agent/tests/fixtures/evidence_relevance.hotwheels.jsonl`，覆蓋Honda Civic active positive、lot、pick-your、Ferrari F40 low match、Mustang sold positive與set identity允許set listing等案例。
+- Root script新增`pnpm agent:eval:evidence-relevance`，作為未來model-backed evidence verifier的比較基準。
+- 新增`services/agent/tests/test_evidence_relevance_eval.py`，鎖住fixture品質與duplicate case id防呆。
+- 驗證：Evidence relevance eval 6/6 PASS；evidence relevance focused tests 4 PASS；Agent full unittest 194 PASS；Extension typecheck PASS；Extension Vitest `main.test.ts` 42 PASS；Contract drift check PASS；Identity normalization eval 6/6 PASS；Sold relevance eval PASS。
+
+## 2026-07-21 — Model-backed evidence verifier seam
+
+- 新增`OpenAIEvidenceRelevanceVerifier`，作為OpenAI-compatible evidence verifier seam；它只回傳每筆evidence accepted/rejected與rejection reasons，不輸出價格、不估值、不接管max-bid arithmetic。
+- 新增`FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=deterministic|openai`、`FLIPRADAR_OPENAI_EVIDENCE_MODEL`與`FLIPRADAR_OPENAI_EVIDENCE_TIMEOUT_SECONDS`；若設定`openai`但`OPENAI_API_KEY`缺失，安全fallback到deterministic evidence verifier。
+- `create_app()`、`ScanService`與LangGraph workflow新增`evidence_verifier`注入點；captured/final diagnostics會顯示requested/effective evidence verifier與fallback reason。
+- Extension support diagnostics新增Evidence verifier requested/effective與fallback顯示。
+- 補強mock HTTP/unit tests與app fallback tests，確保目前沒有OpenAI key也可完整執行。
+- 驗證：Focused backend tests 52 PASS；Agent full unittest 198 PASS；Extension typecheck PASS；Extension Vitest `main.test.ts` 42 PASS；Contract drift check PASS；Identity normalization eval 6/6 PASS；Evidence relevance eval 6/6 PASS；Sold relevance eval PASS。
+
+## 2026-07-21 — AI agent workflow architecture documentation
+
+- 新增`docs/ai-agent-workflow-architecture.md`，把Chrome manual scan、Serper Lens recognition、LangGraph `normalize_identity`、active/sold evidence retrieval、`verify_evidence_relevance`、deterministic valuation與UI decision-support輸出整理成可展示的架構圖。
+- 明確記錄AI邊界：AI/model-ready層負責identity normalization、evidence relevance、candidate verification與risk explanation；估值公式、final max bid與「永不自動出價/下單」政策仍由deterministic層控制。
+- 文件補上`FLIPRADAR_IDENTITY_PROVIDER`、`FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER`與`FLIPRADAR_VERIFIER_PROVIDER`的provider seam/fallback說明，以及面試可用的resume talking points。
+- 更新`docs/ai-identity-layer-checklist.md`、`specs/ai-identity-layer/tasks.md`與`docs/evidence/ai-identity-layer-verification.md`，將Task 11標記完成。
+- 驗證：documentation-only update；沿用上一輪已記錄的Agent full unittest 198 PASS、Extension Vitest 42 PASS、Extension typecheck PASS、Contract drift PASS、Identity normalization eval 6/6 PASS、Evidence relevance eval 6/6 PASS與Sold relevance eval PASS。
+
+## 2026-07-21 — AI identity layer runtime fixture trace
+
+- 依`docs/ai-agent-workflow-architecture.md`的下一步，使用`demo-confirmed.fixture`執行本地`run_fixture_scan`，不呼叫外部Serper/Apify API。
+- Runtime timings確認LangGraph路徑為`recognize_item → normalize_identity → retrieve_comps → verify_evidence_relevance → calculate_valuation`，五個stage皆為`success`。
+- Diagnostics確認`normalized_identity=synthetic demo car`、`selected_pricing_keyword=synthetic demo car`、`evidence_raw_count=3`、`evidence_accepted_count=3`、`evidence_rejected_count=0`、`price_source=sold_transaction`。
+- Fixture valuation確認sold interval `$35.00–$45.00`、center `$40.00`、sample count `3`、max bid `$10.83`、overall confidence `0.818`。
+- 補充`docs/evidence/ai-identity-layer-verification.md`與`docs/ai-identity-layer-checklist.md`；fixture path為in-process synthetic run，因此stage duration為`0ms`屬預期，這筆證據驗證runtime ordering與diagnostics wiring，不代表live API latency。
+
+## 2026-07-21 — Live provider smoke capture protocol
+
+- 更新`docs/runbooks/live-provider-smoke.md`，將原本的optional manual smoke checklist升級為可重複執行的capture protocol。
+- 新增`docs/evidence/live-provider-smoke-capture-template.md`，用於記錄真實scan的sanitized provider configuration、selected candidate、normalized identity、pricing keyword、evidence counts、stage timings、UX觀察與PASS/WARN/FAIL verdict。
+- 明確規定live smoke不是required CI benchmark，而是portfolio/demo trace：fixture tests證明deterministic correctness與eval gates；live smoke證明provider wiring、latency visibility、active-first UX與graceful degradation。
+- 安全約束：template與runbook要求移除API keys、session tokens、raw image/base64 payloads、私人username/order data，以及可能暴露私人資料的完整frame URL。
+- 下一步：由使用者執行一次真實extension scan，複製sanitized diagnostics到dated evidence note，再根據結果建立recognition/query/sold/performance/frontend後續任務。
+
+## 2026-07-21 — Public-image live provider-chain smoke
+
+- 新增`.gitignore`的`.tmp/`規則，避免本地smoke腳本與provider debug payload被誤提交。
+- 使用公開marketplace圖片URL執行一次受控provider-chain smoke：`Serper Lens → deterministic normalize_identity → Serper Shopping active + Apify sold → deterministic evidence relevance → deterministic valuation`。
+- 產出`docs/evidence/live-provider-smoke-2026-07-21-public-image.md`，僅保存sanitized摘要，不保存API key、session token、raw image payload、provider payload或完整圖片URL。
+- 結果為`WARN`：provider chain完整跑通且active/sold都無error；總耗時約`20.5s`，其中`recognize_item≈2.5s`、`retrieve_comps≈18.0s`，provider debug顯示Serper Shopping約`0.9s`、Apify sold約`17.1s`。
+- 這次public image被Serper Lens識別為`DC Multiverse McFarlane Toys`而非Hot Wheels，因此只能作為provider wiring/latency trace，不能作為目標Hot Wheels product-quality evidence。
+- 下一步：執行真正Chrome extension capture-path scan，使用可見carded Hot Wheels frame，比較extension capture timings與public-URL provider-chain timings。
+
+## 2026-07-21 — Active listing price inflation guardrails
+
+- 根據`debug-captures/serper`最新log確認active listing偏高主因：Serper Lens titles包含具體`Mazda Cosmo Sport`/`1995 Mazda RX7`，但候選被壓縮成`Hot Wheels 2020/2022 Car Culture`系列級identity，導致Serper Shopping查詢整個系列並抓到box set、factory set、case pack、diorama與multi-item listings。
+- Recognition ranking新增Hot Wheels casting specificity：對包含具體casting/車型信號的title加權，對只有`Hot Wheels + Car Culture/Premium/Japan Historics/Ronin Run`等系列級但缺少casting的title降權，避免pricing keyword退化成過寬系列 query。
+- Evidence relevance擴充listing form filter：拒絕`box set`、`boxed set`、`factory set`、`case pack`、`case of`、`diorama set`、`5 piece set`、`bundle`、`collection`、`assortment`、`multi-pack`與`mix N`等不適合單台carded車估值的active/sold evidence。
+- 新增log-derived regression tests：Mazda Cosmo/RX7 Serper payload不應選成`Hot Wheels YYYY Car Culture`；RX7 active listing中的box/case/5-piece set不應進入valuation evidence。
+- 更新`services/agent/tests/fixtures/evidence_relevance.hotwheels.jsonl`，sample count從6增至8，加入active box-set/diorama與case-pack負例。
+- 驗證：Focused recognition/evidence tests 38 PASS；Evidence relevance eval 8 samples PASS，FP/FN=0/0；Agent full unittest 201 PASS。
+
+## 2026-07-21 — Mini Truck pricing-anchor preservation
+
+- 根據最新log確認第二層問題：`Hot Wheels Mini Truck #697 HW '98 Low 'N Cool Series 1/4...` 類 Lens title 會被 Fandom canonical title 壓成較短的`Hot Wheels Mini Truck`，導致 pricing keyword 過寬並混入 Monster Trucks、10-pack、RLC Chevy 454 SS 等 active listing。
+- 調整`HotWheelsFandomVerifier` canonical merge：當原始 Lens title 含有年份、2/3/4位編號、系列 phrase、分數序號等 pricing anchors，而 Fandom canonical title 缺少這些資訊時，保留原始 display name 作為定價 identity，並把 Fandom canonical title 放進 aliases。
+- 補強 deterministic identity normalizer regression，確認`#697`、`'98`、`Low N Cool`等 token 不會在 pricing keyword 中被移除。
+- 新增 recognition regression：當 Fandom 只回`Mini Truck`時，Serper adapter 不應把具體`1998 Low N Cool Mini Truck` title 壓短成`Hot Wheels Mini Truck`。
+- 驗證：Focused recognition/identity tests 39 PASS；Agent full unittest 203 PASS。
+
+## 2026-07-22 — Listing image as scan primary visual
+
+- Contract `PriceEvidence`新增optional `image_url`，讓active/sold evidence可以攜帶provider listing product image。
+- Serper Shopping active adapter保留`imageUrl`作為accepted active evidence image；Apify memo23 sold adapter保留`image`作為accepted sold evidence image，仍不保存provider product/listing link。
+- Extension dashboard主圖來源調整為`active listing image → sold listing image → recognition thumbnail → captured frame fallback`，並在candidate chips顯示圖片來源，避免scan後主圖仍顯示無法代表商品的直播截圖。
+- Lightbox文字從captured-frame導向改成matched-product-image導向，提醒使用者仍需和直播商品人工比對。
+- 驗證：Contract drift check PASS；Agent focused shopping/apify tests 38 PASS；Extension typecheck PASS；Extension Vitest `main.test.ts` 42 PASS。Agent full unittest在本機Python環境缺`langgraph`時停止於`test_app` import，與本次image_url改動無關。

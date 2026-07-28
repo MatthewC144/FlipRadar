@@ -12,10 +12,20 @@ from flipradar_agent.apify import ApifyAdapterError
 from flipradar_agent.app import (
     create_app,
     _candidate_verifier_from_environment,
+    _evidence_verifier_with_selection_from_environment,
+    _identity_normalizer_with_selection_from_environment,
 )
 from flipradar_agent.comp import CompQuery
+from flipradar_agent.evidence_relevance import (
+    DeterministicEvidenceRelevanceVerifier,
+    OpenAIEvidenceRelevanceVerifier,
+)
 from flipradar_agent.fixtures import FixtureCompAdapter
 from flipradar_agent.graph import run_fixture_scan
+from flipradar_agent.identity import (
+    DeterministicIdentityNormalizer,
+    OpenAIIdentityNormalizer,
+)
 from flipradar_agent.jobs import ScanJobStore
 from flipradar_agent.scan_service import ScanService
 from flipradar_agent.storage import AgentStorage
@@ -28,6 +38,7 @@ from flipradar_agent.recognition import (
 from flipradar_contracts import (
     Candidate,
     CandidateVerificationResult,
+    DomainError,
     Money,
     PriceEvidence,
     ScanAccepted,
@@ -38,6 +49,7 @@ from flipradar_contracts import (
 )
 from flipradar_agent.verification import (
     CandidateVerificationRoutingConfig,
+    DisabledCandidateVerifier,
     DeterministicCandidateVerifier,
     OpenAICandidateVerifier,
 )
@@ -79,12 +91,16 @@ def scan_service_for_late_sold(
 ) -> ScanService:
     recognition_adapter = DeterministicDemoRecognitionAdapter()
     verifier = DeterministicCandidateVerifier()
+    identity_normalizer = DeterministicIdentityNormalizer()
+    evidence_verifier = DeterministicEvidenceRelevanceVerifier()
     comps = FixtureCompAdapter()
     return ScanService(
         progress_store=progress_store,
         job_store=job_store,
         recognition=recognition_adapter,
         verifier=verifier,
+        identity_normalizer=identity_normalizer,
+        evidence_verifier=evidence_verifier,
         verification_routing=CandidateVerificationRoutingConfig(),
         comps=comps,
         provider_selection={
@@ -95,6 +111,12 @@ def scan_service_for_late_sold(
             "requested_verifier_provider": verifier.adapter_id,
             "effective_verifier_provider": verifier.adapter_id,
             "verifier_fallback_reason": None,
+            "requested_identity_provider": identity_normalizer.adapter_id,
+            "effective_identity_provider": identity_normalizer.adapter_id,
+            "identity_provider_fallback_reason": None,
+            "requested_evidence_verifier_provider": evidence_verifier.adapter_id,
+            "effective_evidence_verifier_provider": evidence_verifier.adapter_id,
+            "evidence_verifier_fallback_reason": None,
         },
     )
 
@@ -128,6 +150,21 @@ class StableSoldCompAdapter:
                 ("sold-three", "45.00"),
             ]
         ]
+
+
+class DiagnosticSoldCompAdapter(StableSoldCompAdapter):
+    adapter_id = "diagnostic-sold-comp"
+
+    def retrieve(self, query: CompQuery):
+        evidence = super().retrieve(query)
+        self.last_raw_count = 20
+        self.last_normalized_count = len(evidence)
+        self.last_rejected_count = 17
+        self.last_rejection_reasons = [
+            "missing_model_anchors:ford,gt,mustang",
+            "marketplace_category_or_picklist_title",
+        ]
+        return evidence
 
 
 class AppTests(unittest.TestCase):
@@ -185,6 +222,102 @@ class AppTests(unittest.TestCase):
 
         self.assertIsInstance(verifier, DeterministicCandidateVerifier)
 
+    def test_verifier_provider_environment_can_disable_verification(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_VERIFIER_PROVIDER": "disabled",
+            },
+            clear=False,
+        ):
+            verifier = _candidate_verifier_from_environment()
+
+        self.assertIsInstance(verifier, DisabledCandidateVerifier)
+
+    def test_identity_provider_environment_selects_openai_when_configured(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_IDENTITY_PROVIDER": "openai",
+                "OPENAI_API_KEY": "test-key",
+                "FLIPRADAR_OPENAI_IDENTITY_MODEL": "test-model",
+            },
+            clear=False,
+        ):
+            normalizer, selection = _identity_normalizer_with_selection_from_environment()
+
+        self.assertIsInstance(normalizer, OpenAIIdentityNormalizer)
+        self.assertEqual(selection["requested_identity_provider"], "openai")
+        self.assertEqual(
+            selection["effective_identity_provider"],
+            "openai-identity-normalizer-v1",
+        )
+        self.assertIsNone(selection["identity_provider_fallback_reason"])
+
+    def test_identity_provider_environment_falls_back_without_openai_key(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_IDENTITY_PROVIDER": "openai",
+                "OPENAI_API_KEY": "",
+            },
+            clear=False,
+        ):
+            normalizer, selection = _identity_normalizer_with_selection_from_environment()
+
+        self.assertIsInstance(normalizer, DeterministicIdentityNormalizer)
+        self.assertEqual(selection["requested_identity_provider"], "openai")
+        self.assertEqual(
+            selection["effective_identity_provider"],
+            "deterministic-identity-normalizer-v1",
+        )
+        self.assertIn(
+            "OPENAI_API_KEY",
+            selection["identity_provider_fallback_reason"] or "",
+        )
+
+    def test_evidence_verifier_provider_environment_selects_openai_when_configured(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER": "openai",
+                "OPENAI_API_KEY": "test-key",
+                "FLIPRADAR_OPENAI_EVIDENCE_MODEL": "test-model",
+            },
+            clear=False,
+        ):
+            verifier, selection = _evidence_verifier_with_selection_from_environment()
+
+        self.assertIsInstance(verifier, OpenAIEvidenceRelevanceVerifier)
+        self.assertEqual(selection["requested_evidence_verifier_provider"], "openai")
+        self.assertEqual(
+            selection["effective_evidence_verifier_provider"],
+            "openai-evidence-relevance-v1",
+        )
+        self.assertIsNone(selection["evidence_verifier_fallback_reason"])
+
+    def test_evidence_verifier_provider_environment_falls_back_without_openai_key(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER": "openai",
+                "OPENAI_API_KEY": "",
+            },
+            clear=False,
+        ):
+            verifier, selection = _evidence_verifier_with_selection_from_environment()
+
+        self.assertIsInstance(verifier, DeterministicEvidenceRelevanceVerifier)
+        self.assertEqual(selection["requested_evidence_verifier_provider"], "openai")
+        self.assertEqual(
+            selection["effective_evidence_verifier_provider"],
+            "deterministic-evidence-relevance-v1",
+        )
+        self.assertIn(
+            "OPENAI_API_KEY",
+            selection["evidence_verifier_fallback_reason"] or "",
+        )
+
     def test_verifier_fallback_is_exposed_in_diagnostics(self) -> None:
         with patch.dict(
             "os.environ",
@@ -221,6 +354,14 @@ class AppTests(unittest.TestCase):
         result = ScanResult.model_validate(response.json())
         self.assertEqual(response.status_code, 200)
         self.assertEqual(result.status, "complete")
+        self.assertEqual(
+            result.diagnostics.effective_identity_provider,
+            "deterministic-identity-normalizer-v1",
+        )
+        self.assertEqual(
+            result.diagnostics.identity_normalizer_provider,
+            "deterministic-identity-normalizer-v1",
+        )
         self.assertEqual(result.diagnostics.requested_verifier_provider, "openai")
         self.assertEqual(
             result.diagnostics.effective_verifier_provider,
@@ -229,6 +370,148 @@ class AppTests(unittest.TestCase):
         self.assertIn(
             "OPENAI_API_KEY",
             result.diagnostics.verifier_fallback_reason,
+        )
+
+    def test_identity_fallback_is_exposed_in_diagnostics(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_IDENTITY_PROVIDER": "openai",
+                "OPENAI_API_KEY": "",
+            },
+            clear=False,
+        ):
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+
+        response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files={
+                "frame": (
+                    "demo.fixture",
+                    demo_bytes("demo-confirmed.fixture"),
+                    "image/jpeg",
+                )
+            },
+        )
+
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.diagnostics.requested_identity_provider, "openai")
+        self.assertEqual(
+            result.diagnostics.effective_identity_provider,
+            "deterministic-identity-normalizer-v1",
+        )
+        self.assertIn(
+            "OPENAI_API_KEY",
+            result.diagnostics.identity_provider_fallback_reason,
+        )
+
+    def test_evidence_verifier_fallback_is_exposed_in_diagnostics(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER": "openai",
+                "OPENAI_API_KEY": "",
+            },
+            clear=False,
+        ):
+            client = TestClient(
+                create_app(
+                    session_token=SESSION_TOKEN,
+                    allowed_extension_origin=EXTENSION_ORIGIN,
+                    allowed_host="testserver",
+                ),
+                headers={
+                    "origin": EXTENSION_ORIGIN,
+                    "x-flipradar-session": SESSION_TOKEN,
+                },
+            )
+
+        response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files={
+                "frame": (
+                    "demo.fixture",
+                    demo_bytes("demo-confirmed.fixture"),
+                    "image/jpeg",
+                )
+            },
+        )
+
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(
+            result.diagnostics.requested_evidence_verifier_provider,
+            "openai",
+        )
+        self.assertEqual(
+            result.diagnostics.effective_evidence_verifier_provider,
+            "deterministic-evidence-relevance-v1",
+        )
+        self.assertIn(
+            "OPENAI_API_KEY",
+            result.diagnostics.evidence_verifier_fallback_reason,
+        )
+
+    def test_scan_diagnostics_include_selected_keyword_and_sold_gate_summary(self) -> None:
+        client = TestClient(
+            create_app(
+                session_token=SESSION_TOKEN,
+                allowed_extension_origin=EXTENSION_ORIGIN,
+                allowed_host="testserver",
+                comp_adapter=DiagnosticSoldCompAdapter(),
+            ),
+            headers={
+                "origin": EXTENSION_ORIGIN,
+                "x-flipradar-session": SESSION_TOKEN,
+            },
+        )
+
+        response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata()},
+            files={
+                "frame": (
+                    "demo.fixture",
+                    demo_bytes("demo-confirmed.fixture"),
+                    "image/jpeg",
+                )
+            },
+        )
+
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(result.status, "complete")
+        self.assertIsNotNone(result.diagnostics)
+        assert result.diagnostics is not None
+        self.assertEqual(
+            result.diagnostics.selected_candidate_name,
+            "Synthetic Demo Carded Car",
+        )
+        self.assertEqual(
+            result.diagnostics.selected_pricing_keyword,
+            "synthetic demo car",
+        )
+        self.assertEqual(result.diagnostics.sold_raw_count, 20)
+        self.assertEqual(result.diagnostics.sold_accepted_count, 3)
+        self.assertEqual(result.diagnostics.sold_rejected_count, 17)
+        self.assertIn(
+            "marketplace_category_or_picklist_title",
+            result.diagnostics.sold_rejection_reasons,
         )
 
     def test_injected_live_adapter_runs_bytes_to_fixture_comp_in_test(self) -> None:
@@ -426,7 +709,7 @@ class AppTests(unittest.TestCase):
 
             def retrieve(self, query: CompQuery):
                 calls.append("sold")
-                assert query.candidate.display_name == "Hot Wheels Turbo Streak 104"
+                assert query.candidate.display_name == "hot wheels turbo streak 104"
                 return [
                     PriceEvidence(
                         evidence_kind="sold_transaction",
@@ -457,7 +740,7 @@ class AppTests(unittest.TestCase):
 
             def retrieve(self, query: CompQuery):
                 calls.append("active")
-                assert query.candidate.display_name == "Hot Wheels Turbo Streak 104"
+                assert query.candidate.display_name == "hot wheels turbo streak 104"
                 return [
                     PriceEvidence(
                         evidence_kind="active_listing_proxy",
@@ -574,7 +857,7 @@ class AppTests(unittest.TestCase):
 
             def retrieve(self, query: CompQuery):
                 calls.append("active")
-                assert query.candidate.display_name == "Hot Wheels Turbo Streak 104"
+                assert query.candidate.display_name == "hot wheels turbo streak 104"
                 return [
                     PriceEvidence(
                         evidence_kind="active_listing_proxy",
@@ -607,7 +890,7 @@ class AppTests(unittest.TestCase):
 
                 def retrieve(self, query: CompQuery):
                     calls.append("sold")
-                    assert query.candidate.display_name == "Hot Wheels Turbo Streak 104"
+                    assert query.candidate.display_name == "hot wheels turbo streak 104"
                     progress = job_store.get_progress(async_id)
                     assert progress is not None
                     captured_fast_snapshots.append(progress)
@@ -921,7 +1204,9 @@ class AppTests(unittest.TestCase):
             [timing.stage for timing in sync_result.timings],
             [
                 "recognize_item",
+                "normalize_identity",
                 "retrieve_comps",
+                "verify_evidence_relevance",
                 "calculate_valuation",
                 "verify_candidate",
                 "retrieve_repriced_comps",
@@ -966,7 +1251,7 @@ class AppTests(unittest.TestCase):
 
             def retrieve(self, query: CompQuery):
                 calls.append("retrieve")
-                assert query.candidate.display_name == "Hot Wheels Turbo Streak 104"
+                assert query.candidate.display_name == "hot wheels turbo streak 104"
                 return [
                     PriceEvidence(
                         evidence_kind="sold_transaction",
@@ -1201,7 +1486,13 @@ class AppTests(unittest.TestCase):
         )
         self.assertEqual(
             [timing.stage for timing in result.timings],
-            ["recognize_item", "retrieve_comps", "calculate_valuation"],
+            [
+                "recognize_item",
+                "normalize_identity",
+                "retrieve_comps",
+                "verify_evidence_relevance",
+                "calculate_valuation",
+            ],
         )
         self.assertFalse(result.valuation.not_sold_history)
         self.assertEqual(result.valuation.evidence_kind, "sold_transaction")
@@ -1343,6 +1634,98 @@ class AppTests(unittest.TestCase):
             self.assertEqual(persisted.valuation.evidence_kind, "sold_transaction")
             self.assertEqual(len(persisted.evidence), 3)
             self.assertEqual(persisted.diagnostics.sold_evidence_count, 3)
+
+    def test_late_sold_timeout_preserves_active_evidence_error(self) -> None:
+        class TimeoutSoldProvider:
+            adapter_id = "timeout-sold-provider"
+
+            def retrieve(self, query: CompQuery):
+                raise ApifyAdapterError("COMP_TIMEOUT", "sold provider timed out")
+
+        scan_id = "550e8400-e29b-41d4-a716-446655440000"
+        request = ScanRequest.model_validate_json(metadata())
+        active_evidence = [
+            PriceEvidence(
+                evidence_kind="active_listing_proxy",
+                price_basis="active_asking",
+                amount=Money(amount=amount, currency="USD"),
+                source="test_active_provider",
+                provider_item_ref=reference,
+                retrieved_at="2026-07-04T00:00:00Z",
+                identity_match=0.66,
+                provider_operation="shopping",
+                provider_endpoint="/shopping",
+                marketplace="google.serper.dev/shopping",
+                source_title="Synthetic Demo Carded Car active listing",
+            )
+            for reference, amount in [
+                ("active-one", "2.54"),
+                ("active-two", "5.00"),
+                ("active-three", "9.64"),
+            ]
+        ]
+        current = ScanProgressResult(
+            scan_id=scan_id,
+            execution_mode="fixture",
+            state="fast_priced",
+            sequence=2,
+            candidates=[
+                Candidate(
+                    item_id="demo-carded-car",
+                    display_name="Synthetic Demo Carded Car",
+                    condition="carded",
+                    confidence=0.76,
+                )
+            ],
+            evidence=active_evidence,
+            valuation=None,
+            error=None,
+            warnings=[],
+            timings=[],
+            diagnostics=WorkflowDiagnostics(
+                provider_state="degraded",
+                recognition_cache_state="disabled",
+                comp_cache_state="disabled",
+                ai_identity_status="confirmed",
+                ai_identity_summary="AI identity confirmed: Synthetic Demo Carded Car (76%).",
+                top_candidate_confidence=0.76,
+                identity_anchor_count=0,
+                candidate_count=1,
+                evidence_count=len(active_evidence),
+                active_evidence_count=len(active_evidence),
+                sold_evidence_count=0,
+                price_source="active_listing_proxy",
+                risk_flags=["active_price_only"],
+            ),
+            recognition_mode="demo",
+            recognition_adapter="flipradar-demo-recognition-v1",
+            updated_at="2026-07-03T00:00:00Z",
+        )
+        progress_store = {scan_id: current}
+
+        scan_service_for_late_sold(progress_store).refresh_late_sold(
+            request,
+            demo_bytes("demo-confirmed.fixture"),
+            late_sold_provider=TimeoutSoldProvider(),
+        )
+
+        progress = progress_store[scan_id]
+        self.assertEqual(progress.state, "degraded")
+        self.assertEqual(progress.sequence, 4)
+        self.assertIsNotNone(progress.error)
+        assert progress.error is not None
+        self.assertEqual(
+            progress.error.code,
+            "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+        )
+        self.assertNotEqual(progress.error.code, "COMP_TIMEOUT")
+        self.assertEqual(progress.evidence, active_evidence)
+        self.assertEqual(progress.diagnostics.price_source, "active_listing_proxy")
+        self.assertEqual(progress.diagnostics.active_evidence_count, 3)
+        self.assertEqual(progress.diagnostics.sold_evidence_count, 0)
+        self.assertTrue(
+            any("Sold listings timed out" in warning for warning in progress.warnings)
+        )
 
     def test_late_sold_refresh_marks_cached_sold_evidence_for_ui(self) -> None:
         class CachedFixtureSoldProvider:
@@ -1660,7 +2043,9 @@ class AppTests(unittest.TestCase):
             [timing.stage for timing in result.timings],
             [
                 "recognize_item",
+                "normalize_identity",
                 "retrieve_comps",
+                "verify_evidence_relevance",
                 "calculate_valuation",
                 "verify_candidate",
             ],
@@ -1850,7 +2235,9 @@ class AppTests(unittest.TestCase):
             [timing.stage for timing in result.timings],
             [
                 "recognize_item",
+                "normalize_identity",
                 "retrieve_comps",
+                "verify_evidence_relevance",
                 "calculate_valuation",
                 "verify_candidate",
                 "retrieve_repriced_comps",
@@ -1900,7 +2287,9 @@ class AppTests(unittest.TestCase):
             [timing.stage for timing in result.timings],
             [
                 "recognize_item",
+                "normalize_identity",
                 "retrieve_comps",
+                "verify_evidence_relevance",
                 "calculate_valuation",
                 "verify_candidate",
             ],
@@ -1987,7 +2376,13 @@ class AppTests(unittest.TestCase):
         self.assertIsNone(result.valuation)
         self.assertEqual(
             [timing.stage for timing in result.timings],
-            ["recognize_item", "retrieve_comps", "calculate_valuation"],
+            [
+                "recognize_item",
+                "normalize_identity",
+                "retrieve_comps",
+                "verify_evidence_relevance",
+                "calculate_valuation",
+            ],
         )
         self.assertEqual(result.timings[-1].status, "error")
 
@@ -2033,7 +2428,13 @@ class AppTests(unittest.TestCase):
         self.assertIn("active listing asking prices", result.warnings[-1])
         self.assertEqual(
             [timing.stage for timing in result.timings],
-            ["recognize_item", "retrieve_comps", "calculate_valuation"],
+            [
+                "recognize_item",
+                "normalize_identity",
+                "retrieve_comps",
+                "verify_evidence_relevance",
+                "calculate_valuation",
+            ],
         )
 
     def test_graph_degrades_on_provider_failure_without_valuation(self) -> None:
@@ -2056,7 +2457,7 @@ class AppTests(unittest.TestCase):
         self.assertIsNone(result.valuation)
         self.assertEqual(
             [timing.stage for timing in result.timings],
-            ["recognize_item", "retrieve_comps"],
+            ["recognize_item", "normalize_identity", "retrieve_comps"],
         )
         self.assertEqual(result.timings[-1].status, "error")
 

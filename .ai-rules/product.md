@@ -4,6 +4,36 @@
 > 依據：`FlipRadar_PRD.md` v0.2、`AGENTS.md`、2026-06-28 PoC 決策及 comp 基線更新  
 > 原則：本文件只固化已確認的產品方向；不阻擋 PoC 的 open questions 仍保持未決。
 
+## 2026-07-19 MVP Platform Foundation Baseline
+
+FlipRadar 目前仍是 **MVP / 履歷專案 / 個人開發階段**，但已不再是空白 PoC。後續 agent 應以本節作為 current product baseline，早期 PoC 章節只作歷史脈絡。
+
+### 現行產品定位
+
+- FlipRadar 是 Whatnot 直播拍賣中的 **manual scan decision-support Chrome extension**。
+- 使用者點擊 `Scan` 後，系統從直播 frame 進行 visual recognition、active asking estimate、late sold evidence refresh、deterministic valuation 與風險提示。
+- 系統永遠是決策輔助工具；不得自動出價、自動下單或建立交易代理能力。
+- 核心品類仍以 carded Hot Wheels / diecast 小車為 MVP 重點，但設計不依賴完整 catalog，因待掃商品非常繁雜。
+
+### 現行產品策略
+
+- **Active-first**：第一個可用結果優先使用 active listing asking prices，協助直播場景快速決策。
+- **Sold-late-refresh**：eBay sold price 仍是長期估值基準；目前透過 Apify actor 作 experimental third-party sold evidence，並以 late refresh 補強。
+- **低信心仍查價**：recognition confidence 低不代表停止 pricing；只要有可用候選，就可查 active/sold evidence 並顯示風險。
+- **Verifier 不阻塞首個估值**：AI/verifier 應作 identity/query/evidence refinement，不得阻塞 fast estimate。
+- **Evidence-first**：active asking、sold transaction、rejected evidence、provider provenance 必須分清楚，不得混稱。
+- **Human in the loop**：候選修正、重新估價與出價決策由使用者完成。
+
+### 當前最大產品風險
+
+- Sold listing provider 常有資料但結果語義錯誤； broad keyword 與寬鬆 normalizer 會讓 unrelated sold comps 污染 valuation。
+- Recognition confidence 尚未正式 calibration，不應被 UI 或 valuation 當作絕對正確率。
+- Debug artifacts 已存在但尚未產品化成每次 scan 可讀的診斷脈絡。
+
+### 下一階段主線
+
+`specs/mvp-platform-foundation/mvp-brief.md` 是 2026-07-19 後的 platform foundation 規劃入口。優先處理 sold evidence reliability、diagnostics、AI verifier abstraction、job lifecycle、active-first/sold-late UI 與最小 eval/CI。
+
 ## 2026-07-14 Current-State Overlay
 
 本文件保留早期 PoC steering 的產品邊界，但目前實作已依後續使用者決策與 PRD/RFC 演進：

@@ -134,11 +134,12 @@ class SerpApiGoogleShoppingLightAdapterTests(unittest.TestCase):
             first.source_title,
             "Hot Wheels 2024 Porsche 911 Rallye New Card",
         )
+        self.assertEqual(first.image_url, "https://example.invalid/image.jpg")
         self.assertGreater(first.identity_match, 0.8)
         serialized = first.model_dump_json()
         self.assertNotIn("product_link", serialized)
         self.assertNotIn("thumbnail", serialized)
-        self.assertNotIn("example.invalid", serialized)
+        self.assertIn("https://example.invalid/image.jpg", serialized)
 
     def test_uses_candidate_identity_profile_and_filters_bad_prices(self) -> None:
         adapter = self.adapter(
@@ -312,10 +313,11 @@ class SerperGoogleShoppingAdapterTests(unittest.TestCase):
             item.source_title,
             "Hot Wheels 2024 Porsche 911 Rallye Carded",
         )
+        self.assertEqual(item.image_url, "https://example.invalid/image.jpg")
         serialized = item.model_dump_json()
         self.assertNotIn("link", serialized)
         self.assertNotIn("imageUrl", serialized)
-        self.assertNotIn("example.invalid", serialized)
+        self.assertIn("https://example.invalid/image.jpg", serialized)
 
     def test_supports_extracted_price_and_serper_position_fallback_ref(self) -> None:
         adapter = self.adapter(

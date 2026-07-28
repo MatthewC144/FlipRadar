@@ -299,6 +299,7 @@ class SerpApiGoogleShoppingLightAdapter(CompProviderPort):
             provider_endpoint="/search?engine=google_shopping_light",
             marketplace="google.com/shopping",
             source_title=title[:512],
+            image_url=_safe_listing_image_url(item),
         )
 
 
@@ -533,6 +534,17 @@ def _provider_ref(
     return None
 
 
+def _safe_listing_image_url(item: dict[str, Any]) -> str | None:
+    for key in ("imageUrl", "thumbnail", "thumbnailUrl", "image"):
+        value = item.get(key)
+        if not isinstance(value, str):
+            continue
+        url = value.strip()
+        if url.startswith(("https://", "http://")):
+            return url[:2048]
+    return None
+
+
 def _normalize_active_item(
     item: object,
     *,
@@ -573,4 +585,5 @@ def _normalize_active_item(
         provider_endpoint=provider_endpoint,
         marketplace=marketplace,
         source_title=title[:512],
+        image_url=_safe_listing_image_url(item),
     )

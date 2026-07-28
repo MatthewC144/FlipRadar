@@ -72,7 +72,8 @@
         "provider_endpoint": { "type": "string", "minLength": 1, "maxLength": 256 },
         "marketplace": { "type": "string", "minLength": 1, "maxLength": 32 },
         "sold_at": { "type": "string", "format": "date-time" },
-        "source_title": { "type": "string", "minLength": 1, "maxLength": 512 }
+        "source_title": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "image_url": { "type": "string", "minLength": 1, "maxLength": 2048 }
       }
     },
     "PriceInterval": {
@@ -156,6 +157,8 @@
         "stage": {
           "enum": [
             "recognize_item",
+            "normalize_identity",
+            "verify_evidence_relevance",
             "verify_candidate",
             "retrieve_comps",
             "calculate_valuation",
@@ -230,6 +233,82 @@
         "sold_evidence_count": { "type": "integer", "minimum": 0 },
         "price_source": {
           "enum": ["none", "active_listing_proxy", "sold_transaction", "mixed"]
+        },
+        "selected_candidate_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "selected_pricing_keyword": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "identity_normalizer_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "requested_identity_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "effective_identity_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_provider_fallback_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "normalized_identity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "risk_explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "sold_raw_count": { "type": "integer", "minimum": 0 },
+        "sold_accepted_count": { "type": "integer", "minimum": 0 },
+        "sold_rejected_count": { "type": "integer", "minimum": 0 },
+        "sold_rejection_reasons": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+        },
+        "evidence_relevance_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "requested_evidence_verifier_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "effective_evidence_verifier_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "evidence_verifier_fallback_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "evidence_raw_count": { "type": "integer", "minimum": 0 },
+        "evidence_accepted_count": { "type": "integer", "minimum": 0 },
+        "evidence_rejected_count": { "type": "integer", "minimum": 0 },
+        "evidence_rejection_reasons": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
         },
         "requested_recognition_provider": {
           "type": "string",

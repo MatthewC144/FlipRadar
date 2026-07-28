@@ -40,6 +40,35 @@ _LOW_SIGNAL_TOKENS = {
 _PRESERVED_MODIFIER_PHRASES = (
     "silver series",
 )
+_PRICING_ANCHOR_TOKEN_NOISE = {
+    "amazon",
+    "card",
+    "carded",
+    "car",
+    "cars",
+    "diecast",
+    "ebay",
+    "hot",
+    "hobbies",
+    "mattel",
+    "model",
+    "new",
+    "scale",
+    "sports",
+    "store",
+    "toys",
+    "wheels",
+}
+_PRICING_ANCHOR_PHRASES = (
+    "low n cool",
+    "low 'n cool",
+    "low ’n cool",
+    "treasure hunt",
+    "super treasure hunt",
+    "car culture",
+    "japan historics",
+    "ronin run",
+)
 
 
 class FandomVerifierClient(Protocol):
@@ -158,19 +187,23 @@ class HotWheelsFandomVerifier:
         if verification is None:
             return candidate
 
-        canonical_name = _merge_canonical_name(
+        merged_name = _merge_canonical_name(
             original=candidate.display_name,
             canonical=verification.canonical_title,
         )
-        if not canonical_name:
+        if not merged_name:
             return candidate
 
-        anchors = _identity_anchors(canonical_name)
-        aliases = _identity_aliases(candidate.display_name, canonical_name)
+        display_name = _display_name_after_canonical_merge(
+            original=candidate.display_name,
+            merged_canonical=merged_name,
+        )
+        anchors = _identity_anchors(display_name)
+        aliases = _identity_aliases(candidate.display_name, merged_name)
         confidence = min(0.95, round(candidate.confidence + 0.05, 4))
         return candidate.model_copy(
             update={
-                "display_name": canonical_name,
+                "display_name": display_name,
                 "confidence": confidence,
                 "identity_anchors": anchors or candidate.identity_anchors,
                 "identity_aliases": aliases or candidate.identity_aliases,
@@ -255,6 +288,51 @@ def _merge_canonical_name(*, original: str, canonical: str) -> str:
         return original
     merged = preserve_cluster_modifiers(merged, [original])
     return merged[:160].strip()
+
+
+def _display_name_after_canonical_merge(
+    *,
+    original: str,
+    merged_canonical: str,
+) -> str:
+    """Avoid replacing a specific marketplace/Lens title with a shorter wiki title.
+
+    Fandom is useful for canonical casting names, but many Hot Wheels prices
+    depend on details that Fandom titles omit: year, collector/card number,
+    series mix, colorway, or fractional series position. If the original title
+    carries those anchors and the canonical title does not, keep the original
+    display name for pricing and expose the canonical title as an alias.
+    """
+
+    original_anchors = _pricing_anchor_tokens(original)
+    canonical_anchors = _pricing_anchor_tokens(merged_canonical)
+    missing = original_anchors - canonical_anchors
+    if len(missing) >= 2:
+        return _clean_text(original)[:160].strip()
+    return merged_canonical[:160].strip()
+
+
+def _pricing_anchor_tokens(value: str) -> set[str]:
+    cleaned = _clean_text(value).casefold()
+    tokens = {
+        token
+        for token in _TOKEN.findall(cleaned)
+        if token not in _PRICING_ANCHOR_TOKEN_NOISE
+        and token not in _FANDOM_TITLE_NOISE
+        and token not in _LOW_SIGNAL_TOKENS
+    }
+    anchors: set[str] = set()
+    for token in tokens:
+        if token.isdigit() and len(token) in {2, 3, 4}:
+            anchors.add(token)
+        elif len(token) >= 3:
+            anchors.add(token)
+    for phrase in _PRICING_ANCHOR_PHRASES:
+        if phrase in cleaned:
+            anchors.add(phrase.replace("'", "").replace("’", ""))
+    for left, right in re.findall(r"\b([1-9])\s*/\s*([1-9])\b", cleaned):
+        anchors.add(f"{left}/{right}")
+    return anchors
 
 
 def _identity_tokens(value: str) -> set[str]:

@@ -11,6 +11,8 @@ from typing import Protocol
 
 from flipradar_contracts import Candidate, PriceEvidence
 
+from .identity import normalize_identity
+
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 _WHITESPACE = re.compile(r"\s+")
 _PIPE_SUFFIX = re.compile(r"\s+\|\s+.*$")
@@ -155,45 +157,7 @@ def debug_provider_payloads_enabled() -> bool:
 
 def canonical_comp_keyword(candidate_name: str) -> str:
     """Reduce Lens/page titles to a marketplace-searchable product phrase."""
-    value = _CONTROL_CHARACTERS.sub(" ", candidate_name)
-    value = _PIPE_SUFFIX.sub("", value)
-    value = _PAREN_CONTENT.sub(" ", value)
-    value = _BRACKET_CONTENT.sub(" ", value)
-    value = value.replace("&", " ")
-    value = _PUNCTUATION.sub(" ", value)
-    value = _WHITESPACE.sub(" ", value).strip().casefold()
-    for phrase in _NOISE_PHRASES:
-        value = value.replace(phrase, " ")
-    raw_tokens = _TOKEN.findall(value)
-    if not raw_tokens:
-        return ""
-
-    tokens: list[str] = []
-    for token in raw_tokens:
-        if token in _NOISE_TOKENS and token not in _KEEP_BRAND_TOKENS:
-            continue
-        if token.isdigit() and len(token) not in {2, 3, 4}:
-            continue
-        tokens.append(token)
-
-    if tokens[:2] == ["hot", "wheels"]:
-        core = tokens[:2]
-        for token in tokens[2:]:
-            if token in {"scale", "collector", "series", "mainline"}:
-                continue
-            core.append(token)
-            if len(core) >= 7:
-                break
-        tokens = core
-    elif tokens[:2] == ["johnny", "lightning"]:
-        tokens = tokens[:7]
-    else:
-        tokens = tokens[:8]
-
-    keyword = " ".join(tokens).strip()
-    if not keyword:
-        keyword = _WHITESPACE.sub(" ", candidate_name).strip()
-    return keyword[:_MAX_KEYWORD_CHARS]
+    return normalize_identity(candidate_name).pricing_keyword
 
 
 class CompositeCompProvider:

@@ -21,6 +21,11 @@ FIXTURE = (
     / "fixtures"
     / "sold_comp_relevance_v2.synthetic.jsonl"
 )
+HOT_WHEELS_REGRESSION_FIXTURE = (
+    Path(__file__).parent
+    / "fixtures"
+    / "sold_comp_relevance_v2.hotwheels_regression.jsonl"
+)
 
 
 class SoldCompRelevanceEvalV2Tests(unittest.TestCase):
@@ -137,3 +142,12 @@ class SoldCompRelevanceEvalV2Tests(unittest.TestCase):
             report["candidate_match"]["confusion_matrix"]["true_negative"],
             1,
         )
+
+    def test_hot_wheels_regression_fixture_rejects_recent_sold_pollution(self) -> None:
+        report = evaluate_cases(load_jsonl(HOT_WHEELS_REGRESSION_FIXTURE))
+
+        self.assertEqual(report["sample_count"], 5)
+        self.assertEqual(report["candidate_match"]["false_positive_case_ids"], [])
+        self.assertEqual(report["valuation_eligible"]["false_positive_case_ids"], [])
+        self.assertEqual(report["valuation_eligible"]["confusion_matrix"]["true_positive"], 2)
+        self.assertEqual(report["valuation_eligible"]["confusion_matrix"]["true_negative"], 3)

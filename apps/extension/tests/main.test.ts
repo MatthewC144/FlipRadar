@@ -15,6 +15,7 @@ import {
   captureVideoFrame,
   clampPanelPosition,
   createProgressDashboardViewModel,
+  createDiagnosticsPayload,
   createManualScanRequest,
   createScanDashboardViewModel,
   createScanHistoryItemViewModel,
@@ -89,6 +90,15 @@ function fixtureResult(scanId = "scan-1"): ScanResult {
       active_evidence_count: 0,
       sold_evidence_count: 0,
       price_source: "none",
+      selected_candidate_name: "Fixture Hot Wheels",
+      selected_pricing_keyword: "fixture hot wheels",
+      sold_raw_count: 20,
+      sold_accepted_count: 3,
+      sold_rejected_count: 17,
+      sold_rejection_reasons: [
+        "missing_model_anchors:ford,gt,mustang",
+        "marketplace_category_or_picklist_title",
+      ],
       requested_recognition_provider: "demo",
       effective_recognition_provider: "flipradar-demo-recognition-v1",
       requested_comp_provider: "fixture",
@@ -120,6 +130,8 @@ function completeDecisionResult(scanId = "scan-1"): ScanResult {
         provider_endpoint: "/v2/actors/example",
         marketplace: "ebay.com",
         sold_at: "2026-06-29T00:00:00Z",
+        source_title: "Fixture Hot Wheels sold comp",
+        image_url: "https://example.invalid/sold-image.jpg",
       },
     ],
     valuation: {
@@ -259,6 +271,10 @@ describe("manual scan", () => {
     expect(panel).toContain("AI / Workflow");
     expect(panel).toContain("Identity: AI identity confirmed");
     expect(panel).toContain("Cache: recognition fresh_hit; comps miss");
+    expect(panel).toContain("Selected candidate: Fixture Hot Wheels");
+    expect(panel).toContain("Pricing keyword: fixture hot wheels");
+    expect(panel).toContain("Sold evidence gate: raw 20, accepted 3, rejected 17");
+    expect(panel).toContain("Sold rejection reasons: missing_model_anchors");
     expect(panel).toContain(
       "Verifier provider: requested openai; effective deterministic-candidate-verifier-v1",
     );
@@ -338,11 +354,55 @@ describe("manual scan", () => {
     expect(dashboard.topCandidate?.name).toBe("Fixture Hot Wheels");
     expect(dashboard.topCandidate?.confidenceLabel).toBe("High Confidence");
     expect(dashboard.topCandidate?.thumbnailUrl).toBe("https://example.invalid/thumb.jpg");
+    expect(dashboard.primaryImage?.url).toBe("https://example.invalid/sold-image.jpg");
+    expect(dashboard.primaryImage?.sourceLabel).toBe("Sold listing image");
     expect(dashboard.sold.status).toBe("available");
     expect(dashboard.sold.mainPriceLabel).toBe("$45.00");
     expect(dashboard.sold.lines).toContain("Final max bid: $10.83");
     expect(dashboard.active.status).toBe("unavailable");
     expect(dashboard.provenance).toContain("Apify Community Actor");
+    expect(dashboard.diagnostics?.selected_pricing_keyword).toBe("fixture hot wheels");
+    expect(dashboard.diagnostics?.sold_rejected_count).toBe(17);
+  });
+
+  it("creates copyable diagnostics payload with workflow and timing details", () => {
+    const dashboard = createScanDashboardViewModel({
+      ...completeDecisionResult(),
+      timings: [
+        {
+          stage: "recognize_item",
+          status: "success",
+          duration_ms: 250,
+        },
+        {
+          stage: "retrieve_comps",
+          status: "success",
+          duration_ms: 1200,
+        },
+      ],
+    });
+
+    const payload = JSON.parse(createDiagnosticsPayload(dashboard));
+
+    expect(payload.workflow.selected_pricing_keyword).toBe("fixture hot wheels");
+    expect(payload.workflow.sold_raw_count).toBe(20);
+    expect(payload.workflow.sold_accepted_count).toBe(3);
+    expect(payload.workflow.sold_rejected_count).toBe(17);
+    expect(payload.workflow.sold_rejection_reasons).toContain(
+      "marketplace_category_or_picklist_title",
+    );
+    expect(payload.timings).toEqual([
+      {
+        stage: "recognize_item",
+        status: "success",
+        duration_ms: 250,
+      },
+      {
+        stage: "retrieve_comps",
+        status: "success",
+        duration_ms: 1200,
+      },
+    ]);
   });
 
   it("shows active listing evidence even when sold valuation is primary", () => {
@@ -394,7 +454,7 @@ describe("manual scan", () => {
     expect(dashboard.active.mainPriceLabel).toBe("$90.00 – $110.00");
     expect(dashboard.active.approximateMaxBidLabel).toBe("$36.76");
     expect(history.evidenceLabel).toBe("Sold");
-    expect(history.maxBidLabel).toBe("$10.83");
+    expect(history.askingPriceLabel).toBe("$100.00");
   });
 
   it("builds an active proxy dashboard view model with visible risk labels", () => {
@@ -412,6 +472,8 @@ describe("manual scan", () => {
           provider_operation: "active-search",
           provider_endpoint: "/active/listings",
           marketplace: "ebay.com",
+          source_title: "Fixture Hot Wheels active listing",
+          image_url: "https://example.invalid/active-image.jpg",
         },
       ],
       valuation: {
@@ -439,6 +501,9 @@ describe("manual scan", () => {
     expect(dashboard.active.approximateMaxBidLabel).toBe("$14.25");
     expect(dashboard.active.warning).toContain("not sold market value");
     expect(dashboard.active.badge).toBe("Available · 5 listings");
+    expect(dashboard.primaryImage?.url).toBe("https://example.invalid/active-image.jpg");
+    expect(dashboard.primaryImage?.alt).toBe("Fixture Hot Wheels active listing");
+    expect(dashboard.primaryImage?.sourceLabel).toBe("Active listing image");
   });
 
   it("builds progress and history view models without parsing formatted text", () => {
@@ -459,9 +524,10 @@ describe("manual scan", () => {
 
     expect(history.scanId).toBe("scan-history");
     expect(history.productName).toBe("Fixture Hot Wheels");
+    expect(history.confidence).toBe(0.94);
     expect(history.confidenceLabel).toBe("94%");
     expect(history.evidenceLabel).toBe("Sold");
-    expect(history.maxBidLabel).toBe("$10.83");
+    expect(history.askingPriceLabel).toBe("Unavailable");
   });
 
   it("shows active pricing immediately while sold evidence is still loading", () => {

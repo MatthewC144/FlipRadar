@@ -14,7 +14,10 @@ from flipradar_contracts import (
 )
 
 from .comp import CompProviderPort, CompQuery
-from .graph import run_fixture_scan
+from .comp import canonical_comp_keyword
+from .evidence_relevance import EvidenceRelevanceVerifierPort
+from .graph import _candidate_for_pricing, run_fixture_scan
+from .identity import IdentityNormalizerPort
 from .jobs import ScanJobStore
 from .recognition import RecognitionPort
 from .valuation import SoldFirstValuationPolicy
@@ -34,6 +37,8 @@ class ScanService:
         job_store: ScanJobStore | None,
         recognition: RecognitionPort,
         verifier: CandidateVerificationPort,
+        identity_normalizer: IdentityNormalizerPort,
+        evidence_verifier: EvidenceRelevanceVerifierPort,
         verification_routing: CandidateVerificationRoutingConfig,
         comps: CompProviderPort,
         provider_selection: dict[str, str | None],
@@ -42,6 +47,8 @@ class ScanService:
         self.job_store = job_store
         self.recognition = recognition
         self.verifier = verifier
+        self.identity_normalizer = identity_normalizer
+        self.evidence_verifier = evidence_verifier
         self.verification_routing = verification_routing
         self.comps = comps
         self.provider_selection = provider_selection
@@ -111,6 +118,8 @@ class ScanService:
             frame_bytes,
             recognition=self.recognition,
             verifier=self.verifier,
+            identity_normalizer=self.identity_normalizer,
+            evidence_verifier=self.evidence_verifier,
             verification_routing=self.verification_routing,
             comps=self.comps,
             progress_sink=progress_sink,
@@ -138,7 +147,11 @@ class ScanService:
             sold_evidence = late_sold_provider.retrieve(
                 CompQuery(
                     frame=frame_bytes,
-                    candidate=current.candidates[0],
+                    candidate=_candidate_for_pricing(
+                        current.candidates[0],
+                        None,
+                        self.identity_normalizer,
+                    ),
                 )
             )
         except Exception as error:
@@ -155,6 +168,30 @@ class ScanService:
                             ],
                             "diagnostics": _late_sold_diagnostics(
                                 current,
+                                provider=late_sold_provider,
+                                provider_state="degraded",
+                            ),
+                            "timings": [*current.timings, timing],
+                            "updated_at": _now(),
+                        }
+                    )
+                )
+                return
+            if _has_active_evidence(current):
+                self.save_progress(
+                    current.model_copy(
+                        update={
+                            "state": "degraded",
+                            "sequence": max(current.sequence + 1, 4),
+                            "error": current.error
+                            or _insufficient_active_evidence_error(),
+                            "warnings": [
+                                *current.warnings,
+                                _late_sold_unavailable_warning(error),
+                            ],
+                            "diagnostics": _late_sold_diagnostics(
+                                current,
+                                evidence=current.evidence,
                                 provider=late_sold_provider,
                                 provider_state="degraded",
                             ),
@@ -364,6 +401,24 @@ def _captured_progress(
             verifier_fallback_reason=provider_selection.get(
                 "verifier_fallback_reason"
             ),
+            requested_identity_provider=provider_selection.get(
+                "requested_identity_provider"
+            ),
+            effective_identity_provider=provider_selection.get(
+                "effective_identity_provider"
+            ),
+            identity_provider_fallback_reason=provider_selection.get(
+                "identity_provider_fallback_reason"
+            ),
+            requested_evidence_verifier_provider=provider_selection.get(
+                "requested_evidence_verifier_provider"
+            ),
+            effective_evidence_verifier_provider=provider_selection.get(
+                "effective_evidence_verifier_provider"
+            ),
+            evidence_verifier_fallback_reason=provider_selection.get(
+                "evidence_verifier_fallback_reason"
+            ),
             risk_flags=[],
         ),
         recognition_mode=recognition_mode,
@@ -379,6 +434,30 @@ def _late_sold_cache_warning(provider: CompProviderPort) -> str | None:
     if state == "stale_hit":
         return "Sold listings were served from local cache while fresh sold comps refresh in the background."
     return None
+
+
+def _has_active_evidence(progress: ScanProgressResult) -> bool:
+    return any(
+        item.evidence_kind == "active_listing_proxy" for item in progress.evidence
+    )
+
+
+def _late_sold_unavailable_warning(error: Exception) -> str:
+    code = getattr(error, "code", "COMP_PROVIDER_ERROR")
+    if code == "COMP_TIMEOUT":
+        return "Sold listings timed out; active asking evidence remains available but could not produce a valuation."
+    return "Sold listings are unavailable; active asking evidence remains available but could not produce a valuation."
+
+
+def _insufficient_active_evidence_error() -> DomainError:
+    return DomainError(
+        code="INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+        message=(
+            "Active listing evidence was available, but fewer than three references "
+            "met valuation thresholds."
+        ),
+        retryable=False,
+    )
 
 
 def _late_sold_diagnostics(
@@ -425,6 +504,8 @@ def _late_sold_diagnostics(
         risk_flags.append("active_price_only")
     if comp_cache_state == "stale_hit" and "stale_comp_cache" not in risk_flags:
         risk_flags.append("stale_comp_cache")
+    provider_stats = _comp_provider_diagnostics(provider)
+    selected = current.candidates[0] if current.candidates else None
     return diagnostics.model_copy(
         update={
             "provider_state": provider_state,
@@ -433,9 +514,71 @@ def _late_sold_diagnostics(
             "active_evidence_count": active_count,
             "sold_evidence_count": sold_count,
             "price_source": price_source,
+            "selected_candidate_name": (
+                selected.display_name
+                if selected is not None
+                else diagnostics.selected_candidate_name
+            ),
+            "selected_pricing_keyword": (
+                canonical_comp_keyword(selected.display_name)
+                if selected is not None
+                else diagnostics.selected_pricing_keyword
+            ),
+            "sold_raw_count": provider_stats.get(
+                "sold_raw_count",
+                diagnostics.sold_raw_count,
+            ),
+            "sold_accepted_count": provider_stats.get(
+                "sold_accepted_count",
+                sold_count,
+            ),
+            "sold_rejected_count": provider_stats.get(
+                "sold_rejected_count",
+                diagnostics.sold_rejected_count,
+            ),
+            "sold_rejection_reasons": provider_stats.get(
+                "sold_rejection_reasons",
+                diagnostics.sold_rejection_reasons,
+            ),
             "risk_flags": risk_flags[:8],
         }
     )
+
+
+def _comp_provider_diagnostics(provider: object) -> dict[str, object]:
+    source = _provider_with_attribute(provider, "last_raw_count")
+    if source is None:
+        return {}
+    raw_count = getattr(source, "last_raw_count", None)
+    accepted_count = getattr(source, "last_normalized_count", None)
+    rejected_count = getattr(source, "last_rejected_count", None)
+    reasons = getattr(source, "last_rejection_reasons", None)
+    return {
+        "sold_raw_count": raw_count if isinstance(raw_count, int) else None,
+        "sold_accepted_count": (
+            accepted_count if isinstance(accepted_count, int) else None
+        ),
+        "sold_rejected_count": (
+            rejected_count if isinstance(rejected_count, int) else None
+        ),
+        "sold_rejection_reasons": reasons if isinstance(reasons, list) else None,
+    }
+
+
+def _provider_with_attribute(provider: object, attribute: str) -> object | None:
+    if hasattr(provider, attribute):
+        return provider
+    inner = getattr(provider, "_inner", None)
+    if inner is not None and inner is not provider:
+        found = _provider_with_attribute(inner, attribute)
+        if found is not None:
+            return found
+    primary = getattr(provider, "primary", None)
+    if primary is not None and primary is not provider:
+        found = _provider_with_attribute(primary, attribute)
+        if found is not None:
+            return found
+    return None
 
 
 def _stage_timing(stage: str, started: float, status: str) -> StageTiming:

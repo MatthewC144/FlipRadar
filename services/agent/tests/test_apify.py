@@ -20,9 +20,10 @@ from flipradar_agent.apify import (
     ApifySoldListingsAdapter,
     ShadowCompareSoldProvider,
     ProviderRun,
+    sold_listing_relevance,
     title_identity_match,
 )
-from flipradar_agent.comp import CompQuery
+from flipradar_agent.comp import CompDebugLog, CompQuery, canonical_comp_keyword
 from flipradar_agent.provider_runs import ProviderRunStore
 from flipradar_agent.storage import AgentStorage
 from flipradar_contracts import Candidate
@@ -172,7 +173,26 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
         evidence = adapter.retrieve(
             query(identity_anchors=["prince", "skyline", "gt"])
         )
-        self.assertEqual(evidence[0].identity_match, 0.0)
+        self.assertEqual(evidence, [])
+
+    def test_sold_listing_relevance_rejects_profile_miss_and_picklists(self) -> None:
+        profile_miss = sold_listing_relevance(
+            "Hot Wheels Premium Car Culture Prince Skyline GT",
+            "Hot Wheels Premium Car Culture Nissan Skyline GT-R",
+            identity_anchors=["prince", "skyline", "gt"],
+        )
+        picklist = sold_listing_relevance(
+            "Hot Wheels Treasure Hunt Ford Mustang GT",
+            "HOT WHEELS 2026 Mainlines, Treasure Hunts, Anniversary Releases & More !UPDATED!",
+        )
+
+        self.assertFalse(profile_miss.accepted)
+        self.assertIn("identity_match_below_threshold", profile_miss.rejection_reasons)
+        self.assertFalse(picklist.accepted)
+        self.assertIn(
+            "marketplace_category_or_picklist_title",
+            picklist.rejection_reasons,
+        )
 
     def test_rejects_invalid_cost_cap(self) -> None:
         with self.assertRaisesRegex(ValueError, "max_total_charge_usd"):
@@ -211,6 +231,20 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
         )
 
         self.assertEqual(captured[0]["keywords"], ["1990 hot wheels surf patrol 102"])
+
+    def test_keyword_preserves_hot_wheels_identity_anchors(self) -> None:
+        self.assertEqual(
+            canonical_comp_keyword(
+                "Hot Wheels 2007 Treasure Hunt 2005 FORD MUSTANG GT HC27 - B"
+            ),
+            "hot wheels 2007 treasure hunt 2005 ford mustang gt hc27 b",
+        )
+        self.assertEqual(
+            canonical_comp_keyword(
+                "2023 Hot Wheels Premium Custom '62 Chevy Pickup Lucas Oil"
+            ),
+            "2023 hot wheels premium custom 62 chevy pickup lucas oil",
+        )
 
     def test_missing_token_fails_before_network(self) -> None:
         calls = 0
@@ -631,6 +665,7 @@ def memo23_items() -> list[dict[str, object]]:
             "sold": True,
             "soldDate": "Apr 2, 2026",
             "url": "https://www.ebay.com/itm/memo-sold-1",
+            "image": "https://i.ebayimg.com/images/g/demo/s-l225.jpg",
         },
         {
             "itemId": "memo-summary",
@@ -711,6 +746,10 @@ class ApifyMemo23SoldListingsAdapterTests(unittest.TestCase):
             item.provider_endpoint,
             "/v2/actors/memo23~ebay-search-scraper-ppe/run-sync-get-dataset-items",
         )
+        self.assertEqual(
+            item.image_url,
+            "https://i.ebayimg.com/images/g/demo/s-l225.jpg",
+        )
         self.assertGreater(item.identity_match, 0.8)
 
     def test_accepts_string_price_and_iso_sold_date(self) -> None:
@@ -754,6 +793,105 @@ class ApifyMemo23SoldListingsAdapterTests(unittest.TestCase):
         evidence = adapter.retrieve(query("Hot Wheels Ferrari F40"))
 
         self.assertEqual(evidence[0].sold_at, "2026-07-06T00:00:00Z")
+
+    def test_rejects_noisy_sold_results_before_valuation(self) -> None:
+        items = [
+            {
+                "itemId": "plymouth-gtx",
+                "title": "HOT WHEELS 2002 LIMITED EDITION TREASURE HUNT **1971 PLYMOUTH GTX**",
+                "priceValue": 17.95,
+                "currency": "USD",
+                "sold": True,
+                "soldDate": "Apr 2, 2026",
+            },
+            {
+                "itemId": "picklist-mainlines",
+                "title": "HOT WHEELS 2026 Mainlines, Treasure Hunts, Anniversary Releases & More !UPDATED!",
+                "priceValue": 0.99,
+                "currency": "USD",
+                "sold": True,
+                "soldDate": "Apr 2, 2026",
+            },
+            {
+                "itemId": "mustang-gt",
+                "title": "2008 Hot Wheels Treasure Hunt #4/12 2005 Ford Mustang GT Gold #164/196",
+                "priceValue": 12.50,
+                "currency": "USD",
+                "sold": True,
+                "soldDate": "Apr 2, 2026",
+            },
+        ]
+        evidence = self.adapter(lambda _: httpx.Response(200, json=items)).retrieve(
+            query("Hot Wheels Treasure Hunt Ford Mustang GT")
+        )
+
+        self.assertEqual([item.provider_item_ref for item in evidence], ["mustang-gt"])
+
+    def test_rejects_custom_chevy_variant_outliers(self) -> None:
+        items = [
+            {
+                "itemId": "prototype",
+                "title": "2026 HOT WHEELS PROTO FACTORY TEST RUN RIVET Custom '62 Chevy",
+                "priceValue": 250.00,
+                "currency": "USD",
+                "sold": True,
+                "soldDate": "Apr 2, 2026",
+            },
+            {
+                "itemId": "lucas-oil",
+                "title": "2023 Hot Wheels Premium Custom '62 Chevy Pickup Lucas Oil",
+                "priceValue": 9.99,
+                "currency": "USD",
+                "sold": True,
+                "soldDate": "Apr 2, 2026",
+            },
+        ]
+        evidence = self.adapter(lambda _: httpx.Response(200, json=items)).retrieve(
+            query("2023 Hot Wheels Premium Custom '62 Chevy Pickup Lucas Oil")
+        )
+
+        self.assertEqual([item.provider_item_ref for item in evidence], ["lucas-oil"])
+
+    def test_debug_log_records_rejected_sold_evidence_summary(self) -> None:
+        items = [
+            {
+                "itemId": "wrong",
+                "title": "HOT WHEELS 2002 LIMITED EDITION TREASURE HUNT **1971 PLYMOUTH GTX**",
+                "priceValue": 17.95,
+                "currency": "USD",
+                "sold": True,
+                "soldDate": "Apr 2, 2026",
+            },
+            {
+                "itemId": "right",
+                "title": "2008 Hot Wheels Treasure Hunt 2005 Ford Mustang GT Gold",
+                "priceValue": 12.50,
+                "currency": "USD",
+                "sold": True,
+                "soldDate": "Apr 2, 2026",
+            },
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            adapter = self.adapter(
+                lambda _: httpx.Response(200, json=items),
+                debug_log=CompDebugLog(Path(directory)),
+            )
+            adapter.retrieve(query("Hot Wheels Treasure Hunt Ford Mustang GT"))
+            rows = [
+                json.loads(line)
+                for line in (Path(directory) / "comp-timings.ndjson")
+                .read_text(encoding="utf-8")
+                .splitlines()
+            ]
+
+        result = rows[-1]
+        self.assertEqual(result["normalized_count"], 1)
+        self.assertEqual(result["rejected_count"], 1)
+        self.assertEqual(result["rejection_sample"][0]["item_id"], "wrong")
+        self.assertIn(
+            "missing_model_anchors:ford,gt,mustang",
+            result["rejection_sample"][0]["reasons"],
+        )
 
     def test_missing_token_fails_before_network(self) -> None:
         calls = 0

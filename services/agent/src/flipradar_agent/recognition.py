@@ -125,6 +125,29 @@ _TITLE_TRAILING_NOISE = re.compile(
     r"\s+(?:model|video|shorts?)\s*$",
     re.I,
 )
+_HOT_WHEELS_BRAND = re.compile(r"\bhot\s+wheels\b", re.IGNORECASE)
+_HOT_WHEELS_SERIES_ONLY = re.compile(
+    r"\bhot\s+wheels\b"
+    r"(?=.*\b(?:car\s+culture|premium|japan\s+historics|ronin\s+run|"
+    r"fast\s+and\s+furious|boulevard|pop\s+culture|team\s+transport)\b)"
+    r"(?!.*\b(?:mazda|honda|nissan|toyota|datsun|porsche|bmw|audi|"
+    r"ford|chevy|chevrolet|dodge|plymouth|ferrari|lamborghini|"
+    r"mitsubishi|subaru|volkswagen|volvo|cadillac|corvette|mustang|"
+    r"rx[-\s]?7|cosmo|civic|skyline|lancer|evolution|barracuda|"
+    r"silvia|nsx|alpine|tesla|roadster|supra|charger|coronet|"
+    r"superbee)\b)",
+    re.IGNORECASE,
+)
+_HOT_WHEELS_CASTING_SIGNAL = re.compile(
+    r"\b(?:"
+    r"mazda|honda|nissan|toyota|datsun|porsche|bmw|audi|ford|chevy|"
+    r"chevrolet|dodge|plymouth|ferrari|lamborghini|mitsubishi|subaru|"
+    r"volkswagen|volvo|cadillac|corvette|mustang|rx[-\s]?7|cosmo|"
+    r"civic|skyline|lancer|evolution|barracuda|silvia|nsx|alpine|"
+    r"tesla|roadster|supra|charger|coronet|superbee"
+    r")\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -620,6 +643,11 @@ def _title_quality_score(title: str, source_domain: str | None = None) -> float:
         score += 0.06
     if re.search(r"\b(1[/:]64|collector\s*#|#\d+|t[-\s]?hunt|sth)\b", lowered):
         score += 0.18
+    if _HOT_WHEELS_BRAND.search(title):
+        if _HOT_WHEELS_CASTING_SIGNAL.search(title):
+            score += 0.65
+        if _HOT_WHEELS_SERIES_ONLY.search(title):
+            score -= 0.75
     return max(0.05, min(1.75, score))
 
 
@@ -660,9 +688,23 @@ def _representative_title(titles: list[str], cluster: list[int]) -> str:
             for other in token_sets
         )
         title = titles[cluster[position]]
-        return (-similarity, len(title), title.casefold())
+        specificity = _title_specificity_score(title)
+        return (-specificity, -similarity, len(title), title.casefold())
 
     return titles[cluster[min(range(len(cluster)), key=rank)]]
+
+
+def _title_specificity_score(title: str) -> float:
+    score = 0.0
+    if _HOT_WHEELS_CASTING_SIGNAL.search(title):
+        score += 2.0
+    if re.search(r"\b(?:19|20)\d{2}\b", title):
+        score += 0.35
+    if re.search(r"\b(?:rx[-\s]?7|#\d+|[1-5]/5|t[-\s]?hunt|sth)\b", title, re.I):
+        score += 0.4
+    if _HOT_WHEELS_SERIES_ONLY.search(title):
+        score -= 1.4
+    return score
 
 
 def _recognition_from_titles(

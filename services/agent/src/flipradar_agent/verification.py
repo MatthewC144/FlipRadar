@@ -92,6 +92,40 @@ class DeterministicCandidateVerifier:
         )
 
 
+@dataclass(frozen=True)
+class DisabledCandidateVerifier:
+    """Explicit no-op verifier for fast-estimate-only runs.
+
+    Disabled verification is different from deterministic fallback: the system
+    intentionally skips identity refinement while preserving the fast estimate
+    and surfacing that policy through diagnostics.
+    """
+
+    adapter_id: str = "disabled-candidate-verifier-v1"
+
+    def verify(
+        self,
+        *,
+        frame: bytes,
+        candidates: list[Candidate],
+    ) -> CandidateVerificationResult:
+        del frame
+        selected = 0 if candidates else None
+        confidence = candidates[0].confidence if candidates else 0.0
+        return CandidateVerificationResult(
+            verifier_id=self.adapter_id,
+            status="ambiguous",
+            selected_candidate_index=selected,
+            confidence=confidence,
+            pricing_allowed=bool(candidates),
+            supporting_evidence=[],
+            conflicts=[],
+            missing_evidence=[
+                "Candidate verifier is disabled; fast estimate remains available without AI identity refinement."
+            ],
+        )
+
+
 class OpenAICandidateVerifier:
     """OpenAI-compatible multimodal verifier for Lens candidate validation."""
 

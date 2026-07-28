@@ -21,6 +21,7 @@ from .comp import (
     comp_stage_started,
 )
 from .provider_runs import ProviderRunRecord, ProviderRunStore
+from .valuation import is_excluded_sold_title
 
 
 APIFY_ACTOR_ID = "caffein.dev~ebay-sold-listings"
@@ -74,6 +75,53 @@ _IDENTITY_TOKEN_NOISE = {
     "vintage",
     "with",
 }
+_SOLD_RELEVANCE_THRESHOLD = Decimal("0.75")
+_MODEL_ANCHOR_NOISE = {
+    "anniversary",
+    "car",
+    "cars",
+    "card",
+    "carded",
+    "collector",
+    "culture",
+    "diecast",
+    "edition",
+    "hot",
+    "hunt",
+    "hunts",
+    "limited",
+    "mainline",
+    "mainlines",
+    "mattel",
+    "new",
+    "premium",
+    "scale",
+    "series",
+    "super",
+    "t",
+    "the",
+    "toy",
+    "treasure",
+    "vehicle",
+    "vehicles",
+    "wheels",
+}
+_CATEGORY_OR_PICKLIST_TITLE = re.compile(
+    r"\b(?:"
+    r"for\s+sale|"
+    r"cars,\s*trucks\s*&\s*vans|"
+    r"contemporary\s+manufacture|"
+    r"mainlines?,\s*treasure\s+hunts?|"
+    r"anniversary\s+releases?|"
+    r"updated|"
+    r"many\s+more\s+available"
+    r")\b",
+    re.IGNORECASE,
+)
+_SPECIAL_PRODUCTION_TITLE = re.compile(
+    r"\b(?:prototype|proto|factory\s+test\s+run|test\s+run|rivet)\b",
+    re.IGNORECASE,
+)
 
 
 def title_identity_match(
@@ -145,6 +193,93 @@ class ApifyAdapterError(RuntimeError):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
+
+
+@dataclass(frozen=True)
+class SoldListingRelevance:
+    accepted: bool
+    identity_match: float
+    rejection_reasons: tuple[str, ...]
+
+
+def sold_listing_relevance(
+    candidate_name: str,
+    listing_title: str,
+    *,
+    identity_anchors: list[str] | None = None,
+    identity_aliases: list[str] | None = None,
+) -> SoldListingRelevance:
+    """Return whether a sold listing is safe enough to enter valuation evidence."""
+    identity_match = title_identity_match(
+        candidate_name,
+        listing_title,
+        identity_anchors=identity_anchors,
+        identity_aliases=identity_aliases,
+    )
+    reasons: list[str] = []
+    if Decimal(str(identity_match)) < _SOLD_RELEVANCE_THRESHOLD:
+        reasons.append("identity_match_below_threshold")
+    if is_excluded_sold_title(listing_title, candidate_name=candidate_name):
+        reasons.append("title_form_excluded")
+    if _CATEGORY_OR_PICKLIST_TITLE.search(listing_title):
+        reasons.append("marketplace_category_or_picklist_title")
+    if _special_production_mismatch(candidate_name, listing_title):
+        reasons.append("special_production_mismatch")
+    missing_model_anchors = _missing_model_anchor_tokens(candidate_name, listing_title)
+    if missing_model_anchors:
+        reasons.append("missing_model_anchors:" + ",".join(missing_model_anchors[:4]))
+    return SoldListingRelevance(
+        accepted=not reasons,
+        identity_match=identity_match,
+        rejection_reasons=tuple(reasons),
+    )
+
+
+def _missing_model_anchor_tokens(candidate_name: str, listing_title: str) -> list[str]:
+    anchors = _model_anchor_tokens(candidate_name)
+    if not anchors:
+        return []
+    listing_tokens = set(_TOKEN.findall(listing_title.casefold()))
+    return sorted(token for token in anchors if token not in listing_tokens)
+
+
+def _model_anchor_tokens(value: str) -> set[str]:
+    tokens = _TOKEN.findall(value.split("|", 1)[0].casefold())
+    anchors: set[str] = set()
+    for token in tokens:
+        if token in _MODEL_ANCHOR_NOISE:
+            continue
+        if token.isdigit() and len(token) == 4:
+            continue
+        if len(token) == 1 and not token.isdigit():
+            continue
+        anchors.add(token)
+    if len(anchors) > 5:
+        return set()
+    return anchors
+
+
+def _special_production_mismatch(candidate_name: str, listing_title: str) -> bool:
+    if not _SPECIAL_PRODUCTION_TITLE.search(listing_title):
+        return False
+    return not _SPECIAL_PRODUCTION_TITLE.search(candidate_name)
+
+
+def _record_rejection(
+    rejections: list[dict[str, object]],
+    *,
+    title: str | None,
+    item_id: str | None,
+    relevance: SoldListingRelevance,
+) -> None:
+    rejections.append(
+        {
+            "item_id": item_id[:128] if item_id else None,
+            "title": title[:160] if title else None,
+            "identity_match": relevance.identity_match,
+            "reasons": list(relevance.rejection_reasons),
+        }
+    )
 
 
 @dataclass(frozen=True)
@@ -505,6 +640,8 @@ class ApifySoldListingsAdapter(CompProviderPort):
         status = "error"
         raw_count: int | None = None
         normalized_count: int | None = None
+        rejected_count: int | None = None
+        rejection_sample: list[dict[str, object]] | None = None
         error_code: str | None = None
         try:
             response = self._client.post(
@@ -573,6 +710,12 @@ class ApifySoldListingsAdapter(CompProviderPort):
                 )
             evidence = self._normalize_items(items, query=query)
             normalized_count = len(evidence)
+            rejection_sample = getattr(self, "_last_rejection_sample", [])
+            rejected_count = getattr(self, "_last_rejected_count", 0)
+            self.last_raw_count = raw_count
+            self.last_normalized_count = normalized_count
+            self.last_rejected_count = rejected_count
+            self.last_rejection_reasons = _rejection_reasons(rejection_sample)
             status = "success"
             return evidence
         except ApifyAdapterError as error:
@@ -592,6 +735,8 @@ class ApifySoldListingsAdapter(CompProviderPort):
                     result_count=self._result_count,
                     raw_count=raw_count,
                     normalized_count=normalized_count,
+                    rejected_count=rejected_count,
+                    rejection_sample=rejection_sample,
                 )
 
     @staticmethod
@@ -643,14 +788,21 @@ class ApifySoldListingsAdapter(CompProviderPort):
     ) -> list[PriceEvidence]:
         retrieved_at = datetime.now(UTC).isoformat()
         evidence: list[PriceEvidence] = []
+        rejections: list[dict[str, object]] = []
+        rejected_count = 0
         for item in items[: self._result_count]:
             normalized = self._normalize_item(
                 item,
                 query=query,
                 retrieved_at=retrieved_at,
+                rejections=rejections,
             )
             if normalized is not None:
                 evidence.append(normalized)
+            elif rejections:
+                rejected_count = max(rejected_count, len(rejections))
+        self._last_rejection_sample = rejections[:5]
+        self._last_rejected_count = rejected_count
         return evidence
 
     def _normalize_item(
@@ -659,6 +811,7 @@ class ApifySoldListingsAdapter(CompProviderPort):
         *,
         query: CompQuery,
         retrieved_at: str,
+        rejections: list[dict[str, object]] | None = None,
     ) -> PriceEvidence | None:
         if not isinstance(item, dict) or item.get("isBestOfferAccepted") is True:
             return None
@@ -682,6 +835,21 @@ class ApifySoldListingsAdapter(CompProviderPort):
             return None
         if amount <= 0:
             return None
+        relevance = sold_listing_relevance(
+            query.candidate.display_name,
+            title,
+            identity_anchors=query.candidate.identity_anchors,
+            identity_aliases=query.candidate.identity_aliases,
+        )
+        if not relevance.accepted:
+            if rejections is not None:
+                _record_rejection(
+                    rejections,
+                    title=title,
+                    item_id=item_id,
+                    relevance=relevance,
+                )
+            return None
 
         return PriceEvidence(
             evidence_kind="sold_transaction",
@@ -690,12 +858,7 @@ class ApifySoldListingsAdapter(CompProviderPort):
             source="apify_community_actor",
             provider_item_ref=item_id[:256],
             retrieved_at=retrieved_at,
-            identity_match=title_identity_match(
-                query.candidate.display_name,
-                title,
-                identity_anchors=query.candidate.identity_anchors,
-                identity_aliases=query.candidate.identity_aliases,
-            ),
+            identity_match=relevance.identity_match,
             provider_operation="run-sync-get-dataset-items",
             provider_endpoint=(
                 f"/v2/actors/{APIFY_ACTOR_ID}/run-sync-get-dataset-items"
@@ -765,6 +928,8 @@ class ApifyAutomationLabSoldListingsAdapter(CompProviderPort):
         status = "error"
         raw_count: int | None = None
         normalized_count: int | None = None
+        rejected_count: int | None = None
+        rejection_sample: list[dict[str, object]] | None = None
         error_code: str | None = None
         try:
             response = self._client.post(
@@ -835,6 +1000,12 @@ class ApifyAutomationLabSoldListingsAdapter(CompProviderPort):
                 )
             evidence = self._normalize_items(items, query=query)
             normalized_count = len(evidence)
+            rejection_sample = getattr(self, "_last_rejection_sample", [])
+            rejected_count = getattr(self, "_last_rejected_count", 0)
+            self.last_raw_count = raw_count
+            self.last_normalized_count = normalized_count
+            self.last_rejected_count = rejected_count
+            self.last_rejection_reasons = _rejection_reasons(rejection_sample)
             status = "success"
             return evidence
         except ApifyAdapterError as error:
@@ -854,6 +1025,8 @@ class ApifyAutomationLabSoldListingsAdapter(CompProviderPort):
                     max_search_pages=self._max_search_pages,
                     raw_count=raw_count,
                     normalized_count=normalized_count,
+                    rejected_count=rejected_count,
+                    rejection_sample=rejection_sample,
                 )
 
     def _normalize_items(
@@ -861,14 +1034,21 @@ class ApifyAutomationLabSoldListingsAdapter(CompProviderPort):
     ) -> list[PriceEvidence]:
         retrieved_at = datetime.now(UTC).isoformat()
         evidence: list[PriceEvidence] = []
+        rejections: list[dict[str, object]] = []
+        rejected_count = 0
         for item in items[: self._result_count]:
             normalized = self._normalize_item(
                 item,
                 query=query,
                 retrieved_at=retrieved_at,
+                rejections=rejections,
             )
             if normalized is not None:
                 evidence.append(normalized)
+            elif rejections:
+                rejected_count = max(rejected_count, len(rejections))
+        self._last_rejection_sample = rejections[:5]
+        self._last_rejected_count = rejected_count
         return evidence
 
     def _normalize_item(
@@ -877,6 +1057,7 @@ class ApifyAutomationLabSoldListingsAdapter(CompProviderPort):
         *,
         query: CompQuery,
         retrieved_at: str,
+        rejections: list[dict[str, object]] | None = None,
     ) -> PriceEvidence | None:
         if not isinstance(item, dict):
             return None
@@ -898,6 +1079,21 @@ class ApifyAutomationLabSoldListingsAdapter(CompProviderPort):
             return None
         if amount <= 0:
             return None
+        relevance = sold_listing_relevance(
+            query.candidate.display_name,
+            title,
+            identity_anchors=query.candidate.identity_anchors,
+            identity_aliases=query.candidate.identity_aliases,
+        )
+        if not relevance.accepted:
+            if rejections is not None:
+                _record_rejection(
+                    rejections,
+                    title=title,
+                    item_id=item_id,
+                    relevance=relevance,
+                )
+            return None
 
         return PriceEvidence(
             evidence_kind="sold_transaction",
@@ -906,12 +1102,7 @@ class ApifyAutomationLabSoldListingsAdapter(CompProviderPort):
             source="apify_automation_lab_actor",
             provider_item_ref=item_id[:256],
             retrieved_at=retrieved_at,
-            identity_match=title_identity_match(
-                query.candidate.display_name,
-                title,
-                identity_anchors=query.candidate.identity_anchors,
-                identity_aliases=query.candidate.identity_aliases,
-            ),
+            identity_match=relevance.identity_match,
             provider_operation="run-sync-get-dataset-items",
             provider_endpoint=(
                 f"/v2/actors/{APIFY_AUTOMATION_LAB_ACTOR_ID}/run-sync-get-dataset-items"
@@ -1048,6 +1239,8 @@ class ApifyMemo23SoldListingsAdapter(CompProviderPort):
         raw_count: int | None = None
         normalized_count: int | None = None
         skipped_count: int | None = None
+        rejected_count: int | None = None
+        rejection_sample: list[dict[str, object]] | None = None
         first_titles: list[str] | None = None
         error_code: str | None = None
         try:
@@ -1124,6 +1317,12 @@ class ApifyMemo23SoldListingsAdapter(CompProviderPort):
                 )
             evidence = self._normalize_items(items, query=query)
             normalized_count = len(evidence)
+            rejection_sample = getattr(self, "_last_rejection_sample", [])
+            rejected_count = getattr(self, "_last_rejected_count", 0)
+            self.last_raw_count = raw_count
+            self.last_normalized_count = normalized_count
+            self.last_rejected_count = rejected_count
+            self.last_rejection_reasons = _rejection_reasons(rejection_sample)
             skipped_count = raw_count - normalized_count
             status = "success"
             return evidence
@@ -1145,6 +1344,8 @@ class ApifyMemo23SoldListingsAdapter(CompProviderPort):
                     raw_count=raw_count,
                     normalized_count=normalized_count,
                     skipped_count=skipped_count,
+                    rejected_count=rejected_count,
+                    rejection_sample=rejection_sample,
                     first_titles=first_titles,
                 )
 
@@ -1153,6 +1354,8 @@ class ApifyMemo23SoldListingsAdapter(CompProviderPort):
     ) -> list[PriceEvidence]:
         retrieved_at = datetime.now(UTC).isoformat()
         evidence: list[PriceEvidence] = []
+        rejections: list[dict[str, object]] = []
+        rejected_count = 0
         for item in items:
             if len(evidence) >= self._result_count:
                 break
@@ -1160,9 +1363,14 @@ class ApifyMemo23SoldListingsAdapter(CompProviderPort):
                 item,
                 query=query,
                 retrieved_at=retrieved_at,
+                rejections=rejections,
             )
             if normalized is not None:
                 evidence.append(normalized)
+            elif rejections:
+                rejected_count = max(rejected_count, len(rejections))
+        self._last_rejection_sample = rejections[:5]
+        self._last_rejected_count = rejected_count
         return evidence
 
     def _normalize_item(
@@ -1171,6 +1379,7 @@ class ApifyMemo23SoldListingsAdapter(CompProviderPort):
         *,
         query: CompQuery,
         retrieved_at: str,
+        rejections: list[dict[str, object]] | None = None,
     ) -> PriceEvidence | None:
         if not isinstance(item, dict):
             return None
@@ -1194,6 +1403,21 @@ class ApifyMemo23SoldListingsAdapter(CompProviderPort):
             return None
         if amount <= 0:
             return None
+        relevance = sold_listing_relevance(
+            query.candidate.display_name,
+            title,
+            identity_anchors=query.candidate.identity_anchors,
+            identity_aliases=query.candidate.identity_aliases,
+        )
+        if not relevance.accepted:
+            if rejections is not None:
+                _record_rejection(
+                    rejections,
+                    title=title,
+                    item_id=item_id,
+                    relevance=relevance,
+                )
+            return None
 
         return PriceEvidence(
             evidence_kind="sold_transaction",
@@ -1202,12 +1426,7 @@ class ApifyMemo23SoldListingsAdapter(CompProviderPort):
             source="apify_memo23_actor",
             provider_item_ref=item_id[:256],
             retrieved_at=retrieved_at,
-            identity_match=title_identity_match(
-                query.candidate.display_name,
-                title,
-                identity_anchors=query.candidate.identity_anchors,
-                identity_aliases=query.candidate.identity_aliases,
-            ),
+            identity_match=relevance.identity_match,
             provider_operation="run-sync-get-dataset-items",
             provider_endpoint=(
                 f"/v2/actors/{APIFY_MEMO23_ACTOR_ID}/run-sync-get-dataset-items"
@@ -1215,6 +1434,7 @@ class ApifyMemo23SoldListingsAdapter(CompProviderPort):
             marketplace=self._marketplace,
             sold_at=sold_at,
             source_title=title[:512],
+            image_url=_safe_listing_image_url(item),
         )
 
 
@@ -1231,11 +1451,36 @@ def _first_titles(items: list[Any]) -> list[str]:
     return titles
 
 
+def _rejection_reasons(
+    rejection_sample: list[dict[str, object]] | None,
+) -> list[str]:
+    reasons: list[str] = []
+    for item in rejection_sample or []:
+        raw_reasons = item.get("reasons")
+        if not isinstance(raw_reasons, list):
+            continue
+        for reason in raw_reasons:
+            if isinstance(reason, str) and reason not in reasons:
+                reasons.append(reason[:96])
+    return reasons[:8]
+
+
 def _memo23_string(item: dict[str, Any], *keys: str) -> str | None:
     for key in keys:
         value = item.get(key)
         if isinstance(value, str) and value.strip():
             return value.strip()
+    return None
+
+
+def _safe_listing_image_url(item: dict[str, Any]) -> str | None:
+    for key in ("image", "imageUrl", "thumbnail", "thumbnailUrl", "pictureUrl"):
+        value = item.get(key)
+        if not isinstance(value, str):
+            continue
+        url = value.strip()
+        if url.startswith(("https://", "http://")):
+            return url[:2048]
     return None
 
 

@@ -16,5 +16,6 @@ flipradar-debug/
 .flipradar/
 .browser-profile/
 diagnostics/
+.tmp/
 sold-listings.json
 sold-listings.csv

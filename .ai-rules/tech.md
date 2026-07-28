@@ -4,6 +4,49 @@
 > 依據：`FlipRadar_PRD.md` v0.2、repo 掃描、2026-06-28 PoC／comp 決策及 2026-06-29 recognition 隔離決策  
 > 注意：目前 repo 尚無 FlipRadar 依賴檔或產品程式碼；本文件是 Phase 1 必須遵守的技術基線。
 
+## 2026-07-19 MVP Platform Foundation Baseline
+
+本節是目前技術棧的 current baseline。早期「尚無產品碼」、「eBay Browse-only」、「不使用 crawler/scraper」等語句屬歷史 PoC baseline；後續 agent 不得用它們覆蓋已確認的現行實作與使用者決策。
+
+### 現行技術棧
+
+| Layer | Current MVP baseline |
+|---|---|
+| Monorepo | Root pnpm scripts with `apps/`, `services/`, `packages/`, `specs/`, `docs/` |
+| Extension | Chrome MV3, TypeScript, Vite, vanilla Shadow DOM |
+| Agent | Python 3.12, FastAPI, Pydantic, HTTPX |
+| Workflow | LangGraph orchestrated through shared `ScanService` |
+| Contracts | JSON Schema source with generated TypeScript/Python contracts |
+| Recognition | Serper Lens primary live adapter; SerpApi/PicImageSearch retained as replaceable adapters |
+| Active pricing | Serper Shopping active asking provider |
+| Sold pricing | Apify sold listing actor adapters; late refresh; cacheable; experimental third-party evidence |
+| Verifier | deterministic/Fandom helper today; future OpenAI/multimodal provider through `FLIPRADAR_VERIFIER_PROVIDER` abstraction |
+| Persistence | SQLite local storage for jobs, provider runs, provider timings, recognition cache, comp cache |
+| Valuation | deterministic policy; AI must not own final arithmetic |
+| Testing | TypeScript typecheck/Vitest, contract drift tests, Python unittest |
+
+### 技術原則
+
+- First estimate must not wait for optional verifier or slow sold refresh.
+- Low recognition confidence may add risk warnings but must not automatically block pricing.
+- Recognition, verifier, active provider, sold provider, and valuation remain separate ports/interfaces.
+- Active asking evidence and sold transaction evidence must stay semantically distinct in contracts, logs, UI, and valuation.
+- Sold evidence must pass relevance checks before affecting valuation.
+- Provider payload logging remains opt-in, sanitized, and bounded.
+- Frame staging remains short-lived and debug-oriented; public URLs must not become durable storage.
+- No automatic bidding, checkout, or transaction API may be introduced.
+
+### P0 技術缺口
+
+- Canonical pricing query builder is still too lossy for Hot Wheels identity anchors.
+- Sold listing inclusion/exclusion gate is not strict enough for noisy Apify/eBay results.
+- Diagnostics need accepted/rejected evidence summaries and selected query visibility.
+- `.ai-rules` and specs must point future work to the platform foundation plan instead of old PoC assumptions.
+
+### Platform foundation source
+
+Use `specs/mvp-platform-foundation/mvp-brief.md` as the execution entrypoint for sold evidence reliability, diagnostics, verifier abstraction, lifecycle hardening, UI information architecture, and eval/CI improvements.
+
 ## 2026-07-14 Current-State Overlay
 
 本文件保留早期技術 steering 的硬邊界；以下為目前已落地的實作狀態，後續 agent 應以此 overlay + active specs/docs 為準：
