@@ -1752,3 +1752,12 @@
 - 在deterministic evidence relevance verifier新增active-only guardrail：若證據是active asking、價格超過`$100`、且identity/title未明確包含`Super Treasure Hunt`、`Treasure Hunt`、`RLC`、`chase`、`convention`等高價variant訊號，則拒絕進入valuation evidence，原因為`active_asking_extreme_for_non_rare_identity`。
 - 保留稀有款例外：STH/RLC/chase等高價variant仍可通過，不把高價本身視為錯誤。
 - 更新`evidence_relevance.hotwheels.jsonl`，加入Kowloon’d Hypervan `$320.90`負例與Cadillac Cien Super Treasure Hunt `$149.00`正例，讓未來deterministic或AI-backed verifier都能用同一eval追蹤。
+
+## 2026-07-29 — Soft high-price active evidence handling
+
+- 根據使用者回饋調整上一版過硬的`$100` guardrail：Hot Wheels高價不只來自STH/RLC/chase，也可能來自Godzilla Premium、熱門casting、IP授權、短期炒作或稀缺series。
+- `EvidenceDecision` contract新增optional `risk_flags`，將「hard reject」與「accepted with warning」分離，避免高價但合理的active evidence被直接移除。
+- Evidence relevance改為peer-context aware：單筆`$100+` active asking不再因絕對價格被拒絕；只有同批active evidence中存在足夠價格peer、該listing明顯超過`max($100, peer median × 4)`、且title/identity沒有高價支持訊號時，才拒絕為`active_asking_relative_outlier_without_support`。
+- 高價支持訊號擴充為rarity + premium/collector series + 少量熱門casting/IP seed，例如`premium`、`car culture`、`team transport`、`godzilla`、`nissan skyline/R34`、`supra`、`RX-7`、`Datsun 510`、`Honda Civic`、`83 Chevy`、`Custom 62 Chevy`、`Ferrari F40`、`RWB`、`Liberty Walk`。
+- Extension evidence checks會顯示accepted-with-warning evidence，讓使用者知道某筆高價active asking被保留但需要人工驗證。
+- 驗證：Contract drift check PASS；Agent full unittest 213 PASS；Evidence relevance eval 10 samples PASS，precision/recall/F1 = 1.0；Extension typecheck PASS；Extension Vitest `main.test.ts` 43 PASS；`git diff --check` PASS。

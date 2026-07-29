@@ -75,6 +75,9 @@ def evaluate_cases(
                 "expected_accepted": case.expected_accepted,
                 "predicted_accepted": predicted,
                 "rejection_reasons": list(result.rejection_reasons),
+                "risk_flags": [
+                    flag for item in result.items for flag in item.risk_flags
+                ],
             }
         )
 

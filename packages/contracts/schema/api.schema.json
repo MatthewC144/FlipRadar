@@ -205,6 +205,11 @@
           "maxItems": 12,
           "items": { "type": "string", "minLength": 1, "maxLength": 96 }
         },
+        "risk_flags": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+        },
         "verifier_provider": { "type": "string", "minLength": 1, "maxLength": 128 },
         "verifier_version": { "type": "string", "minLength": 1, "maxLength": 64 },
         "evidence_kind": {

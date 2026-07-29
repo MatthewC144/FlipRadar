@@ -476,6 +476,7 @@ export interface EvidenceDecisionViewModel {
   kind: string;
   accepted: boolean;
   reasons: string[];
+  riskFlags: string[];
   score: number;
 }
 
@@ -610,7 +611,7 @@ function productIdentityViewModel(scan: ScanResult): ProductIdentityViewModel | 
 
 function evidenceDecisionViewModels(scan: ScanResult): EvidenceDecisionViewModel[] {
   return (scan.evidence_decisions ?? [])
-    .filter((decision) => !decision.accepted)
+    .filter((decision) => !decision.accepted || (decision.risk_flags?.length ?? 0) > 0)
     .slice(0, 5)
     .map((decision) => ({
       evidenceId: decision.evidence_id,
@@ -623,6 +624,7 @@ function evidenceDecisionViewModels(scan: ScanResult): EvidenceDecisionViewModel
             : "Evidence",
       accepted: decision.accepted,
       reasons: decision.rejection_reasons,
+      riskFlags: decision.risk_flags ?? [],
       score: decision.relevance_score,
     }));
 }
@@ -1275,6 +1277,7 @@ export function createDiagnosticsPayload(
         kind: decision.kind,
         relevance_score: decision.score,
         rejection_reasons: decision.reasons,
+        risk_flags: decision.riskFlags,
       })),
       timings: dashboard.timings.map((timing) => ({
         stage: timing.stage,
@@ -2283,7 +2286,7 @@ export function mountManualScanUi(
     }
     const card = createElement("section", "flipradar-rejected-card");
     card.append(
-      createElement("p", "flipradar-identity-eyebrow", "Rejected comparisons"),
+      createElement("p", "flipradar-identity-eyebrow", "Evidence checks"),
     );
     const list = createElement("div", "flipradar-rejected-list");
     for (const decision of decisions) {
@@ -2295,8 +2298,10 @@ export function mountManualScanUi(
           "p",
           undefined,
           decision.reasons.length
-            ? decision.reasons.join(", ")
-            : `Low relevance score (${percent(decision.score)})`,
+            ? `Rejected: ${decision.reasons.join(", ")}`
+            : decision.riskFlags.length
+              ? `Accepted with warning: ${decision.riskFlags.join(", ")}`
+              : `Low relevance score (${percent(decision.score)})`,
         ),
       );
       list.append(item);

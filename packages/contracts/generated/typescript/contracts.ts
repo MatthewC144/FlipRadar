@@ -76,6 +76,7 @@ export interface EvidenceDecision {
   missing_anchors: Array<string>;
   conflicting_fields: Array<string>;
   rejection_reasons: Array<string>;
+  risk_flags?: Array<string>;
   verifier_provider: string;
   verifier_version: string;
   evidence_kind?: "active_listing_proxy" | "sold_transaction";

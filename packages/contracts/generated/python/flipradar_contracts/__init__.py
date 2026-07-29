@@ -82,6 +82,7 @@ class EvidenceDecision(BaseModel):
     missing_anchors: list[str]
     conflicting_fields: list[str]
     rejection_reasons: list[str]
+    risk_flags: list[str] | None = None
     verifier_provider: str
     verifier_version: str
     evidence_kind: Literal["active_listing_proxy", "sold_transaction"] | None = None

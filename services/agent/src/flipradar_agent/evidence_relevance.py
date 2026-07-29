@@ -12,8 +12,9 @@ import httpx
 from flipradar_contracts import EvidenceDecision, PriceEvidence
 
 
-_ACTIVE_NON_RARE_SINGLE_ITEM_CEILING = Decimal("100.00")
-_HIGH_VALUE_VARIANT = re.compile(
+_HIGH_ACTIVE_ASKING_SOFT_THRESHOLD = Decimal("100.00")
+_RELATIVE_ACTIVE_OUTLIER_MULTIPLIER = Decimal("4")
+_HIGH_PRICE_SUPPORT_SIGNAL = re.compile(
     r"\b(?:"
     r"super\s+treasure\s+hunt|"
     r"treasure\s+hunt|"
@@ -26,7 +27,30 @@ _HIGH_VALUE_VARIANT = re.compile(
     r"collector\s+edition|"
     r"mail[-\s]?in|"
     r"employee\s+exclusive|"
-    r"prototype"
+    r"prototype|"
+    r"premium|"
+    r"car\s+culture|"
+    r"boulevard|"
+    r"team\s+transport|"
+    r"pop\s+culture|"
+    r"elite\s+64|"
+    r"legends\s+tour|"
+    r"japan\s+historics|"
+    r"ronin\s+run|"
+    r"mountain\s+drifters|"
+    r"fast\s+&\s+furious|"
+    r"godzilla|"
+    r"nissan\s+skyline|"
+    r"\br34\b|"
+    r"supra|"
+    r"rx[-\s]?7|"
+    r"datsun\s+510|"
+    r"honda\s+civic|"
+    r"83\s+chevy|"
+    r"custom\s+62\s+chevy|"
+    r"ferrari\s+f40|"
+    r"rwb|"
+    r"liberty\s+walk"
     r")\b",
     re.IGNORECASE,
 )
@@ -69,6 +93,7 @@ class EvidenceRelevanceItem:
     provider_item_ref: str
     accepted: bool
     rejection_reasons: tuple[str, ...]
+    risk_flags: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -93,15 +118,17 @@ class EvidenceRelevanceResult:
         for item in self.items:
             evidence_item = by_ref.get(item.provider_item_ref)
             reasons = list(item.rejection_reasons)
+            risk_flags = list(item.risk_flags)
             decisions.append(
                 EvidenceDecision(
                     evidence_id=item.provider_item_ref,
                     accepted=item.accepted,
-                    relevance_score=1.0 if item.accepted else 0.0,
+                    relevance_score=0.85 if item.accepted and risk_flags else 1.0 if item.accepted else 0.0,
                     matched_anchors=[],
                     missing_anchors=[],
                     conflicting_fields=[],
                     rejection_reasons=reasons,
+                    risk_flags=risk_flags,
                     verifier_provider=self.provider_id,
                     verifier_version=self.provider_id,
                     evidence_kind=(
@@ -141,10 +168,17 @@ class DeterministicEvidenceRelevanceVerifier:
     ) -> EvidenceRelevanceResult:
         accepted: list[PriceEvidence] = []
         items: list[EvidenceRelevanceItem] = []
+        active_peer_center = _active_peer_center(evidence)
         for item in evidence:
             reasons = self._rejection_reasons(
                 normalized_identity=normalized_identity,
                 evidence=item,
+                active_peer_center=active_peer_center,
+            )
+            risk_flags = self._risk_flags(
+                normalized_identity=normalized_identity,
+                evidence=item,
+                rejection_reasons=reasons,
             )
             if reasons:
                 items.append(
@@ -152,6 +186,7 @@ class DeterministicEvidenceRelevanceVerifier:
                         provider_item_ref=item.provider_item_ref,
                         accepted=False,
                         rejection_reasons=tuple(reasons),
+                        risk_flags=tuple(risk_flags),
                     )
                 )
                 continue
@@ -161,6 +196,7 @@ class DeterministicEvidenceRelevanceVerifier:
                     provider_item_ref=item.provider_item_ref,
                     accepted=True,
                     rejection_reasons=(),
+                    risk_flags=tuple(risk_flags),
                 )
             )
         return EvidenceRelevanceResult(
@@ -177,6 +213,7 @@ class DeterministicEvidenceRelevanceVerifier:
         *,
         normalized_identity: str | None,
         evidence: PriceEvidence,
+        active_peer_center: Decimal | None,
     ) -> list[str]:
         reasons: list[str] = []
         if evidence.identity_match < self.minimum_identity_match:
@@ -186,12 +223,32 @@ class DeterministicEvidenceRelevanceVerifier:
         identity_forms = _listing_forms(normalized_identity or "")
         if title_forms - identity_forms:
             reasons.append("marketplace_listing_form_ineligible")
-        if _is_extreme_active_asking_for_non_rare_single(
+        if _is_unsupported_relative_active_outlier(
+            normalized_identity=normalized_identity,
+            evidence=evidence,
+            active_peer_center=active_peer_center,
+        ):
+            reasons.append("active_asking_relative_outlier_without_support")
+        return reasons
+
+    def _risk_flags(
+        self,
+        *,
+        normalized_identity: str | None,
+        evidence: PriceEvidence,
+        rejection_reasons: list[str],
+    ) -> list[str]:
+        flags: list[str] = []
+        if not _is_high_active_asking(evidence):
+            return flags
+        if _has_high_price_support_signal(
             normalized_identity=normalized_identity,
             evidence=evidence,
         ):
-            reasons.append("active_asking_extreme_for_non_rare_identity")
-        return reasons
+            flags.append("high_active_asking_supported_by_identity_signal")
+        elif "active_asking_relative_outlier_without_support" not in rejection_reasons:
+            flags.append("high_active_asking_needs_manual_verification")
+        return flags
 
 
 def verify_evidence_relevance(
@@ -275,9 +332,11 @@ class OpenAIEvidenceRelevanceVerifier:
                 baseline_item = baseline_by_ref[item.provider_item_ref]
                 accepted_flag = baseline_item.accepted
                 reasons = baseline_item.rejection_reasons
+                risk_flags = baseline_item.risk_flags
             else:
                 accepted_flag = decision["accepted"]
                 reasons = decision["rejection_reasons"]
+                risk_flags = decision["risk_flags"]
             if accepted_flag:
                 accepted.append(by_ref[item.provider_item_ref])
             items.append(
@@ -285,6 +344,7 @@ class OpenAIEvidenceRelevanceVerifier:
                     provider_item_ref=item.provider_item_ref,
                     accepted=accepted_flag,
                     rejection_reasons=tuple(reasons),
+                    risk_flags=tuple(risk_flags),
                 )
             )
         return EvidenceRelevanceResult(
@@ -325,6 +385,9 @@ class OpenAIEvidenceRelevanceVerifier:
                         "rejection_reasons": list(
                             baseline_by_ref[item.provider_item_ref].rejection_reasons
                         ),
+                        "risk_flags": list(
+                            baseline_by_ref[item.provider_item_ref].risk_flags
+                        ),
                     },
                 }
                 for item in evidence[:12]
@@ -335,6 +398,7 @@ class OpenAIEvidenceRelevanceVerifier:
                         "provider_item_ref": "string from input",
                         "accepted": "boolean",
                         "rejection_reasons": "short string array",
+                        "risk_flags": "short string array for accepted-but-risky evidence",
                     }
                 ]
             },
@@ -361,11 +425,23 @@ def _listing_forms(value: str) -> set[str]:
     }
 
 
-def _is_extreme_active_asking_for_non_rare_single(
-    *,
-    normalized_identity: str | None,
-    evidence: PriceEvidence,
-) -> bool:
+def _active_peer_center(evidence: list[PriceEvidence]) -> Decimal | None:
+    values: list[Decimal] = []
+    for item in evidence:
+        if item.evidence_kind != "active_listing_proxy" or item.amount.currency != "USD":
+            continue
+        try:
+            amount = Decimal(item.amount.amount)
+        except (InvalidOperation, TypeError, ValueError):
+            continue
+        if amount > 0:
+            values.append(amount)
+    if len(values) < 3:
+        return None
+    return _median(values)
+
+
+def _is_high_active_asking(evidence: PriceEvidence) -> bool:
     if (
         evidence.evidence_kind != "active_listing_proxy"
         or evidence.price_basis != "active_asking"
@@ -373,13 +449,49 @@ def _is_extreme_active_asking_for_non_rare_single(
     ):
         return False
     try:
+        return Decimal(evidence.amount.amount) > _HIGH_ACTIVE_ASKING_SOFT_THRESHOLD
+    except (InvalidOperation, TypeError, ValueError):
+        return False
+
+
+def _is_unsupported_relative_active_outlier(
+    *,
+    normalized_identity: str | None,
+    evidence: PriceEvidence,
+    active_peer_center: Decimal | None,
+) -> bool:
+    if active_peer_center is None or active_peer_center <= 0:
+        return False
+    try:
         amount = Decimal(evidence.amount.amount)
     except (InvalidOperation, TypeError, ValueError):
         return False
-    if amount <= _ACTIVE_NON_RARE_SINGLE_ITEM_CEILING:
+    if amount <= max(
+        _HIGH_ACTIVE_ASKING_SOFT_THRESHOLD,
+        active_peer_center * _RELATIVE_ACTIVE_OUTLIER_MULTIPLIER,
+    ):
         return False
+    return not _has_high_price_support_signal(
+        normalized_identity=normalized_identity,
+        evidence=evidence,
+    )
+
+
+def _has_high_price_support_signal(
+    *,
+    normalized_identity: str | None,
+    evidence: PriceEvidence,
+) -> bool:
     combined_identity = f"{normalized_identity or ''} {evidence.source_title or ''}"
-    return not _HIGH_VALUE_VARIANT.search(combined_identity)
+    return bool(_HIGH_PRICE_SUPPORT_SIGNAL.search(combined_identity))
+
+
+def _median(values: list[Decimal]) -> Decimal:
+    ordered = sorted(values)
+    midpoint = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[midpoint]
+    return (ordered[midpoint - 1] + ordered[midpoint]) / Decimal("2")
 
 
 def _extract_response_text(payload: dict[str, Any]) -> str:
@@ -433,9 +545,15 @@ def _parse_decisions(value: object) -> dict[str, dict[str, object]]:
             limit=6,
             max_length=96,
         )
+        risk_flags = _bounded_string_tuple(
+            item.get("risk_flags"),
+            limit=6,
+            max_length=96,
+        )
         decisions[provider_item_ref.strip()] = {
             "accepted": accepted,
             "rejection_reasons": reasons if not accepted else (),
+            "risk_flags": risk_flags if accepted else (),
         }
     return decisions
 

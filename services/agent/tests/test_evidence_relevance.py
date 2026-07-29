@@ -76,6 +76,16 @@ class DeterministicEvidenceRelevanceVerifierTests(unittest.TestCase):
                     reference="normal-mainline",
                 ),
                 evidence(
+                    "2024 Hot Wheels Kowloon'd Hypervan HW Metro",
+                    amount="7.00",
+                    reference="normal-mainline-two",
+                ),
+                evidence(
+                    "Hot Wheels 2024 Kowloon'd Hypervan HW Metro",
+                    amount="8.00",
+                    reference="normal-mainline-three",
+                ),
+                evidence(
                     "Hot Wheels Kowloon'd Hypervan *2034226546682",
                     amount="320.90",
                     reference="extreme-mainline",
@@ -83,12 +93,47 @@ class DeterministicEvidenceRelevanceVerifierTests(unittest.TestCase):
             ],
         )
 
-        self.assertEqual(result.accepted_count, 1)
-        self.assertEqual(result.accepted_evidence[0].provider_item_ref, "normal-mainline")
+        self.assertEqual(result.accepted_count, 3)
+        self.assertEqual(
+            [item.provider_item_ref for item in result.accepted_evidence],
+            ["normal-mainline", "normal-mainline-two", "normal-mainline-three"],
+        )
         self.assertEqual(result.rejected_count, 1)
         self.assertIn(
-            "active_asking_extreme_for_non_rare_identity",
+            "active_asking_relative_outlier_without_support",
             result.rejection_reasons,
+        )
+
+    def test_flags_but_accepts_high_active_asking_when_peer_context_is_missing(
+        self,
+    ) -> None:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+
+        result = verifier.verify(
+            normalized_identity="hot wheels godzilla premium nissan skyline",
+            evidence=[
+                evidence(
+                    "Hot Wheels Premium Godzilla Nissan Skyline",
+                    amount="125.00",
+                    reference="godzilla",
+                )
+            ],
+        )
+
+        self.assertEqual(result.accepted_count, 1)
+        self.assertEqual(result.rejected_count, 0)
+        decision = result.decisions(
+            [
+                evidence(
+                    "Hot Wheels Premium Godzilla Nissan Skyline",
+                    amount="125.00",
+                    reference="godzilla",
+                )
+            ]
+        )[0]
+        self.assertIn(
+            "high_active_asking_supported_by_identity_signal",
+            decision.risk_flags or [],
         )
 
     def test_allows_extreme_active_asking_for_high_value_variant(self) -> None:
@@ -107,6 +152,19 @@ class DeterministicEvidenceRelevanceVerifierTests(unittest.TestCase):
 
         self.assertEqual(result.accepted_count, 1)
         self.assertEqual(result.rejected_count, 0)
+        decision = result.decisions(
+            [
+                evidence(
+                    "2004 Hot Wheels Cadillac Cien Super Treasure Hunt",
+                    amount="149.00",
+                    reference="sth",
+                )
+            ]
+        )[0]
+        self.assertIn(
+            "high_active_asking_supported_by_identity_signal",
+            decision.risk_flags or [],
+        )
 
     def test_allows_listing_form_when_identity_itself_is_a_set(self) -> None:
         verifier = DeterministicEvidenceRelevanceVerifier()

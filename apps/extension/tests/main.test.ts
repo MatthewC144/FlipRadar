@@ -476,6 +476,7 @@ describe("manual scan", () => {
         kind: "Active",
         relevance_score: 0,
         rejection_reasons: ["marketplace_listing_form_ineligible"],
+        risk_flags: [],
       },
     ]);
     expect(payload.workflow.sold_raw_count).toBe(20);
