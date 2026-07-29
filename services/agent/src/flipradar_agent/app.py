@@ -49,6 +49,7 @@ from .cache import (
 )
 from .comp import CompDebugLog, CompProviderPort
 from .evidence_relevance import (
+    ConditionalEvidenceRelevanceVerifier,
     DeterministicEvidenceRelevanceVerifier,
     EvidenceRelevanceVerifierPort,
     OpenAIEvidenceRelevanceVerifier,
@@ -617,7 +618,7 @@ def _evidence_verifier_with_selection_from_environment() -> tuple[
             "effective_evidence_verifier_provider": verifier.adapter_id,
             "evidence_verifier_fallback_reason": None,
         }
-    if provider == "openai":
+    if provider in {"openai", "conditional_openai", "conditional-openai"}:
         api_key = os.getenv("OPENAI_API_KEY", "").strip()
         if not api_key:
             verifier = DeterministicEvidenceRelevanceVerifier()
@@ -626,7 +627,7 @@ def _evidence_verifier_with_selection_from_environment() -> tuple[
                 "effective_evidence_verifier_provider": verifier.adapter_id,
                 "evidence_verifier_fallback_reason": "OPENAI_API_KEY is not configured; deterministic evidence verifier was used.",
             }
-        verifier = OpenAIEvidenceRelevanceVerifier(
+        openai_verifier = OpenAIEvidenceRelevanceVerifier(
             api_key=api_key,
             model=os.getenv("FLIPRADAR_OPENAI_EVIDENCE_MODEL", "gpt-5.6").strip()
             or "gpt-5.6",
@@ -637,6 +638,11 @@ def _evidence_verifier_with_selection_from_environment() -> tuple[
                 maximum=15.0,
             ),
         )
+        verifier: EvidenceRelevanceVerifierPort
+        if provider in {"conditional_openai", "conditional-openai"}:
+            verifier = ConditionalEvidenceRelevanceVerifier(delegate=openai_verifier)
+        else:
+            verifier = openai_verifier
         return verifier, {
             "requested_evidence_verifier_provider": requested,
             "effective_evidence_verifier_provider": verifier.adapter_id,

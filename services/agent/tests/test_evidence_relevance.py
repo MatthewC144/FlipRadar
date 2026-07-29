@@ -6,7 +6,9 @@ import unittest
 import httpx
 
 from flipradar_agent.evidence_relevance import (
+    ConditionalEvidenceRelevanceVerifier,
     DeterministicEvidenceRelevanceVerifier,
+    EvidenceRelevanceResult,
     OpenAIEvidenceRelevanceVerifier,
 )
 from flipradar_contracts import Money, PriceEvidence
@@ -32,6 +34,25 @@ def evidence(
         marketplace="google.serper.dev/shopping",
         source_title=title,
     )
+
+
+class RecordingEvidenceRelevanceVerifier:
+    adapter_id = "recording-evidence-relevance-v1"
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str | None, list[PriceEvidence]]] = []
+
+    def verify(
+        self,
+        *,
+        normalized_identity: str | None,
+        evidence: list[PriceEvidence],
+    ) -> EvidenceRelevanceResult:
+        self.calls.append((normalized_identity, evidence))
+        return DeterministicEvidenceRelevanceVerifier().verify(
+            normalized_identity=normalized_identity,
+            evidence=evidence,
+        )
 
 
 class DeterministicEvidenceRelevanceVerifierTests(unittest.TestCase):
@@ -63,6 +84,52 @@ class DeterministicEvidenceRelevanceVerifierTests(unittest.TestCase):
             "marketplace_listing_form_ineligible",
             result.rejection_reasons,
         )
+
+
+class ConditionalEvidenceRelevanceVerifierTests(unittest.TestCase):
+    def test_clean_evidence_does_not_call_delegate(self) -> None:
+        delegate = RecordingEvidenceRelevanceVerifier()
+        verifier = ConditionalEvidenceRelevanceVerifier(delegate=delegate)
+
+        result = verifier.verify(
+            normalized_identity="hot wheels honda civic type r",
+            evidence=[
+                evidence(
+                    "Hot Wheels Honda Civic Type R Silver Series",
+                    amount="8.00",
+                    reference="clean",
+                )
+            ],
+        )
+
+        self.assertEqual(result.provider_id, "deterministic-evidence-relevance-v1")
+        self.assertEqual(result.accepted_count, 1)
+        self.assertEqual(delegate.calls, [])
+
+    def test_accepted_risky_evidence_calls_delegate(self) -> None:
+        delegate = RecordingEvidenceRelevanceVerifier()
+        verifier = ConditionalEvidenceRelevanceVerifier(delegate=delegate)
+
+        result = verifier.verify(
+            normalized_identity="hot wheels premium godzilla nissan skyline gt-r bnr34",
+            evidence=[
+                evidence(
+                    "Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34 Pop Culture",
+                    amount="129.99",
+                    reference="risky",
+                )
+            ],
+        )
+
+        self.assertEqual(result.provider_id, "deterministic-evidence-relevance-v1")
+        self.assertEqual(result.accepted_count, 1)
+        self.assertEqual(len(delegate.calls), 1)
+        normalized_identity, delegated_evidence = delegate.calls[0]
+        self.assertEqual(
+            normalized_identity,
+            "hot wheels premium godzilla nissan skyline gt-r bnr34",
+        )
+        self.assertEqual(delegated_evidence[0].provider_item_ref, "risky")
 
     def test_rejects_extreme_active_asking_for_non_rare_single_item(self) -> None:
         verifier = DeterministicEvidenceRelevanceVerifier()

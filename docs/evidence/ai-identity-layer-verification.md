@@ -41,6 +41,21 @@ Dataset limitations:
 - Live provider smoke remains non-CI because Serper/Apify latency, quota, network availability, and marketplace result drift are external and nondeterministic.
 - The deterministic fixture gate protects valuation relevance; it does not prove that every future marketplace title or image identity will be correct.
 
+### 2026-07-29 Conditional AI evidence refinement seam
+
+| Check | Result | Notes |
+|---|---|---|
+| Conditional verifier seam | PASS | `ConditionalEvidenceRelevanceVerifier` uses deterministic evidence relevance first and only calls a delegate when accepted evidence carries risk flags. |
+| Provider selection | PASS | `FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=conditional_openai` selects the conditional wrapper when `OPENAI_API_KEY` is configured. |
+| Missing-key fallback | PASS | Missing `OPENAI_API_KEY` falls back to deterministic evidence relevance and preserves diagnostics. |
+
+Decision:
+
+- This is the first implementation step toward async AI refinement, not the final async job runner.
+- Fast estimate should remain deterministic-first.
+- Optional AI evidence verification should be triggered only for high-risk evidence batches and should remain evidence-decision-only: no prices, no profit arithmetic, and no max-bid output.
+- The policy seam is intentionally separable so it can later move behind a background refinement job without changing the verifier contract.
+
 ### 2026-07-20 Task 5 update
 
 | Check | Result | Notes |

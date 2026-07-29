@@ -1824,3 +1824,12 @@
 - 完成`specs/evidence-relevance-dataset-expansion/tasks.md` Task 8：更新`docs/evidence/ai-identity-layer-verification.md`，記錄100-row evidence relevance dataset、composition gate、package eval script、測試結果與限制。
 - 明確記錄live provider smoke仍為non-CI：Serper/Apify latency、quota、network與marketplace result drift皆屬外部不穩定因素；CI/local deterministic gate使用sanitized fixture rows。
 - 文件同步高價政策：static signals是positive support、peer distribution是deterministic safety layer、AI verifier未來僅做conditional async refinement且不得阻塞fast estimate。
+
+## 2026-07-29 — Conditional AI evidence verifier seam
+
+- 啟動`specs/conditional-ai-evidence-refinement/` slice，建立requirements/design/tasks三件套，目標是讓AI evidence verifier成為risk-triggered refinement，而不是每次scan的同步依賴。
+- 完成Task 1：新增`ConditionalEvidenceRelevanceVerifier`。它先跑deterministic baseline，只有accepted evidence帶risk flags時才呼叫delegate verifier；乾淨evidence不呼叫AI delegate，保留fast path。
+- 完成Task 2：新增`FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=conditional_openai` provider selection mode。有`OPENAI_API_KEY`時選擇conditional wrapper；缺key時回退deterministic並保留diagnostics fallback reason。
+- 完成Task 3：更新`docs/evidence/ai-identity-layer-verification.md`，記錄這是走向async AI refinement的第一步；目前先建立separable policy seam，未把AI verifier放進背景job。
+- 決策：暫不直接把OpenAI verifier放到每次scan同步主路徑。原因是目前產品目標仍是fast estimate優先，AI層應只處理高風險、高價、衝突或variant不明確情境。
+- 完成Task 4驗證：`CI=true pnpm agent:eval:evidence-relevance` PASS、100-row evidence eval PASS、focused backend tests 64 tests OK、agent full suite 224 tests OK、`git diff --check` PASS。

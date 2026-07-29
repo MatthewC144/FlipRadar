@@ -17,6 +17,7 @@ from flipradar_agent.app import (
 )
 from flipradar_agent.comp import CompQuery
 from flipradar_agent.evidence_relevance import (
+    ConditionalEvidenceRelevanceVerifier,
     DeterministicEvidenceRelevanceVerifier,
     OpenAIEvidenceRelevanceVerifier,
 )
@@ -297,6 +298,29 @@ class AppTests(unittest.TestCase):
         )
         self.assertIsNone(selection["evidence_verifier_fallback_reason"])
 
+    def test_evidence_verifier_provider_environment_selects_conditional_openai_when_configured(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER": "conditional_openai",
+                "OPENAI_API_KEY": "test-key",
+                "FLIPRADAR_OPENAI_EVIDENCE_MODEL": "test-model",
+            },
+            clear=False,
+        ):
+            verifier, selection = _evidence_verifier_with_selection_from_environment()
+
+        self.assertIsInstance(verifier, ConditionalEvidenceRelevanceVerifier)
+        self.assertEqual(
+            selection["requested_evidence_verifier_provider"],
+            "conditional_openai",
+        )
+        self.assertEqual(
+            selection["effective_evidence_verifier_provider"],
+            "conditional-evidence-relevance-v1",
+        )
+        self.assertIsNone(selection["evidence_verifier_fallback_reason"])
+
     def test_evidence_verifier_provider_environment_falls_back_without_openai_key(self) -> None:
         with patch.dict(
             "os.environ",
@@ -310,6 +334,31 @@ class AppTests(unittest.TestCase):
 
         self.assertIsInstance(verifier, DeterministicEvidenceRelevanceVerifier)
         self.assertEqual(selection["requested_evidence_verifier_provider"], "openai")
+        self.assertEqual(
+            selection["effective_evidence_verifier_provider"],
+            "deterministic-evidence-relevance-v1",
+        )
+        self.assertIn(
+            "OPENAI_API_KEY",
+            selection["evidence_verifier_fallback_reason"] or "",
+        )
+
+    def test_conditional_evidence_verifier_provider_falls_back_without_openai_key(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER": "conditional_openai",
+                "OPENAI_API_KEY": "",
+            },
+            clear=False,
+        ):
+            verifier, selection = _evidence_verifier_with_selection_from_environment()
+
+        self.assertIsInstance(verifier, DeterministicEvidenceRelevanceVerifier)
+        self.assertEqual(
+            selection["requested_evidence_verifier_provider"],
+            "conditional_openai",
+        )
         self.assertEqual(
             selection["effective_evidence_verifier_provider"],
             "deterministic-evidence-relevance-v1",

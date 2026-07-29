@@ -266,6 +266,56 @@ class DeterministicEvidenceRelevanceVerifier:
         return flags
 
 
+@dataclass(frozen=True)
+class ConditionalEvidenceRelevanceConfig:
+    escalate_on_accepted_risk_flags: bool = True
+
+
+class ConditionalEvidenceRelevanceVerifier:
+    """Risk-triggered wrapper for optional model-backed evidence verification.
+
+    The deterministic verifier is always executed first. The delegate verifier is
+    only called when policy says the evidence batch is worth slower/deeper
+    reasoning. This keeps clean scans on the fast deterministic path while
+    preserving a seam for future async refinement.
+    """
+
+    adapter_id = "conditional-evidence-relevance-v1"
+
+    def __init__(
+        self,
+        *,
+        delegate: EvidenceRelevanceVerifierPort,
+        baseline: EvidenceRelevanceVerifierPort | None = None,
+        config: ConditionalEvidenceRelevanceConfig | None = None,
+    ) -> None:
+        self._delegate = delegate
+        self._baseline = baseline or DeterministicEvidenceRelevanceVerifier()
+        self._config = config or ConditionalEvidenceRelevanceConfig()
+
+    def verify(
+        self,
+        *,
+        normalized_identity: str | None,
+        evidence: list[PriceEvidence],
+    ) -> EvidenceRelevanceResult:
+        baseline = self._baseline.verify(
+            normalized_identity=normalized_identity,
+            evidence=evidence,
+        )
+        if not self._should_escalate(baseline):
+            return baseline
+        return self._delegate.verify(
+            normalized_identity=normalized_identity,
+            evidence=evidence,
+        )
+
+    def _should_escalate(self, baseline: EvidenceRelevanceResult) -> bool:
+        if not self._config.escalate_on_accepted_risk_flags:
+            return False
+        return any(item.accepted and item.risk_flags for item in baseline.items)
+
+
 def verify_evidence_relevance(
     *,
     normalized_identity: str | None,
