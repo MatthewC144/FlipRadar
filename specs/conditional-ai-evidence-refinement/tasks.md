@@ -36,3 +36,13 @@ Source: `requirements.md`
     - Evidence relevance eval remains 100 samples PASS.
     - Focused backend tests pass.
     - Agent full test suite passes.
+
+- [x] 5. Add async runtime refinement step. _(→R2,R4,R5)_
+  - Files:
+    - `services/agent/src/flipradar_agent/app.py`
+    - `services/agent/src/flipradar_agent/scan_service.py`
+    - `services/agent/tests/test_app.py`
+  - Acceptance:
+    - Async scan uses deterministic baseline for the fast estimate when conditional verifier is configured.
+    - Background refinement calls the conditional verifier after fast progress is saved.
+    - Progress can advance from `fast_priced` to `verified` without blocking initial async acceptance.

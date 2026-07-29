@@ -51,10 +51,27 @@ Dataset limitations:
 
 Decision:
 
-- This is the first implementation step toward async AI refinement, not the final async job runner.
+- This established the policy seam for async AI refinement before wiring the runtime background step.
 - Fast estimate should remain deterministic-first.
 - Optional AI evidence verification should be triggered only for high-risk evidence batches and should remain evidence-decision-only: no prices, no profit arithmetic, and no max-bid output.
 - The policy seam is intentionally separable so it can later move behind a background refinement job without changing the verifier contract.
+
+### 2026-07-29 Conditional AI evidence async runtime
+
+| Check | Result | Notes |
+|---|---|---|
+| Async fast-path behavior | PASS | `/api/v1/scans/async` now runs the fast estimate with the deterministic baseline when the conditional evidence verifier is configured. |
+| Background refinement | PASS | After fast progress is saved, the async background task invokes conditional evidence refinement and can advance progress from `fast_priced` to `verified`. |
+| Focused backend tests | PASS | `test_app` + `test_evidence_relevance`: 67 tests OK. |
+| Agent full test suite | PASS | 227 tests OK. |
+| Evidence relevance eval | PASS | 100 samples; precision/recall/F1 = 1.0; valuation contamination = 0. |
+| Package eval script | PASS | `CI=true pnpm agent:eval:evidence-relevance` exited 0. |
+
+Runtime decision:
+
+- Fast estimate remains deterministic-first and is not blocked by optional AI evidence refinement.
+- The async refinement step is allowed to update evidence decisions, warnings, diagnostics, and refined valuation after the fast result.
+- The AI verifier boundary remains evidence-decision-only; valuation arithmetic still runs through deterministic `SoldFirstValuationPolicy`.
 
 ### 2026-07-20 Task 5 update
 

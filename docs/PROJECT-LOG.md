@@ -1833,3 +1833,11 @@
 - 完成Task 3：更新`docs/evidence/ai-identity-layer-verification.md`，記錄這是走向async AI refinement的第一步；目前先建立separable policy seam，未把AI verifier放進背景job。
 - 決策：暫不直接把OpenAI verifier放到每次scan同步主路徑。原因是目前產品目標仍是fast estimate優先，AI層應只處理高風險、高價、衝突或variant不明確情境。
 - 完成Task 4驗證：`CI=true pnpm agent:eval:evidence-relevance` PASS、100-row evidence eval PASS、focused backend tests 64 tests OK、agent full suite 224 tests OK、`git diff --check` PASS。
+
+## 2026-07-29 — Conditional AI evidence async runtime
+
+- 完成`specs/conditional-ai-evidence-refinement/tasks.md` Task 5：把conditional evidence verifier接入async scan背景流程，而不是只停留在provider seam。
+- Runtime決策：async fast estimate使用conditional verifier的deterministic baseline，避免AI delegate阻塞第一個可用估值；fast progress保存後，再由background refinement呼叫完整conditional verifier。
+- 若refinement後evidence不變，progress可從`fast_priced`推進到`verified`並追加「fast estimate retained」warning；若evidence改變，系統會用deterministic `SoldFirstValuationPolicy`重算valuation，AI仍不輸出價格、profit或max bid。
+- Diagnostics補強：refinement會更新`evidence_relevance_provider`、effective verifier provider、raw/accepted/rejected counts、rejection reasons與risk flags，方便下一輪log檢查。
+- 驗證：focused backend tests 67 PASS；agent full suite 227 PASS；`CI=true pnpm agent:eval:evidence-relevance` PASS；100-row evidence eval precision/recall/F1 = 1.0，valuation contamination = 0。

@@ -19,6 +19,8 @@ from flipradar_agent.comp import CompQuery
 from flipradar_agent.evidence_relevance import (
     ConditionalEvidenceRelevanceVerifier,
     DeterministicEvidenceRelevanceVerifier,
+    EvidenceRelevanceItem,
+    EvidenceRelevanceResult,
     OpenAIEvidenceRelevanceVerifier,
 )
 from flipradar_agent.fixtures import FixtureCompAdapter
@@ -42,6 +44,7 @@ from flipradar_contracts import (
     DomainError,
     Money,
     PriceEvidence,
+    PricingQueryPlan,
     ProductIdentity,
     ScanAccepted,
     ScanProgressResult,
@@ -121,6 +124,72 @@ def scan_service_for_late_sold(
             "evidence_verifier_fallback_reason": None,
         },
     )
+
+
+class RecordingEvidenceDelegate:
+    adapter_id = "recording-evidence-delegate-v1"
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str | None, list[PriceEvidence]]] = []
+
+    def verify(
+        self,
+        *,
+        normalized_identity: str | None,
+        evidence: list[PriceEvidence],
+    ) -> EvidenceRelevanceResult:
+        self.calls.append((normalized_identity, evidence))
+        result = DeterministicEvidenceRelevanceVerifier().verify(
+            normalized_identity=normalized_identity,
+            evidence=evidence,
+        )
+        return EvidenceRelevanceResult(
+            provider_id=self.adapter_id,
+            raw_count=result.raw_count,
+            accepted_count=result.accepted_count,
+            rejected_count=result.rejected_count,
+            accepted_evidence=result.accepted_evidence,
+            items=result.items,
+        )
+
+
+class TrimmingEvidenceDelegate:
+    adapter_id = "trimming-evidence-delegate-v1"
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str | None, list[PriceEvidence]]] = []
+
+    def verify(
+        self,
+        *,
+        normalized_identity: str | None,
+        evidence: list[PriceEvidence],
+    ) -> EvidenceRelevanceResult:
+        self.calls.append((normalized_identity, evidence))
+        accepted = tuple(evidence[:3])
+        items = [
+            EvidenceRelevanceItem(
+                provider_item_ref=item.provider_item_ref,
+                accepted=index < 3,
+                rejection_reasons=(
+                    ()
+                    if index < 3
+                    else ("ai_relevance_refinement_rejected",)
+                ),
+                risk_flags=("high_active_asking_supported_by_identity_signal",)
+                if index < 3
+                else (),
+            )
+            for index, item in enumerate(evidence)
+        ]
+        return EvidenceRelevanceResult(
+            provider_id=self.adapter_id,
+            raw_count=len(evidence),
+            accepted_count=len(accepted),
+            rejected_count=len(evidence) - len(accepted),
+            accepted_evidence=accepted,
+            items=tuple(items),
+        )
 
 
 class StableSoldCompAdapter:
@@ -1725,6 +1794,245 @@ class AppTests(unittest.TestCase):
             self.assertEqual(persisted.valuation.evidence_kind, "sold_transaction")
             self.assertEqual(len(persisted.evidence), 3)
             self.assertEqual(persisted.diagnostics.sold_evidence_count, 3)
+
+    def test_fast_evidence_refinement_run_scan_uses_baseline_without_delegate(self) -> None:
+        delegate = RecordingEvidenceDelegate()
+        evidence_verifier = ConditionalEvidenceRelevanceVerifier(delegate=delegate)
+        progress_store: dict[str, ScanProgressResult] = {}
+        recognition_adapter = DeterministicDemoRecognitionAdapter()
+        comps = FixtureCompAdapter()
+        scan_service = ScanService(
+            progress_store=progress_store,
+            job_store=None,
+            recognition=recognition_adapter,
+            verifier=DeterministicCandidateVerifier(),
+            identity_normalizer=DeterministicIdentityNormalizer(),
+            evidence_verifier=evidence_verifier,
+            verification_routing=CandidateVerificationRoutingConfig(),
+            comps=comps,
+            provider_selection={
+                "requested_recognition_provider": "demo",
+                "effective_recognition_provider": recognition_adapter.adapter_id,
+                "requested_comp_provider": "fixture",
+                "effective_comp_provider": comps.adapter_id,
+                "requested_verifier_provider": "deterministic",
+                "effective_verifier_provider": "deterministic-candidate-verifier-v1",
+                "verifier_fallback_reason": None,
+                "requested_identity_provider": "deterministic",
+                "effective_identity_provider": "deterministic-identity-normalizer-v1",
+                "identity_provider_fallback_reason": None,
+                "requested_evidence_verifier_provider": "conditional_openai",
+                "effective_evidence_verifier_provider": evidence_verifier.adapter_id,
+                "evidence_verifier_fallback_reason": None,
+            },
+        )
+
+        result = scan_service.run_scan(
+            ScanRequest.model_validate_json(metadata()),
+            demo_bytes("demo-confirmed.fixture"),
+            fast_evidence_refinement=True,
+        )
+
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(delegate.calls, [])
+
+    def test_ai_evidence_refinement_updates_fast_progress_after_delegate(self) -> None:
+        delegate = RecordingEvidenceDelegate()
+        evidence_verifier = ConditionalEvidenceRelevanceVerifier(delegate=delegate)
+        recognition_adapter = DeterministicDemoRecognitionAdapter()
+        comps = FixtureCompAdapter()
+        progress_store: dict[str, ScanProgressResult] = {}
+        scan_service = ScanService(
+            progress_store=progress_store,
+            job_store=None,
+            recognition=recognition_adapter,
+            verifier=DeterministicCandidateVerifier(),
+            identity_normalizer=DeterministicIdentityNormalizer(),
+            evidence_verifier=evidence_verifier,
+            verification_routing=CandidateVerificationRoutingConfig(),
+            comps=comps,
+            provider_selection={},
+        )
+        request = ScanRequest.model_validate_json(metadata())
+        risky_evidence = PriceEvidence(
+            evidence_kind="active_listing_proxy",
+            price_basis="active_asking",
+            amount=Money(amount="129.99", currency="USD"),
+            source="test",
+            provider_item_ref="risky-active",
+            retrieved_at="2026-07-29T00:00:00Z",
+            identity_match=0.95,
+            provider_operation="shopping",
+            provider_endpoint="/shopping",
+            marketplace="fixture",
+            source_title="Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34",
+        )
+        progress_store[request.scan_id] = ScanProgressResult(
+            scan_id=request.scan_id,
+            execution_mode=request.execution_mode,
+            state="fast_priced",
+            sequence=3,
+            candidates=[
+                Candidate(
+                    item_id="candidate-1",
+                    display_name="Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34",
+                    condition="carded",
+                    confidence=0.9,
+                )
+            ],
+            evidence=[risky_evidence],
+            evidence_decisions=[],
+            valuation=None,
+            error=None,
+            warnings=[],
+            timings=[],
+            diagnostics=WorkflowDiagnostics(
+                provider_state="valued",
+                recognition_cache_state="disabled",
+                comp_cache_state="disabled",
+                ai_identity_status="confirmed",
+                ai_identity_summary="candidate",
+                candidate_count=1,
+                evidence_count=1,
+                active_evidence_count=1,
+                sold_evidence_count=0,
+                price_source="active_listing_proxy",
+                risk_flags=[],
+            ),
+            product_identity=None,
+            pricing_query_plan=PricingQueryPlan(
+                primary_query="hot wheels premium godzilla nissan skyline gt-r bnr34",
+                fallback_queries=[],
+                required_anchors=[],
+                optional_anchors=[],
+                excluded_terms=[],
+                query_version="test-query-v1",
+            ),
+            candidate_verification=None,
+            recognition_mode="demo",
+            recognition_adapter=recognition_adapter.adapter_id,
+            updated_at="2026-07-29T00:00:00Z",
+        )
+
+        scan_service.refresh_ai_evidence_refinement(request)
+
+        progress = progress_store[request.scan_id]
+        self.assertEqual(len(delegate.calls), 1)
+        self.assertEqual(progress.state, "verified")
+        self.assertEqual(progress.sequence, 4)
+        self.assertIn(
+            "AI evidence refinement completed; fast estimate retained.",
+            progress.warnings,
+        )
+        self.assertEqual(
+            progress.diagnostics.evidence_relevance_provider,
+            "recording-evidence-delegate-v1",
+        )
+
+    def test_ai_evidence_refinement_reprices_when_delegate_changes_evidence(self) -> None:
+        delegate = TrimmingEvidenceDelegate()
+        evidence_verifier = ConditionalEvidenceRelevanceVerifier(delegate=delegate)
+        recognition_adapter = DeterministicDemoRecognitionAdapter()
+        progress_store: dict[str, ScanProgressResult] = {}
+        scan_service = ScanService(
+            progress_store=progress_store,
+            job_store=None,
+            recognition=recognition_adapter,
+            verifier=DeterministicCandidateVerifier(),
+            identity_normalizer=DeterministicIdentityNormalizer(),
+            evidence_verifier=evidence_verifier,
+            verification_routing=CandidateVerificationRoutingConfig(),
+            comps=FixtureCompAdapter(),
+            provider_selection={},
+        )
+        request = ScanRequest.model_validate_json(metadata())
+        evidence = [
+            PriceEvidence(
+                evidence_kind="active_listing_proxy",
+                price_basis="active_asking",
+                amount=Money(amount=amount, currency="USD"),
+                source="test",
+                provider_item_ref=f"active-{index}",
+                retrieved_at="2026-07-29T00:00:00Z",
+                identity_match=0.95,
+                provider_operation="shopping",
+                provider_endpoint="/shopping",
+                marketplace="fixture",
+                source_title="Hot Wheels Godzilla Nissan Skyline R34",
+            )
+            for index, amount in enumerate(
+                ["129.99", "119.99", "109.99", "249.99"],
+                start=1,
+            )
+        ]
+        progress_store[request.scan_id] = ScanProgressResult(
+            scan_id=request.scan_id,
+            execution_mode=request.execution_mode,
+            state="fast_priced",
+            sequence=7,
+            candidates=[
+                Candidate(
+                    item_id="candidate-1",
+                    display_name="Hot Wheels Godzilla Nissan Skyline R34",
+                    condition="carded",
+                    confidence=0.9,
+                )
+            ],
+            evidence=evidence,
+            evidence_decisions=[],
+            valuation=None,
+            error=None,
+            warnings=[],
+            timings=[],
+            diagnostics=WorkflowDiagnostics(
+                provider_state="valued",
+                recognition_cache_state="disabled",
+                comp_cache_state="disabled",
+                ai_identity_status="confirmed",
+                ai_identity_summary="candidate",
+                candidate_count=1,
+                evidence_count=4,
+                active_evidence_count=4,
+                sold_evidence_count=0,
+                price_source="active_listing_proxy",
+                risk_flags=[],
+            ),
+            product_identity=None,
+            pricing_query_plan=PricingQueryPlan(
+                primary_query="hot wheels godzilla nissan skyline r34",
+                fallback_queries=[],
+                required_anchors=[],
+                optional_anchors=[],
+                excluded_terms=[],
+                query_version="test-query-v1",
+            ),
+            candidate_verification=None,
+            recognition_mode="demo",
+            recognition_adapter=recognition_adapter.adapter_id,
+            updated_at="2026-07-29T00:00:00Z",
+        )
+
+        scan_service.refresh_ai_evidence_refinement(request)
+
+        progress = progress_store[request.scan_id]
+        self.assertEqual(len(delegate.calls), 1)
+        self.assertEqual(progress.state, "verified")
+        self.assertEqual(progress.sequence, 8)
+        self.assertEqual(len(progress.evidence), 3)
+        self.assertIsNotNone(progress.valuation)
+        assert progress.valuation is not None
+        self.assertEqual(progress.valuation.evidence_kind, "active_listing_proxy")
+        self.assertIn(
+            "Estimate refined after AI evidence verification.",
+            progress.warnings,
+        )
+        self.assertIn("ai_evidence_refined", progress.diagnostics.risk_flags)
+        self.assertEqual(progress.diagnostics.evidence_accepted_count, 3)
+        self.assertEqual(progress.diagnostics.evidence_rejected_count, 1)
+        self.assertEqual(
+            progress.diagnostics.evidence_relevance_provider,
+            "trimming-evidence-delegate-v1",
+        )
 
     def test_late_sold_timeout_preserves_active_evidence_error(self) -> None:
         class TimeoutSoldProvider:

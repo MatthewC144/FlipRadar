@@ -310,6 +310,10 @@ class ConditionalEvidenceRelevanceVerifier:
             evidence=evidence,
         )
 
+    @property
+    def baseline_verifier(self) -> EvidenceRelevanceVerifierPort:
+        return self._baseline
+
     def _should_escalate(self, baseline: EvidenceRelevanceResult) -> bool:
         if not self._config.escalate_on_accepted_risk_flags:
             return False

@@ -377,7 +377,9 @@ def create_app(
                 request,
                 frame_bytes,
                 fast_progress_for_late_sold=late_sold_provider is not None,
+                fast_evidence_refinement=True,
             )
+            scan_service.refresh_ai_evidence_refinement(request)
             scan_service.refresh_late_sold(
                 request,
                 frame_bytes,

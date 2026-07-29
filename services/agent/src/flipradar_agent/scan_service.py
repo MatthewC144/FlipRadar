@@ -19,7 +19,10 @@ from flipradar_contracts import (
 
 from .comp import CompProviderPort, CompQuery
 from .comp import canonical_comp_keyword
-from .evidence_relevance import EvidenceRelevanceVerifierPort
+from .evidence_relevance import (
+    ConditionalEvidenceRelevanceVerifier,
+    EvidenceRelevanceVerifierPort,
+)
 from .graph import _candidate_for_pricing, run_fixture_scan
 from .identity import IdentityNormalizerPort, build_pricing_query_plan
 from .jobs import ScanJobStore
@@ -107,6 +110,7 @@ class ScanService:
         frame_bytes: bytes,
         *,
         fast_progress_for_late_sold: bool = False,
+        fast_evidence_refinement: bool = False,
     ) -> ScanResult:
         def progress_sink(progress: ScanProgressResult) -> None:
             if fast_progress_for_late_sold:
@@ -123,7 +127,15 @@ class ScanService:
             recognition=self.recognition,
             verifier=self.verifier,
             identity_normalizer=self.identity_normalizer,
-            evidence_verifier=self.evidence_verifier,
+            evidence_verifier=(
+                self.evidence_verifier.baseline_verifier
+                if fast_evidence_refinement
+                and isinstance(
+                    self.evidence_verifier,
+                    ConditionalEvidenceRelevanceVerifier,
+                )
+                else self.evidence_verifier
+            ),
             verification_routing=self.verification_routing,
             comps=self.comps,
             progress_sink=progress_sink,
@@ -132,6 +144,174 @@ class ScanService:
         if result.scan_id not in self.progress_store:
             self.save_progress(_progress_from_scan_result(result))
         return result
+
+    def refresh_ai_evidence_refinement(self, request: ScanRequest) -> None:
+        if not isinstance(
+            self.evidence_verifier,
+            ConditionalEvidenceRelevanceVerifier,
+        ):
+            return
+        current = self.progress_store.get(request.scan_id)
+        if current is None and self.job_store is not None:
+            current = self.job_store.get_progress(request.scan_id)
+        if current is None or not current.evidence:
+            return
+
+        normalized_identity = (
+            current.pricing_query_plan.primary_query
+            if current.pricing_query_plan is not None
+            else None
+        )
+        started = monotonic()
+        try:
+            refined = self.evidence_verifier.verify(
+                normalized_identity=normalized_identity,
+                evidence=current.evidence,
+            )
+            verify_timing = _stage_timing(
+                "verify_evidence_relevance",
+                started,
+                "success",
+            )
+        except Exception:
+            self.save_progress(
+                current.model_copy(
+                    update={
+                        "sequence": current.sequence + 1,
+                        "warnings": list(
+                            dict.fromkeys(
+                                [
+                                    *current.warnings,
+                                    "AI evidence refinement failed; keeping the fast estimate.",
+                                ]
+                            )
+                        ),
+                        "timings": [
+                            *current.timings,
+                            _stage_timing(
+                                "verify_evidence_relevance",
+                                started,
+                                "error",
+                            ),
+                        ],
+                        "updated_at": _now(),
+                    }
+                )
+            )
+            return
+
+        refined_evidence = list(refined.accepted_evidence)
+        refined_decisions = list(refined.decisions(current.evidence))
+        if _same_evidence_refs(refined_evidence, current.evidence):
+            self.save_progress(
+                current.model_copy(
+                    update={
+                        "state": "verified" if current.state == "fast_priced" else current.state,
+                        "sequence": current.sequence + 1,
+                        "evidence_decisions": refined_decisions,
+                        "warnings": list(
+                            dict.fromkeys(
+                                [
+                                    *current.warnings,
+                                    "AI evidence refinement completed; fast estimate retained.",
+                                ]
+                            )
+                        ),
+                        "diagnostics": _refinement_diagnostics(
+                            current,
+                            evidence=refined_evidence,
+                            evidence_decisions=refined_decisions,
+                            verifier_provider=refined.provider_id,
+                            provider_state="valued",
+                        ),
+                        "timings": [*current.timings, verify_timing],
+                        "updated_at": _now(),
+                    }
+                )
+            )
+            return
+
+        valuation_started = monotonic()
+        try:
+            valuation = SoldFirstValuationPolicy().evaluate(
+                refined_evidence,
+                identification_confidence=current.candidates[0].confidence,
+                contemplated_bid=request.contemplated_bid,
+            )
+            valuation_timing = _stage_timing(
+                "calculate_valuation",
+                valuation_started,
+                "success",
+            )
+        except Exception:
+            self.save_progress(
+                current.model_copy(
+                    update={
+                        "state": "verified" if current.state == "fast_priced" else current.state,
+                        "sequence": current.sequence + 1,
+                        "evidence_decisions": refined_decisions,
+                        "warnings": list(
+                            dict.fromkeys(
+                                [
+                                    *current.warnings,
+                                    "AI evidence refinement changed evidence, but refined valuation failed; keeping the fast estimate.",
+                                ]
+                            )
+                        ),
+                        "diagnostics": _refinement_diagnostics(
+                            current,
+                            evidence=refined_evidence,
+                            evidence_decisions=refined_decisions,
+                            verifier_provider=refined.provider_id,
+                            provider_state="degraded",
+                            risk_flag="ai_refinement_valuation_failed",
+                        ),
+                        "timings": [
+                            *current.timings,
+                            verify_timing,
+                            _stage_timing(
+                                "calculate_valuation",
+                                valuation_started,
+                                "error",
+                            ),
+                        ],
+                        "updated_at": _now(),
+                    }
+                )
+            )
+            return
+
+        warnings = [
+            *current.warnings,
+            "Estimate refined after AI evidence verification.",
+        ]
+        if valuation.evidence_kind == "active_listing_proxy":
+            warnings.append(
+                "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+            )
+        self.save_progress(
+            current.model_copy(
+                update={
+                    "state": "verified",
+                    "sequence": current.sequence + 1,
+                    "evidence": refined_evidence,
+                    "evidence_decisions": refined_decisions,
+                    "valuation": valuation,
+                    "error": None,
+                    "warnings": list(dict.fromkeys(warnings)),
+                    "diagnostics": _refinement_diagnostics(
+                        current,
+                        evidence=refined_evidence,
+                        evidence_decisions=refined_decisions,
+                        verifier_provider=refined.provider_id,
+                        provider_state="valued",
+                        risk_flag="ai_evidence_refined",
+                    ),
+                    "timings": [*current.timings, verify_timing, valuation_timing],
+                    "updated_at": _now(),
+                }
+            )
+        )
 
     def refresh_late_sold(
         self,
@@ -784,6 +964,64 @@ def _correction_diagnostics(
             "risk_flags": risk_flags[:8],
         }
     )
+
+
+def _refinement_diagnostics(
+    current: ScanProgressResult,
+    *,
+    evidence: list[PriceEvidence],
+    evidence_decisions: list[EvidenceDecision],
+    verifier_provider: str,
+    provider_state: str,
+    risk_flag: str | None = None,
+) -> WorkflowDiagnostics:
+    diagnostics = current.diagnostics or WorkflowDiagnostics()
+    active_count = sum(
+        1 for item in evidence if item.evidence_kind == "active_listing_proxy"
+    )
+    sold_count = sum(1 for item in evidence if item.evidence_kind == "sold_transaction")
+    rejected = [decision for decision in evidence_decisions if not decision.accepted]
+    risk_flags = list(diagnostics.risk_flags or [])
+    if risk_flag is not None and risk_flag not in risk_flags:
+        risk_flags.append(risk_flag)
+    price_source = "none"
+    if active_count and sold_count:
+        price_source = "mixed"
+    elif sold_count:
+        price_source = "sold_transaction"
+    elif active_count:
+        price_source = "active_listing_proxy"
+    return diagnostics.model_copy(
+        update={
+            "provider_state": provider_state,
+            "evidence_relevance_provider": verifier_provider,
+            "effective_evidence_verifier_provider": verifier_provider,
+            "evidence_count": len(evidence),
+            "active_evidence_count": active_count,
+            "sold_evidence_count": sold_count,
+            "price_source": price_source,
+            "evidence_raw_count": len(evidence_decisions),
+            "evidence_accepted_count": len(evidence),
+            "evidence_rejected_count": len(rejected),
+            "evidence_rejection_reasons": list(
+                dict.fromkeys(
+                    reason
+                    for decision in rejected
+                    for reason in decision.rejection_reasons
+                )
+            )[:8],
+            "risk_flags": risk_flags[:8],
+        }
+    )
+
+
+def _same_evidence_refs(
+    left: list[PriceEvidence],
+    right: list[PriceEvidence],
+) -> bool:
+    return [item.provider_item_ref for item in left] == [
+        item.provider_item_ref for item in right
+    ]
 
 
 def _provider_with_attribute(provider: object, attribute: str) -> object | None:
