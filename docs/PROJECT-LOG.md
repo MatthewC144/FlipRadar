@@ -1768,3 +1768,11 @@
 - 決策：下一個Lean Industrial slice優先做`evidence-relevance-dataset-expansion`，而不是先擴更多provider或改valuation公式；理由是目前最大產品風險是錯誤比較物污染估值，dataset/eval能直接提升AI quality與可面試說明性。
 - 新增`specs/evidence-relevance-dataset-expansion/{requirements,design,tasks}.md`，將工作拆為eval schema擴充、reason/risk metrics、分批導入provider-derived fixtures、100-row composition gate、package script與evidence documentation。
 - 邊界：本輪是G1*規劃產物，不宣稱100筆dataset已完成；live provider smoke仍保留為手動證據，不變成required CI。
+
+## 2026-07-29 — Evidence relevance eval reason/risk metrics
+
+- 完成`specs/evidence-relevance-dataset-expansion/tasks.md` Task 1–2：`EvidenceRelevanceCase`新增`expected_rejection_reasons`與`expected_risk_flags`，並保留unknown-field、duplicate-case與accept/reject語義防呆。
+- Evidence relevance eval report新增`rejection_reasons`與`risk_flags`兩組reason-level report，包含applicable count、exact match rate、mismatch case ids、missing labels與unexpected labels。
+- Acceptance report新增`valuation_contamination_case_ids`，把「應拒絕但被接受」的case明確標出，對應PRD Requirement 3的valuation contamination trace。
+- 現有10筆Hot Wheels fixture已補上rejection reason/risk flag期望；高價mainline no-peer case標為accepted-with-warning，STH高價case標為supported high active asking。
+- 驗證：`test_evidence_relevance_eval` 6 PASS；evidence relevance eval 10 samples PASS，acceptance precision/recall/F1 = 1.0，reason exact match rate = 1.0，risk flag exact match rate = 1.0，valuation contamination cases = 0。

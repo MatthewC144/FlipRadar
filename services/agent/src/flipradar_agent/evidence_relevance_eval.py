@@ -26,6 +26,8 @@ class EvidenceRelevanceCase:
     evidence_kind: str
     expected_accepted: bool
     amount: str = "12.00"
+    expected_rejection_reasons: tuple[str, ...] = ()
+    expected_risk_flags: tuple[str, ...] = ()
 
 
 def load_jsonl(path: Path) -> list[EvidenceRelevanceCase]:
@@ -74,8 +76,12 @@ def evaluate_cases(
                 "case_id": case.case_id,
                 "expected_accepted": case.expected_accepted,
                 "predicted_accepted": predicted,
-                "rejection_reasons": list(result.rejection_reasons),
-                "risk_flags": [
+                "expected_rejection_reasons": list(
+                    case.expected_rejection_reasons
+                ),
+                "predicted_rejection_reasons": list(result.rejection_reasons),
+                "expected_risk_flags": list(case.expected_risk_flags),
+                "predicted_risk_flags": [
                     flag for item in result.items for flag in item.risk_flags
                 ],
             }
@@ -86,6 +92,18 @@ def evaluate_cases(
         "verifier_provider": verifier.adapter_id,
         "sample_count": len(rows),
         "acceptance": _axis_report(rows),
+        "rejection_reasons": _label_report(
+            rows,
+            expected_key="expected_rejection_reasons",
+            predicted_key="predicted_rejection_reasons",
+            applicable=lambda row: not bool(row["expected_accepted"]),
+        ),
+        "risk_flags": _label_report(
+            rows,
+            expected_key="expected_risk_flags",
+            predicted_key="predicted_risk_flags",
+            applicable=lambda row: bool(row["expected_accepted"]),
+        ),
     }
 
 
@@ -133,6 +151,60 @@ def _axis_report(rows: list[dict[str, object]]) -> dict[str, object]:
             for row in rows
             if bool(row["expected_accepted"]) and not bool(row["predicted_accepted"])
         ],
+        "valuation_contamination_case_ids": [
+            str(row["case_id"])
+            for row in rows
+            if not bool(row["expected_accepted"]) and bool(row["predicted_accepted"])
+        ],
+    }
+
+
+def _label_report(
+    rows: list[dict[str, object]],
+    *,
+    expected_key: str,
+    predicted_key: str,
+    applicable,
+) -> dict[str, object]:
+    applicable_rows = [row for row in rows if applicable(row)]
+    mismatch_case_ids: list[str] = []
+    missing_by_label: dict[str, int] = {}
+    unexpected_by_label: dict[str, int] = {}
+    labels: set[str] = set()
+    exact_match_count = 0
+    for row in applicable_rows:
+        expected = _string_set(row.get(expected_key))
+        predicted = _string_set(row.get(predicted_key))
+        labels.update(expected)
+        labels.update(predicted)
+        missing = expected - predicted
+        unexpected = predicted - expected
+        if missing or unexpected:
+            mismatch_case_ids.append(str(row["case_id"]))
+            for label in missing:
+                missing_by_label[label] = missing_by_label.get(label, 0) + 1
+            for label in unexpected:
+                unexpected_by_label[label] = unexpected_by_label.get(label, 0) + 1
+        else:
+            exact_match_count += 1
+    return {
+        "applicable_count": len(applicable_rows),
+        "exact_match_count": exact_match_count,
+        "exact_match_rate": _ratio(exact_match_count, len(applicable_rows)),
+        "mismatch_case_ids": mismatch_case_ids,
+        "missing_by_label": dict(sorted(missing_by_label.items())),
+        "unexpected_by_label": dict(sorted(unexpected_by_label.items())),
+        "labels": sorted(labels),
+    }
+
+
+def _string_set(value: object) -> set[str]:
+    if not isinstance(value, list):
+        return set()
+    return {
+        item.strip()
+        for item in value
+        if isinstance(item, str) and item.strip()
     }
 
 
@@ -154,6 +226,8 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
         "evidence_kind",
         "expected_accepted",
         "amount",
+        "expected_rejection_reasons",
+        "expected_risk_flags",
         "label_notes",
     }
     if set(item) - allowed:
@@ -167,6 +241,16 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
     evidence_kind = item.get("evidence_kind")
     expected_accepted = item.get("expected_accepted")
     amount = item.get("amount", "12.00")
+    expected_rejection_reasons = _parse_string_tuple(
+        item.get("expected_rejection_reasons", []),
+        line_number=line_number,
+        field_name="expected_rejection_reasons",
+    )
+    expected_risk_flags = _parse_string_tuple(
+        item.get("expected_risk_flags", []),
+        line_number=line_number,
+        field_name="expected_risk_flags",
+    )
     if not isinstance(case_id, str) or not case_id.strip():
         raise EvidenceRelevanceDatasetError(f"line {line_number}: invalid case_id")
     if not isinstance(normalized_identity, str) or not normalized_identity.strip():
@@ -187,6 +271,14 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
         )
     if not isinstance(amount, str) or not amount.strip():
         raise EvidenceRelevanceDatasetError(f"line {line_number}: invalid amount")
+    if expected_accepted and expected_rejection_reasons:
+        raise EvidenceRelevanceDatasetError(
+            f"line {line_number}: accepted cases cannot expect rejection reasons"
+        )
+    if not expected_accepted and expected_risk_flags:
+        raise EvidenceRelevanceDatasetError(
+            f"line {line_number}: rejected cases cannot expect risk flags"
+        )
     return EvidenceRelevanceCase(
         case_id=case_id.strip(),
         normalized_identity=normalized_identity.strip(),
@@ -195,7 +287,36 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
         evidence_kind=evidence_kind,
         expected_accepted=expected_accepted,
         amount=amount.strip(),
+        expected_rejection_reasons=expected_rejection_reasons,
+        expected_risk_flags=expected_risk_flags,
     )
+
+
+def _parse_string_tuple(
+    value: object,
+    *,
+    line_number: int,
+    field_name: str,
+) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        raise EvidenceRelevanceDatasetError(
+            f"line {line_number}: {field_name} must be an array"
+        )
+    items: list[str] = []
+    seen: set[str] = set()
+    for raw in value:
+        if not isinstance(raw, str) or not raw.strip():
+            raise EvidenceRelevanceDatasetError(
+                f"line {line_number}: {field_name} entries must be non-empty strings"
+            )
+        item = raw.strip()
+        if item in seen:
+            raise EvidenceRelevanceDatasetError(
+                f"line {line_number}: duplicate {field_name} entry"
+            )
+        seen.add(item)
+        items.append(item)
+    return tuple(items)
 
 
 def _price_evidence(case: EvidenceRelevanceCase) -> PriceEvidence:

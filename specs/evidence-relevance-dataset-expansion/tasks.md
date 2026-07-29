@@ -4,7 +4,7 @@ Status: Draft
 Mode: Lean Industrial  
 Source: `docs/FlipRadar_Production_Oriented_Portfolio_PRD.md` Requirement 3
 
-- [ ] 1. Extend evidence relevance eval schema with expected reasons and risk flags. _(→R1,R2)_
+- [x] 1. Extend evidence relevance eval schema with expected reasons and risk flags. _(→R1,R2)_
   - Files:
     - `services/agent/src/flipradar_agent/evidence_relevance_eval.py`
     - `services/agent/tests/test_evidence_relevance_eval.py`
@@ -13,7 +13,7 @@ Source: `docs/FlipRadar_Production_Oriented_Portfolio_PRD.md` Requirement 3
     - Unknown fields remain rejected.
     - Duplicate case id protection remains.
 
-- [ ] 2. Add reason-level and risk-flag reporting. _(→R2)_
+- [x] 2. Add reason-level and risk-flag reporting. _(→R2)_
   - Files:
     - `services/agent/src/flipradar_agent/evidence_relevance_eval.py`
     - `services/agent/tests/test_evidence_relevance_eval.py`
