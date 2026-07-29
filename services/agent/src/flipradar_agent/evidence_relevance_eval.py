@@ -26,6 +26,7 @@ class EvidenceRelevanceCase:
     evidence_kind: str
     expected_accepted: bool
     amount: str = "12.00"
+    peer_amounts: tuple[str, ...] = ()
     expected_rejection_reasons: tuple[str, ...] = ()
     expected_risk_flags: tuple[str, ...] = ()
 
@@ -65,12 +66,15 @@ def evaluate_cases(
     verifier = verifier or DeterministicEvidenceRelevanceVerifier()
     rows: list[dict[str, object]] = []
     for case in cases:
-        evidence = _price_evidence(case)
+        evidence = [_price_evidence(case), *_peer_price_evidence(case)]
         result = verifier.verify(
             normalized_identity=case.normalized_identity,
-            evidence=[evidence],
+            evidence=evidence,
         )
-        predicted = bool(result.accepted_count)
+        target = next(
+            item for item in result.items if item.provider_item_ref == case.case_id
+        )
+        predicted = target.accepted
         rows.append(
             {
                 "case_id": case.case_id,
@@ -79,11 +83,9 @@ def evaluate_cases(
                 "expected_rejection_reasons": list(
                     case.expected_rejection_reasons
                 ),
-                "predicted_rejection_reasons": list(result.rejection_reasons),
+                "predicted_rejection_reasons": list(target.rejection_reasons),
                 "expected_risk_flags": list(case.expected_risk_flags),
-                "predicted_risk_flags": [
-                    flag for item in result.items for flag in item.risk_flags
-                ],
+                "predicted_risk_flags": list(target.risk_flags),
             }
         )
 
@@ -226,6 +228,7 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
         "evidence_kind",
         "expected_accepted",
         "amount",
+        "peer_amounts",
         "expected_rejection_reasons",
         "expected_risk_flags",
         "label_notes",
@@ -241,6 +244,11 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
     evidence_kind = item.get("evidence_kind")
     expected_accepted = item.get("expected_accepted")
     amount = item.get("amount", "12.00")
+    peer_amounts = _parse_string_tuple(
+        item.get("peer_amounts", []),
+        line_number=line_number,
+        field_name="peer_amounts",
+    )
     expected_rejection_reasons = _parse_string_tuple(
         item.get("expected_rejection_reasons", []),
         line_number=line_number,
@@ -287,6 +295,7 @@ def _parse_case(item: object, *, line_number: int) -> EvidenceRelevanceCase:
         evidence_kind=evidence_kind,
         expected_accepted=expected_accepted,
         amount=amount.strip(),
+        peer_amounts=peer_amounts,
         expected_rejection_reasons=expected_rejection_reasons,
         expected_risk_flags=expected_risk_flags,
     )
@@ -344,8 +353,47 @@ def _price_evidence(case: EvidenceRelevanceCase) -> PriceEvidence:
     )
 
 
+def _peer_price_evidence(case: EvidenceRelevanceCase) -> list[PriceEvidence]:
+    return [
+        PriceEvidence(
+            evidence_kind="active_listing_proxy",
+            price_basis="active_asking",
+            amount=Money(amount=amount, currency="USD"),
+            source="eval_fixture_peer",
+            provider_item_ref=f"{case.case_id}#peer-{index}",
+            retrieved_at="2026-07-21T00:00:00Z",
+            identity_match=0.95,
+            provider_operation="eval",
+            provider_endpoint="fixture://evidence-relevance",
+            marketplace="fixture",
+            source_title=f"{case.normalized_identity} peer reference {index}",
+        )
+        for index, amount in enumerate(case.peer_amounts, start=1)
+    ]
+
+
 def _ratio(numerator: int, denominator: int) -> float:
     return 0.0 if denominator == 0 else round(numerator / denominator, 4)
+
+
+def quality_gate_passed(report: dict[str, object]) -> bool:
+    acceptance = report.get("acceptance")
+    reasons = report.get("rejection_reasons")
+    risk_flags = report.get("risk_flags")
+    if not isinstance(acceptance, dict):
+        return False
+    if not isinstance(reasons, dict) or not isinstance(risk_flags, dict):
+        return False
+    confusion = acceptance.get("confusion_matrix")
+    if not isinstance(confusion, dict):
+        return False
+    return (
+        confusion.get("false_positive") == 0
+        and confusion.get("false_negative") == 0
+        and acceptance.get("valuation_contamination_case_ids") == []
+        and reasons.get("mismatch_case_ids") == []
+        and risk_flags.get("mismatch_case_ids") == []
+    )
 
 
 def main() -> int:
@@ -359,7 +407,7 @@ def main() -> int:
     except (OSError, EvidenceRelevanceDatasetError) as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2, sort_keys=True))
-    return 0
+    return 0 if quality_gate_passed(report) else 1
 
 
 if __name__ == "__main__":

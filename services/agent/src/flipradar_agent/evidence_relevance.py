@@ -28,7 +28,6 @@ _HIGH_PRICE_SUPPORT_SIGNAL = re.compile(
     r"mail[-\s]?in|"
     r"employee\s+exclusive|"
     r"prototype|"
-    r"premium|"
     r"car\s+culture|"
     r"boulevard|"
     r"team\s+transport|"
@@ -43,9 +42,7 @@ _HIGH_PRICE_SUPPORT_SIGNAL = re.compile(
     r"nissan\s+skyline|"
     r"\br34\b|"
     r"supra|"
-    r"rx[-\s]?7|"
     r"datsun\s+510|"
-    r"honda\s+civic|"
     r"83\s+chevy|"
     r"custom\s+62\s+chevy|"
     r"ferrari\s+f40|"
@@ -62,6 +59,8 @@ _LISTING_FORM_PATTERNS = {
         r"full\s+set|"
         r"factory\s+(?:sealed\s+)?set|"
         r"sealed\s+case|"
+        r"solid\s+pack|"
+        r"gift\s+pack|"
         r"case\s+(?:pack|of)|"
         r"casepack|"
         r"box\s+set|"
@@ -75,8 +74,9 @@ _LISTING_FORM_PATTERNS = {
     ),
     "multipack": re.compile(
         r"\b(?:"
-        r"[2-9](?:[ -](?:car|vehicle))?[ -]?(?:pk|pack)|"
+        r"\d+(?:[ -](?:car|vehicle|truck|model))?[ -]?(?:pk|pack)|"
         r"\d+\s*(?:car|vehicle|model)s?\s+(?:lot|set|pack)|"
+        r"(?:two|three|four|five|six|seven|eight|nine|ten)(?:\s+\S+){0,6}\s+(?:cars|vehicles|trucks|models)|"
         r"mix\s+\d+"
         r")\b",
         re.IGNORECASE,
@@ -84,6 +84,20 @@ _LISTING_FORM_PATTERNS = {
     "pick_choose": re.compile(r"\b(?:pick|choose)\s+your\b", re.IGNORECASE),
     "bundle": re.compile(
         r"\b(?:bundle|multi[-\s]?pack|collection|assortment|factory\s+pack)\b",
+        re.IGNORECASE,
+    ),
+    "condition_or_parts": re.compile(
+        r"\b(?:"
+        r"loose|"
+        r"damaged|"
+        r"cracked\s+blister|"
+        r"open(?:ed)?\s+card|"
+        r"repaint(?:ed)?|"
+        r"customized|"
+        r"wheel[-\s]?swap|"
+        r"parts\s+only|"
+        r"for\s+parts"
+        r")\b",
         re.IGNORECASE,
     ),
 }

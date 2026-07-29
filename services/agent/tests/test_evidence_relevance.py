@@ -166,6 +166,163 @@ class DeterministicEvidenceRelevanceVerifierTests(unittest.TestCase):
             decision.risk_flags or [],
         )
 
+    def test_accepts_supported_high_active_asking_with_risk_flag(self) -> None:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+        cases = [
+            (
+                "hot wheels premium godzilla nissan skyline gt-r bnr34",
+                "Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34 Pop Culture",
+            ),
+            (
+                "hot wheels rlc 1990 chevy 454 ss",
+                "Hot Wheels RLC Exclusive 1990 Chevy 454 SS",
+            ),
+            (
+                "hot wheels datsun 510 convention exclusive",
+                "Hot Wheels Datsun 510 Collector Convention Exclusive",
+            ),
+            (
+                "hot wheels ferrari f40 collector edition",
+                "Hot Wheels Ferrari F40 Collector Edition Red Card",
+            ),
+            (
+                "hot wheels custom 62 chevy pickup premium",
+                "Hot Wheels Premium Custom '62 Chevy Pickup Real Riders",
+            ),
+            (
+                "hot wheels 83 chevy silverado super treasure hunt",
+                "Hot Wheels '83 Chevy Silverado Super Treasure Hunt STH",
+            ),
+            (
+                "hot wheels toyota supra fast and furious premium",
+                "Hot Wheels Fast & Furious Toyota Supra Premium Real Riders",
+            ),
+            (
+                "hot wheels rwb porsche boulevard",
+                "Hot Wheels Boulevard RWB Porsche Real Riders",
+            ),
+            (
+                "hot wheels elite 64 lamborghini aventador",
+                "Hot Wheels Elite 64 Lamborghini Aventador Collector Vehicle",
+            ),
+            (
+                "hot wheels team transport nissan skyline gt-r",
+                "Hot Wheels Team Transport Nissan Skyline GT-R BNR32 & Sakura Sprinter",
+            ),
+        ]
+
+        for index, (identity, title) in enumerate(cases):
+            with self.subTest(title=title):
+                result = verifier.verify(
+                    normalized_identity=identity,
+                    evidence=[
+                        evidence(
+                            title,
+                            amount="129.99",
+                            reference=f"supported-high-{index}",
+                        )
+                    ],
+                )
+
+                self.assertEqual(result.accepted_count, 1)
+                decision = result.decisions(
+                    [
+                        evidence(
+                            title,
+                            amount="129.99",
+                            reference=f"supported-high-{index}",
+                        )
+                    ]
+                )[0]
+                self.assertIn(
+                    "high_active_asking_supported_by_identity_signal",
+                    decision.risk_flags or [],
+                )
+
+    def test_rejects_unsupported_high_active_asking_relative_outliers(self) -> None:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+        cases = [
+            (
+                "hot wheels kowloon d hypervan hw metro",
+                "Hot Wheels Kowloon'd Hypervan *2034226546682",
+            ),
+            (
+                "hot wheels 1985 honda cr-x yellow",
+                "Hot Wheels 1985 Honda Cr-x Zamac 2026",
+            ),
+            (
+                "hot wheels mini truck low n cool",
+                "Hot Wheels Low 'N Cool Series Mini Truck Blue Card",
+            ),
+            (
+                "1996 hot wheels haulers telephone maintenance truck",
+                "1996 Hot Wheels Haulers Telephone Maintenance Truck",
+            ),
+            (
+                "hot wheels 2008 rockster green mainline",
+                "Hot Wheels 2008 Rockster Green Mainline",
+            ),
+            (
+                "hot wheels 85 honda city turbo ii black",
+                "Hot Wheels 1985 Honda City Turbo II Black Compact Kings",
+            ),
+            (
+                "hot wheels volvo 850 estate hw race day",
+                "Hot Wheels Volvo 850 Estate HW Race Day White Loose",
+            ),
+            (
+                "hot wheels 2020 ram 1500 rebel hw rescue",
+                "2020 Ram 1500 Rebel - HW Rescue - Hot Wheels",
+            ),
+            (
+                "hot wheels mighty k surf skate shop kei truck",
+                "Hot Wheels Mighty K Surf & Skate Shop Kei Truck",
+            ),
+            (
+                "hot wheels aston martin valhalla concept exotix",
+                "2020 Hot Wheels Premium Red Aston Martin Valhalla Concept 3/5 Exotix",
+            ),
+        ]
+
+        for index, (identity, title) in enumerate(cases):
+            with self.subTest(title=title):
+                result = verifier.verify(
+                    normalized_identity=identity,
+                    evidence=[
+                        evidence(
+                            identity,
+                            amount="5.00",
+                            reference=f"peer-a-{index}",
+                        ),
+                        evidence(
+                            identity,
+                            amount="7.00",
+                            reference=f"peer-b-{index}",
+                        ),
+                        evidence(
+                            identity,
+                            amount="9.00",
+                            reference=f"peer-c-{index}",
+                        ),
+                        evidence(
+                            title,
+                            amount="160.00",
+                            reference=f"unsupported-high-{index}",
+                        ),
+                    ],
+                )
+
+                rejected = [
+                    item
+                    for item in result.items
+                    if item.provider_item_ref == f"unsupported-high-{index}"
+                ][0]
+                self.assertFalse(rejected.accepted)
+                self.assertIn(
+                    "active_asking_relative_outlier_without_support",
+                    rejected.rejection_reasons,
+                )
+
     def test_allows_listing_form_when_identity_itself_is_a_set(self) -> None:
         verifier = DeterministicEvidenceRelevanceVerifier()
 
@@ -208,11 +365,59 @@ class DeterministicEvidenceRelevanceVerifierTests(unittest.TestCase):
                     "HOT WHEELS Premium Car Culture WILD TERRAIN 1 - 5 Full Set NOC Mattel 2020",
                     reference="full-set",
                 ),
+                evidence(
+                    "Hot Wheels 10-Pack, Set of 10 Toy Trucks in 1:64 Scale",
+                    reference="ten-pack",
+                ),
+                evidence(
+                    "Two Hot Wheels Haulers Telephone Maintenance Bucket Trucks",
+                    reference="two-trucks",
+                ),
             ],
         )
 
         self.assertEqual(result.accepted_count, 1)
         self.assertEqual(result.accepted_evidence[0].provider_item_ref, "single")
+        self.assertEqual(result.rejected_count, 6)
+        self.assertIn(
+            "marketplace_listing_form_ineligible",
+            result.rejection_reasons,
+        )
+
+    def test_rejects_condition_parts_and_customized_listing_forms(self) -> None:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+
+        result = verifier.verify(
+            normalized_identity="hot wheels custom 62 chevy pickup premium",
+            evidence=[
+                evidence(
+                    "Hot Wheels Premium Custom '62 Chevy Pickup Real Riders",
+                    reference="casting-custom-is-ok",
+                ),
+                evidence(
+                    "Hot Wheels Custom '62 Chevy Pickup Repainted Wheel Swap",
+                    reference="repaint-wheel-swap",
+                ),
+                evidence(
+                    "Hot Wheels Custom '62 Chevy Pickup Parts Only",
+                    reference="parts-only",
+                ),
+                evidence(
+                    "Hot Wheels Custom '62 Chevy Pickup Cracked Blister",
+                    reference="cracked-blister",
+                ),
+                evidence(
+                    "Hot Wheels Custom '62 Chevy Pickup Loose",
+                    reference="loose",
+                ),
+            ],
+        )
+
+        self.assertEqual(result.accepted_count, 1)
+        self.assertEqual(
+            result.accepted_evidence[0].provider_item_ref,
+            "casting-custom-is-ok",
+        )
         self.assertEqual(result.rejected_count, 4)
         self.assertIn(
             "marketplace_listing_form_ineligible",

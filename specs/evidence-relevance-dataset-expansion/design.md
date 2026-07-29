@@ -85,6 +85,25 @@ AI is not allowed to:
 - output prices;
 - modify max-bid arithmetic.
 
+## High-price evidence policy
+
+Hot Wheels high prices are market-dynamic: a vehicle can become expensive because of a short-lived collector trend, a newly popular casting, a hidden variant, or social attention that is not represented in a static keyword list. This project will not attempt to maintain a complete "high-price Hot Wheels catalog" inside deterministic code.
+
+Instead, high-price evaluation is layered:
+
+1. Static high-price signals are positive support only. Strong signals such as `RLC`, `Super Treasure Hunt`, `Convention`, `Collector Edition`, `Godzilla`, `Elite 64`, `Team Transport`, `Datsun 510`, `Nissan Skyline`, `Toyota Supra`, `Custom '62 Chevy`, and `'83 Chevy` can keep a high active asking eligible with a warning. Absence of these signals does not prove the price is invalid.
+2. Peer distribution is the main deterministic safety check. If one active asking price is extremely high relative to same-query peers and lacks specific high-price support, the evidence is rejected from valuation as `active_asking_relative_outlier_without_support`.
+3. Generic words such as `premium` are not enough by themselves. They can describe many normal retail releases and should not automatically justify a large active asking price.
+4. AI verifier support should be conditional and asynchronous. It may help explain variant ambiguity or market context for high-risk scans, but it must not block the fast estimate path or replace deterministic valuation arithmetic.
+
+The UI/product flow should therefore prefer:
+
+```text
+fast estimate from active evidence + deterministic peer filtering
+  -> sold evidence and deeper verification update asynchronously
+  -> conditional AI verifier only for high-risk, conflicting, or ambiguous evidence
+```
+
 ## Testing strategy
 
 - Unit tests cover schema validation, duplicate case ids, expected reason parsing, and risk flag parsing.

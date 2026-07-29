@@ -9,6 +9,7 @@ from flipradar_agent.evidence_relevance_eval import (
     EvidenceRelevanceDatasetError,
     evaluate_cases,
     load_jsonl,
+    quality_gate_passed,
 )
 
 FIXTURE_PATH = (
@@ -24,21 +25,64 @@ class EvidenceRelevanceEvalTests(unittest.TestCase):
         report = evaluate_cases(cases)
 
         self.assertEqual(report["schema_version"], "evidence-relevance-v1")
-        self.assertEqual(report["sample_count"], 30)
+        self.assertEqual(report["sample_count"], 100)
         self.assertGreaterEqual(
             sum(case.case_id.startswith("provider-") for case in cases),
-            20,
+            90,
         )
         self.assertGreaterEqual(
             sum(case.evidence_kind == "active_listing_proxy" for case in cases),
-            1,
+            70,
         )
         self.assertGreaterEqual(
             sum(case.evidence_kind == "sold_transaction" for case in cases),
-            1,
+            25,
         )
-        self.assertGreaterEqual(sum(case.expected_accepted for case in cases), 1)
-        self.assertGreaterEqual(sum(not case.expected_accepted for case in cases), 1)
+        self.assertGreaterEqual(sum(case.expected_accepted for case in cases), 40)
+        self.assertGreaterEqual(sum(not case.expected_accepted for case in cases), 50)
+        self.assertGreaterEqual(
+            sum(
+                case.evidence_kind == "sold_transaction" and case.expected_accepted
+                for case in cases
+            ),
+            15,
+        )
+        self.assertGreaterEqual(
+            sum(
+                "marketplace_listing_form_ineligible"
+                in case.expected_rejection_reasons
+                for case in cases
+            ),
+            30,
+        )
+        self.assertGreaterEqual(
+            sum(
+                "identity_match_below_evidence_threshold"
+                in case.expected_rejection_reasons
+                for case in cases
+            ),
+            8,
+        )
+        self.assertGreaterEqual(
+            sum(
+                "high_active_asking_supported_by_identity_signal"
+                in case.expected_risk_flags
+                for case in cases
+            ),
+            10,
+        )
+        self.assertGreaterEqual(
+            sum(
+                "active_asking_relative_outlier_without_support"
+                in case.expected_rejection_reasons
+                for case in cases
+            ),
+            10,
+        )
+        self.assertGreaterEqual(
+            sum(bool(case.peer_amounts) for case in cases),
+            10,
+        )
         acceptance = report["acceptance"]
         self.assertEqual(acceptance["confusion_matrix"]["false_positive"], 0)
         self.assertEqual(acceptance["confusion_matrix"]["false_negative"], 0)
@@ -47,7 +91,7 @@ class EvidenceRelevanceEvalTests(unittest.TestCase):
         self.assertEqual(acceptance["f1"], 1.0)
         self.assertEqual(acceptance["valuation_contamination_case_ids"], [])
         reasons = report["rejection_reasons"]
-        self.assertEqual(reasons["applicable_count"], 13)
+        self.assertEqual(reasons["applicable_count"], 55)
         self.assertEqual(reasons["exact_match_rate"], 1.0)
         self.assertEqual(reasons["mismatch_case_ids"], [])
         self.assertIn(
@@ -58,8 +102,12 @@ class EvidenceRelevanceEvalTests(unittest.TestCase):
             "identity_match_below_evidence_threshold",
             reasons["labels"],
         )
+        self.assertIn(
+            "active_asking_relative_outlier_without_support",
+            reasons["labels"],
+        )
         risk_flags = report["risk_flags"]
-        self.assertEqual(risk_flags["applicable_count"], 17)
+        self.assertEqual(risk_flags["applicable_count"], 45)
         self.assertEqual(risk_flags["exact_match_rate"], 1.0)
         self.assertEqual(risk_flags["mismatch_case_ids"], [])
         self.assertIn(
@@ -70,6 +118,7 @@ class EvidenceRelevanceEvalTests(unittest.TestCase):
             "high_active_asking_supported_by_identity_signal",
             risk_flags["labels"],
         )
+        self.assertTrue(quality_gate_passed(report))
 
     def test_reports_reason_and_risk_mismatches(self) -> None:
         cases = load_jsonl(FIXTURE_PATH)
@@ -118,6 +167,7 @@ class EvidenceRelevanceEvalTests(unittest.TestCase):
             report["risk_flags"]["unexpected_by_label"],
             {"high_active_asking_supported_by_identity_signal": 1},
         )
+        self.assertFalse(quality_gate_passed(report))
 
     def test_rejects_duplicate_case_ids(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

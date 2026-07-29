@@ -1,6 +1,6 @@
 # AI Identity Layer Verification Evidence
 
-> Last updated: 2026-07-21  
+> Last updated: 2026-07-29
 > Scope: `specs/ai-identity-layer/` Tasks 1–11.
 
 ## Latest local evidence
@@ -14,6 +14,32 @@
 | Extension typecheck | PASS | `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit` exited 0. |
 | Extension Vitest | PASS | `tests/main.test.ts`: 42 tests passed. |
 | Sold relevance eval | PASS | 5 samples; candidate-match FP/FN = 0/0; valuation-eligible FP/FN = 0/0. |
+
+### 2026-07-29 Evidence relevance dataset expansion
+
+| Check | Result | Notes |
+|---|---|---|
+| Evidence relevance eval | PASS | 100 samples; FP/FN = 0/0; precision/recall/F1 = 1.0; valuation contamination = 0. |
+| Rejection reason metrics | PASS | 55 applicable rejected cases; exact match rate = 1.0. |
+| Risk flag metrics | PASS | 45 accepted cases; exact match rate = 1.0. |
+| Composition gate | PASS | Active >= 70, sold >= 25, accepted >= 40, rejected >= 50, sold accepted >= 15, marketplace-form rejects >= 30, low-match rejects >= 8, high-price supported >= 10, relative-outlier rejects >= 10, peer-context rows >= 10. |
+| Package eval script | PASS | `CI=true pnpm agent:eval:evidence-relevance` exited 0. |
+| Focused backend tests | PASS | `test_evidence_relevance` + `test_evidence_relevance_eval`: 16 tests OK. |
+| Agent full test suite | PASS | 220 tests OK after 100-row fixture, high-price policy, listing-form guardrails, and CLI quality-gate changes. |
+
+High-price evidence policy:
+
+- Static high-price signals are positive support only; absence of a signal does not prove a price is invalid.
+- The project intentionally does not maintain a complete Hot Wheels high-price keyword catalog because market heat changes with casting trends, social attention, hidden variants, and short-term scarcity.
+- Peer distribution is the deterministic safety layer: isolated high active asking prices without specific support are rejected as `active_asking_relative_outlier_without_support`.
+- Generic `premium` is not enough by itself to justify high active asking evidence.
+- AI verifier work remains optional and conditional; future model-backed verification should refine high-risk scans asynchronously and must not block the fast estimate path.
+
+Dataset limitations:
+
+- Provider-derived rows are sanitized fixture rows derived from previous debug/log outputs, not live provider calls during CI.
+- Live provider smoke remains non-CI because Serper/Apify latency, quota, network availability, and marketplace result drift are external and nondeterministic.
+- The deterministic fixture gate protects valuation relevance; it does not prove that every future marketplace title or image identity will be correct.
 
 ### 2026-07-20 Task 5 update
 

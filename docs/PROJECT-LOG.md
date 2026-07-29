@@ -1783,3 +1783,44 @@
 - 新增資料覆蓋Serper Shopping active與Apify sold timing中的Nissan Skyline、Honda CR-X、Qombee、Ford Mustang、Custom '62 Chevy、Lancer Evolution、Car Culture、Rockster、Mini Truck與Haulers examples。
 - 第一輪eval暴露出`HOT WHEELS Premium Car Culture WILD TERRAIN 1 - 5 Full Set...`未被listing form regex拒絕，造成1筆`valuation_contamination_case_ids`；已將`full set`加入deterministic marketplace form hard reject並補focused unit test。
 - 驗證：Evidence relevance eval 30 samples PASS，acceptance precision/recall/F1 = 1.0，reason exact match rate = 1.0，risk flag exact match rate = 1.0，valuation contamination cases = 0。
+
+## 2026-07-29 — Second provider-derived evidence relevance batch
+
+- 完成`specs/evidence-relevance-dataset-expansion/tasks.md` Task 4：從既有`debug-captures/serper/provider-payloads.ndjson`抽取第二批20筆provider-derived noisy fixture rows，dataset從30筆擴至50筆。
+- 新增資料重點覆蓋Serper Shopping active中的Honda CR-X、Nissan Skyline、Mini Truck、Haulers與Kowloon'd Hypervan examples，包含wrong casting、wrong variant、bulk lot、case/box set、10-pack、英文數字多件組與high active asking supported identity cases。
+- Eval第一輪暴露`Two Hot Wheels Haulers Telephone Maintenance Bucket Trucks`未被listing form regex拒絕，造成1筆`valuation_contamination_case_ids`；已將英文數字多件組與雙位數pack pattern補入deterministic marketplace form hard reject並補focused unit test。
+- 驗證：Evidence relevance eval 50 samples PASS，acceptance precision/recall/F1 = 1.0，reason exact match rate = 1.0，risk flag exact match rate = 1.0，valuation contamination cases = 0。
+
+## 2026-07-29 — High-price evidence relevance coverage
+
+- 完成`specs/evidence-relevance-dataset-expansion/tasks.md` Task 5：新增10筆high-price supported accepted-with-warning examples與10筆high-price unsupported relative-outlier reject examples，dataset從50筆擴至70筆。
+- 決策：高價不再由generic `premium` 一詞直接支持；高價active asking必須有更具體訊號（例如RLC、STH、Godzilla、Convention、Elite 64、Team Transport、Datsun 510、Skyline、Supra、Custom '62 Chevy、'83 Chevy等）或通過peer context，否則若相對同批active peers極端偏高則拒絕進估值。
+- Eval schema新增`peer_amounts`，讓fixture可以模擬同一批active listing中的相對價格脈絡；這比單筆row硬判斷relative outlier更貼近實際valuation pipeline。
+- 驗證：Evidence relevance eval 70 samples PASS，acceptance precision/recall/F1 = 1.0，reason exact match rate = 1.0，risk flag exact match rate = 1.0，valuation contamination cases = 0。
+
+## 2026-07-29 — High-price policy before 100-row gate
+
+- 決策：不建立完整Hot Wheels高價keyword catalog。原因是Hot Wheels價格會隨社群熱度、短期缺貨、casting流行度與隱性variant快速變動，硬編完整關鍵字表會很快過期。
+- Policy回寫`specs/evidence-relevance-dataset-expansion/design.md`：static high-price signals只作為positive support；沒有訊號不代表價格必然錯；真正的deterministic安全閘門是peer distribution relative-outlier filtering。
+- 產品路徑決策：Fast estimate不得等待AI verifier；AI verifier未來只在高價、低信心、active/sold衝突或variant不明確時做conditional async refinement。
+- 下一步：執行Task 6，將fixture dataset擴至100 rows並加入composition checks，避免後續只追總筆數而忽略active/sold、accepted/rejected、high-price supported/unsupported與peer-context覆蓋。
+
+## 2026-07-29 — 100-row evidence relevance composition gate
+
+- 完成`specs/evidence-relevance-dataset-expansion/tasks.md` Task 6：fixture dataset從70筆擴至100筆，新增sold accepted、sold/active condition rejects、wrong casting rejects、gift/solid pack rejects、additional high-price supported/unsupported與peer-context rows。
+- 新增deterministic listing-form guardrail：`loose`、`damaged`、`cracked blister`、`opened/open card`、`repainted`、`customized`、`wheel swap`、`parts only/for parts`會被視為不適合 clean carded valuation 的 marketplace form；同時保留`Custom '62 Chevy`這種casting名稱不被誤傷。
+- Eval暴露`gift pack`與`solid pack`漏網、以及`Honda Civic`/`RX-7` broad casting過度支持高價；已補`gift pack`/`solid pack` hard reject，並移除broad `Honda Civic`與`RX-7`作為單獨high-price support signal。
+- Composition gate新增最低覆蓋檢查：active >= 70、sold >= 25、accepted >= 40、rejected >= 50、sold accepted >= 15、marketplace-form rejects >= 30、low-match rejects >= 8、high-price supported >= 10、relative-outlier rejects >= 10、peer-context rows >= 10。
+
+## 2026-07-29 — Evidence relevance eval package gate behavior
+
+- 完成`specs/evidence-relevance-dataset-expansion/tasks.md` Task 7：root `package.json`已存在`agent:eval:evidence-relevance` script，並補強CLI quality gate行為。
+- 決策：eval CLI不只印出report；若出現false positive、false negative、valuation contamination、rejection reason mismatch或risk flag mismatch，CLI會exit 1，讓package script可作為真正的local/CI-style gate。
+- 新增`quality_gate_passed(report)`並補單元測試，確認正常100-row fixture會通過、reason/risk mismatch report會失敗。
+- 驗證：`CI=true pnpm agent:eval:evidence-relevance` PASS。未帶`CI=true`時，pnpm runtime wrapper會在非TTY環境嘗試依賴狀態檢查並因`ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`中止；這不是evidence eval本身失敗。
+
+## 2026-07-29 — Evidence relevance documentation refresh
+
+- 完成`specs/evidence-relevance-dataset-expansion/tasks.md` Task 8：更新`docs/evidence/ai-identity-layer-verification.md`，記錄100-row evidence relevance dataset、composition gate、package eval script、測試結果與限制。
+- 明確記錄live provider smoke仍為non-CI：Serper/Apify latency、quota、network與marketplace result drift皆屬外部不穩定因素；CI/local deterministic gate使用sanitized fixture rows。
+- 文件同步高價政策：static signals是positive support、peer distribution是deterministic safety layer、AI verifier未來僅做conditional async refinement且不得阻塞fast estimate。

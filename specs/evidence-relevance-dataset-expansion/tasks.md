@@ -30,14 +30,14 @@ Source: `docs/FlipRadar_Production_Oriented_Portfolio_PRD.md` Requirement 3
     - Rows include sanitized active and sold examples.
     - Eval remains false positive/false negative free for deterministic verifier.
 
-- [ ] 4. Add second 20 provider-derived noisy fixture rows. _(→R3,R4)_
+- [x] 4. Add second 20 provider-derived noisy fixture rows. _(→R3,R4)_
   - Files:
     - `services/agent/tests/fixtures/evidence_relevance.hotwheels.jsonl`
   - Acceptance:
     - Dataset reaches at least 50 rows.
     - Rows include wrong casting/variant and noisy marketplace title examples.
 
-- [ ] 5. Add high-price supported and unsupported coverage batch. _(→R3,R4)_
+- [x] 5. Add high-price supported and unsupported coverage batch. _(→R3,R4)_
   - Files:
     - `services/agent/tests/fixtures/evidence_relevance.hotwheels.jsonl`
     - `services/agent/tests/test_evidence_relevance.py`
@@ -45,7 +45,7 @@ Source: `docs/FlipRadar_Production_Oriented_Portfolio_PRD.md` Requirement 3
     - Dataset includes at least 10 high-price supported accepted-with-warning examples.
     - Dataset includes at least 10 high-price unsupported relative-outlier reject examples.
 
-- [ ] 6. Expand dataset to 100 rows and lock composition checks. _(→R3,R4)_
+- [x] 6. Expand dataset to 100 rows and lock composition checks. _(→R3,R4)_
   - Files:
     - `services/agent/tests/fixtures/evidence_relevance.hotwheels.jsonl`
     - `services/agent/tests/test_evidence_relevance_eval.py`
@@ -53,14 +53,14 @@ Source: `docs/FlipRadar_Production_Oriented_Portfolio_PRD.md` Requirement 3
     - Dataset has at least 100 rows.
     - Test verifies minimum active/sold, accepted/rejected, and high-price coverage.
 
-- [ ] 7. Add package script for expanded evidence relevance gate. _(→R5,R6)_
+- [x] 7. Add package script for expanded evidence relevance gate. _(→R5,R6)_
   - Files:
     - `package.json`
   - Acceptance:
     - Root script runs the expanded eval.
     - Script exits non-zero on invalid dataset or threshold failure.
 
-- [ ] 8. Update evidence documentation and project log. _(→R2,R4,R6)_
+- [x] 8. Update evidence documentation and project log. _(→R2,R4,R6)_
   - Files:
     - `docs/evidence/ai-identity-layer-verification.md`
     - `docs/PROJECT-LOG.md`
