@@ -1761,3 +1761,10 @@
 - 高價支持訊號擴充為rarity + premium/collector series + 少量熱門casting/IP seed，例如`premium`、`car culture`、`team transport`、`godzilla`、`nissan skyline/R34`、`supra`、`RX-7`、`Datsun 510`、`Honda Civic`、`83 Chevy`、`Custom 62 Chevy`、`Ferrari F40`、`RWB`、`Liberty Walk`。
 - Extension evidence checks會顯示accepted-with-warning evidence，讓使用者知道某筆高價active asking被保留但需要人工驗證。
 - 驗證：Contract drift check PASS；Agent full unittest 213 PASS；Evidence relevance eval 10 samples PASS，precision/recall/F1 = 1.0；Extension typecheck PASS；Extension Vitest `main.test.ts` 43 PASS；`git diff --check` PASS。
+
+## 2026-07-29 — Evidence relevance dataset expansion planning
+
+- 對照`docs/FlipRadar_Production_Oriented_Portfolio_PRD.md` Requirement 3，確認目前evidence relevance pipeline架構已落地，但eval dataset只有10筆，距離PRD要求的至少100筆真實noisy provider fixtures仍有明確缺口。
+- 決策：下一個Lean Industrial slice優先做`evidence-relevance-dataset-expansion`，而不是先擴更多provider或改valuation公式；理由是目前最大產品風險是錯誤比較物污染估值，dataset/eval能直接提升AI quality與可面試說明性。
+- 新增`specs/evidence-relevance-dataset-expansion/{requirements,design,tasks}.md`，將工作拆為eval schema擴充、reason/risk metrics、分批導入provider-derived fixtures、100-row composition gate、package script與evidence documentation。
+- 邊界：本輪是G1*規劃產物，不宣稱100筆dataset已完成；live provider smoke仍保留為手動證據，不變成required CI。
