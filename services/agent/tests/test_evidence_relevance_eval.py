@@ -20,10 +20,25 @@ FIXTURE_PATH = (
 
 class EvidenceRelevanceEvalTests(unittest.TestCase):
     def test_hot_wheels_fixture_gate_passes(self) -> None:
-        report = evaluate_cases(load_jsonl(FIXTURE_PATH))
+        cases = load_jsonl(FIXTURE_PATH)
+        report = evaluate_cases(cases)
 
         self.assertEqual(report["schema_version"], "evidence-relevance-v1")
-        self.assertEqual(report["sample_count"], 10)
+        self.assertEqual(report["sample_count"], 30)
+        self.assertGreaterEqual(
+            sum(case.case_id.startswith("provider-") for case in cases),
+            20,
+        )
+        self.assertGreaterEqual(
+            sum(case.evidence_kind == "active_listing_proxy" for case in cases),
+            1,
+        )
+        self.assertGreaterEqual(
+            sum(case.evidence_kind == "sold_transaction" for case in cases),
+            1,
+        )
+        self.assertGreaterEqual(sum(case.expected_accepted for case in cases), 1)
+        self.assertGreaterEqual(sum(not case.expected_accepted for case in cases), 1)
         acceptance = report["acceptance"]
         self.assertEqual(acceptance["confusion_matrix"]["false_positive"], 0)
         self.assertEqual(acceptance["confusion_matrix"]["false_negative"], 0)
@@ -32,7 +47,7 @@ class EvidenceRelevanceEvalTests(unittest.TestCase):
         self.assertEqual(acceptance["f1"], 1.0)
         self.assertEqual(acceptance["valuation_contamination_case_ids"], [])
         reasons = report["rejection_reasons"]
-        self.assertEqual(reasons["applicable_count"], 5)
+        self.assertEqual(reasons["applicable_count"], 13)
         self.assertEqual(reasons["exact_match_rate"], 1.0)
         self.assertEqual(reasons["mismatch_case_ids"], [])
         self.assertIn(
@@ -44,7 +59,7 @@ class EvidenceRelevanceEvalTests(unittest.TestCase):
             reasons["labels"],
         )
         risk_flags = report["risk_flags"]
-        self.assertEqual(risk_flags["applicable_count"], 5)
+        self.assertEqual(risk_flags["applicable_count"], 17)
         self.assertEqual(risk_flags["exact_match_rate"], 1.0)
         self.assertEqual(risk_flags["mismatch_case_ids"], [])
         self.assertIn(

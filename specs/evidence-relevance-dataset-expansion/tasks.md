@@ -22,7 +22,7 @@ Source: `docs/FlipRadar_Production_Oriented_Portfolio_PRD.md` Requirement 3
     - Report includes risk flag metrics.
     - Report lists `valuation_contamination_case_ids`.
 
-- [ ] 3. Add first 20 provider-derived noisy fixture rows. _(→R3,R4)_
+- [x] 3. Add first 20 provider-derived noisy fixture rows. _(→R3,R4)_
   - Files:
     - `services/agent/tests/fixtures/evidence_relevance.hotwheels.jsonl`
   - Acceptance:

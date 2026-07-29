@@ -59,6 +59,7 @@ _LISTING_FORM_PATTERNS = {
     "set_or_case": re.compile(
         r"\b(?:"
         r"complete\s+set|"
+        r"full\s+set|"
         r"factory\s+(?:sealed\s+)?set|"
         r"sealed\s+case|"
         r"case\s+(?:pack|of)|"

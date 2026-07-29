@@ -204,12 +204,16 @@ class DeterministicEvidenceRelevanceVerifierTests(unittest.TestCase):
                     "Hot Wheels 2022 Deutschland Design 5 Piece Set Container",
                     reference="five-piece",
                 ),
+                evidence(
+                    "HOT WHEELS Premium Car Culture WILD TERRAIN 1 - 5 Full Set NOC Mattel 2020",
+                    reference="full-set",
+                ),
             ],
         )
 
         self.assertEqual(result.accepted_count, 1)
         self.assertEqual(result.accepted_evidence[0].provider_item_ref, "single")
-        self.assertEqual(result.rejected_count, 3)
+        self.assertEqual(result.rejected_count, 4)
         self.assertIn(
             "marketplace_listing_form_ineligible",
             result.rejection_reasons,

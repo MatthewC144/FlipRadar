@@ -1776,3 +1776,10 @@
 - Acceptance report新增`valuation_contamination_case_ids`，把「應拒絕但被接受」的case明確標出，對應PRD Requirement 3的valuation contamination trace。
 - 現有10筆Hot Wheels fixture已補上rejection reason/risk flag期望；高價mainline no-peer case標為accepted-with-warning，STH高價case標為supported high active asking。
 - 驗證：`test_evidence_relevance_eval` 6 PASS；evidence relevance eval 10 samples PASS，acceptance precision/recall/F1 = 1.0，reason exact match rate = 1.0，risk flag exact match rate = 1.0，valuation contamination cases = 0。
+
+## 2026-07-29 — First provider-derived evidence relevance batch
+
+- 完成`specs/evidence-relevance-dataset-expansion/tasks.md` Task 3：從既有sanitized `debug-captures/serper` logs加入20筆provider-derived noisy fixture rows，dataset從10筆擴至30筆。
+- 新增資料覆蓋Serper Shopping active與Apify sold timing中的Nissan Skyline、Honda CR-X、Qombee、Ford Mustang、Custom '62 Chevy、Lancer Evolution、Car Culture、Rockster、Mini Truck與Haulers examples。
+- 第一輪eval暴露出`HOT WHEELS Premium Car Culture WILD TERRAIN 1 - 5 Full Set...`未被listing form regex拒絕，造成1筆`valuation_contamination_case_ids`；已將`full set`加入deterministic marketplace form hard reject並補focused unit test。
+- 驗證：Evidence relevance eval 30 samples PASS，acceptance precision/recall/F1 = 1.0，reason exact match rate = 1.0，risk flag exact match rate = 1.0，valuation contamination cases = 0。
