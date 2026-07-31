@@ -644,6 +644,17 @@ describe("manual scan", () => {
     expect(dashboard.primaryImage?.url).toBe("https://example.invalid/active-image.jpg");
     expect(dashboard.primaryImage?.alt).toBe("Fixture Hot Wheels active listing");
     expect(dashboard.primaryImage?.sourceLabel).toBe("Active listing image");
+    expect(dashboard.activeListingImages).toEqual([
+      {
+        evidenceId: "active-1",
+        title: "Fixture Hot Wheels active listing",
+        priceLabel: "$55.00",
+        matchLabel: "82% title match",
+        imageUrl: "https://example.invalid/active-image.jpg",
+        selectedLabel:
+          "Select active listing 1: Fixture Hot Wheels active listing, $55.00",
+      },
+    ]);
   });
 
   it("builds progress and history view models without parsing formatted text", () => {

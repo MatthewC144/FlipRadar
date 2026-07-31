@@ -7,8 +7,11 @@ import httpx
 
 from flipradar_agent.comp import CompositeCompProvider, CompQuery
 from flipradar_agent.shopping import (
+    EBAY_SEARCH_ENDPOINT,
     SERPAPI_SHOPPING_ENDPOINT,
     SERPER_SHOPPING_ENDPOINT,
+    EbayHtmlActiveListingsAdapter,
+    EbayHtmlActiveListingsError,
     SerpApiGoogleShoppingLightAdapter,
     SerpApiShoppingCredentials,
     SerpApiShoppingError,
@@ -435,6 +438,100 @@ class CompositeCompProviderTests(unittest.TestCase):
         with self.assertRaises(SerpApiShoppingError) as raised:
             CompositeCompProvider([FailingProvider()]).retrieve(query())
         self.assertEqual(raised.exception.code, "COMP_TIMEOUT")
+
+
+class EbayHtmlActiveListingsAdapterTests(unittest.TestCase):
+    def adapter(self, handler, **kwargs) -> EbayHtmlActiveListingsAdapter:
+        client = httpx.Client(transport=httpx.MockTransport(handler))
+        return EbayHtmlActiveListingsAdapter(client=client, **kwargs)
+
+    def test_gets_ebay_buy_it_now_search_and_normalizes_results(self) -> None:
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return httpx.Response(
+                200,
+                html="""
+                <html><body>
+                  <li class="s-item">
+                    <a class="s-item__link" href="https://www.ebay.com/itm/123456789012?hash=abc">
+                      <div class="s-item__title"><span>New Listing Hot Wheels Dodge Viper RT/10 Blue Carded</span></div>
+                    </a>
+                    <span class="s-item__price">$6.99</span>
+                    <div class="s-item__image">
+                      <img src="https://i.ebayimg.com/images/g/demo/s-l225.jpg" />
+                    </div>
+                  </li>
+                  <li class="s-item">
+                    <a class="s-item__link" href="https://www.ebay.com/itm/987654321098">
+                      <div class="s-item__title">Hot Wheels Dodge Viper Lot of 4</div>
+                    </a>
+                    <span class="s-item__price">EUR 10.00</span>
+                  </li>
+                </body></html>
+                """,
+            )
+
+        evidence = self.adapter(handler).retrieve(
+            query("Hot Wheels Dodge Viper", identity_anchors=["dodge", "viper"])
+        )
+
+        self.assertEqual(len(requests), 1)
+        request = requests[0]
+        self.assertEqual(str(request.url).split("?")[0], EBAY_SEARCH_ENDPOINT)
+        self.assertEqual(request.url.params["_nkw"], "hot wheels dodge viper")
+        self.assertEqual(request.url.params["LH_BIN"], "1")
+        self.assertNotIn(b"not-sent-to-shopping-provider", request.content)
+
+        self.assertEqual(len(evidence), 1)
+        item = evidence[0]
+        self.assertEqual(item.evidence_kind, "active_listing_proxy")
+        self.assertEqual(item.price_basis, "active_asking")
+        self.assertEqual(item.amount.amount, "6.99")
+        self.assertEqual(item.source, "ebay_html_search")
+        self.assertEqual(item.provider_item_ref, "123456789012")
+        self.assertEqual(item.provider_operation, "search_html")
+        self.assertEqual(item.provider_endpoint, "/sch/i.html")
+        self.assertEqual(item.marketplace, "ebay.com")
+        self.assertEqual(
+            item.source_title,
+            "Hot Wheels Dodge Viper RT/10 Blue Carded",
+        )
+        self.assertEqual(
+            item.image_url,
+            "https://i.ebayimg.com/images/g/demo/s-l225.jpg",
+        )
+        self.assertGreater(item.identity_match, 0.8)
+
+    def test_classifies_ebay_blocks_challenges_and_timeouts(self) -> None:
+        cases = [
+            (403, "COMP_AUTH_FAILED"),
+            (408, "COMP_TIMEOUT"),
+            (429, "COMP_RATE_LIMITED"),
+            (500, "COMP_PROVIDER_ERROR"),
+        ]
+        for status, expected in cases:
+            with self.subTest(status=status):
+                with self.assertRaises(EbayHtmlActiveListingsError) as error:
+                    self.adapter(lambda _, status=status: httpx.Response(status)).retrieve(
+                        query("Hot Wheels Dodge Viper")
+                    )
+                self.assertEqual(error.exception.code, expected)
+
+        challenge = self.adapter(
+            lambda _: httpx.Response(200, html="<html>/splashui/challenge</html>")
+        )
+        with self.assertRaises(EbayHtmlActiveListingsError) as challenge_error:
+            challenge.retrieve(query("Hot Wheels Dodge Viper"))
+        self.assertEqual(challenge_error.exception.code, "COMP_PROVIDER_ERROR")
+
+        def timeout(request: httpx.Request) -> httpx.Response:
+            raise httpx.ReadTimeout("timeout", request=request)
+
+        with self.assertRaises(EbayHtmlActiveListingsError) as timeout_error:
+            self.adapter(timeout).retrieve(query("Hot Wheels Dodge Viper"))
+        self.assertEqual(timeout_error.exception.code, "COMP_TIMEOUT")
 
 
 if __name__ == "__main__":

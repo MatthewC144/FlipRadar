@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from html import unescape
 import os
 import re
+from urllib.parse import urlencode
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
@@ -24,9 +26,16 @@ from .comp import (
 
 SERPAPI_SHOPPING_ENDPOINT = "https://serpapi.com/search"
 SERPER_SHOPPING_ENDPOINT = "https://google.serper.dev/shopping"
+EBAY_SEARCH_ENDPOINT = "https://www.ebay.com/sch/i.html"
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 _WHITESPACE = re.compile(r"\s+")
 _PRICE = re.compile(r"(?<!\d)(\d+(?:,\d{3})*(?:\.\d{1,2})?)(?!\d)")
+_TAG = re.compile(r"<[^>]+>")
+_S_ITEM_START = re.compile(r"<(?:li|div)\b[^>]*class=[\"'][^\"']*\bs-item\b[^\"']*[\"'][^>]*>", re.I)
+_HREF = re.compile(r"<a\b[^>]*class=[\"'][^\"']*s-item__link[^\"']*[\"'][^>]*href=[\"']([^\"']+)[\"']", re.I)
+_IMAGE = re.compile(r"<img\b[^>]*(?:src|data-src)=[\"']([^\"']+)[\"'][^>]*>", re.I)
+_ITEM_ID = re.compile(r"/itm/(?:[^/?#]+/)?(\d{9,})")
+_HTML_SPACE = re.compile(r"\s+")
 
 
 @dataclass(frozen=True)
@@ -68,6 +77,12 @@ class SerperShoppingCredentials:
 
 
 class SerperShoppingError(RuntimeError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class EbayHtmlActiveListingsError(RuntimeError):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
@@ -477,6 +492,166 @@ class SerperGoogleShoppingAdapter(CompProviderPort):
         return evidence
 
 
+class EbayHtmlActiveListingsAdapter(CompProviderPort):
+    """Experimental active asking-price proxy via eBay public search HTML.
+
+    This adapter intentionally implements the lightweight search-page approach used by
+    common Scrapy eBay examples without embedding Scrapy in the request path. It is
+    meant for eBay-only comparison/fallback, not as the default fast provider.
+    """
+
+    adapter_id = "ebay-html-active-v1"
+
+    def __init__(
+        self,
+        *,
+        client: httpx.Client | None = None,
+        endpoint: str = EBAY_SEARCH_ENDPOINT,
+        timeout_seconds: float = 8.0,
+        result_count: int = 40,
+        max_response_bytes: int = 2_000_000,
+        debug_log: CompDebugLog | None = None,
+    ) -> None:
+        if not 3 <= result_count <= 60:
+            raise ValueError("result_count must be between 3 and 60")
+        self._client = client or httpx.Client(
+            timeout=timeout_seconds,
+            follow_redirects=True,
+            trust_env=False,
+        )
+        self._endpoint = endpoint
+        self._result_count = result_count
+        self._max_response_bytes = max_response_bytes
+        self._debug_log = debug_log
+
+    def retrieve(self, query: CompQuery) -> list[PriceEvidence]:
+        keyword = SerpApiGoogleShoppingLightAdapter._keyword(query)
+        started = comp_stage_started()
+        status = "error"
+        raw_count: int | None = None
+        normalized_count: int | None = None
+        error_code: str | None = None
+        url = self._search_url(keyword)
+        try:
+            response = self._client.get(url, headers=_ebay_search_headers())
+        except httpx.TimeoutException as error:
+            error_code = "COMP_TIMEOUT"
+            raise EbayHtmlActiveListingsError(
+                "COMP_TIMEOUT", "eBay active search HTML request timed out."
+            ) from error
+        except httpx.HTTPError as error:
+            error_code = "COMP_PROVIDER_ERROR"
+            raise EbayHtmlActiveListingsError(
+                "COMP_PROVIDER_ERROR", "eBay active search HTML request failed."
+            ) from error
+        finally:
+            if self._debug_log is not None and error_code is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="active_listing_proxy",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    result_count=self._result_count,
+                )
+
+        try:
+            self._raise_for_status(response)
+            if len(response.content) > self._max_response_bytes:
+                raise EbayHtmlActiveListingsError(
+                    "COMP_RESPONSE_INVALID", "eBay active search response exceeded the size limit."
+                )
+            html = response.text
+            if _looks_like_ebay_challenge(response, html):
+                raise EbayHtmlActiveListingsError(
+                    "COMP_PROVIDER_ERROR",
+                    "eBay returned a security challenge for active listing search.",
+                )
+            items = _parse_ebay_search_items(html, max_items=self._result_count)
+            raw_count = len(items)
+            if self._debug_log is not None:
+                self._debug_log.record_payload(
+                    "ebay_html_active_response_payload",
+                    provider=self.adapter_id,
+                    evidence_kind="active_listing_proxy",
+                    keyword=keyword,
+                    http_status=response.status_code,
+                    raw_count=raw_count,
+                    payload={"items": items[: self._result_count]},
+                )
+            retrieved_at = datetime.now(UTC).isoformat()
+            evidence = [
+                normalized
+                for item in items[: self._result_count]
+                if (
+                    normalized := _normalize_active_item(
+                        item,
+                        query=query,
+                        retrieved_at=retrieved_at,
+                        source="ebay_html_search",
+                        provider_operation="search_html",
+                        provider_endpoint="/sch/i.html",
+                        marketplace="ebay.com",
+                        fallback_ref_prefix="ebay-html-position",
+                    )
+                )
+                is not None
+            ]
+            normalized_count = len(evidence)
+            status = "success"
+            return evidence
+        except EbayHtmlActiveListingsError as error:
+            error_code = error.code
+            raise
+        finally:
+            if self._debug_log is not None:
+                self._debug_log.record(
+                    "comp_provider_result",
+                    provider=self.adapter_id,
+                    evidence_kind="active_listing_proxy",
+                    status=status,
+                    error_code=error_code,
+                    keyword=keyword,
+                    elapsed_ms=comp_elapsed_ms(started),
+                    result_count=self._result_count,
+                    raw_count=raw_count,
+                    normalized_count=normalized_count,
+                )
+
+    def _search_url(self, keyword: str) -> str:
+        params = {
+            "_nkw": keyword,
+            "_sop": "12",
+            "_from": "R40",
+            "_sacat": "0",
+            "LH_BIN": "1",
+            "rt": "nc",
+            "_udlo": "0",
+        }
+        return f"{self._endpoint}?{urlencode(params)}"
+
+    @staticmethod
+    def _raise_for_status(response: httpx.Response) -> None:
+        if response.status_code in {401, 403}:
+            raise EbayHtmlActiveListingsError(
+                "COMP_AUTH_FAILED", "eBay active search was blocked or unauthorized."
+            )
+        if response.status_code == 408:
+            raise EbayHtmlActiveListingsError(
+                "COMP_TIMEOUT", "eBay active search timed out."
+            )
+        if response.status_code == 429:
+            raise EbayHtmlActiveListingsError(
+                "COMP_RATE_LIMITED", "eBay active search rate limit was reached."
+            )
+        if response.status_code >= 400:
+            raise EbayHtmlActiveListingsError(
+                "COMP_PROVIDER_ERROR", "eBay active search returned an error."
+            )
+
+
 def _shopping_items(payload: dict[str, Any]) -> list[object]:
     items: list[object] = []
     for key in ("shopping_results", "inline_shopping_results"):
@@ -587,3 +762,130 @@ def _normalize_active_item(
         source_title=title[:512],
         image_url=_safe_listing_image_url(item),
     )
+
+
+def _ebay_search_headers() -> dict[str, str]:
+    return {
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Connection": "keep-alive",
+        "Referer": "https://www.ebay.com/",
+        "Upgrade-Insecure-Requests": "1",
+        "User-Agent": (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/119.0.0.0 Safari/537.36"
+        ),
+    }
+
+
+def _looks_like_ebay_challenge(response: httpx.Response, html: str) -> bool:
+    url = str(response.url).lower()
+    sample = html[:20_000].lower()
+    return (
+        "sec.ebay.com" in url
+        or "splashui/challenge" in url
+        or "splashui/challenge" in sample
+        or "verify yourself to continue" in sample
+    )
+
+
+def _parse_ebay_search_items(html: str, *, max_items: int) -> list[dict[str, Any]]:
+    starts = [match.start() for match in _S_ITEM_START.finditer(html)]
+    items: list[dict[str, Any]] = []
+    for index, start in enumerate(starts):
+        end = starts[index + 1] if index + 1 < len(starts) else min(len(html), start + 60_000)
+        fragment = html[start:end]
+        item = _parse_ebay_search_fragment(fragment, position=len(items) + 1)
+        if item is None:
+            continue
+        items.append(item)
+        if len(items) >= max_items:
+            break
+    return items
+
+
+def _parse_ebay_search_fragment(fragment: str, *, position: int) -> dict[str, Any] | None:
+    title = _extract_ebay_title(fragment)
+    if not title or title.lower() in {"shop on ebay", "new listing"}:
+        return None
+    price = _extract_ebay_price(fragment)
+    if not price:
+        return None
+    url = _extract_first_match(_HREF, fragment)
+    item_id = _extract_ebay_item_id(url) if url else None
+    image_url = _extract_ebay_image(fragment)
+    item: dict[str, Any] = {
+        "title": title,
+        "price": price,
+        "position": position,
+    }
+    if url:
+        item["link"] = url[:2048]
+    if item_id:
+        item["product_id"] = item_id
+    if image_url:
+        item["image"] = image_url
+    return item
+
+
+def _extract_ebay_title(fragment: str) -> str | None:
+    patterns = (
+        r"<div\b[^>]*class=[\"'][^\"']*s-item__title[^\"']*[\"'][^>]*>(.*?)</div>",
+        r"<span\b[^>]*role=[\"']heading[\"'][^>]*>(.*?)</span>",
+        r"<h3\b[^>]*class=[\"'][^\"']*s-item__title[^\"']*[\"'][^>]*>(.*?)</h3>",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, fragment, re.I | re.S)
+        if match is None:
+            continue
+        title = _clean_html_text(match.group(1))
+        title = re.sub(r"^New Listing\s*", "", title, flags=re.I).strip()
+        if title:
+            return title
+    return None
+
+
+def _extract_ebay_price(fragment: str) -> str | None:
+    match = re.search(
+        r"<span\b[^>]*class=[\"'][^\"']*s-item__price[^\"']*[\"'][^>]*>(.*?)</span>",
+        fragment,
+        re.I | re.S,
+    )
+    if match is None:
+        return None
+    text = _clean_html_text(match.group(1))
+    if "$" not in text:
+        return None
+    amount = _PRICE.search(text)
+    if amount is None:
+        return None
+    return f"${amount.group(1)}"
+
+
+def _extract_ebay_image(fragment: str) -> str | None:
+    for match in _IMAGE.finditer(fragment):
+        url = unescape(match.group(1)).strip()
+        if url.startswith(("https://", "http://")) and "ir.ebaystatic.com" not in url:
+            return url[:2048]
+    return None
+
+
+def _extract_first_match(pattern: re.Pattern[str], value: str) -> str | None:
+    match = pattern.search(value)
+    if match is None:
+        return None
+    return unescape(match.group(1)).strip()
+
+
+def _extract_ebay_item_id(url: str | None) -> str | None:
+    if not url:
+        return None
+    match = _ITEM_ID.search(url)
+    return match.group(1) if match else None
+
+
+def _clean_html_text(value: str) -> str:
+    text = _TAG.sub(" ", value)
+    text = unescape(text)
+    return _HTML_SPACE.sub(" ", text).strip()

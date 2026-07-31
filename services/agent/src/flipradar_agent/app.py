@@ -75,6 +75,7 @@ from .recognition import (
 )
 from .scan_service import ScanService, _progress_from_scan_result as service_progress_from_scan_result
 from .shopping import (
+    EbayHtmlActiveListingsAdapter,
     SerpApiGoogleShoppingLightAdapter,
     SerpApiShoppingCredentials,
     SerperGoogleShoppingAdapter,
@@ -212,6 +213,13 @@ def create_app(
         elif active_price_provider == "serper-shopping":
             active_provider = SerperGoogleShoppingAdapter(
                 SerperShoppingCredentials.from_environment(),
+                debug_log=comp_debug_log,
+            )
+            comps = active_provider
+            late_sold_provider = sold_provider
+            active_price_provider_id = active_provider.adapter_id
+        elif active_price_provider == "ebay-html-active":
+            active_provider = EbayHtmlActiveListingsAdapter(
                 debug_log=comp_debug_log,
             )
             comps = active_provider

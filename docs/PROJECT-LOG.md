@@ -1841,3 +1841,52 @@
 - 若refinement後evidence不變，progress可從`fast_priced`推進到`verified`並追加「fast estimate retained」warning；若evidence改變，系統會用deterministic `SoldFirstValuationPolicy`重算valuation，AI仍不輸出價格、profit或max bid。
 - Diagnostics補強：refinement會更新`evidence_relevance_provider`、effective verifier provider、raw/accepted/rejected counts、rejection reasons與risk flags，方便下一輪log檢查。
 - 驗證：focused backend tests 67 PASS；agent full suite 227 PASS；`CI=true pnpm agent:eval:evidence-relevance` PASS；100-row evidence eval precision/recall/F1 = 1.0，valuation contamination = 0。
+
+## 2026-07-30 — Active listing image gallery MVP
+
+- 根據實測回饋，確認單一截圖/單一preview不足以讓使用者判斷價格是否對到正確車型；特別是直播截圖常有上方空白，且Lens/Shopping title可能命中錯variant。
+- 決策：先做UI層human-in-the-loop evidence review，不立即改後端pricing contract。Active listing evidence已有`image_url`、price、title與identity match，因此前端可直接渲染可滑動圖片列，讓使用者用圖片選擇最像直播商品的listing。
+- 主圖展示策略調整：listing/preview圖片改用`object-fit: contain`，避免carded Hot Wheels直式圖被方形容器裁掉車身或卡面；選中active listing後，主圖切換為該listing image，並顯示`Selected listing $X`。
+- 邊界：選中listing目前不覆寫系統估值，也不偽裝成market proxy；它是人工核對輔助。下一步若要讓選中listing重新計算active price，應新增明確的correction/reprice action與後端audit log。
+- 驗證：Extension typecheck PASS；`CI=true pnpm --filter @flipradar/extension test` PASS，43 tests。
+
+## 2026-07-30 — Scan panel preview and control placement correction
+
+- 根據使用者回饋修正gallery MVP的互動邏輯：主圖預設必須保留使用者剛截取的scan frame；active listing image只在使用者明確點選gallery item後才覆蓋主圖，避免一開始就把原始觀察畫面換成provider結果。
+- UI精簡：`Product identity` card先從主流程畫面移除；identity normalization資料仍保留在dashboard view model、diagnostics與copy payload中，用於debug和後續「edit & re-run pricing」能力，但不佔用MVP面板版面。
+- UI精簡：`Evidence checks` card也從主流程畫面移除；rejected/accepted-with-warning evidence仍保留在dashboard view model與diagnostic copy payload中，避免面板被內部debug資訊佔滿。
+- 操作位置調整：Scan button移到`Scan / History` tabs上方，使用者不用往下拉即可重新capture；minimized狀態會同步隱藏scan control。
+- 驗證：Extension typecheck PASS；`CI=true pnpm --filter @flipradar/extension test` PASS，43 tests；`CI=true pnpm --filter @flipradar/extension build` PASS。
+
+## 2026-07-31 — Experimental eBay HTML active provider
+
+- 根據使用者提出的`Simple-Python-Scrapy-Scrapers/ebay-scrapy-scraper`方案，新增輕量版`EbayHtmlActiveListingsAdapter`作為實驗active listing provider；它借鑑該repo的eBay search HTML解析路徑，但不把Scrapy spider放進同步scan path，避免每次scan啟動爬蟲框架造成額外延遲。
+- Provider切換方式：`FLIPRADAR_ACTIVE_PRICE_PROVIDER=ebay-html-active`。預設仍保留`serper-shopping`，因為目前MVP需要快速回應；eBay HTML provider先作為eBay-only comparison/fallback候選。
+- 實測`hot wheels dodge viper`：本機直連eBay `/sch/i.html`在約0.17秒返回`403`，server為`AkamaiGHost`，body為eBay Error Page；這代表直接HTML scraping在目前環境會被eBay/Akamai阻擋，若要走此路線需要proxy/anti-bot層（該repo README亦建議ScrapeOps Proxy）。
+- 決策：不直接用eBay HTML provider取代Serper active provider；下一步若要繼續此路線，應新增可配置proxy/ScrapeOps模式並與Serper做速度/成功率對照。
+
+## 2026-07-31 — Additional GitHub eBay scraper smoke tests
+
+- 測試`alexis-brosseau/Ebay-Scraper`：該repo README已標註不再維護，原因是不同國家eBay UI class變動；其active `Items`與sold `Average`皆使用`urllib`直連`/sch/i.html`並用BeautifulSoup解析HTML。
+- 測試`DannyRivasDev/Ebay-Sold-Listings-Scraper`：該repo使用`requests`直連`/sch/i.html?LH_Sold=1&LH_Complete=1`，再用BeautifulSoup解析sold title、price、date、link。
+- 實測`hot wheels dodge viper`：兩個repo的原始URL pattern在約68–119ms內被eBay/Akamai返回`403`；加常見browser headers後仍為`403`。sold URL會先導向`signin.ebay.com`，再被`AkamaiGHost`返回Error Page。
+- 決策：這兩個repo不適合作為可直接導入的active/sold provider；它們可作為HTML selector參考，但真正可用仍需要proxy/browser/session/anti-bot層，且sold listing同步查價不應依賴這類直連HTML路徑。
+
+## 2026-07-31 — Apify memo23 actor recovery smoke test
+
+- 重新測試Apify `memo23/ebay-search-scraper-ppe`（eBay: Active & Sold Listings, Prices & Analytics (17 Markets)），確認先前`Bearer token expired/invalid`問題已恢復。
+- Raw actor測試`hot wheels dodge viper`：`mode=active`成功，HTTP 201，21 listing rows，約9.0秒；`mode=sold`成功，HTTP 201，21 sold listing rows + 1 analytics row，約7.2秒，analytics median/recommended price為$4.99。
+- 專案內`ApifyMemo23SoldListingsAdapter`測試同一query：成功，raw 22 rows、normalized 7 sold evidence、rejected 14，約11.9秒。Rejected reasons包含`title_form_excluded`、`identity_match_below_threshold`、`missing_model_anchors:dodge/viper`，符合目前evidence relevance guardrail。
+- 決策：memo23 actor可恢復作為sold provider，但仍視為external fragile dependency；UI/log仍需保留provider error可觀測性，避免未來token再次失效時被誤判為「沒有sold listings」。
+
+## 2026-07-31 — Apify memo23 pricing/input confirmation
+
+- 依據Apify actor pricing metadata確認：`Fast item (search-card / sold)`是計費event，不是`mode`。每筆search-card或sold listing收費$0.003；`Detailed item (full item page)`為$0.005；`Sold-price analytics summary`為每個sold search summary row收費$0.02；actor start另計。
+- 實測文件範例中的`searchQueries`/`marketplace:"US"`與目前actor build不完全一致：`marketplace`實際接受`ebay.com`等domain；`searchQueries`會被忽略並導致`No input — provide searchQuery or startUrls`，目前應使用`searchQuery`。
+- 實測`computeAnalytics:false` + `detailedItems:false` + `searchQuery:"hot wheels dodge viper"`仍返回1筆`_analytics:true/type:"sold-price-summary"` row，代表目前actor build可能忽略`computeAnalytics`或仍強制輸出sold summary。成本估算需把summary event納入。
+
+## 2026-07-31 — Active listing gallery title-match labeling
+
+- 根據使用者確認，Active listing images目前只需要呈現title match，不加入visual check。Gallery中的`match`文案改為`title match`，明確表示分數來自listing title與candidate/anchors的文字相關性，而不是圖片相似度或AI視覺驗證。
+- Lightbox提示同步改為`active listing image`，避免「matched product image」讓使用者誤以為已完成視覺比對。
+- 驗證：Extension typecheck PASS；`CI=true pnpm --filter @flipradar/extension test` PASS，43 tests。

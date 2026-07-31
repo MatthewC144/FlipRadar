@@ -435,6 +435,15 @@ export interface ProductImageViewModel {
   sourceLabel: string;
 }
 
+export interface ActiveListingImageViewModel {
+  evidenceId: string;
+  title: string;
+  priceLabel: string;
+  matchLabel: string;
+  imageUrl: string;
+  selectedLabel: string;
+}
+
 export interface SummaryViewModel {
   status: "available" | "unavailable" | "pending" | "warning";
   badge: string;
@@ -492,6 +501,7 @@ export interface ScanDashboardViewModel {
   productIdentity?: ProductIdentity;
   rejectedComparisons: EvidenceDecisionViewModel[];
   primaryImage?: ProductImageViewModel;
+  activeListingImages: ActiveListingImageViewModel[];
   sold: SummaryViewModel;
   active: ActiveListingSummaryViewModel;
   warnings: string[];
@@ -653,6 +663,39 @@ function priceEvidenceImage(
         ? "Active listing image"
         : "Sold listing image",
   };
+}
+
+function activeListingImageViewModels(
+  evidence: ScanResult["evidence"],
+): ActiveListingImageViewModel[] {
+  return evidence
+    .filter(
+      (item) =>
+        item.evidence_kind === "active_listing_proxy" &&
+        typeof item.image_url === "string" &&
+        item.image_url.trim().length > 0,
+    )
+    .sort((left, right) => {
+      const confidenceDelta = right.identity_match - left.identity_match;
+      if (confidenceDelta !== 0) {
+        return confidenceDelta;
+      }
+      return (
+        (parseUsdAmount(right.amount.amount) ?? 0) -
+        (parseUsdAmount(left.amount.amount) ?? 0)
+      );
+    })
+    .slice(0, 16)
+    .map((item, index) => ({
+      evidenceId: item.provider_item_ref,
+      title: item.source_title ?? `Active listing ${index + 1}`,
+      priceLabel: usd(item.amount.amount),
+      matchLabel: `${percent(item.identity_match)} title match`,
+      imageUrl: item.image_url!,
+      selectedLabel: `Select active listing ${index + 1}: ${
+        item.source_title ?? item.provider_item_ref
+      }, ${usd(item.amount.amount)}`,
+    }));
 }
 
 function primaryProductImage(
@@ -1091,6 +1134,7 @@ export function createScanDashboardViewModel(
     productIdentity: scan.product_identity,
     rejectedComparisons: evidenceDecisionViewModels(scan),
     primaryImage: primaryProductImage(scan, candidates),
+    activeListingImages: activeListingImageViewModels(scan.evidence),
     sold,
     active,
     warnings: scan.warnings ?? [],
@@ -1123,6 +1167,7 @@ export function createProgressDashboardViewModel(
     productIdentity: scan.product_identity,
     rejectedComparisons: evidenceDecisionViewModels(scan),
     primaryImage: primaryProductImage(scan, candidates),
+    activeListingImages: activeListingImageViewModels(scan.evidence),
     sold: pendingSoldSummary(progress),
     active,
     warnings: progress.warnings ?? [],
@@ -1879,6 +1924,7 @@ export function mountManualScanUi(
   let currentDashboard: ScanDashboardViewModel | undefined;
   const scanHistory: ScanHistoryItemViewModel[] = [];
   const framePreviewUrls = new Map<string, string>();
+  const selectedActiveEvidenceByScanId = new Map<string, string>();
   let dragState:
     | {
         pointerId: number;
@@ -2177,7 +2223,7 @@ export function mountManualScanUi(
     const text = createElement(
       "p",
       undefined,
-      "Compare this matched product image against the item on stream before trusting the price.",
+      "Compare this active listing image against the item on stream before trusting the price.",
     );
     const closeLightbox = (): void => overlay.remove();
     close.addEventListener("click", closeLightbox);
@@ -2278,35 +2324,57 @@ export function mountManualScanUi(
     return card;
   };
 
-  const renderRejectedComparisons = (
-    decisions: EvidenceDecisionViewModel[],
+  const renderActiveListingGallery = (
+    dashboard: ScanDashboardViewModel,
+    selectedEvidenceId: string | undefined,
   ): HTMLElement | undefined => {
-    if (!decisions.length) {
+    if (!dashboard.activeListingImages.length) {
       return undefined;
     }
-    const card = createElement("section", "flipradar-rejected-card");
-    card.append(
-      createElement("p", "flipradar-identity-eyebrow", "Evidence checks"),
+    const selected =
+      dashboard.activeListingImages.find(
+        (item) => item.evidenceId === selectedEvidenceId,
+      ) ?? dashboard.activeListingImages[0];
+    const card = createElement("section", "flipradar-active-gallery-card");
+    const headerRow = createElement("div", "flipradar-active-gallery-header");
+    headerRow.append(
+      createElement("p", "flipradar-identity-eyebrow", "Active listing images"),
+      createElement(
+        "p",
+        "flipradar-active-gallery-selected",
+        `Selected listing ${selected.priceLabel}`,
+      ),
     );
-    const list = createElement("div", "flipradar-rejected-list");
-    for (const decision of decisions) {
-      const item = createElement("div", "flipradar-rejected-item");
-      item.append(
-        createElement("span", "flipradar-rejected-kind", decision.kind),
-        createElement("strong", undefined, decision.title),
-        createElement(
-          "p",
-          undefined,
-          decision.reasons.length
-            ? `Rejected: ${decision.reasons.join(", ")}`
-            : decision.riskFlags.length
-              ? `Accepted with warning: ${decision.riskFlags.join(", ")}`
-              : `Low relevance score (${percent(decision.score)})`,
-        ),
+    const strip = createElement("div", "flipradar-active-gallery-strip");
+    for (const item of dashboard.activeListingImages) {
+      const isSelected = item.evidenceId === selected.evidenceId;
+      const button = createElement(
+        "button",
+        `flipradar-active-gallery-item ${isSelected ? "selected" : ""}`,
       );
-      list.append(item);
+      button.type = "button";
+      button.setAttribute("aria-label", item.selectedLabel);
+      button.setAttribute("aria-pressed", String(isSelected));
+      const image = documentRef.createElement("img");
+      image.src = item.imageUrl;
+      image.alt = item.title;
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+      const meta = createElement("span", "flipradar-active-gallery-meta");
+      meta.append(
+        createElement("strong", undefined, item.priceLabel),
+        createElement("span", undefined, item.matchLabel),
+      );
+      button.append(image, meta);
+      button.addEventListener("click", () => {
+        selectedActiveEvidenceByScanId.set(dashboard.scanId, item.evidenceId);
+        status.textContent = `Selected active listing · ${item.priceLabel}`;
+        renderDashboard(dashboard);
+      });
+      strip.append(button);
     }
-    card.append(list);
+    const title = createElement("p", "flipradar-active-gallery-title", selected.title);
+    card.append(headerRow, strip, title);
     return card;
   };
 
@@ -2399,9 +2467,27 @@ export function mountManualScanUi(
     const topCandidate = dashboard.topCandidate;
     const confidencePct = topCandidate ? Math.round(topCandidate.confidence * 100) : 0;
     const tier = confidenceTier(topCandidate?.confidence);
-    const previewUrl = previewUrlForDashboard(dashboard);
+    const selectedActiveEvidenceId = selectedActiveEvidenceByScanId.get(dashboard.scanId);
+    const selectedActiveListing = dashboard.activeListingImages.find(
+      (item) => item.evidenceId === selectedActiveEvidenceId,
+    );
+    const selectedImage: ProductImageViewModel | undefined = selectedActiveListing
+      ? {
+          url: selectedActiveListing.imageUrl,
+          alt: selectedActiveListing.title,
+          sourceLabel: "Selected active listing image",
+        }
+      : undefined;
+    const framePreviewUrl = framePreviewUrls.get(dashboard.scanId);
+    const previewUrl =
+      selectedImage?.url ??
+      framePreviewUrl ??
+      dashboard.primaryImage?.url ??
+      dashboard.topCandidate?.thumbnailUrl;
     const previewCaption =
-      dashboard.primaryImage?.alt ?? topCandidate?.name ?? "Captured item frame";
+      selectedImage?.alt ??
+      (framePreviewUrl ? "Captured scan frame" : topCandidate?.name) ??
+      "Captured item frame";
     const soldAvailable = soldCompsAvailable(dashboard);
 
     const visual = createElement("section", "flipradar-visual-confirm");
@@ -2439,7 +2525,9 @@ export function mountManualScanUi(
       createElement(
         "span",
         "flipradar-category-chip",
-        dashboard.primaryImage?.sourceLabel ?? "Captured frame fallback",
+        selectedImage?.sourceLabel ??
+          (framePreviewUrl ? "Captured scan frame" : dashboard.primaryImage?.sourceLabel) ??
+          "Captured frame fallback",
       ),
       createElement(
         "span",
@@ -2549,14 +2637,13 @@ export function mountManualScanUi(
     );
 
     root.append(visual);
-    const identityCard = renderIdentityCard(dashboard);
-    if (identityCard) {
-      root.append(identityCard);
-    }
     root.append(priceArea);
-    const rejectedCard = renderRejectedComparisons(dashboard.rejectedComparisons);
-    if (rejectedCard) {
-      root.append(rejectedCard);
+    const activeGallery = renderActiveListingGallery(
+      dashboard,
+      selectedActiveListing?.evidenceId,
+    );
+    if (activeGallery) {
+      root.append(activeGallery);
     }
     if (notices.childElementCount > 0) {
       root.append(notices);
@@ -2695,7 +2782,7 @@ export function mountManualScanUi(
     .flipradar-tab:hover{color:var(--text-2)}
     .flipradar-tab:focus-visible,.flipradar-history-item:focus-visible,.flipradar-diagnostic-toggle:focus-visible{outline:2px solid rgba(110,139,247,.65);outline-offset:2px}
     .flipradar-body{display:grid;padding:20px 19px 4px;overflow-y:auto;overflow-x:hidden;min-height:0;flex:1}
-    .flipradar-panel.is-minimized .flipradar-body,.flipradar-panel.is-minimized .flipradar-tabs{display:none}
+    .flipradar-panel.is-minimized .flipradar-body,.flipradar-panel.is-minimized .flipradar-tabs,.flipradar-panel.is-minimized .flipradar-input-card{display:none}
     .flipradar-page{display:flex;flex-direction:column;min-width:0;min-height:0}
     .flipradar-page.history-page{margin:-20px -19px -4px}
     .flipradar-result-shell{display:block;overflow:visible;min-width:0}
@@ -2704,7 +2791,7 @@ export function mountManualScanUi(
     .flipradar-match-block.is-idle{visibility:hidden}
     .flipradar-gauge{position:relative;width:54px;height:54px;border-radius:50%;padding:3.5px;background:conic-gradient(from 0deg,var(--bad) 0deg 108deg,var(--warn) 108deg 216deg,var(--good) 216deg 360deg)}
     .flipradar-gauge-inner{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--ink-850);color:var(--text-2)}
-    .flipradar-gauge-inner img{width:100%;height:100%;display:block;object-fit:cover}
+    .flipradar-gauge-inner img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;background:var(--ink-900)}
     .flipradar-gauge-pointer{position:absolute;inset:0;border-radius:50%;transition:transform .35s ease}
     .flipradar-gauge-pointer::after{content:"";position:absolute;left:50%;top:1px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--text-1);box-shadow:0 0 0 2px var(--ink-900)}
     .flipradar-match-copy{min-width:0;display:grid;gap:6px}
@@ -2742,7 +2829,7 @@ export function mountManualScanUi(
     .flipradar-diagnostics.open .flipradar-diagnostic-body{max-height:200px}
     .flipradar-diagnostic-body p{padding-bottom:15px;color:var(--text-3);font-size:11.5px;line-height:1.85;text-align:left;overflow-wrap:anywhere}
     .flipradar-diagnostic-body b{color:var(--text-2);font-weight:500}
-    .flipradar-input-card{display:block;padding:8px 19px 19px}
+    .flipradar-input-card{display:block;padding:0 19px 14px;border-bottom:1px solid var(--border)}
     .flipradar-help{display:none}
     .flipradar-scan-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0;border-radius:10px;padding:12px 0;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 10px 22px -8px rgba(139,110,247,.55),0 1px 0 rgba(255,255,255,.25) inset;font-size:12.5px;font-weight:600}
     .flipradar-scan-button.has-result{color:var(--text-1);background:var(--ink-800);border:1px solid var(--border-strong);box-shadow:none;font-weight:500}
@@ -2772,7 +2859,7 @@ export function mountManualScanUi(
     .flipradar-product-preview.idle{border-color:var(--border);box-shadow:none}
     button.flipradar-product-preview{cursor:pointer}
     button.flipradar-product-preview:hover,button.flipradar-product-preview:focus-visible{outline:2px solid rgba(110,139,247,.65);outline-offset:3px}
-    .flipradar-product-preview img{width:100%;height:100%;display:block;object-fit:cover}
+    .flipradar-product-preview img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;background:var(--ink-900)}
     .flipradar-product-preview.placeholder{opacity:.55}
     .flipradar-match-meta{display:grid;gap:6px;justify-items:center;max-width:100%}
     .flipradar-chip-row{display:flex;justify-content:center;gap:7px;max-width:100%;flex-wrap:wrap}
@@ -2794,12 +2881,6 @@ export function mountManualScanUi(
     .flipradar-identity-field.uncertain strong{color:var(--warn-lt)}
     .flipradar-identity-uncertain,.flipradar-identity-query{color:var(--text-3);font-size:10.5px;line-height:1.45;overflow-wrap:anywhere}
     .flipradar-identity-query{border-top:1px solid var(--border);padding-top:7px}
-    .flipradar-rejected-card{margin-top:12px;border:1px solid var(--border);border-radius:13px;background:rgba(234,111,106,.045);padding:11px 12px;display:grid;gap:8px;min-width:0}
-    .flipradar-rejected-list{display:grid;gap:7px;min-width:0}
-    .flipradar-rejected-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:start;border-radius:9px;background:rgba(15,23,42,.42);padding:7px 8px;min-width:0}
-    .flipradar-rejected-kind{grid-row:1 / span 2;color:var(--bad-lt);background:var(--bad-bg);border-radius:999px;padding:2px 6px;font-size:9.5px;font-weight:600;white-space:nowrap}
-    .flipradar-rejected-item strong{color:var(--text-2);font-size:11px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .flipradar-rejected-item p{color:var(--text-3);font-size:10.5px;line-height:1.35;overflow-wrap:anywhere}
     .flipradar-price-area{position:relative;margin-top:20px;border:1px solid var(--border);border-radius:15px;background:rgba(255,255,255,.025);overflow:hidden}
     .flipradar-price-area.single{display:block}
     .flipradar-price-area.split{display:grid;grid-template-columns:1fr 1fr}
@@ -2810,6 +2891,18 @@ export function mountManualScanUi(
     .flipradar-price-cell.sold .flipradar-hero-number{font-size:32px}
     .flipradar-price-area.split .flipradar-hero-number{font-size:32px}
     .flipradar-price-area.split .flipradar-currency{font-size:18px;vertical-align:5px}
+    .flipradar-active-gallery-card{margin-top:14px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.022);padding:11px 0 11px;display:grid;gap:9px;min-width:0}
+    .flipradar-active-gallery-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;min-width:0}
+    .flipradar-active-gallery-selected{color:var(--teal-text);font-size:10.5px;font-weight:600;white-space:nowrap}
+    .flipradar-active-gallery-strip{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:0 12px 2px;scroll-snap-type:x proximity}
+    .flipradar-active-gallery-item{flex:0 0 82px;display:grid;gap:5px;border:1px solid var(--border);border-radius:11px;background:var(--ink-850);color:var(--text-2);padding:6px;cursor:pointer;scroll-snap-align:start;text-align:left}
+    .flipradar-active-gallery-item.selected{border-color:rgba(95,224,196,.74);box-shadow:0 0 0 3px rgba(47,191,160,.10)}
+    .flipradar-active-gallery-item:hover,.flipradar-active-gallery-item:focus-visible{background:var(--ink-750);outline:2px solid rgba(110,139,247,.55);outline-offset:2px}
+    .flipradar-active-gallery-item img{width:100%;height:62px;display:block;object-fit:contain;object-position:center;border-radius:8px;background:var(--ink-900)}
+    .flipradar-active-gallery-meta{display:grid;gap:1px;min-width:0}
+    .flipradar-active-gallery-meta strong{color:var(--text-1);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .flipradar-active-gallery-meta span{color:var(--text-3);font-size:9.5px;white-space:nowrap}
+    .flipradar-active-gallery-title{padding:0 12px;color:var(--text-3);font-size:10.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .flipradar-notices{display:grid;gap:8px;margin-top:14px}
     .flipradar-notice{display:flex;align-items:flex-start;gap:8px;border-radius:9px;padding:9px 12px;font-size:11.5px;line-height:1.5}
     .flipradar-notice.good{color:var(--good-lt);background:var(--good-bg)}
@@ -3051,10 +3144,10 @@ export function mountManualScanUi(
   tabs.append(scanTab, historyTab);
   inputCard.append(scanHelp, scanButton);
   resultShell.append(result);
-  scanPage.append(resultShell, inputCard, scanFooter, status);
+  scanPage.append(resultShell, scanFooter, status);
   historyPage.append(historyList);
   body.append(scanPage, historyPage);
-  panel.append(header, tabs, body);
+  panel.append(header, inputCard, tabs, body);
   shadow.append(style, panel);
   (documentRef.body ?? documentRef.documentElement).append(host);
   keepPanelInViewport();
