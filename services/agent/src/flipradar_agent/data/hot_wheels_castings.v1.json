@@ -1,0 +1,75 @@
+{
+  "schema_version": "hot-wheels-casting-catalog-v1",
+  "entries": [
+    {
+      "canonical_casting": "1957 Chevy Bel Air",
+      "aliases": ["57 Chevy Bel Air", "'57 Chevy Bel Air", "Chevrolet Bel Air"],
+      "make": "Chevy",
+      "model_tokens": ["bel", "air"],
+      "generic_tokens": ["chevy", "chevrolet"]
+    },
+    {
+      "canonical_casting": "71 Mustang Funny Car",
+      "aliases": ["'71 Mustang Funny Car", "1971 Mustang Funny Car", "Ford Mustang Funny Car"],
+      "make": "Ford",
+      "model_tokens": ["mustang", "funny", "car"],
+      "generic_tokens": ["ford"]
+    },
+    {
+      "canonical_casting": "2020 Ford Mustang Shelby GT500",
+      "aliases": ["Ford Mustang Shelby GT500", "Mustang Shelby GT500", "Shelby GT500"],
+      "make": "Ford",
+      "model_tokens": ["mustang", "shelby", "gt500"],
+      "generic_tokens": ["ford"]
+    },
+    {
+      "canonical_casting": "Datsun 620",
+      "aliases": ["Custom Datsun 620", "Datsun Pickup", "620 Pickup"],
+      "make": "Datsun",
+      "model_tokens": ["620"],
+      "generic_tokens": ["truck", "pickup", "diecast"]
+    },
+    {
+      "canonical_casting": "1967 Chevy Camaro Offroad",
+      "aliases": ["67 Chevy Camaro Offroad", "Chevrolet Camaro Offroad", "Camaro Offroad"],
+      "make": "Chevy",
+      "model_tokens": ["camaro", "offroad"],
+      "generic_tokens": ["chevrolet"]
+    },
+    {
+      "canonical_casting": "Custom Camaro",
+      "aliases": ["Hot Wheels Custom Camaro"],
+      "make": "Chevy",
+      "model_tokens": ["custom", "camaro"],
+      "generic_tokens": ["chevrolet"]
+    },
+    {
+      "canonical_casting": "Custom 62 Chevy Pickup",
+      "aliases": ["Custom '62 Chevy Pickup", "Custom 62 Chevrolet Pickup"],
+      "make": "Chevy",
+      "model_tokens": ["custom", "62", "pickup"],
+      "generic_tokens": ["chevrolet", "truck"]
+    },
+    {
+      "canonical_casting": "99 Honda Civic Type R",
+      "aliases": ["'99 Honda Civic Type R", "Honda Civic Type R EK9"],
+      "make": "Honda",
+      "model_tokens": ["civic", "type", "r"],
+      "generic_tokens": ["ek9"]
+    },
+    {
+      "canonical_casting": "Porsche 911 GT3 RS",
+      "aliases": ["911 GT3 RS", "Porsche GT3 RS"],
+      "make": "Porsche",
+      "model_tokens": ["911", "gt3", "rs"],
+      "generic_tokens": []
+    },
+    {
+      "canonical_casting": "Nissan Skyline GT-R R34",
+      "aliases": ["Skyline GT-R R34", "Nissan Skyline R34", "Skyline R34"],
+      "make": "Nissan",
+      "model_tokens": ["skyline", "r34"],
+      "generic_tokens": ["gtr", "gt", "r"]
+    }
+  ]
+}

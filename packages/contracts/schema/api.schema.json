@@ -272,6 +272,8 @@
           "enum": [
             "AUTO_MODE_UNSUPPORTED",
             "IDENTIFICATION_UNCERTAIN",
+            "NEEDS_CASTING_CONFIRMATION",
+            "INSUFFICIENT_IDENTITY",
             "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
             "RECOGNITION_TIMEOUT",
             "RECOGNITION_ERROR",
@@ -298,6 +300,7 @@
       "properties": {
         "stage": {
           "enum": [
+            "subject_crop",
             "recognize_item",
             "normalize_identity",
             "build_pricing_query_plan",
@@ -515,6 +518,65 @@
         }
       }
     },
+    "ProgressTraceSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lifecycle_phase",
+        "emitted_by",
+        "state_reason",
+        "terminal",
+        "user_visible"
+      ],
+      "properties": {
+        "lifecycle_phase": {
+          "enum": [
+            "capture",
+            "recognition",
+            "identity",
+            "pricing",
+            "verification",
+            "repricing",
+            "late_sold",
+            "terminal"
+          ]
+        },
+        "emitted_by": {
+          "enum": [
+            "api_route",
+            "langgraph",
+            "scan_service",
+            "identity_correction",
+            "late_sold_refresh",
+            "ai_refinement"
+          ]
+        },
+        "state_reason": {
+          "enum": [
+            "frame_captured",
+            "recognition_success",
+            "recognition_unavailable",
+            "identity_gate_blocked",
+            "fast_price_ready",
+            "valuation_ready",
+            "verifier_pending",
+            "verifier_completed",
+            "repricing_started",
+            "repricing_completed",
+            "late_sold_completed",
+            "late_sold_unavailable",
+            "scan_completed",
+            "scan_degraded",
+            "identity_correction_priced",
+            "ai_refinement_completed",
+            "unknown"
+          ]
+        },
+        "terminal": { "type": "boolean" },
+        "user_visible": { "type": "boolean" },
+        "parent_sequence": { "type": "integer", "minimum": 0 }
+      }
+    },
     "CandidateVerificationResult": {
       "type": "object",
       "additionalProperties": false,
@@ -650,6 +712,7 @@
           "type": "array",
           "items": { "$ref": "#/$defs/StageTiming" }
         },
+        "trace_summary": { "$ref": "#/$defs/ProgressTraceSummary" },
         "diagnostics": { "$ref": "#/$defs/WorkflowDiagnostics" },
         "product_identity": { "$ref": "#/$defs/ProductIdentity" },
         "pricing_query_plan": { "$ref": "#/$defs/PricingQueryPlan" },
@@ -739,6 +802,7 @@
           "type": "array",
           "items": { "$ref": "#/$defs/StageTiming" }
         },
+        "trace_summary": { "$ref": "#/$defs/ProgressTraceSummary" },
         "diagnostics": { "$ref": "#/$defs/WorkflowDiagnostics" },
         "product_identity": { "$ref": "#/$defs/ProductIdentity" },
         "pricing_query_plan": { "$ref": "#/$defs/PricingQueryPlan" },

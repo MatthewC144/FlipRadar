@@ -1,7 +1,78 @@
 # FlipRadar Project Log
 
-> 最後更新：2026-07-28
+> 最後更新：2026-08-01
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
+
+## 2026-07-31 — Subject crop PRD v1.0 MVP implementation
+
+- 讀取 GitHub `docs/FlipRadar_Subject_Crop_PRD_v1.0.docx`，確認產品目標是「Lens 查詢前先定位使用者真正想查價的商品」，而不是在此階段直接解決 Hot Wheels 型號辨識。
+- 決策：PRD 的 production target 是 Grounding DINO + Bounding Box Crop + Padding；目前仍為 MVP/local extension 流程，暫不引入 GPU worker、checkpoint 下載、object storage analysis endpoint 或多候選 overlay API。
+- 本輪先實作可替換的 browser-side subject crop baseline：
+  - 在 Chrome extension capture 階段新增 `captureScanFrame()`，區分送給 Lens 的 `lensFrame` 與 UI/History 保留的 `previewFrame`。
+  - `lensFrame` 使用 subject crop selector：優先嘗試縮小 frame 的 saliency grid（邊緣/色彩紋理）找主體區域，再加 15% padding；若 pixel analysis 不可用或 crop 無效，fail-open 至 lower-center collectible crop。
+  - `previewFrame` 保持完整原始截圖，避免使用者點 Scan 後主圖直接被替換成外部 listing 圖或裁切圖，保留可回溯的第一現場。
+- 可觀測性：每次 capture 會在 Console 印出 `[FlipRadar] subject crop selected`，並在 panel dataset 暫存 `subjectCropStrategy`、`subjectCropAreaRatio`、`subjectCropRect`，方便下一輪真實直播 frame debug。
+- 調整固定 fallback crop：由原本偏上大框改為偏下置中 collectible crop，降低直播畫面上方空白或背景文字主導 Lens 的機率。
+- 風險記錄：browser-side saliency 不是 Grounding DINO，不會回傳 detector score/box candidate semantics；後續若導入 PRD 的正式 Subject Crop Service，應以同一個 `lensFrame` 邊界替換 selector，並新增 analysis_id、candidate_id、prompt_config_version 與 backend observability。
+- 驗證：
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test`：44 PASS。
+  - `CI=true pnpm --filter @flipradar/extension build`：PASS。
+- 下一步：
+  - 用真實直播 frame 對比 crop 前/後 Serper Lens Top-1 title 是否更穩。
+  - 若仍常聚焦錯誤，進入 PRD Stage 0 Spike：以 50–100 張 debug captures 評估 Grounding DINO/HF local worker 或手動框選 fallback。
+
+## 2026-07-31 — Backend Grounding DINO SubjectCropService spike
+
+- 根據使用者要求，從 browser-side workaround 回到 `FlipRadar_Subject_Crop_PRD_v1.0.docx` 的方案 B：backend Subject Crop Service + Grounding DINO detector + bounding box crop + 15% padding。
+- Contract 更新：`StageTiming.stage` 新增 `subject_crop`，scan result/progress 可以直接呈現 crop stage 耗時。
+- 後端新增 `services/agent/src/flipradar_agent/subject_crop.py`：
+  - `SubjectCropService`：在 recognition 前處理 frame bytes，成功輸出 cropped JPEG，失敗 fail-open 原圖。
+  - `GroundingDinoDetector`：Hugging Face `AutoModelForZeroShotObjectDetection` lazy provider seam，支援 `IDEA-Research/grounding-dino-tiny`。
+  - `PillowImageProcessor`：EXIF orientation、RGB convert、original-coordinate crop、JPEG encode。
+  - Prompt presets：`diecast / figure / card / collectible / generic_product`。
+  - Ranking：`0.60 detector_score + 0.20 center_score + 0.15 area_score + 0.05 prompt_priority`，與 PRD 初始公式一致。
+  - Padding：使用 PRD 的 15% box padding + clamp。
+- Scan pipeline 更新：
+  - `ScanService.run_scan()` 開頭執行 subject crop，sync/async 走同一套。
+  - crop 成功後，recognition adapter 收到 cropped bytes；後端 debug capture 會保存實際送 Lens 的 crop frame。
+  - crop disabled / no detection / error 都會加入 `subject_crop` timing，並用原圖繼續，不阻斷查價。
+- Frontend 修正：
+  - Chrome extension 不再先做 browser-side saliency crop；現在上傳完整 frame，由 backend SubjectCropService 負責裁切，避免前端 crop 污染 DINO 的原圖判斷。
+  - Console/dataset strategy 改為 `backend_subject_crop_v1`，表示前端只是上傳完整 frame。
+- Dependency 更新：`services/agent` 新增 `pillow`、`torch`、`transformers`，並更新 `uv.lock`。
+- 本機時間測試（Mac CPU，`IDEA-Research/grounding-dino-tiny`，debug frame `20260731-195611-e2feb746-frame.jpg`）：
+  - PRD 預設 `box_threshold=0.30 / text_threshold=0.25`：可跑模型，但該直播 frame 無 usable detection，fail-open 原圖；warm 約 3.0–3.2s。
+  - 探測 threshold `0.05 / 0.05`：成功偵測 `selected_box=(143,334,437,532)`，`padded_box=(99,304,482,562)`，crop size `383×258`。
+  - CPU cold/model load：首次約 12.8–39.3s（含 HF metadata/cache/model load）。
+  - CPU warm runs：約 2.94–5.85s，p50 約 3.6–3.8s。
+  - 結論：CPU spike 可證明流程可行，但不達 PRD production GPU gate（warm p50 ≤400ms / p95 ≤800ms）；若要上線預設啟用，需要 GPU 或更輕量 detector。
+- 驗證：
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test`：44 PASS。
+  - `CI=true pnpm --filter @flipradar/extension build`：PASS。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `PYTHONPATH="services/agent/src:packages/contracts/generated/python" services/agent/.venv/bin/python -m unittest services.agent.tests.test_subject_crop services.agent.tests.test_app.AppTests.test_live_scan_applies_subject_crop_before_recognition services.agent.tests.test_recognition services.agent.tests.test_identity`：48 PASS。
+- 下一步：
+  - 若繼續使用 DINO，建議先以 `GDINO_BOX_THRESHOLD=0.05` 做 shadow/debug，不直接開正式估值；收集 20–50 張真實 frame 的 detection boxes。
+  - 評估更輕 detector 或手動框選 fallback，避免每次 scan 增加 3–5 秒。
+
+## 2026-07-31 — Marketplace prefix cleanup and vehicle-casting query preservation
+
+- Log diagnosis：第二筆 scan 的 Serper Lens top candidate 為 `Amazon.com: Hot Wheels Premium - Fast & Furious - Furious 7 - 2/5 - 1967 Chevy Camaro Offroad : Toys & Games`，但 pricing keyword 變成 `hot wheels com fast furious furious 1967 premium`，導致 `1967 Chevy Camaro Offroad` 這個主體車名沒有進入查價 query。
+- Root cause：
+  - recognition title sanitizer 只清理 suffix / social-video noise，未清 `Amazon.com:` 這類 marketplace prefix，也未清 `: Toys & Games` 類末端分類。
+  - deterministic identity normalizer 將 `Amazon.com` 拆成 `amazon` / `com`；`amazon` 已被移除，但 `com` 未列為 noise。
+  - normalizer 以 bounded token 截斷時，若 marketplace token 出現在 `Hot Wheels` 前，可能提前吃掉 token budget；再加上 `2/5` 被當成 identifier 加回 pricing query，造成 evidence gate 要求不合理 anchors。
+- Fix：
+  - Recognition 顯示名稱會移除 marketplace prefix（Amazon/eBay/Walmart/Target）與尾端 `Toys & Games` / `Hobbies` 類分類。
+  - Identity normalizer 新增 `com/toys/games/hobbies` noise token，並在 bounded identity tokens 中從合法 `Hot Wheels` anchor 起算；若四位年份緊貼品牌前方則保留。
+  - `x/y` 系列位置（如 `2/5`）仍保留在 identity debug identifiers，但不再加入 pricing query anchors。
+- Sample after fix：
+  - Normalized identity：`hot wheels premium fast furious furious 1967 chevy camaro offroad`
+  - Casting：`1967 Chevy Camaro Offroad`
+  - Primary pricing query：`hot wheels 1967 chevy camaro offroad premium`
+- 驗證：`PYTHONPATH="services/agent/src:packages/contracts/generated/python" services/agent/.venv/bin/python -m unittest services.agent.tests.test_recognition services.agent.tests.test_identity` PASS，44 tests。
 
 ## 2026-07-28 — Production portfolio P0 kickoff: structured identity and query plan
 
@@ -1890,3 +1961,216 @@
 - 根據使用者確認，Active listing images目前只需要呈現title match，不加入visual check。Gallery中的`match`文案改為`title match`，明確表示分數來自listing title與candidate/anchors的文字相關性，而不是圖片相似度或AI視覺驗證。
 - Lightbox提示同步改為`active listing image`，避免「matched product image」讓使用者誤以為已完成視覺比對。
 - 驗證：Extension typecheck PASS；`CI=true pnpm --filter @flipradar/extension test` PASS，43 tests。
+
+## 2026-07-31 — Active listing image selection updates active display
+
+- 根據使用者回饋，Active listing gallery不只切換主圖；使用者點選底下active listing image後，主active price hero也改顯示該listing的單筆asking price，eyebrow改為`Selected active listing`，subtext顯示該listing的title match。
+- Sold listing不再是此互動的必要條件；即使sold provider unavailable，使用者仍可透過gallery人工選擇較正確的active listing作為asking-price reference。
+- 保留語義邊界：選圖只代表使用者選擇active asking reference，不會把它偽裝成sold market value，也不改後端valuation provenance。
+- 驗證：Extension typecheck PASS；`CI=true pnpm --filter @flipradar/extension test` PASS，43 tests。
+
+## 2026-07-31 — Selected active listing hides sold price
+
+- 修正上一版互動不足：使用者選取Active listing image後，dashboard進入manual active reference display；sold price hero強制隱藏，Active price hero只顯示被選listing的asking price，避免畫面同時展示aggregate active/sold價格造成混淆。
+- 選取後提示改為說明「Using the selected active listing image as the asking-price reference」，而不是錯誤顯示`Sold verification failed`。
+- 驗證：Extension typecheck PASS；`CI=true pnpm --filter @flipradar/extension test` PASS，43 tests。
+
+## 2026-07-31 — Original scan recovery after active image selection
+
+- 修正human-in-the-loop gallery的狀態問題：選取active listing image後，gallery現在提供`Original scan`卡片，可清除人工選擇並回到原始scan結果、captured frame與aggregate active estimate。
+- History行為修正：history縮圖優先使用captured frame，不再優先使用active listing evidence image；點擊history item時會清除該scan的manual active selection，避免history被上一次點選的listing price/image污染。
+- Build紀律修正：本次同步執行extension build並確認`apps/extension/dist/content-script.js`包含`Original scan`、`Selected active listing`與新selection reset邏輯，避免Chrome載入舊bundle。
+- 驗證：Extension typecheck PASS；`CI=true pnpm --filter @flipradar/extension test` PASS，43 tests；`CI=true pnpm --filter @flipradar/extension build` PASS。
+
+## 2026-07-31 — Recognition title marketplace-noise cleanup
+
+- Log diagnosis：latest Serper Lens attempt `20260731-155441-75b77f51` returned low confidence (`top_confidence=0.1846`) and candidate title `1970 Ford Mustang G-Machines 1/50 Hot Wheels DieCast Free Shipping!`; pricing keyword had already been normalized to `hot wheels ford mustang g machines 50 1970 50`, so `Free Shipping` was coming from Lens organic result title / display name, not from the Apify query.
+- Root cause：Lens frame search is whole-frame reverse image retrieval; livestream frame often includes small/oblique carded cars, glare, background, hands, overlay, multiple diecast-like visual patterns, and no crop/segmentation step. Serper Lens returns web page titles, not canonical product identities, so marketplace copy can leak into candidate names.
+- Fix：recognition title sanitizer now strips trailing `free shipping` and generic `for sale` marketplace suffixes before candidate creation.
+- 驗證：`PYTHONPATH="services/agent/src:packages/contracts/generated/python" services/agent/.venv/bin/python -m unittest services.agent.tests.test_recognition` PASS，34 tests。
+
+## 2026-07-31 — Pricing keyword identity-source cleanup
+
+- 根據使用者回饋，確認原流程把`normalization.pricing_keyword`反推為casting source會導致商品身份被壓縮後再二次推論；例如`Amazon.com: Hot Wheels Fast & Furious 1967 Chevy Camaro Offroad Premium`可能清掉`amazon`但留下`com`，且`Chevy Camaro Offroad`這類核心casting資訊容易在keyword壓縮階段丟失。
+- 決策：拆分三層文字欄位與責任邊界：`cleaned_title`只清marketplace/page wrapper；`casting_source`保留車型、系列、年份等身份資訊；`pricing_keyword`再從清理後token生成較短的查價query。`build_product_identity()`改由`casting_source/cleaned_title`推casting，不再從`pricing_keyword`反推商品身份。
+- 清理規則：在punctuation tokenization前移除`Amazon.com:`、`eBay:`、`Walmart -`、`Mercari |`、`Etsy:`、`Target:`等marketplace prefix；並把`com/www/html/toys/games/hobbies`等domain/page wrapper token作為防守性noise處理。
+- Hot Wheels casting保護：保留`Camaro`、`Offroad`、`Civic`、`RX7`、`Mini Truck`、`Custom Camaro`、`Chevy Pickup`、`Mustang`、`Skyline`、`Supra`等核心車型token；`custom`若出現在casting中，不再放入pricing query excluded terms。
+- Identifier規則收窄：裸`x/y`系列索引不進casting；帶`#`的收藏編號（例如`#8/10`）維持既有golden行為；`Fast & Furious 2/5`不會污染`1967 Chevy Camaro Offroad`的pricing query。
+- Regression：新增`amazon-prefix-camaro-offroad`與`camaro-offroad-casting`測試，期望輸出`cleaned_title=Hot Wheels Fast & Furious 1967 Chevy Camaro Offroad Premium`、`casting=1967 Chevy Camaro Offroad`、`pricing_keyword=hot wheels fast furious 1967 chevy camaro offroad premium`、primary query=`hot wheels 1967 chevy camaro offroad premium`。
+- 驗證：`PYTHONPATH="services/agent/src:packages/contracts/generated/python" services/agent/.venv/bin/python -m unittest -q services.agent.tests.test_identity services.agent.tests.test_recognition services.agent.tests.test_identity_query_plan_eval services.agent.tests.test_evidence_relevance_eval services.agent.tests.test_comp_relevance_eval_v2 services.agent.tests.test_subject_crop services.agent.tests.test_app.AppTests.test_live_scan_applies_subject_crop_before_recognition` PASS，63 tests；`node packages/contracts/scripts/generate-contracts.mjs --check` PASS。
+
+## 2026-07-31 — Lens title hygiene and low-confidence variant gating
+
+- Log diagnosis：latest live captures showed several bad pricing inputs: `collection updated 28 28` from page-maintenance text, `Super Treasure Hunt / red / protector` from a low-confidence Lens title, `contemporary manufacture` from eBay category pages, and overly broad `hot wheels datsun` after category title cleanup.
+- Root cause：Serper Lens is returning web page titles, not canonical Hot Wheels identities. The current recognition strategy is title-consensus based; it does not perform image similarity verification, so marketplace category titles can win when they appear repeatedly or contain many product-like tokens.
+- Fix：recognition title sanitizer now removes `collection updated <date>` and category suffixes like `contemporary manufacture diecast cars/trucks/vehicles`; title quality scoring penalizes category/page-listing phrases; titles that clean down to only a make-level identity such as `Datsun` or `Hot Wheels Datsun` are discarded as over-broad.
+- Fix：identity/query planning now treats low-confidence high-price variants more conservatively. `Premium` remains query-eligible at a lower confidence threshold, but `Treasure Hunt` / `Super Treasure Hunt` require stronger confidence before entering pricing query anchors. Low-confidence colors are no longer appended to pricing queries, preventing `red` from becoming a required sold-evidence anchor.
+- Fix：`w/ protector`, `protector`, `rare`, `HTF`, and similar packaging/listing terms are removed from casting. `Unknown` brand is no longer emitted into pricing query text.
+- Regression examples locked:
+  - `HOT WHEELS 1957 '57 CHEVY BEL AIR COLLECTION UPDATED 3/28/26` → `hot wheels 1957 chevy bel air`.
+  - low-confidence `Hot Wheels 2025 Super Treasure Hunt '71 Mustang Funny Car Red STH w/ Protector` → `hot wheels 71 mustang funny car 2025`.
+  - `Ford Mustang Shelby GT500 Ford Contemporary Manufacture Diecast Cars for sale` → `ford mustang shelby gt500`.
+  - Serper category titles no longer outrank specific `Datsun 620` candidates.
+- 驗證：`PYTHONPATH="services/agent/src:packages/contracts/generated/python" services/agent/.venv/bin/python -m unittest -q services.agent.tests.test_identity services.agent.tests.test_recognition services.agent.tests.test_identity_query_plan_eval services.agent.tests.test_evidence_relevance_eval services.agent.tests.test_comp_relevance_eval_v2` PASS，63 tests；`PYTHONPATH="services/agent/src:packages/contracts/generated/python" services/agent/.venv/bin/python -m unittest -q services.agent.tests.test_subject_crop services.agent.tests.test_app.AppTests.test_live_scan_applies_subject_crop_before_recognition` PASS，4 tests。
+
+## 2026-08-01 — Pricing Identity PRD v1 gate implementation
+
+- Source：讀取 GitHub branch `agent/add-pricing-identity-prd` 的 `docs/prd/flipradar_pricing_identity_prd_v1.pdf`，採 Lean Industrial 執行；本輪明確不開主體裁切、不新增大型 vision/LLM call、不以第二次 Sold query 驗證 identity。
+- PRD 核心決策：Sold/Active provider 只負責價格，不負責辨識商品身份；查價前必須先通過本地 identity completeness gate。
+- 新增 versioned Hot Wheels catalog seed：`services/agent/src/flipradar_agent/data/hot_wheels_castings.v1.json`，支援 canonical casting、aliases、make、model_tokens、generic_tokens。第一版只覆蓋目前 regression/常見 case，例如 `Datsun 620`、`71 Mustang Funny Car`、`2020 Ford Mustang Shelby GT500`、`1967 Chevy Camaro Offroad`、`Custom Camaro` 等。
+- Identity reconciliation：`build_product_identity()` 可用 catalog match 補 canonical casting，但不會 aggressive 覆寫含價格意義的 extra tokens；例如 `Lucas Oil`、`HW Exotics`、`Muscle Mania` 仍保留，避免 catalog 反而降低查價精度。
+- Pricing gate：新增 `assess_pricing_identity()`，阻止 `hot wheels datsun`、`hot wheels mustang` 等 brand+make-only keyword 進入 pricing；遇到這類情況回 `NEEDS_CASTING_CONFIRMATION` 並提供最多 3 個 possible castings，不呼叫 Active/Sold。
+- Taxonomy filter：`Ford Mustang Shelby GT500 Ford Contemporary Manufacture Diecast Cars for sale` 這類 category/taxonomy candidate 會被 gate 擋下；若後面 Lens candidate 有更具體且通過 catalog/gate 的候選，LangGraph 會自動改選下一候選再查價。
+- Variant safety：單一 candidate 的 STH/TH/Chase/RLC 等高價 variant claim 不會自動進 pricing query；`Premium` 以較低門檻保留，因其常是產品線/系列資訊。未確認 high-impact variant 只作 warning/reason，不增加第二次 Sold call。
+- Contract：DomainError enum 新增 `NEEDS_CASTING_CONFIRMATION` 與 `INSUFFICIENT_IDENTITY`，用於區分 identity gate 主動停止與 provider 技術錯誤。
+- Regression：新增 `hot wheels datsun` 不查價、`Datsun 620` 可查價、低信心 STH query 降級、taxonomy Top1 被下一候選取代等測試。
+- 驗證：PRD focused suite PASS（73 tests）；`node packages/contracts/scripts/generate-contracts.mjs --check` PASS；`apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit` PASS。完整 backend discover 另有既有 failure：subject_crop timing expectation 與 experimental eBay HTML URL security allowlist，非本輪 PRD gate 引入。
+
+## 2026-08-01 — Post-MVP production-oriented architecture audit
+
+- 使用者確認目前已不是 MVP，要求調用 agents 檢查並整理截至目前的所有程式；本輪採 Lean Industrial / production-oriented portfolio 方式執行。
+- 調用 `steering_architect` 進行 read-only 架構盤點：結論為 FlipRadar 已是 production-oriented portfolio modular monolith，但 `.ai-rules` 與部分 specs/docs 仍停在 PoC/MVP 語言。
+- 調用 `analyzer` 進行 read-only 程式/測試風險盤點：確認 full backend discover 有 5 個 failure，主因是 `subject_crop` stage 已整合但舊測試仍期待 `recognize_item` 為第一 stage，以及 eBay HTML active provider URL 未列入 security allowlist。
+- 決策：將 `.ai-rules/{product,tech,structure}.md` 重新基線化為 production-oriented portfolio-grade local-first AI decision-support system；早期 PoC/MVP spec 保留為歷史紀錄，不再作 current scope ceiling。
+- 決策：新增 `specs/architecture-hardening/` 作為後續正式架構整理主線，優先拆 `app.py` bootstrap、provider construction、API routes，再拆 extension transport/view-model；避免一次性大搬家。
+- Fix：更新 backend timing 測試，承認 `ScanService` 現在會在 workflow timing 前插入 `subject_crop` stage；更新 security allowlist 明確允許 experimental/comparison eBay HTML active provider 的 `https://www.ebay.com/`。
+- Cleanup：移除 Extension 中已不被主流程呼叫的前端 saliency crop 實驗 helpers，保留目前 full-frame upload + backend subject crop ownership 的行為。
+- 驗證：backend full discover PASS（247 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（44 tests）。
+
+## 2026-08-01 — Architecture hardening Task 4：backend settings bootstrap
+
+- 執行 `specs/architecture-hardening/tasks.md` Task 4，先做低風險 bootstrap extraction，不搬 provider construction、不改 scan UX、不改 provider selection semantics。
+- 新增 `services/agent/src/flipradar_agent/bootstrap/settings.py` 與 `AgentSettings`，集中讀取 session/origin、SQLite persistence、recognition/active/sold provider selection、Apify async/shadow flags、verifier/identity/evidence OpenAI settings 與 bounded timeout/threshold。
+- `app.py` 改為在 `create_app()` 開頭載入 settings object；provider construction 暫留 composition root，下一步再抽 `bootstrap/providers.py`，避免同一輪同時搬環境解析與 adapter 組裝。
+- 保留 `_candidate_verifier_from_environment()` 等既有測試 wrapper，避免破壞現有單元測試/內部診斷入口。
+- 新增 `services/agent/tests/test_settings.py`，覆蓋 SQLite persistence default、explicit disable override、provider values 與 timeout/threshold bounding。
+- 驗證：backend full discover PASS（250 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（44 tests）。
+
+## 2026-08-01 — Architecture hardening Task 5：backend provider bootstrap
+
+- 執行 `specs/architecture-hardening/tasks.md` Task 5，將 backend provider construction 從 `app.py` 抽到 `services/agent/src/flipradar_agent/bootstrap/providers.py`。
+- 新增 `ProviderRuntime`，集中回傳 recognition、comps、late_sold_provider、verifier、identity_normalizer、evidence_verifier、verification_routing、provider_selection、active_price_provider_id 與 frame staging。
+- `app.py` 現在只載入 settings、初始化 job store、呼叫 `build_provider_runtime()`，再建立 `ScanService` 與 HTTP routes；provider-specific imports 不再留在 `app.py`。
+- 保留 `app.py` 對 `_candidate_verifier_from_environment`、`_identity_normalizer_with_selection_from_environment`、`_evidence_verifier_with_selection_from_environment` 的相容 alias，避免破壞既有測試/內部診斷入口；實作已移到 provider bootstrap。
+- 更新舊測試 patch target，從 `flipradar_agent.app.*Adapter` 改為 `flipradar_agent.bootstrap.providers.*Adapter`，讓測試邊界跟新的 composition ownership 一致。
+- 新增 `services/agent/tests/test_bootstrap_providers.py`，覆蓋 demo runtime 與 injected provider selection labels。
+- 驗證：backend full discover PASS（252 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（44 tests）。
+
+## 2026-08-01 — Architecture hardening Task 6：FastAPI route modules
+
+- 執行 `specs/architecture-hardening/tasks.md` Task 6，將 FastAPI route definitions 從 `services/agent/src/flipradar_agent/app.py` 拆到 `services/agent/src/flipradar_agent/api/routes/`。
+- 新增 `api/routes/health.py`，承接 `/api/v1/health` 與 `/api/v1/staged-frames/{token}`；health 仍回報 security readiness、recognition adapter 與 active provider。
+- 新增 `api/routes/scans.py`，承接 sync scan、async scan、progress polling、identity correction 與 auto-mode degraded result；scan metadata/frame validation constants 同步移到該 route module。
+- `app.py` 現在保留 composition root、provider runtime 建立、ScanService 建立與 scan endpoint security middleware；routes 透過 `register_health_routes()` / `register_scan_routes()` 掛載。
+- 決策：security middleware 暫留 `app.py`，因其依賴 pairing token/origin/host 與 request body 上限，是 application-level cross-cutting concern；下一輪若要拆 security 可另立 task。
+- 驗證：backend full discover PASS（252 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（44 tests）。
+
+## 2026-08-01 — Architecture hardening Task 7：Extension Agent transport module
+
+- 執行 `specs/architecture-hardening/tasks.md` Task 7，將 Extension 中純 Agent HTTP/request helpers 從 `apps/extension/src/main.ts` 抽到 `apps/extension/src/api/agent.ts`。
+- 新 module 集中管理 Agent URLs、transport types、`parseContemplatedBid()`、`createManualScanRequest()`、sync/async manual scan POST、progress GET 與 identity correction POST。
+- `main.ts` 保留既有 public API re-export，因此現有 tests/callers 仍可從 `../src/main` import `AGENT_SCAN_URL`、`postManualScan`、`postManualScanAsync`、`getScanProgress`、`postIdentityCorrection` 等，不需要大範圍改測試。
+- 決策：`pollScanProgress()` 暫留 `main.ts`，因它仍依賴 `LatestProgressSequenceGate` 與 terminal-progress/view-model state；後續 Task 8/狀態拆分時再處理比現在強搬更乾淨。
+- 驗證：Extension typecheck PASS；Extension unit PASS（44 tests）；backend full discover PASS（252 tests）；contract drift check PASS。
+
+## 2026-08-01 — Architecture hardening Task 8：Extension dashboard view-model module
+
+- 執行 `specs/architecture-hardening/tasks.md` Task 8，將 Extension dashboard/history/diagnostics 的純 view-model shaping 從 `apps/extension/src/main.ts` 抽到 `apps/extension/src/view-models/dashboard.ts`。
+- 新 module 集中管理 dashboard public types、candidate/product image/active listing gallery view models、sold/active summary shaping、history item shaping、diagnostics payload、progress-to-scan conversion 與 terminal progress 判斷。
+- `main.ts` 現在保留 capture、文字版 panel formatting、DOM render、scan orchestration；既有 public API 維持 re-export，因此測試與既有 callers 仍可從 `../src/main` import dashboard helpers。
+- 決策：`soldEvidenceSummary()` / `activeEvidenceSummary()` 也改由 dashboard module 匯出，讓文字版 progress panel 與 dashboard UI 共用同一套 pricing summary 計算，避免 summary logic 分岔。
+- 驗證：Extension typecheck PASS；Extension unit PASS（44 tests）；backend full discover PASS（252 tests）；contract drift check PASS。
+
+## 2026-08-01 — Architecture hardening Task 9：scan state-machine / trace RFC
+
+- 執行 `specs/architecture-hardening/tasks.md` Task 9，新增 `docs/rfcs/scan-state-machine-and-trace.md`，在改動 `ScanProgressResult.state`、`StageTiming.stage` 或 trace schema 前先凍結目前語義。
+- RFC 梳理目前四層狀態來源：contract enum、LangGraph progress emit、`ScanService` async/late sold/AI refinement paths、Extension polling/view-model terminal policy。
+- 明確決策：`ScanProgressResult.state` 是 user-visible lifecycle state，不等於 LangGraph node、provider status 或 timing stage；`StageTiming` 只作 performance telemetry。
+- 明確決策：terminal states 暫維持 `completed`、`verified`、`degraded`；`fast_priced` / `verification_pending` / `repricing` 必須繼續 polling；`sold_priced` 保留為 reserved，不在正式定義前 emit。
+- RFC 提出 additive trace migration：未來先新增 optional `trace_summary` / `trace_events`，再讓 backend populate，最後 Extension 才消費 explicit terminal flag；避免 enum/schema churn 直接破壞 generated TS/Python contracts。
+- 同步更新 `docs/runbooks/scan-lifecycle.md` header，從舊 MVP baseline 調整為 production-oriented operational baseline，並連回本 RFC。
+- 驗證：contract drift check PASS；Extension typecheck PASS；Extension unit PASS（44 tests）；backend full discover PASS（252 tests）。
+
+## 2026-08-01 — Architecture hardening Task 10：backend progress projection module
+
+- 執行 Task 9 RFC 的第一個 follow-up，新增 `services/agent/src/flipradar_agent/workflow/progress.py` 與 `workflow/__init__.py`，集中管理 progress lifecycle 語義。
+- 新 module 定義 `ProgressState`、active/reserved/terminal state sets、`sold_priced` reserved policy、capture/recognized/comp/valuation/late-sold sequence constants、`late_sold_sequence()`、`stage_timing()`、`progress_from_graph_state()`、`progress_from_scan_result()`、`captured_progress()` 與 `graph_progress()`。
+- `graph.py` 不再本地定義 `ProgressState` / `_timing()` / `ScanProgressResult(...)`；`emit_progress()` 改由 `progress_from_graph_state()` 投影，LangGraph routing 與 state transition 行為不變。
+- `scan_service.py` 的 fast-progress terminal downgrade set、late-sold sequence policy、captured/result progress projection 與 late-sold final progress constructor 改由 `workflow.progress` 提供；保留 `_progress_from_scan_result()` / `_captured_progress()` wrapper 讓 route import 相容。
+- 新增 `services/agent/tests/test_workflow_progress.py`，鎖住 terminal states、reserved `sold_priced`、late sold sequence floor、stage timing non-negative、captured projection 與 complete/degraded result projection。
+- 決策：本輪不新增 `trace_summary` / `trace_events` contract；先完成 runtime centralization，再進行 additive schema migration。
+- 驗證：focused progress/late-sold/verifier tests PASS（14 tests）；完整 backend discover PASS；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（44 tests）。
+
+## 2026-08-01 — Architecture hardening Task 11：optional trace summary contract
+
+- 接續 Task 9 RFC / Task 10 progress projection，新增 additive `ProgressTraceSummary` contract，並在 `ScanResult` / `ScanProgressResult` 加入 optional `trace_summary` 欄位；不移除既有欄位、不改 `state` enum、不新增 required field。
+- `ProgressTraceSummary` 第一版包含 `lifecycle_phase`、`emitted_by`、`state_reason`、`terminal`、`user_visible`、optional `parent_sequence`，用來回答「誰 emit 這個 progress？為何 emit？前端是否應停止 polling？」。
+- `workflow/progress.py` 現在會在 `graph_progress()`、`progress_from_graph_state()`、`progress_from_scan_result()`、`captured_progress()` 自動產生 trace summary；sync `ScanResult` final response 也會帶 terminal summary。
+- `scan_service.py` 的 AI evidence refinement、late sold refresh、identity correction 分支補上專屬 `emitted_by` / `state_reason`，避免 background update 沿用舊 trace。
+- Extension dashboard view model 保留 `traceSummary`，Copy diagnostics payload 的 `workflow.trace_summary` 會輸出完整 summary；polling 會優先使用 `trace_summary.terminal`，缺少 trace 時 fallback 舊 terminal state list，因此仍相容舊 Agent。
+- 決策：本輪仍不做 `trace_events[]`，因 summary 已解決 terminal / emitter / reason 的最高價值問題，events 會增加資料量與測試面，留到下一輪。
+- 驗證：focused backend trace tests PASS；Extension typecheck PASS；Extension unit PASS（45 tests）；contract drift check PASS。
+
+## 2026-08-01 — Architecture hardening Task 12：backend workflow diagnostics module
+
+- 接續 Task 10/11 的 workflow centralization，執行 `specs/architecture-hardening/tasks.md` Task 12，把 `graph.py` 內的 diagnostics 支援函式抽到 `services/agent/src/flipradar_agent/workflow/diagnostics.py`。
+- 新 module 集中管理 provider cache state、active/sold/mixed price source 判斷、AI identity status/summary、risk flags、nested provider diagnostics 與 `WorkflowDiagnostics` projection。
+- `graph.py` 現在只保留 LangGraph state、node、routing 與 final result assembly；diagnostics projection 透過 workflow module 呼叫，node 執行順序、provider selection、pricing gate 與 valuation 行為不變。
+- 決策：本輪不搬整個 LangGraph node 到多檔案，先抽純函式與可單測邏輯；這能降低回歸面，並為後續 AI verifier / identity / evidence trace 擴展保留清楚切入點。
+- 新增 `services/agent/tests/test_workflow_diagnostics.py`，覆蓋 identity status threshold、price source、wrapped provider stats 與 runtime diagnostics summary。
+- 驗證：focused backend diagnostics/progress tests PASS（10 tests）；完整 backend discover PASS（262 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 13：candidate pricing/repricing helpers
+
+- 接續 Task 12，執行 `specs/architecture-hardening/tasks.md` Task 13，把 `graph.py` 內的候選查價與 verifier repricing 判斷抽到 `services/agent/src/flipradar_agent/workflow/candidates.py`。
+- 新 module 提供 `verification_requests_repricing()` 與 `candidate_for_pricing()`，分別封裝「AI verifier 選到非 top candidate 時是否應重新查價」與「實際傳給 comp provider 的 candidate display_name 應使用 pricing query plan / normalized keyword」。
+- `graph.py` 保留既有 alias import，因此 LangGraph node 呼叫點維持不變；provider 執行順序、identity gate、valuation 與 progress emit 行為不變。
+- 決策：本輪仍不搬 `verify_candidate` / `retrieve_comps` node 本體。先把可單測 decision seam 抽出，讓後續 AI verifier 或 human-selected active listing repricing 可以重用同一個行為核心。
+- 新增 `services/agent/tests/test_workflow_candidates.py`，覆蓋 repricing eligibility、query plan precedence、existing normalization reuse 與 stale normalization fallback。
+- 驗證：focused backend workflow helper tests PASS（14 tests）；完整 backend discover PASS（266 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 14：identity selection seam
+
+- 接續 Task 13，執行 `specs/architecture-hardening/tasks.md` Task 14，把 `normalize_identity_node` 中的多候選身份選擇邏輯抽到 `services/agent/src/flipradar_agent/workflow/identity_selection.py`。
+- 新 module 提供 `select_identity_for_pricing()` 與 `IdentitySelectionResult`，集中封裝：逐一 normalize 前 5 個 Lens candidates、建立 `ProductIdentity`、建立 `PricingQueryPlan`、執行 identity gate、在 top candidate 被 gate 擋下時選下一個可查價候選、保留 warnings、以及 normalizer 失敗時 deterministic fallback。
+- `graph.py` 的 `normalize_identity_node` 現在只負責 timing、diagnostic state assembly 與回傳 LangGraph updates；identity selection decision 已變成可單測 domain seam。
+- 決策：本輪仍不新增 LLM / vision API，也不改 identity gate 規則；先把「哪個 candidate 進入 pricing」的核心選擇器變成可測接口，之後 AI identity/verifier 可接在這個 seam 前後。
+- Regression：新增 `services/agent/tests/test_workflow_identity_selection.py`，覆蓋「Hot Wheels Datsun generic top result 被擋後選 Datsun 620」、「demo mode bypass identity gate」、「normalizer failure fallback」與「empty candidate defensive error」。
+- 驗證：focused backend workflow tests PASS（18 tests）；完整 backend discover PASS（270 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 15：pricing/evidence seam
+
+- 接續 Task 14，執行 `specs/architecture-hardening/tasks.md` Task 15，把 `graph.py` 中 pricing/evidence orchestration 的純決策抽到 `services/agent/src/flipradar_agent/workflow/pricing.py`。
+- 新 module 集中管理：comp provider exception → `DomainError` 映射、cache state → provider_state 投影、evidence relevance verifier fail-open fallback、valuation exception → `DomainError` 映射，以及 active-only / repriced valuation warnings。
+- `graph.py` 的 `retrieve_comps`、`verify_evidence_relevance_node`、`calculate_valuation`、`calculate_repriced_valuation` 改呼叫 helper；provider 呼叫順序、evidence relevance verifier 策略、valuation policy 公式與 progress routing 不變。
+- 決策：本輪不移動 comp provider adapter、不更動 evidence relevance scoring、不調整 valuation arithmetic。先把「錯誤與 warning 語義」變成可測 seam，為後續 active/sold price debug 與 AI evidence verifier 接入鋪路。
+- 新增 `services/agent/tests/test_workflow_pricing.py`，覆蓋 provider error retryability、cache provider-state、evidence verifier success/fail-open、valuation error mapping 與 active/repriced warning 組合。
+- 驗證：focused backend workflow tests PASS（24 tests）；完整 backend discover PASS（276 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 16：AI verifier candidate decision seam
+
+- 接續 Task 15，執行 `specs/architecture-hardening/tasks.md` Task 16，把 `verify_candidate` 中「AI verifier 結果如何影響 candidates、repricing 與 warnings」的決策抽到 `services/agent/src/flipradar_agent/workflow/candidates.py`。
+- 新增 `CandidateVerificationDecision` 與 `apply_candidate_verification()`，集中封裝 verifier status、`pricing_allowed`、`selected_candidate_index` 對應的四類 outcome：保留 fast estimate、重排 candidates 並 reprice、invalid reprice target warning、以及 verifier blocked pricing warning。
+- `graph.py` 的 `verify_candidate` 現在只負責呼叫 verifier、在 reprice 時重建 identity/query bundle、組裝 diagnostics/progress；AI decision seam 本身已可單測。
+- 決策：本輪不改 verifier prompt、不改 verifier provider，也不調整何時觸發 verifier；只把結果解讀標準化，讓後續 OpenAI/其他 multimodal verifier 接入時不會把 orchestration 邏輯散在 graph node。
+- 更新 `services/agent/tests/test_workflow_candidates.py`，新增 confirmed non-top candidate repricing、ambiguous keeps fast estimate、invalid selected index、pricing blocked 等 regression。
+- 驗證：focused backend workflow tests PASS（28 tests）；完整 backend discover PASS（280 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 17：comp retrieval query-shaping seam
+
+- 接續 Task 16，執行 `specs/architecture-hardening/tasks.md` Task 17，把 `retrieve_comps` 與 `retrieve_repriced_comps` 共用的 `CompQuery` shaping 抽到 `services/agent/src/flipradar_agent/workflow/pricing.py`。
+- 新增 `retrieve_comp_evidence()`，集中封裝：根據 frame、目前 selected candidate、identity normalization、identity normalizer 與 `PricingQueryPlan` 建立 provider-neutral `CompQuery`，再呼叫 comp provider。
+- `graph.py` 現在不再直接建 `CompQuery`，兩條 retrieval path 都透過同一 helper；fast retrieval 的 provider error degrade 行為與 repriced retrieval 失敗時保留 fast estimate 的行為不變。
+- `scan_service.py` 的 late-sold refresh 與 identity-correction repricing 也改用同一 helper，避免 background path 與 LangGraph path 對 query shaping 的理解分岔。
+- 決策：本輪不移動 provider adapter、不改 provider timeout/cache、不改 query plan 生成規則；只把「查價 provider 實際收到什麼 candidate display_name」變成可單測 seam，方便後續 debug active/sold 價格偏高或 query 太廣。
+- 更新 `services/agent/tests/test_workflow_pricing.py`，新增 query plan precedence 與 normalizer fallback 的 retrieval tests。
+- 驗證：focused backend workflow tests PASS（30 tests）；完整 backend discover PASS（282 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 18：background pricing warnings
+
+- 接續 Task 17，執行 `specs/architecture-hardening/tasks.md` Task 18，把 `scan_service.py` 中 late-sold refresh 與 identity-correction repricing 的 user-facing warning 組裝抽到 `services/agent/src/flipradar_agent/workflow/pricing.py`。
+- 新增 centralized constants/helpers：late-sold unavailable / below-threshold warnings、late-sold sold upgrade 後移除 active-only warning、identity correction repricing failed / rerun / valuation failed warnings。
+- `scan_service.py` 現在復用 workflow pricing helpers；background progress state、trace summary、diagnostics、provider calls 與 valuation policy 不變。
+- 決策：本輪不調整 warning 文案、不改 late-sold fallback state、不改 identity-correction valuation 行為；只集中語義，避免 background path 和 LangGraph path 未來分岔。
+- 更新 `services/agent/tests/test_workflow_pricing.py`，新增 late-sold sold-upgrade warning cleanup、late-sold warning constants、identity-correction warning de-dup tests。
+- 驗證：focused backend workflow tests PASS（33 tests）；完整 backend discover PASS（285 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。

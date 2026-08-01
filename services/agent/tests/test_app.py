@@ -32,6 +32,7 @@ from flipradar_agent.identity import (
 from flipradar_agent.jobs import ScanJobStore
 from flipradar_agent.scan_service import ScanService
 from flipradar_agent.storage import AgentStorage
+from flipradar_agent.subject_crop import SubjectCropResult, SubjectCropService
 from flipradar_agent import recognition
 from flipradar_agent.recognition import (
     DeterministicDemoRecognitionAdapter,
@@ -727,6 +728,79 @@ class AppTests(unittest.TestCase):
         self.assertEqual(result.recognition_mode, "live")
         self.assertEqual(adapter.frames, [frame])
 
+    def test_live_scan_applies_subject_crop_before_recognition(self) -> None:
+        class LiveRecognitionAdapter:
+            adapter_id = "test-live-recognition"
+            recognition_mode = "live"
+
+            def __init__(self) -> None:
+                self.frames: list[bytes] = []
+
+            def recognize(self, frame: bytes) -> RecognitionResult:
+                self.frames.append(frame)
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="lens-test",
+                            display_name="Hot Wheels Porsche 911 GT3 RS",
+                            condition="carded",
+                            confidence=0.9,
+                        ),
+                    ),
+                    disposition="confirmed",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id="test",
+                    artifact_sha256=None,
+                )
+
+        class FakeSubjectCrop:
+            def crop(self, frame_bytes: bytes) -> SubjectCropResult:
+                self.original = frame_bytes
+                return SubjectCropResult(
+                    frame_bytes=b"cropped-frame",
+                    status="success",
+                    duration_ms=17,
+                    provider_id="fake-grounding-dino",
+                    selected_box=(100, 100, 500, 400),
+                    padded_box=(40, 55, 560, 445),
+                    image_size=(1000, 800),
+                    crop_size=(520, 390),
+                    prompt_config_version="test",
+                )
+
+        adapter = LiveRecognitionAdapter()
+        subject_crop = FakeSubjectCrop()
+        client = TestClient(
+            create_app(
+                session_token=SESSION_TOKEN,
+                allowed_extension_origin=EXTENSION_ORIGIN,
+                allowed_host="testserver",
+                recognition_adapter=adapter,
+                comp_adapter=FixtureCompAdapter(),
+                subject_crop_service=subject_crop,  # type: ignore[arg-type]
+            ),
+            headers={
+                "origin": EXTENSION_ORIGIN,
+                "x-flipradar-session": SESSION_TOKEN,
+            },
+        )
+        frame = b"\xff\xd8\xff\xe0original-frame"
+
+        response = client.post(
+            "/api/v1/scans",
+            data={"metadata": metadata(execution_mode="live")},
+            files={"frame": ("frame.jpg", frame, "image/jpeg")},
+        )
+
+        result = ScanResult.model_validate(response.json())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(subject_crop.original, frame)
+        self.assertEqual(adapter.frames, [b"cropped-frame"])
+        self.assertEqual(result.timings[0].stage, "subject_crop")
+        self.assertEqual(result.timings[0].duration_ms, 17)
+        self.assertEqual(result.timings[0].status, "success")
+
     def test_live_active_price_provider_can_supply_active_proxy_when_sold_unavailable(self) -> None:
         class LiveRecognitionAdapter:
             adapter_id = "test-live-recognition"
@@ -791,7 +865,7 @@ class AppTests(unittest.TestCase):
                 clear=False,
             ),
             patch(
-                "flipradar_agent.app.SerpApiGoogleShoppingLightAdapter",
+                "flipradar_agent.bootstrap.providers.SerpApiGoogleShoppingLightAdapter",
                 FakeSerpApiActiveProvider,
             ),
         ):
@@ -931,10 +1005,13 @@ class AppTests(unittest.TestCase):
                 clear=False,
             ),
             patch(
-                "flipradar_agent.app.ApifyAutomationLabSoldListingsAdapter",
+                "flipradar_agent.bootstrap.providers.ApifyAutomationLabSoldListingsAdapter",
                 FakeApifySoldProvider,
             ),
-            patch("flipradar_agent.app.SerperGoogleShoppingAdapter", FakeSerperActiveProvider),
+            patch(
+                "flipradar_agent.bootstrap.providers.SerperGoogleShoppingAdapter",
+                FakeSerperActiveProvider,
+            ),
         ):
             client = TestClient(
                 create_app(
@@ -1086,11 +1163,11 @@ class AppTests(unittest.TestCase):
                     clear=False,
                 ),
                 patch(
-                    "flipradar_agent.app.ApifyAutomationLabSoldListingsAdapter",
+                    "flipradar_agent.bootstrap.providers.ApifyAutomationLabSoldListingsAdapter",
                     FakeApifySoldProvider,
                 ),
                 patch(
-                    "flipradar_agent.app.SerperGoogleShoppingAdapter",
+                    "flipradar_agent.bootstrap.providers.SerperGoogleShoppingAdapter",
                     FakeSerperActiveProvider,
                 ),
             ):
@@ -1361,6 +1438,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(
             [timing.stage for timing in sync_result.timings],
             [
+                "subject_crop",
                 "recognize_item",
                 "normalize_identity",
                 "build_pricing_query_plan",
@@ -1444,7 +1522,7 @@ class AppTests(unittest.TestCase):
                 clear=False,
             ),
             patch(
-                "flipradar_agent.app.ApifySoldListingsAsyncProvider",
+                "flipradar_agent.bootstrap.providers.ApifySoldListingsAsyncProvider",
                 FakeAsyncSoldProvider,
             ),
         ):
@@ -1646,6 +1724,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(
             [timing.stage for timing in result.timings],
             [
+                "subject_crop",
                 "recognize_item",
                 "normalize_identity",
                 "build_pricing_query_plan",
@@ -2441,6 +2520,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(
             [timing.stage for timing in result.timings],
             [
+                "subject_crop",
                 "recognize_item",
                 "normalize_identity",
                 "build_pricing_query_plan",
@@ -2484,7 +2564,10 @@ class AppTests(unittest.TestCase):
         self.assertEqual(result.status, "degraded")
         self.assertEqual(result.error.code, "UNSUPPORTED_OR_UNRECOGNIZED_ITEM")
         self.assertEqual(result.candidates, [])
-        self.assertEqual([timing.stage for timing in result.timings], ["recognize_item"])
+        self.assertEqual(
+            [timing.stage for timing in result.timings],
+            ["subject_crop", "recognize_item"],
+        )
         self.assertIn("not live CV", result.error.message)
 
     def test_auto_mode_is_explicitly_rejected(self) -> None:
@@ -2530,6 +2613,100 @@ class AppTests(unittest.TestCase):
         self.assertEqual(
             result.diagnostics.primary_pricing_query,
             result.pricing_query_plan.primary_query,
+        )
+
+    def test_graph_blocks_make_only_hot_wheels_before_comp_provider(self) -> None:
+        class MakeOnlyRecognition:
+            adapter_id = "test-make-only-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes):
+                del frame
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="candidate-datsun",
+                            display_name="Hot Wheels Datsun Diecast Trucks for sale",
+                            condition="carded",
+                            confidence=0.42,
+                        ),
+                    ),
+                    disposition="uncertain",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id=None,
+                    artifact_sha256=None,
+                )
+
+        comps = StableSoldCompAdapter()
+        request = ScanRequest.model_validate_json(metadata(execution_mode="live"))
+
+        result = run_fixture_scan(
+            request,
+            b"make-only-frame",
+            recognition=MakeOnlyRecognition(),
+            comps=comps,
+        )
+
+        self.assertEqual(result.status, "degraded")
+        self.assertEqual(result.error.code, "NEEDS_CASTING_CONFIRMATION")
+        self.assertEqual(comps.queries, [])
+        self.assertIsNotNone(result.pricing_query_plan)
+        self.assertEqual(result.pricing_query_plan.primary_query, "hot wheels datsun")
+        self.assertTrue(any("Possible casting: Datsun 620" in warning for warning in result.warnings))
+        self.assertNotIn("retrieve_comps", [timing.stage for timing in result.timings])
+
+    def test_graph_uses_next_candidate_when_top_candidate_is_taxonomy(self) -> None:
+        class MixedRecognition:
+            adapter_id = "test-mixed-recognition"
+            recognition_mode = "live"
+
+            def recognize(self, frame: bytes):
+                del frame
+                return RecognitionResult(
+                    candidates=(
+                        Candidate(
+                            item_id="candidate-taxonomy",
+                            display_name=(
+                                "Ford Mustang Shelby GT500 Ford Contemporary "
+                                "Manufacture Diecast Cars for sale"
+                            ),
+                            condition="carded",
+                            confidence=0.45,
+                        ),
+                        Candidate(
+                            item_id="candidate-specific",
+                            display_name="Hot Wheels 2020 Ford Mustang Shelby GT500",
+                            condition="carded",
+                            confidence=0.42,
+                        ),
+                    ),
+                    disposition="uncertain",
+                    recognition_mode="live",
+                    adapter_id=self.adapter_id,
+                    artifact_id=None,
+                    artifact_sha256=None,
+                )
+
+        comps = StableSoldCompAdapter()
+        request = ScanRequest.model_validate_json(metadata(execution_mode="live"))
+
+        result = run_fixture_scan(
+            request,
+            b"mixed-frame",
+            recognition=MixedRecognition(),
+            comps=comps,
+        )
+
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.candidates[0].item_id, "candidate-specific")
+        self.assertEqual(len(comps.queries), 1)
+        self.assertEqual(
+            comps.queries[0].candidate.display_name,
+            "hot wheels 2020 ford mustang shelby gt500",
+        )
+        self.assertTrue(
+            any("selected from another Lens result" in warning for warning in result.warnings)
         )
 
     def test_graph_emits_progressive_snapshots_after_each_node(self) -> None:

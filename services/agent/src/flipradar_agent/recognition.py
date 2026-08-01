@@ -38,9 +38,15 @@ _GENERIC_RESULT_TOKENS = {
     "buy",
     "carded",
     "car",
+    "cars",
+    "collection",
+    "contemporary",
     "diecast",
     "ebay",
+    "for",
     "hot",
+    "manufacture",
+    "manufacturing",
     "model",
     "new",
     "official",
@@ -48,7 +54,11 @@ _GENERIC_RESULT_TOKENS = {
     "scale",
     "shop",
     "toy",
+    "trucks",
+    "updated",
     "vehicle",
+    "vehicles",
+    "vans",
     "wheels",
 }
 _PRODUCT_SIGNAL_TOKENS = {
@@ -91,9 +101,21 @@ _LOW_VALUE_RESULT_TOKENS = {
 }
 _LOW_VALUE_TITLE_PHRASES = (
     "breed information",
+    "cars for sale",
+    "cars, trucks & vans",
+    "cars trucks vans",
+    "collection updated",
+    "contemporary manufacture",
+    "contemporary fabricación",
+    "diecast trucks",
+    "diecast vehicles",
     "dog breed",
     "hd wallpaper",
     "images videos faqs",
+    "shop with afterpay",
+    "toy vehicles for sale",
+    "trucks for sale",
+    "vehicles for sale",
 )
 _SOCIAL_OR_VIDEO_DOMAINS = (
     "facebook.com",
@@ -114,11 +136,29 @@ _SOCIAL_OR_VIDEO_TITLE_PHRASES = (
 _TITLE_SUFFIX_NOISE = (
     re.compile(r"\s*(?:[|·]\s*)?(?:tiktok|youtube|instagram|reddit)\s*$", re.I),
     re.compile(r"\s*(?:[|·]\s*)?ebay(?:\s+[a-z]+)?\s*$", re.I),
+    re.compile(r"\s*(?:[-–—|·]\s*)?free\s+shipping!?\s*$", re.I),
+    re.compile(r"\s*(?:[-–—|·]\s*)?for\s+sale\s*$", re.I),
     re.compile(r"\s*for sale online\s*$", re.I),
+    re.compile(r"\s*:\s*(?:toys\s*&\s*games|toys\s+games|hobbies)\s*$", re.I),
     re.compile(r"\s*·\s*whatnot: shop, sell, connect\s*$", re.I),
+    re.compile(r"\s+collection\s+updated\s+\d{1,2}/\d{1,2}/\d{2,4}\s*$", re.I),
+)
+_TITLE_CATEGORY_NOISE = (
+    re.compile(
+        r"\s+(?:ford|chevrolet|chevy|dodge|datsun|nissan|toyota|honda)?\s*"
+        r"contemporary\s+manufacture\s+diecast\s+"
+        r"(?:cars|trucks|vehicles)(?:\s*,?\s*(?:trucks|vans|vehicles))*\s*$",
+        re.I,
+    ),
+    re.compile(
+        r"\s+diecast\s+(?:cars|trucks|vehicles)(?:\s*,?\s*(?:trucks|vans|vehicles))*\s*$",
+        re.I,
+    ),
 )
 _TITLE_PREFIX_NOISE = re.compile(
-    r"^\s*(?:unboxing|opening|reviewing?|recent addition to)\s+",
+    r"^\s*(?:(?:amazon(?:\.[a-z.]+)?|ebay|mercari|walmart|target|etsy)\s*"
+    r"[:：|\-–—]\s*|"
+    r"(?:unboxing|opening|reviewing?|recent addition to)\s+)",
     re.I,
 )
 _TITLE_TRAILING_NOISE = re.compile(
@@ -593,7 +633,38 @@ def _sanitize_title(value: object) -> str:
             normalized = pattern.sub("", normalized).strip()
     normalized = _TITLE_PREFIX_NOISE.sub("", normalized).strip()
     normalized = _TITLE_TRAILING_NOISE.sub("", normalized).strip()
+    for pattern in _TITLE_CATEGORY_NOISE:
+        normalized = pattern.sub("", normalized).strip()
+    normalized = re.sub(r"\b(RX)\s*-\s*([378])\b", r"\1\2", normalized, flags=re.I)
+    if _is_overbroad_product_title(normalized):
+        return ""
     return normalized[:MAX_TITLE_CHARS].strip()
+
+
+def _is_overbroad_product_title(title: str) -> bool:
+    lowered = title.casefold()
+    tokens = [
+        token.casefold()
+        for token in _TOKEN.findall(unicodedata.normalize("NFKC", title))
+    ]
+    meaningful = [token for token in tokens if token not in _GENERIC_RESULT_TOKENS]
+    if not meaningful:
+        return True
+    if len(meaningful) == 1 and _HOT_WHEELS_CASTING_SIGNAL.fullmatch(meaningful[0]):
+        return True
+    if _HOT_WHEELS_BRAND.search(title):
+        core = [token for token in meaningful if token not in {"hot", "wheels"}]
+        has_model_number = any(token.isdigit() and 2 <= len(token) <= 4 for token in core)
+        has_model_phrase = bool(
+            re.search(
+                r"\b(?:bluebird|fairlady|skyline|mustang|camaro|civic|supra|"
+                r"rx[-\s]?7|gt500|bel\s+air|funny\s+car|pickup|truck)\b",
+                lowered,
+            )
+        )
+        if len(core) <= 1 and not has_model_number and not has_model_phrase:
+            return True
+    return False
 
 
 def _identity_tokens(title: str) -> frozenset[str]:
@@ -633,6 +704,20 @@ def _title_quality_score(title: str, source_domain: str | None = None) -> float:
     score -= min(0.8, low_value_hits * 0.18)
     if any(phrase in lowered for phrase in _LOW_VALUE_TITLE_PHRASES):
         score -= 0.55
+    if any(
+        phrase in lowered
+        for phrase in (
+            "collection updated",
+            "contemporary manufacture",
+            "diecast trucks",
+            "diecast vehicles",
+            "toy vehicles",
+            "cars trucks vans",
+            "cars, trucks & vans",
+            "for sale",
+        )
+    ):
+        score -= 0.85
     if any(phrase in lowered for phrase in _SOCIAL_OR_VIDEO_TITLE_PHRASES):
         score -= 0.35
     if source_domain and any(
@@ -643,6 +728,8 @@ def _title_quality_score(title: str, source_domain: str | None = None) -> float:
         score += 0.06
     if re.search(r"\b(1[/:]64|collector\s*#|#\d+|t[-\s]?hunt|sth)\b", lowered):
         score += 0.18
+    if re.search(r"\b(?:datsun\s+620|bluebird|510|240z|260z|280z)\b", lowered):
+        score += 0.32
     if _HOT_WHEELS_BRAND.search(title):
         if _HOT_WHEELS_CASTING_SIGNAL.search(title):
             score += 0.65

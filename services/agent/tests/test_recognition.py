@@ -313,6 +313,102 @@ class RecognitionTests(unittest.TestCase):
         )
         self.assertGreater(result.candidates[0].confidence, 0.6)
 
+    def test_serper_adapter_removes_marketplace_noise_from_product_titles(
+        self,
+    ) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {
+                        "title": "1970 Ford Mustang G-Machines 1/50 Hot Wheels DieCast Free Shipping!",
+                        "thumbnailUrl": "https://untrusted.example/mustang.jpg",
+                    },
+                    {
+                        "title": "Hot Wheels Vintage Racing Dodge Diecast & Toy Vehicles for sale",
+                    },
+                    {
+                        "title": "1970 Ford Mustang G-Machines 1/50 Hot Wheels DieCast - Free Shipping",
+                    },
+                ]
+            }
+        )
+
+        result = SerperGoogleLensAdapter(staging=staging, client=client).recognize(
+            JPEG_FRAME
+        )
+
+        self.assertTrue(result.candidates)
+        self.assertEqual(
+            result.candidates[0].display_name,
+            "1970 Ford Mustang G-Machines 1/50 Hot Wheels DieCast",
+        )
+        self.assertNotIn("Free Shipping", result.candidates[0].display_name)
+        self.assertNotIn("for sale", result.candidates[1].display_name)
+
+    def test_serper_adapter_removes_marketplace_prefix_from_product_titles(
+        self,
+    ) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {
+                        "title": "Amazon.com: Hot Wheels Premium - Fast & Furious - Furious 7 - 2/5 - 1967 Chevy Camaro Offroad : Toys & Games",
+                        "thumbnailUrl": "https://untrusted.example/camaro.jpg",
+                    },
+                    {
+                        "title": "1967 Chevy Camaro Offroad - Pocket Cars",
+                    },
+                ]
+            }
+        )
+
+        result = SerperGoogleLensAdapter(staging=staging, client=client).recognize(
+            JPEG_FRAME
+        )
+
+        self.assertTrue(result.candidates)
+        self.assertEqual(
+            result.candidates[0].display_name,
+            "Hot Wheels Premium - Fast & Furious - Furious 7 - 2/5 - 1967 Chevy Camaro Offroad",
+        )
+        self.assertNotIn("Amazon.com", result.candidates[0].display_name)
+        self.assertNotIn("Toys & Games", result.candidates[0].display_name)
+
+    def test_serper_adapter_discards_category_titles_before_datsun_model(self) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {"title": "Datsun Contemporary Manufacture Diecast Trucks for sale"},
+                    {"title": "Hot Wheels Datsun Diecast Trucks for sale"},
+                    {"title": "Hot Wheels Datsun Diecast Pickup Trucks for sale"},
+                    {
+                        "title": (
+                            "Hot Wheels Treasure Hunt Hot Wheels Datsun Diecast "
+                            "Cars, Trucks & Vans for sale"
+                        )
+                    },
+                    {
+                        "title": "Datsun 620 | Hot Wheels Wiki | Fandom",
+                        "link": "https://hotwheels.fandom.com/wiki/Datsun_620",
+                    },
+                    {"title": "Hot Wheels Datsun 620"},
+                ]
+            }
+        )
+
+        result = SerperGoogleLensAdapter(staging=staging, client=client).recognize(
+            JPEG_FRAME
+        )
+
+        self.assertTrue(result.candidates)
+        self.assertIn("Datsun 620", result.candidates[0].display_name)
+        self.assertNotEqual(result.candidates[0].display_name, "Hot Wheels Datsun")
+        self.assertNotIn("Contemporary Manufacture", result.candidates[0].display_name)
+        self.assertNotIn("for sale", result.candidates[0].display_name)
+
     def test_serper_adapter_cleans_and_downranks_social_video_titles(
         self,
     ) -> None:

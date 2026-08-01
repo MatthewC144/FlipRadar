@@ -102,6 +102,7 @@ class SecurityGateTests(unittest.TestCase):
             "https://google.serper.dev/",
             "https://hotwheels.fandom.com/",
             "https://serpapi.com/",
+            "https://www.ebay.com/",
             "https://www.whatnot.com/",
         )
         allowed_exact_urls = {

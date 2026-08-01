@@ -109,13 +109,13 @@ class ValuationResult(BaseModel):
 
 class DomainError(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    code: Literal["AUTO_MODE_UNSUPPORTED", "IDENTIFICATION_UNCERTAIN", "UNSUPPORTED_OR_UNRECOGNIZED_ITEM", "RECOGNITION_TIMEOUT", "RECOGNITION_ERROR", "EBAY_AUTH_FAILED", "COMP_AUTH_FAILED", "COMP_RATE_LIMITED", "COMP_TIMEOUT", "COMP_PROVIDER_ERROR", "COMP_RESPONSE_INVALID", "INSUFFICIENT_ACTIVE_LISTING_REFERENCES", "INSUFFICIENT_SOLD_REFERENCES", "CLIENT_DEADLINE_EXCEEDED", "SERVER_DEADLINE_EXCEEDED"]
+    code: Literal["AUTO_MODE_UNSUPPORTED", "IDENTIFICATION_UNCERTAIN", "NEEDS_CASTING_CONFIRMATION", "INSUFFICIENT_IDENTITY", "UNSUPPORTED_OR_UNRECOGNIZED_ITEM", "RECOGNITION_TIMEOUT", "RECOGNITION_ERROR", "EBAY_AUTH_FAILED", "COMP_AUTH_FAILED", "COMP_RATE_LIMITED", "COMP_TIMEOUT", "COMP_PROVIDER_ERROR", "COMP_RESPONSE_INVALID", "INSUFFICIENT_ACTIVE_LISTING_REFERENCES", "INSUFFICIENT_SOLD_REFERENCES", "CLIENT_DEADLINE_EXCEEDED", "SERVER_DEADLINE_EXCEEDED"]
     message: str
     retryable: bool
 
 class StageTiming(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    stage: Literal["recognize_item", "normalize_identity", "build_pricing_query_plan", "verify_evidence_relevance", "verify_candidate", "retrieve_comps", "calculate_valuation", "retrieve_repriced_comps", "calculate_repriced_valuation"]
+    stage: Literal["subject_crop", "recognize_item", "normalize_identity", "build_pricing_query_plan", "verify_evidence_relevance", "verify_candidate", "retrieve_comps", "calculate_valuation", "retrieve_repriced_comps", "calculate_repriced_valuation"]
     duration_ms: int
     status: Literal["success", "skipped", "error"]
 
@@ -166,6 +166,15 @@ class WorkflowDiagnostics(BaseModel):
     verifier_fallback_reason: str | None = None
     risk_flags: list[str] | None = None
 
+class ProgressTraceSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lifecycle_phase: Literal["capture", "recognition", "identity", "pricing", "verification", "repricing", "late_sold", "terminal"]
+    emitted_by: Literal["api_route", "langgraph", "scan_service", "identity_correction", "late_sold_refresh", "ai_refinement"]
+    state_reason: Literal["frame_captured", "recognition_success", "recognition_unavailable", "identity_gate_blocked", "fast_price_ready", "valuation_ready", "verifier_pending", "verifier_completed", "repricing_started", "repricing_completed", "late_sold_completed", "late_sold_unavailable", "scan_completed", "scan_degraded", "identity_correction_priced", "ai_refinement_completed", "unknown"]
+    terminal: bool
+    user_visible: bool
+    parent_sequence: int | None = None
+
 class CandidateVerificationResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
     verifier_id: str
@@ -210,6 +219,7 @@ class ScanResult(BaseModel):
     error: DomainError | None = None
     warnings: list[str] | None = None
     timings: list[StageTiming]
+    trace_summary: ProgressTraceSummary | None = None
     diagnostics: WorkflowDiagnostics | None = None
     product_identity: ProductIdentity | None = None
     pricing_query_plan: PricingQueryPlan | None = None
@@ -239,6 +249,7 @@ class ScanProgressResult(BaseModel):
     error: DomainError | None = None
     warnings: list[str]
     timings: list[StageTiming]
+    trace_summary: ProgressTraceSummary | None = None
     diagnostics: WorkflowDiagnostics | None = None
     product_identity: ProductIdentity | None = None
     pricing_query_plan: PricingQueryPlan | None = None
@@ -247,4 +258,4 @@ class ScanProgressResult(BaseModel):
     recognition_adapter: str
     updated_at: str
 
-__all__ = ["Money", "Candidate", "PriceEvidence", "ProductIdentity", "PricingQueryPlan", "EvidenceDecision", "PriceInterval", "ValuationResult", "DomainError", "StageTiming", "WorkflowDiagnostics", "CandidateVerificationResult", "HealthResponse", "ScanRequest", "IdentityCorrectionRequest", "ScanResult", "ScanAccepted", "ScanProgressResult"]
+__all__ = ["Money", "Candidate", "PriceEvidence", "ProductIdentity", "PricingQueryPlan", "EvidenceDecision", "PriceInterval", "ValuationResult", "DomainError", "StageTiming", "WorkflowDiagnostics", "ProgressTraceSummary", "CandidateVerificationResult", "HealthResponse", "ScanRequest", "IdentityCorrectionRequest", "ScanResult", "ScanAccepted", "ScanProgressResult"]

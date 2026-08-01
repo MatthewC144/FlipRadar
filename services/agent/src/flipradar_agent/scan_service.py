@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from time import monotonic
 
 from flipradar_contracts import (
@@ -17,21 +16,37 @@ from flipradar_contracts import (
     WorkflowDiagnostics,
 )
 
-from .comp import CompProviderPort, CompQuery
+from .comp import CompProviderPort
 from .comp import canonical_comp_keyword
 from .evidence_relevance import (
     ConditionalEvidenceRelevanceVerifier,
     EvidenceRelevanceVerifierPort,
 )
-from .graph import _candidate_for_pricing, run_fixture_scan
+from .graph import run_fixture_scan
 from .identity import IdentityNormalizerPort, build_pricing_query_plan
 from .jobs import ScanJobStore
 from .recognition import RecognitionPort
+from .subject_crop import SubjectCropService
 from .valuation import SoldFirstValuationPolicy
 from .verification import (
     CandidateVerificationPort,
     CandidateVerificationRoutingConfig,
 )
+from .workflow.progress import FAST_PROGRESS_TERMINAL_DOWNGRADE_STATES
+from .workflow.progress import captured_progress as workflow_captured_progress
+from .workflow.progress import graph_progress
+from .workflow.progress import late_sold_sequence
+from .workflow.progress import now_iso as _now
+from .workflow.progress import progress_from_scan_result as workflow_progress_from_scan_result
+from .workflow.progress import progress_trace_summary
+from .workflow.progress import stage_timing as _stage_timing
+from .workflow.pricing import LATE_SOLD_BELOW_THRESHOLDS_WARNING
+from .workflow.pricing import LATE_SOLD_STILL_UNAVAILABLE_WARNING
+from .workflow.pricing import identity_correction_repricing_failed_warnings
+from .workflow.pricing import identity_correction_success_warnings
+from .workflow.pricing import identity_correction_valuation_failed_warnings
+from .workflow.pricing import late_sold_success_warnings
+from .workflow.pricing import retrieve_comp_evidence
 
 
 class ScanService:
@@ -49,6 +64,7 @@ class ScanService:
         verification_routing: CandidateVerificationRoutingConfig,
         comps: CompProviderPort,
         provider_selection: dict[str, str | None],
+        subject_crop: SubjectCropService | None = None,
     ) -> None:
         self.progress_store = progress_store
         self.job_store = job_store
@@ -59,6 +75,7 @@ class ScanService:
         self.verification_routing = verification_routing
         self.comps = comps
         self.provider_selection = provider_selection
+        self.subject_crop = subject_crop or SubjectCropService.disabled()
 
     def create_job(self, request: ScanRequest, *, status: str) -> None:
         if self.job_store is None:
@@ -84,7 +101,7 @@ class ScanService:
         if not has_late_sold_provider or not progress.candidates:
             self.save_progress(progress)
             return
-        if progress.state in {"completed", "verified", "degraded"}:
+        if progress.state in FAST_PROGRESS_TERMINAL_DOWNGRADE_STATES:
             progress = progress.model_copy(
                 update={
                     "state": "fast_priced",
@@ -112,7 +129,30 @@ class ScanService:
         fast_progress_for_late_sold: bool = False,
         fast_evidence_refinement: bool = False,
     ) -> ScanResult:
+        crop_result = self.subject_crop.crop(frame_bytes)
+        frame_for_scan = crop_result.frame_bytes
+        crop_timing = StageTiming(
+            stage="subject_crop",
+            duration_ms=crop_result.duration_ms,
+            status=(
+                "success"
+                if crop_result.status == "success"
+                else "skipped"
+                if crop_result.status == "skipped"
+                else "error"
+            ),
+        )
+        crop_warnings = [crop_result.warning] if crop_result.warning else []
+
         def progress_sink(progress: ScanProgressResult) -> None:
+            progress = progress.model_copy(
+                update={
+                    "warnings": list(
+                        dict.fromkeys([*crop_warnings, *progress.warnings])
+                    ),
+                    "timings": [crop_timing, *progress.timings],
+                }
+            )
             if fast_progress_for_late_sold:
                 self.save_fast_progress(
                     progress,
@@ -123,7 +163,7 @@ class ScanService:
 
         result = run_fixture_scan(
             request,
-            frame_bytes,
+            frame_for_scan,
             recognition=self.recognition,
             verifier=self.verifier,
             identity_normalizer=self.identity_normalizer,
@@ -140,6 +180,12 @@ class ScanService:
             comps=self.comps,
             progress_sink=progress_sink,
             provider_selection=self.provider_selection,
+        )
+        result = result.model_copy(
+            update={
+                "warnings": list(dict.fromkeys([*crop_warnings, *result.warnings])),
+                "timings": [crop_timing, *result.timings],
+            }
         )
         if result.scan_id not in self.progress_store:
             self.save_progress(_progress_from_scan_result(result))
@@ -194,6 +240,12 @@ class ScanService:
                                 "error",
                             ),
                         ],
+                        "trace_summary": _progress_trace(
+                            current=current,
+                            state=current.state,
+                            emitted_by="ai_refinement",
+                            state_reason="unknown",
+                        ),
                         "updated_at": _now(),
                     }
                 )
@@ -225,6 +277,14 @@ class ScanService:
                             provider_state="valued",
                         ),
                         "timings": [*current.timings, verify_timing],
+                        "trace_summary": _progress_trace(
+                            current=current,
+                            state="verified"
+                            if current.state == "fast_priced"
+                            else current.state,
+                            emitted_by="ai_refinement",
+                            state_reason="ai_refinement_completed",
+                        ),
                         "updated_at": _now(),
                     }
                 )
@@ -275,6 +335,14 @@ class ScanService:
                                 "error",
                             ),
                         ],
+                        "trace_summary": _progress_trace(
+                            current=current,
+                            state="verified"
+                            if current.state == "fast_priced"
+                            else current.state,
+                            emitted_by="ai_refinement",
+                            state_reason="ai_refinement_completed",
+                        ),
                         "updated_at": _now(),
                     }
                 )
@@ -308,6 +376,12 @@ class ScanService:
                         risk_flag="ai_evidence_refined",
                     ),
                     "timings": [*current.timings, verify_timing, valuation_timing],
+                    "trace_summary": _progress_trace(
+                        current=current,
+                        state="verified",
+                        emitted_by="ai_refinement",
+                        state_reason="ai_refinement_completed",
+                    ),
                     "updated_at": _now(),
                 }
             )
@@ -328,16 +402,13 @@ class ScanService:
 
         started = monotonic()
         try:
-            sold_evidence = late_sold_provider.retrieve(
-                CompQuery(
-                    frame=frame_bytes,
-                    candidate=_candidate_for_pricing(
-                        current.candidates[0],
-                        None,
-                        self.identity_normalizer,
-                        current.pricing_query_plan,
-                    ),
-                )
+            sold_evidence = retrieve_comp_evidence(
+                provider=late_sold_provider,
+                frame=frame_bytes,
+                candidate=current.candidates[0],
+                normalization=None,
+                normalizer=self.identity_normalizer,
+                query_plan=current.pricing_query_plan,
             )
         except Exception as error:
             timing = _stage_timing("retrieve_comps", started, "error")
@@ -346,10 +417,10 @@ class ScanService:
                     current.model_copy(
                         update={
                             "state": "completed",
-                            "sequence": max(current.sequence + 1, 4),
+                            "sequence": late_sold_sequence(current.sequence),
                             "warnings": [
                                 *current.warnings,
-                                "Sold listings are still unavailable; active asking proxy remains the current estimate.",
+                                LATE_SOLD_STILL_UNAVAILABLE_WARNING,
                             ],
                             "diagnostics": _late_sold_diagnostics(
                                 current,
@@ -357,6 +428,12 @@ class ScanService:
                                 provider_state="degraded",
                             ),
                             "timings": [*current.timings, timing],
+                            "trace_summary": _progress_trace(
+                                current=current,
+                                state="completed",
+                                emitted_by="late_sold_refresh",
+                                state_reason="late_sold_unavailable",
+                            ),
                             "updated_at": _now(),
                         }
                     )
@@ -367,7 +444,7 @@ class ScanService:
                     current.model_copy(
                         update={
                             "state": "degraded",
-                            "sequence": max(current.sequence + 1, 4),
+                            "sequence": late_sold_sequence(current.sequence),
                             "error": current.error
                             or _insufficient_active_evidence_error(),
                             "warnings": [
@@ -381,6 +458,12 @@ class ScanService:
                                 provider_state="degraded",
                             ),
                             "timings": [*current.timings, timing],
+                            "trace_summary": _progress_trace(
+                                current=current,
+                                state="degraded",
+                                emitted_by="late_sold_refresh",
+                                state_reason="late_sold_unavailable",
+                            ),
                             "updated_at": _now(),
                         }
                     )
@@ -390,7 +473,7 @@ class ScanService:
                 current.model_copy(
                     update={
                         "state": "degraded",
-                        "sequence": max(current.sequence + 1, 4),
+                        "sequence": late_sold_sequence(current.sequence),
                         "error": _comp_error(error),
                         "diagnostics": _late_sold_diagnostics(
                             current,
@@ -398,6 +481,12 @@ class ScanService:
                             provider_state="degraded",
                         ),
                         "timings": [*current.timings, timing],
+                        "trace_summary": _progress_trace(
+                            current=current,
+                            state="degraded",
+                            emitted_by="late_sold_refresh",
+                            state_reason="late_sold_unavailable",
+                        ),
                         "updated_at": _now(),
                     }
                 )
@@ -425,12 +514,12 @@ class ScanService:
                     current.model_copy(
                         update={
                             "state": "completed",
-                            "sequence": max(current.sequence + 1, 4),
+                            "sequence": late_sold_sequence(current.sequence),
                             "evidence": combined_evidence,
                             "warnings": [
                                 *current.warnings,
                                 *([cache_warning] if cache_warning else []),
-                                "Sold listings were retrieved but did not meet valuation thresholds; active asking proxy remains the current estimate.",
+                                LATE_SOLD_BELOW_THRESHOLDS_WARNING,
                             ],
                             "diagnostics": _late_sold_diagnostics(
                                 current,
@@ -444,6 +533,12 @@ class ScanService:
                                 valuation_timing,
                             ],
                             "updated_at": _now(),
+                            "trace_summary": _progress_trace(
+                                current=current,
+                                state="completed",
+                                emitted_by="late_sold_refresh",
+                                state_reason="late_sold_unavailable",
+                            ),
                         }
                     )
                 )
@@ -452,7 +547,7 @@ class ScanService:
                 current.model_copy(
                     update={
                         "state": "degraded",
-                        "sequence": max(current.sequence + 1, 4),
+                        "sequence": late_sold_sequence(current.sequence),
                         "evidence": combined_evidence,
                         "error": _comp_error(error),
                         "warnings": [
@@ -471,6 +566,12 @@ class ScanService:
                             valuation_timing,
                         ],
                         "updated_at": _now(),
+                        "trace_summary": _progress_trace(
+                            current=current,
+                            state="degraded",
+                            emitted_by="late_sold_refresh",
+                            state_reason="late_sold_unavailable",
+                        ),
                     }
                 )
             )
@@ -481,21 +582,18 @@ class ScanService:
             valuation_started,
             "success",
         )
-        warnings = list(current.warnings)
-        if cache_warning:
-            warnings.append(cache_warning)
-        if valuation.evidence_kind == "sold_transaction":
-            warnings = [
-                warning
-                for warning in warnings
-                if "active listing asking prices only" not in warning
-            ]
+        warnings = late_sold_success_warnings(
+            existing_warnings=current.warnings,
+            result=valuation,
+            cache_warning=cache_warning,
+        )
         self.save_progress(
-            ScanProgressResult(
-                scan_id=request.scan_id,
-                execution_mode=request.execution_mode,
+            graph_progress(
+                request=request,
+                recognition_mode=self.recognition.recognition_mode,
+                recognition_adapter=self.recognition.adapter_id,
                 state="completed",
-                sequence=max(current.sequence + 1, 4),
+                sequence=late_sold_sequence(current.sequence),
                 candidates=current.candidates,
                 evidence=combined_evidence,
                 evidence_decisions=current.evidence_decisions,
@@ -512,9 +610,9 @@ class ScanService:
                 product_identity=current.product_identity,
                 pricing_query_plan=current.pricing_query_plan,
                 candidate_verification=current.candidate_verification,
-                recognition_mode=self.recognition.recognition_mode,
-                recognition_adapter=self.recognition.adapter_id,
-                updated_at=_now(),
+                emitted_by="late_sold_refresh",
+                state_reason="late_sold_completed",
+                parent_sequence=current.sequence,
             )
         )
 
@@ -536,13 +634,13 @@ class ScanService:
         query_plan = build_pricing_query_plan(product_identity)
         retrieve_started = monotonic()
         try:
-            evidence = self.comps.retrieve(
-                CompQuery(
-                    frame=b"",
-                    candidate=current.candidates[0].model_copy(
-                        update={"display_name": query_plan.primary_query}
-                    ),
-                )
+            evidence = retrieve_comp_evidence(
+                provider=self.comps,
+                frame=b"",
+                candidate=current.candidates[0],
+                normalization=None,
+                normalizer=self.identity_normalizer,
+                query_plan=query_plan,
             )
             retrieve_timing = _stage_timing("retrieve_comps", retrieve_started, "success")
         except Exception as error:
@@ -554,12 +652,17 @@ class ScanService:
                     "product_identity": product_identity,
                     "pricing_query_plan": query_plan,
                     "error": _comp_error(error),
-                    "warnings": [
-                        *current.warnings,
-                        "Identity correction was saved, but repricing failed.",
-                    ],
+                    "warnings": identity_correction_repricing_failed_warnings(
+                        current.warnings
+                    ),
                     "timings": [*current.timings, retrieve_timing],
                     "updated_at": _now(),
+                    "trace_summary": _progress_trace(
+                        current=current,
+                        state="degraded",
+                        emitted_by="identity_correction",
+                        state_reason="identity_correction_priced",
+                    ),
                     "diagnostics": _correction_diagnostics(
                         current,
                         product_identity=product_identity,
@@ -587,10 +690,6 @@ class ScanService:
         )
 
         valuation_started = monotonic()
-        warnings = [
-            *current.warnings,
-            "Product identity was manually corrected; pricing was rerun from the corrected query.",
-        ]
         try:
             valuation = SoldFirstValuationPolicy().evaluate(
                 accepted_evidence,
@@ -602,10 +701,10 @@ class ScanService:
                 valuation_started,
                 "success",
             )
-            if valuation.evidence_kind == "active_listing_proxy":
-                warnings.append(
-                    "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
-                )
+            warnings = identity_correction_success_warnings(
+                existing_warnings=current.warnings,
+                result=valuation,
+            )
             progress = current.model_copy(
                 update={
                     "state": "completed",
@@ -616,7 +715,7 @@ class ScanService:
                     "evidence_decisions": evidence_decisions,
                     "valuation": valuation,
                     "error": None,
-                    "warnings": list(dict.fromkeys(warnings)),
+                    "warnings": warnings,
                     "timings": [
                         *current.timings,
                         retrieve_timing,
@@ -624,6 +723,12 @@ class ScanService:
                         valuation_timing,
                     ],
                     "updated_at": _now(),
+                    "trace_summary": _progress_trace(
+                        current=current,
+                        state="completed",
+                        emitted_by="identity_correction",
+                        state_reason="identity_correction_priced",
+                    ),
                     "diagnostics": _correction_diagnostics(
                         current,
                         product_identity=product_identity,
@@ -652,7 +757,9 @@ class ScanService:
                     "evidence_decisions": evidence_decisions,
                     "valuation": None,
                     "error": _comp_error(error),
-                    "warnings": list(dict.fromkeys(warnings)),
+                    "warnings": identity_correction_valuation_failed_warnings(
+                        current.warnings
+                    ),
                     "timings": [
                         *current.timings,
                         retrieve_timing,
@@ -660,6 +767,12 @@ class ScanService:
                         valuation_timing,
                     ],
                     "updated_at": _now(),
+                    "trace_summary": _progress_trace(
+                        current=current,
+                        state="degraded",
+                        emitted_by="identity_correction",
+                        state_reason="identity_correction_priced",
+                    ),
                     "diagnostics": _correction_diagnostics(
                         current,
                         product_identity=product_identity,
@@ -679,25 +792,21 @@ def _progress_from_scan_result(
     *,
     sequence: int = 1,
 ) -> ScanProgressResult:
-    return ScanProgressResult(
-        scan_id=result.scan_id,
-        execution_mode=result.execution_mode,
-        state="degraded" if result.status == "degraded" else "completed",
-        sequence=sequence,
-        candidates=result.candidates,
-        evidence=result.evidence,
-        evidence_decisions=result.evidence_decisions,
-        valuation=result.valuation,
-        error=result.error,
-        warnings=result.warnings or [],
-        timings=result.timings,
-        diagnostics=result.diagnostics,
-        product_identity=result.product_identity,
-        pricing_query_plan=result.pricing_query_plan,
-        candidate_verification=result.candidate_verification,
-        recognition_mode=result.recognition_mode,
-        recognition_adapter=result.recognition_adapter,
-        updated_at=_now(),
+    return workflow_progress_from_scan_result(result, sequence=sequence)
+
+
+def _progress_trace(
+    *,
+    current: ScanProgressResult,
+    state: str,
+    emitted_by: str,
+    state_reason: str,
+):
+    return progress_trace_summary(
+        state=state,
+        emitted_by=emitted_by,
+        state_reason=state_reason,
+        parent_sequence=current.sequence,
     )
 
 
@@ -708,17 +817,10 @@ def _captured_progress(
     recognition_adapter: str,
     provider_selection: dict[str, str | None],
 ) -> ScanProgressResult:
-    return ScanProgressResult(
-        scan_id=request.scan_id,
-        execution_mode=request.execution_mode,
-        state="captured",
-        sequence=0,
-        candidates=[],
-        evidence=[],
-        valuation=None,
-        error=None,
-        warnings=[],
-        timings=[],
+    return workflow_captured_progress(
+        request,
+        recognition_mode=recognition_mode,
+        recognition_adapter=recognition_adapter,
         diagnostics=WorkflowDiagnostics(
             provider_state="not_started",
             recognition_cache_state="disabled",
@@ -767,9 +869,6 @@ def _captured_progress(
             ),
             risk_flags=[],
         ),
-        recognition_mode=recognition_mode,
-        recognition_adapter=recognition_adapter,
-        updated_at=_now(),
     )
 
 
@@ -1040,14 +1139,6 @@ def _provider_with_attribute(provider: object, attribute: str) -> object | None:
     return None
 
 
-def _stage_timing(stage: str, started: float, status: str) -> StageTiming:
-    return StageTiming(
-        stage=stage,
-        duration_ms=max(0, int((monotonic() - started) * 1000)),
-        status=status,
-    )
-
-
 def _merge_evidence(
     first: list[PriceEvidence],
     second: list[PriceEvidence],
@@ -1083,7 +1174,3 @@ def _comp_error(error: Exception) -> DomainError:
         retryable=code
         in {"COMP_RATE_LIMITED", "COMP_TIMEOUT", "COMP_PROVIDER_ERROR"},
     )
-
-
-def _now() -> str:
-    return datetime.now(UTC).isoformat()

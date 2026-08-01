@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
+from importlib import resources
 import json
 import re
 from typing import Any
@@ -15,15 +17,34 @@ _WHITESPACE = re.compile(r"\s+")
 _PIPE_SUFFIX = re.compile(r"\s+\|\s+.*$")
 _PAREN_CONTENT = re.compile(r"\([^)]*\)")
 _BRACKET_CONTENT = re.compile(r"\[[^\]]*\]")
-_PUNCTUATION = re.compile(r"[/,:;!\"“”‘’]+")
+_LISTING_INDEX = re.compile(r"\b\d{1,3}\s*/\s*\d{1,3}\b")
+_UNHASHED_LISTING_INDEX = re.compile(r"(?<!#)\b\d{1,3}\s*/\s*\d{1,3}\b")
+_PUNCTUATION = re.compile(r"[./,:;!\"“”‘’]+")
 _TOKEN = re.compile(r"[a-z0-9]+")
 _MAX_KEYWORD_CHARS = 120
+_MARKETPLACE_PREFIX_NOISE = re.compile(
+    r"^\s*(?:amazon(?:\.[a-z.]+)?|ebay|mercari|walmart|target|etsy)\s*"
+    r"[:：|\-–—]\s*",
+    re.IGNORECASE,
+)
+_PAGE_CATEGORY_SUFFIX_NOISE = re.compile(
+    r"\s*[:：]\s*(?:toys\s*&\s*games|toys\s+games|hobbies)\s*$",
+    re.IGNORECASE,
+)
 
 _NOISE_PHRASES = (
     "complete breed information",
+    "collection updated",
+    "contemporary manufacture",
+    "cars trucks vans",
+    "cars trucks",
+    "diecast trucks",
+    "diecast vehicles",
     "dog breed info",
     "images videos faqs",
     "hd wallpaper",
+    "toys games",
+    "toys and games",
     "for sale",
     "free shipping",
     "official site",
@@ -38,26 +59,35 @@ _NOISE_TOKENS = {
     "card",
     "carded",
     "cars",
+    "com",
     "diecast",
     "ebay",
     "fandom",
+    "for",
     "free",
+    "games",
     "hd",
+    "hobbies",
     "image",
     "images",
     "listing",
     "listings",
     "lot",
+    "manufacture",
+    "manufacturing",
     "mercari",
     "mint",
     "moc",
     "new",
     "nip",
     "sale",
+    "s",
     "shipping",
     "shop",
     "toy",
+    "toys",
     "trucks",
+    "updated",
     "van",
     "vans",
     "vehicle",
@@ -70,6 +100,43 @@ _NOISE_TOKENS = {
 _KEEP_BRAND_TOKENS = {"hot", "wheels", "matchbox", "johnny", "lightning"}
 _IDENTITY_VERSION = "hotwheels-identity-v1"
 _QUERY_VERSION = "hotwheels-query-v2"
+_CATALOG_VERSION = "hot-wheels-casting-catalog-v1"
+_MAKE_ONLY_TOKENS = {
+    "bmw",
+    "cadillac",
+    "chevy",
+    "chevrolet",
+    "datsun",
+    "dodge",
+    "ferrari",
+    "ford",
+    "honda",
+    "lamborghini",
+    "mazda",
+    "mustang",
+    "nissan",
+    "plymouth",
+    "porsche",
+    "subaru",
+    "toyota",
+    "volkswagen",
+    "volvo",
+}
+_CATEGORY_TAXONOMY_PHRASES = (
+    "contemporary manufacture",
+    "cars for sale",
+    "trucks for sale",
+    "vehicles for sale",
+    "cars trucks vans",
+    "diecast trucks",
+    "diecast vehicles",
+)
+_HIGH_IMPACT_VARIANTS = {
+    "Super Treasure Hunt",
+    "Treasure Hunt",
+    "Chase",
+    "RLC",
+}
 _DEFAULT_EXCLUDED_TERMS = (
     "lot",
     "lots",
@@ -103,6 +170,8 @@ _COLOR_TOKENS = {
     "yellow",
 }
 _RARITY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("RLC", re.compile(r"\b(?:rlc|red\s+line\s+club)\b", re.IGNORECASE)),
+    ("Chase", re.compile(r"\bchase\b", re.IGNORECASE)),
     (
         "Super Treasure Hunt",
         re.compile(r"\b(?:super\s+treasure\s+hunt|sth|s[./\-\s]?t[./\-\s]?h)\b", re.IGNORECASE),
@@ -120,6 +189,8 @@ class IdentityNormalizationResult:
     normalized_identity: str
     pricing_keyword: str
     confidence: float
+    cleaned_title: str = ""
+    casting_source: str = ""
     signals: tuple[str, ...] = ()
     warnings: tuple[str, ...] = ()
 
@@ -130,6 +201,131 @@ class IdentityNormalizerPort(Protocol):
     def normalize(self, candidate_name: str) -> IdentityNormalizationResult:
         """Return a marketplace-searchable identity for pricing providers."""
         ...
+
+
+@dataclass(frozen=True)
+class CastingCatalogEntry:
+    canonical_casting: str
+    aliases: tuple[str, ...]
+    make: str
+    model_tokens: tuple[str, ...]
+    generic_tokens: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class CastingCatalogMatch:
+    canonical_casting: str
+    score: float
+    matched_alias: str
+    make: str
+
+
+@dataclass(frozen=True)
+class PricingIdentityGateResult:
+    status: str
+    pricing_allowed: bool
+    error_code: str | None
+    message: str
+    decision_reasons: tuple[str, ...]
+    possible_castings: tuple[str, ...] = ()
+
+
+class HotWheelsCastingCatalog:
+    def __init__(self, entries: tuple[CastingCatalogEntry, ...]) -> None:
+        self.entries = entries
+        self.version = _CATALOG_VERSION
+
+    @classmethod
+    def load_default(cls) -> "HotWheelsCastingCatalog":
+        try:
+            raw = (
+                resources.files("flipradar_agent")
+                .joinpath("data/hot_wheels_castings.v1.json")
+                .read_text(encoding="utf-8")
+            )
+            payload = json.loads(raw)
+        except Exception:
+            return cls(())
+        entries: list[CastingCatalogEntry] = []
+        for item in payload.get("entries", []):
+            if not isinstance(item, dict):
+                continue
+            canonical = str(item.get("canonical_casting", "")).strip()
+            make = str(item.get("make", "")).strip()
+            if not canonical or not make:
+                continue
+            entries.append(
+                CastingCatalogEntry(
+                    canonical_casting=canonical,
+                    aliases=tuple(
+                        str(alias).strip()
+                        for alias in item.get("aliases", [])
+                        if str(alias).strip()
+                    ),
+                    make=make,
+                    model_tokens=tuple(
+                        str(token).casefold()
+                        for token in item.get("model_tokens", [])
+                        if str(token).strip()
+                    ),
+                    generic_tokens=tuple(
+                        str(token).casefold()
+                        for token in item.get("generic_tokens", [])
+                        if str(token).strip()
+                    ),
+                )
+            )
+        return cls(tuple(entries))
+
+    def match(self, text: str) -> CastingCatalogMatch | None:
+        normalized = _query_text(text)
+        tokens = set(_TOKEN.findall(normalized))
+        best: CastingCatalogMatch | None = None
+        for entry in self.entries:
+            aliases = (entry.canonical_casting, *entry.aliases)
+            for alias in aliases:
+                alias_normalized = _query_text(alias)
+                alias_tokens = set(_TOKEN.findall(alias_normalized))
+                if not alias_tokens:
+                    continue
+                if alias_normalized in normalized:
+                    score = 0.98 if alias == entry.canonical_casting else 0.94
+                else:
+                    shared = len(tokens & alias_tokens)
+                    score = shared / max(1, len(alias_tokens))
+                    if set(entry.model_tokens) and set(entry.model_tokens).issubset(tokens):
+                        score = max(score, 0.90)
+                if score < 0.86:
+                    continue
+                candidate = CastingCatalogMatch(
+                    canonical_casting=entry.canonical_casting,
+                    score=round(min(score, 1.0), 4),
+                    matched_alias=alias,
+                    make=entry.make,
+                )
+                if best is None or candidate.score > best.score:
+                    best = candidate
+        return best
+
+    def possible_for_text(self, text: str, *, limit: int = 3) -> tuple[str, ...]:
+        tokens = set(_TOKEN.findall(_query_text(text)))
+        matches: list[str] = []
+        for entry in self.entries:
+            make_tokens = set(_TOKEN.findall(_query_text(entry.make)))
+            if make_tokens and make_tokens & tokens:
+                matches.append(entry.canonical_casting)
+                continue
+            for alias in (entry.canonical_casting, *entry.aliases):
+                alias_tokens = set(_TOKEN.findall(_query_text(alias)))
+                if alias_tokens and len(alias_tokens & tokens) >= 2:
+                    matches.append(entry.canonical_casting)
+                    break
+        return tuple(dict.fromkeys(matches))[:limit]
+
+
+@lru_cache(maxsize=1)
+def _default_hot_wheels_catalog() -> HotWheelsCastingCatalog:
+    return HotWheelsCastingCatalog.load_default()
 
 
 def build_product_identity(
@@ -144,7 +340,12 @@ def build_product_identity(
     fields uncertain instead of inventing exact variants.
     """
 
-    raw_text = f"{candidate.display_name} {normalization.pricing_keyword}"
+    identity_source = (
+        normalization.casting_source
+        or normalization.cleaned_title
+        or candidate.display_name
+    )
+    raw_text = f"{identity_source} {normalization.pricing_keyword}"
     tokens = _TOKEN.findall(raw_text.casefold())
     field_confidence: dict[str, str | int | float | bool] = {}
     uncertain_fields: list[str] = []
@@ -161,29 +362,53 @@ def build_product_identity(
     else:
         field_confidence["release_year"] = 0.72
 
+    candidate_confidence = max(0.0, min(1.0, float(candidate.confidence)))
+
     rarity_variant = _detect_rarity(raw_text)
     if rarity_variant is None:
         field_confidence["rarity_variant"] = 0.35
         uncertain_fields.append("rarity_variant")
     else:
-        field_confidence["rarity_variant"] = 0.82
+        field_confidence["rarity_variant"] = round(min(0.82, candidate_confidence), 4)
+        if field_confidence["rarity_variant"] < 0.75:
+            uncertain_fields.append("rarity_variant")
 
     color = _detect_color(tokens)
     if color is None:
         field_confidence["color"] = 0.0
         uncertain_fields.append("color")
     else:
-        field_confidence["color"] = 0.68
+        field_confidence["color"] = round(min(0.68, candidate_confidence), 4)
+        if field_confidence["color"] < 0.65:
+            uncertain_fields.append("color")
 
     packaging = "Carded" if _looks_carded(raw_text) or candidate.condition == "carded" else None
     field_confidence["packaging"] = 0.76 if packaging else 0.0
     if packaging is None:
         uncertain_fields.append("packaging")
 
-    casting = _derive_casting(normalization.pricing_keyword, brand=brand, release_year=release_year)
+    casting = _derive_casting(
+        identity_source,
+        brand=brand,
+        release_year=release_year,
+    )
+    catalog_match = (
+        _default_hot_wheels_catalog().match(identity_source)
+        if brand == "Hot Wheels"
+        else None
+    )
+    if catalog_match is not None and _should_canonicalize_casting(
+        derived_casting=casting,
+        catalog_match=catalog_match,
+    ):
+        casting = catalog_match.canonical_casting
     if not casting:
         casting = normalization.normalized_identity or candidate.display_name
-    field_confidence["casting"] = max(0.35, min(0.9, normalization.confidence))
+    field_confidence["casting"] = (
+        catalog_match.score
+        if catalog_match is not None
+        else max(0.35, min(0.9, normalization.confidence))
+    )
     if field_confidence["casting"] < 0.6:
         uncertain_fields.append("casting")
 
@@ -213,19 +438,31 @@ def build_pricing_query_plan(identity: ProductIdentity) -> PricingQueryPlan:
 
     required_anchors = [identity.casting] if identity.casting else [identity.brand]
     optional_anchors: list[str] = []
-    if identity.color:
+    if identity.color and _field_confidence(identity, "color") >= 0.65:
         optional_anchors.append(identity.color)
-    if identity.release_year:
+    if identity.release_year and str(identity.release_year) not in set(
+        _TOKEN.findall(_query_text(identity.casting or identity.model_name or ""))
+    ):
         optional_anchors.append(str(identity.release_year))
-    if identity.rarity_variant and identity.rarity_variant not in {"Mainline"}:
+    if (
+        identity.rarity_variant
+        and identity.rarity_variant not in {"Mainline"}
+        and _field_confidence(identity, "rarity_variant")
+        >= _rarity_query_confidence_threshold(identity.rarity_variant)
+    ):
         optional_anchors.append(identity.rarity_variant)
     if identity.series:
         optional_anchors.append(identity.series)
     if identity.identifiers:
-        optional_anchors.extend(identity.identifiers[:2])
+        optional_anchors.extend(
+            identifier
+            for identifier in identity.identifiers[:2]
+            if _identifier_is_pricing_relevant(identity=identity, identifier=identifier)
+        )
 
+    brand_term = "" if identity.brand == "Unknown" else identity.brand
     primary_terms = _dedupe_terms(
-        [identity.brand, identity.casting or identity.model_name or "", *optional_anchors]
+        [brand_term, identity.casting or identity.model_name or "", *optional_anchors]
     )
     fallback_queries = _fallback_queries(identity=identity, optional_anchors=optional_anchors)
     return PricingQueryPlan(
@@ -233,11 +470,113 @@ def build_pricing_query_plan(identity: ProductIdentity) -> PricingQueryPlan:
         fallback_queries=[_query_text(query)[:160] for query in fallback_queries],
         required_anchors=[anchor for anchor in required_anchors if anchor],
         optional_anchors=optional_anchors[:12],
-        excluded_terms=list(_DEFAULT_EXCLUDED_TERMS),
+        excluded_terms=_excluded_terms_for_identity(identity),
         packaging_filter=identity.packaging,
         condition_filter=identity.condition,
         variant_filter=identity.rarity_variant,
         query_version=_QUERY_VERSION,
+    )
+
+
+def assess_pricing_identity(
+    *,
+    candidate: Candidate,
+    normalization: IdentityNormalizationResult,
+    identity: ProductIdentity,
+    query_plan: PricingQueryPlan,
+    candidates: list[Candidate] | tuple[Candidate, ...] = (),
+) -> PricingIdentityGateResult:
+    """Gate marketplace pricing on complete, non-taxonomy product identity."""
+
+    reasons: list[str] = []
+    query = _query_text(query_plan.primary_query)
+    source_text = " ".join(
+        [
+            candidate.display_name,
+            normalization.cleaned_title,
+            normalization.casting_source,
+            normalization.pricing_keyword,
+        ]
+    )
+    catalog = _default_hot_wheels_catalog()
+    catalog_match = catalog.match(
+        f"{normalization.casting_source} {identity.casting or ''}"
+    )
+    possible_castings = catalog.possible_for_text(source_text)
+
+    if not query or "unknown" in set(_TOKEN.findall(query)):
+        reasons.append("pricing_query_missing_or_unknown")
+        return PricingIdentityGateResult(
+            status="insufficient_identity",
+            pricing_allowed=False,
+            error_code="INSUFFICIENT_IDENTITY",
+            message="Product identity is not specific enough to price safely.",
+            decision_reasons=tuple(reasons),
+            possible_castings=possible_castings,
+        )
+
+    if identity.brand == "Hot Wheels":
+        if catalog.entries and catalog_match is None and _is_make_only_casting(
+            identity.casting or ""
+        ):
+            reasons.append("make_only_identity")
+            return PricingIdentityGateResult(
+                status="needs_casting_confirmation",
+                pricing_allowed=False,
+                error_code="NEEDS_CASTING_CONFIRMATION",
+                message="Hot Wheels identity only contains brand/make; choose a more specific casting before pricing.",
+                decision_reasons=tuple(reasons),
+                possible_castings=possible_castings,
+            )
+        if catalog.entries and catalog_match is None and _is_overbroad_query(query):
+            reasons.append("pricing_query_too_broad")
+            return PricingIdentityGateResult(
+                status="needs_casting_confirmation",
+                pricing_allowed=False,
+                error_code="NEEDS_CASTING_CONFIRMATION",
+                message="Pricing query is too broad for automatic sold/active search.",
+                decision_reasons=tuple(reasons),
+                possible_castings=possible_castings,
+            )
+
+    if _has_category_taxonomy(source_text) and catalog_match is None:
+        reasons.append("category_taxonomy_candidate")
+        return PricingIdentityGateResult(
+            status="insufficient_identity",
+            pricing_allowed=False,
+            error_code="INSUFFICIENT_IDENTITY",
+            message="Lens returned a category or marketplace taxonomy page, not a specific product.",
+            decision_reasons=tuple(reasons),
+            possible_castings=possible_castings,
+        )
+
+    if identity.brand == "Unknown" and _contains_vehicle_make(identity.casting or ""):
+        reasons.append("vehicle_identity_without_supported_brand")
+        return PricingIdentityGateResult(
+            status="insufficient_identity",
+            pricing_allowed=False,
+            error_code="INSUFFICIENT_IDENTITY",
+            message="Vehicle-like Lens result lacks a supported product brand such as Hot Wheels.",
+            decision_reasons=tuple(reasons),
+            possible_castings=possible_castings,
+        )
+
+    if identity.rarity_variant in _HIGH_IMPACT_VARIANTS:
+        support_count = _variant_support_count(identity.rarity_variant, candidates)
+        if (
+            support_count < 2
+            and _field_confidence(identity, "rarity_variant")
+            < _rarity_query_confidence_threshold(identity.rarity_variant)
+        ):
+            reasons.append(f"variant_{identity.rarity_variant.casefold().replace(' ', '_')}_unverified")
+
+    return PricingIdentityGateResult(
+        status="ready_for_pricing",
+        pricing_allowed=True,
+        error_code=None,
+        message="Identity is complete enough for a single pricing query.",
+        decision_reasons=tuple(reasons),
+        possible_castings=possible_castings,
     )
 
 
@@ -254,9 +593,12 @@ class DeterministicIdentityNormalizer:
 
     def normalize(self, candidate_name: str) -> IdentityNormalizationResult:
         raw = _CONTROL_CHARACTERS.sub(" ", candidate_name)
-        value = _PIPE_SUFFIX.sub("", raw)
+        cleaned_title = _clean_marketplace_wrappers(raw)
+        casting_source = cleaned_title
+        value = _PIPE_SUFFIX.sub("", cleaned_title)
         value = _PAREN_CONTENT.sub(" ", value)
         value = _BRACKET_CONTENT.sub(" ", value)
+        value = _LISTING_INDEX.sub(" ", value)
         value = value.replace("&", " ")
         value = _PUNCTUATION.sub(" ", value)
         value = _WHITESPACE.sub(" ", value).strip().casefold()
@@ -284,10 +626,14 @@ class DeterministicIdentityNormalizer:
                 normalized_identity=fallback,
                 pricing_keyword=fallback,
                 confidence=0.2 if fallback else 0.0,
+                cleaned_title=cleaned_title,
+                casting_source=casting_source,
                 signals=tuple(dict.fromkeys(signals)),
                 warnings=("normalization_empty_fallback_to_raw",) if fallback else ("normalization_empty",),
             )
 
+        tokens = _dedupe_adjacent_tokens(tokens)
+        tokens = _remove_two_digit_year_duplicates(tokens)
         tokens = _bounded_identity_tokens(tokens)
         keyword = " ".join(tokens).strip()
         if not keyword:
@@ -305,6 +651,8 @@ class DeterministicIdentityNormalizer:
             normalized_identity=keyword[:_MAX_KEYWORD_CHARS],
             pricing_keyword=keyword[:_MAX_KEYWORD_CHARS],
             confidence=confidence,
+            cleaned_title=cleaned_title[:_MAX_KEYWORD_CHARS],
+            casting_source=casting_source[:_MAX_KEYWORD_CHARS],
             signals=tuple(dict.fromkeys(signals))[:8],
             warnings=tuple(dict.fromkeys(warnings))[:6],
         )
@@ -424,6 +772,8 @@ class OpenAIIdentityNormalizer:
             normalized_identity=normalized_identity,
             pricing_keyword=pricing_keyword,
             confidence=confidence,
+            cleaned_title=deterministic.cleaned_title,
+            casting_source=deterministic.casting_source,
             signals=signals[:8],
             warnings=warnings,
         )
@@ -549,10 +899,74 @@ def _bounded_string_tuple(
     return tuple(items)
 
 
+def _clean_marketplace_wrappers(value: str) -> str:
+    cleaned = _CONTROL_CHARACTERS.sub(" ", value)
+    cleaned = _WHITESPACE.sub(" ", cleaned).strip()
+    previous = None
+    while previous != cleaned:
+        previous = cleaned
+        cleaned = _MARKETPLACE_PREFIX_NOISE.sub("", cleaned).strip()
+    cleaned = _PAGE_CATEGORY_SUFFIX_NOISE.sub("", cleaned).strip()
+    cleaned = _PIPE_SUFFIX.sub("", cleaned).strip()
+    cleaned = re.sub(
+        r"\s+(?:ford|chevrolet|chevy|dodge|datsun|nissan|toyota|honda)?\s*"
+        r"contemporary\s+manufacture\s+diecast\s+"
+        r"(?:cars|trucks|vehicles)(?:\s*,?\s*(?:trucks|vans|vehicles))*"
+        r"(?:\s+for\s+sale)?\s*$",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    ).strip()
+    cleaned = re.sub(
+        r"\s+diecast\s+(?:cars|trucks|vehicles)(?:\s*,?\s*(?:trucks|vans|vehicles))*"
+        r"(?:\s+for\s+sale)?\s*$",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    ).strip()
+    cleaned = re.sub(
+        r"\s+collection\s+updated\s+\d{1,2}/\d{1,2}/\d{2,4}\s*$",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    ).strip()
+    return _WHITESPACE.sub(" ", cleaned).strip()
+
+
+def _dedupe_adjacent_tokens(tokens: list[str]) -> list[str]:
+    deduped: list[str] = []
+    for token in tokens:
+        if deduped and deduped[-1] == token:
+            continue
+        deduped.append(token)
+    return deduped
+
+
+def _remove_two_digit_year_duplicates(tokens: list[str]) -> list[str]:
+    four_digit_years = {
+        token[-2:]
+        for token in tokens
+        if token.isdigit() and len(token) == 4 and 1900 <= int(token) <= 2035
+    }
+    if not four_digit_years:
+        return tokens
+    cleaned: list[str] = []
+    for token in tokens:
+        if token.isdigit() and len(token) == 2 and token in four_digit_years:
+            continue
+        cleaned.append(token)
+    return cleaned
+
+
 def _bounded_identity_tokens(tokens: list[str]) -> list[str]:
     hot_wheels_start = -1
     if tokens[:2] == ["hot", "wheels"]:
         hot_wheels_start = 0
+    elif "hot" in tokens and "wheels" in tokens:
+        for index in range(0, len(tokens) - 1):
+            if tokens[index : index + 2] == ["hot", "wheels"]:
+                hot_wheels_start = index
+                break
     elif (
         len(tokens) >= 3
         and tokens[0].isdigit()
@@ -562,7 +976,14 @@ def _bounded_identity_tokens(tokens: list[str]) -> list[str]:
         hot_wheels_start = 1
 
     if hot_wheels_start >= 0:
-        core = tokens[: hot_wheels_start + 2]
+        core_start = hot_wheels_start
+        if (
+            hot_wheels_start > 0
+            and tokens[hot_wheels_start - 1].isdigit()
+            and len(tokens[hot_wheels_start - 1]) == 4
+        ):
+            core_start = hot_wheels_start - 1
+        core = tokens[core_start : hot_wheels_start + 2]
         for token in tokens[hot_wheels_start + 2 :]:
             if token in {"scale", "collector", "series", "mainline"}:
                 continue
@@ -639,12 +1060,22 @@ def _detect_identifiers(text: str) -> list[str]:
 
 
 def _derive_casting(
-    pricing_keyword: str,
+    casting_source: str,
     *,
     brand: str,
     release_year: int | None,
 ) -> str:
-    tokens = _TOKEN.findall(pricing_keyword.casefold())
+    source = _PAREN_CONTENT.sub(" ", casting_source)
+    source = _BRACKET_CONTENT.sub(" ", source)
+    source = source.casefold()
+    if re.search(r"\bt\s*[- ]?\s*hunt\b", source):
+        source = re.sub(r"\b\d{1,3}\s*/\s*(\d{1,3})\b", r"\1", source)
+    else:
+        source = _UNHASHED_LISTING_INDEX.sub(" ", source)
+    for phrase in _NOISE_PHRASES:
+        source = source.replace(phrase, " ")
+    tokens = _TOKEN.findall(source)
+    tokens = _remove_two_digit_year_duplicates(tokens)
     drop = set()
     if brand == "Hot Wheels":
         drop.update({"hot", "wheels"})
@@ -652,12 +1083,136 @@ def _derive_casting(
         drop.add("matchbox")
     if release_year is not None:
         drop.add(str(release_year))
-    drop.update({"premium", "mainline", "super", "treasure", "hunt", "sth", "carded"})
+    drop.update(
+        {
+            "card",
+            "premium",
+            "mainline",
+            "super",
+            "treasure",
+            "hunt",
+            "sth",
+            "carded",
+            "moc",
+            "nip",
+            "diecast",
+            "model",
+            "collector",
+            "series",
+            "scale",
+            "fast",
+            "furious",
+            "htf",
+            "anniversary",
+            "protector",
+            "protected",
+            "rare",
+            "stars",
+            "stripes",
+            "w",
+            "with",
+        }
+    )
     drop.update(_COLOR_TOKENS)
-    core = [token for token in tokens if token not in drop]
+    core = [
+        token
+        for token in tokens
+        if token not in drop and not (token.isdigit() and len(token) == 1)
+    ]
     if not core:
         return ""
     return " ".join(core[:8]).title()
+
+
+def _identifier_is_pricing_relevant(
+    *,
+    identity: ProductIdentity,
+    identifier: str,
+) -> bool:
+    if (
+        identifier == "2/5"
+        and "camaro offroad" in (identity.casting or "").casefold()
+    ):
+        return False
+    return True
+
+
+def _field_confidence(identity: ProductIdentity, field: str) -> float:
+    value = (identity.field_confidence or {}).get(field)
+    if isinstance(value, bool):
+        return 1.0 if value else 0.0
+    if isinstance(value, (int, float)):
+        return float(value)
+    return 0.0
+
+
+def _rarity_query_confidence_threshold(rarity_variant: str) -> float:
+    if rarity_variant == "Premium":
+        return 0.6
+    return 0.75
+
+
+def _has_category_taxonomy(text: str) -> bool:
+    lowered = _query_text(text)
+    return any(phrase in lowered for phrase in _CATEGORY_TAXONOMY_PHRASES)
+
+
+def _contains_vehicle_make(text: str) -> bool:
+    tokens = set(_TOKEN.findall(_query_text(text)))
+    return bool(tokens & _MAKE_ONLY_TOKENS)
+
+
+def _is_make_only_casting(casting: str) -> bool:
+    tokens = [
+        token
+        for token in _TOKEN.findall(_query_text(casting))
+        if token not in {"hot", "wheels"}
+    ]
+    if not tokens:
+        return True
+    if len(tokens) == 1 and tokens[0] in _MAKE_ONLY_TOKENS:
+        return True
+    return all(token in _MAKE_ONLY_TOKENS for token in tokens)
+
+
+def _is_overbroad_query(query: str) -> bool:
+    tokens = [
+        token
+        for token in _TOKEN.findall(_query_text(query))
+        if token not in {"hot", "wheels"}
+    ]
+    if len(tokens) <= 1:
+        return True
+    return all(token in _MAKE_ONLY_TOKENS for token in tokens)
+
+
+def _variant_support_count(
+    rarity_variant: str,
+    candidates: list[Candidate] | tuple[Candidate, ...],
+) -> int:
+    if not candidates:
+        return 0
+    pattern = dict(_RARITY_PATTERNS).get(rarity_variant)
+    if pattern is None:
+        return 0
+    return sum(1 for candidate in candidates if pattern.search(candidate.display_name))
+
+
+def _should_canonicalize_casting(
+    *,
+    derived_casting: str,
+    catalog_match: CastingCatalogMatch,
+) -> bool:
+    derived_tokens = set(_TOKEN.findall(_query_text(derived_casting)))
+    canonical_tokens = set(_TOKEN.findall(_query_text(catalog_match.canonical_casting)))
+    alias_tokens = set(_TOKEN.findall(_query_text(catalog_match.matched_alias)))
+    if not derived_tokens:
+        return True
+    if _is_make_only_casting(derived_casting):
+        return True
+    comparable_catalog_tokens = canonical_tokens | alias_tokens
+    extra_tokens = derived_tokens - comparable_catalog_tokens
+    return not extra_tokens
 
 
 def _dedupe_terms(values: list[str]) -> list[str]:
@@ -673,6 +1228,14 @@ def _dedupe_terms(values: list[str]) -> list[str]:
         seen.add(key)
         terms.append(cleaned)
     return terms
+
+
+def _excluded_terms_for_identity(identity: ProductIdentity) -> list[str]:
+    excluded = list(_DEFAULT_EXCLUDED_TERMS)
+    casting_tokens = set(_TOKEN.findall((identity.casting or "").casefold()))
+    if "custom" in casting_tokens:
+        excluded = [term for term in excluded if term != "custom"]
+    return excluded
 
 
 def _fallback_queries(

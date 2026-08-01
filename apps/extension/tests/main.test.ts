@@ -12,6 +12,7 @@ import {
   LatestProgressSequenceGate,
   LatestRequestGate,
   applyPanelPosition,
+  captureScanFrame,
   captureVideoFrame,
   clampPanelPosition,
   createProgressDashboardViewModel,
@@ -445,6 +446,13 @@ describe("manual scan", () => {
   it("creates copyable diagnostics payload with workflow and timing details", () => {
     const dashboard = createScanDashboardViewModel({
       ...completeDecisionResult(),
+      trace_summary: {
+        lifecycle_phase: "terminal",
+        emitted_by: "langgraph",
+        state_reason: "scan_completed",
+        terminal: true,
+        user_visible: true,
+      },
       timings: [
         {
           stage: "recognize_item",
@@ -461,6 +469,13 @@ describe("manual scan", () => {
 
     const payload = JSON.parse(createDiagnosticsPayload(dashboard));
 
+    expect(payload.workflow.trace_summary).toEqual({
+      lifecycle_phase: "terminal",
+      emitted_by: "langgraph",
+      state_reason: "scan_completed",
+      terminal: true,
+      user_visible: true,
+    });
     expect(payload.workflow.selected_pricing_keyword).toBe("fixture hot wheels");
     expect(payload.workflow.normalized_identity).toBe("fixture hot wheels");
     expect(payload.workflow.identity_version).toBe("hotwheels-identity-v1");
@@ -649,7 +664,9 @@ describe("manual scan", () => {
         evidenceId: "active-1",
         title: "Fixture Hot Wheels active listing",
         priceLabel: "$55.00",
+        priceAmount: 55,
         matchLabel: "82% title match",
+        identityMatch: 0.82,
         imageUrl: "https://example.invalid/active-image.jpg",
         selectedLabel:
           "Select active listing 1: Fixture Hot Wheels active listing, $55.00",
@@ -928,6 +945,43 @@ describe("manual scan", () => {
     ]);
   });
 
+  it("prefers trace terminal flag when polling progressive scans", async () => {
+    const completedButTracePending: ScanProgressResult = {
+      ...progressResult("scan-trace", 2),
+      trace_summary: {
+        lifecycle_phase: "pricing",
+        emitted_by: "langgraph",
+        state_reason: "fast_price_ready",
+        terminal: false,
+        user_visible: true,
+      },
+    };
+    const traceTerminal: ScanProgressResult = {
+      ...progressResult("scan-trace", 3),
+      trace_summary: {
+        lifecycle_phase: "terminal",
+        emitted_by: "late_sold_refresh",
+        state_reason: "late_sold_completed",
+        terminal: true,
+        user_visible: true,
+        parent_sequence: 2,
+      },
+    };
+    const progressTransport = vi
+      .fn()
+      .mockResolvedValueOnce(completedButTracePending)
+      .mockResolvedValueOnce(traceTerminal);
+
+    await expect(
+      pollScanProgress(acceptedResult("scan-trace"), {
+        progressTransport,
+        wait: vi.fn(async () => undefined),
+      }),
+    ).resolves.toMatchObject({ sequence: 3 });
+
+    expect(progressTransport).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps polling through verification pending until verified", async () => {
     const fastPriced: ScanProgressResult = {
       ...progressResult("scan-verify", 2),
@@ -1110,7 +1164,7 @@ describe("manual scan", () => {
     expect(canvas.remove).toHaveBeenCalledOnce();
   });
 
-  it("crops and downsizes the recognition frame before encoding", async () => {
+  it("crops lower-center and downsizes the recognition frame before encoding", async () => {
     const blob = new Blob(["jpeg"], { type: "image/jpeg" });
     const fixture = inspectableCanvasReturning(blob);
 
@@ -1123,14 +1177,14 @@ describe("manual scan", () => {
 
     expect(fixture.drawImage).toHaveBeenCalledWith(
       expect.anything(),
-      269,
-      86,
-      1382,
-      907,
+      192,
+      194,
+      1536,
+      799,
       0,
       0,
       960,
-      630,
+      499,
     );
     expect(fixture.toBlob).toHaveBeenCalledWith(
       expect.any(Function),
@@ -1139,6 +1193,26 @@ describe("manual scan", () => {
     );
     expect(fixture.canvas.width).toBe(0);
     expect(fixture.canvas.height).toBe(0);
+  });
+
+  it("uploads the full frame so backend subject crop owns Lens cropping", async () => {
+    const frameBlob = new Blob(["frame"], { type: "image/jpeg" });
+    const canvases = [canvasReturning(frameBlob)];
+
+    const captured = await captureScanFrame(
+      fakeVideo({ videoWidth: 1920, videoHeight: 1080 }),
+      () => canvases.shift() ?? canvasReturning(null),
+    );
+
+    expect(captured.lensFrame).toBe(frameBlob);
+    expect(captured.previewFrame).toBe(frameBlob);
+    expect(captured.cropDecision.strategy).toBe("backend_subject_crop_v1");
+    expect(captured.cropDecision.crop).toEqual({
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 1080,
+    });
   });
 
   it("posts metadata and one frame as multipart form data", async () => {

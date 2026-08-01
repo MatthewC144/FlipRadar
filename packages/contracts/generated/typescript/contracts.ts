@@ -103,13 +103,13 @@ export interface ValuationResult {
 }
 
 export interface DomainError {
-  code: "AUTO_MODE_UNSUPPORTED" | "IDENTIFICATION_UNCERTAIN" | "UNSUPPORTED_OR_UNRECOGNIZED_ITEM" | "RECOGNITION_TIMEOUT" | "RECOGNITION_ERROR" | "EBAY_AUTH_FAILED" | "COMP_AUTH_FAILED" | "COMP_RATE_LIMITED" | "COMP_TIMEOUT" | "COMP_PROVIDER_ERROR" | "COMP_RESPONSE_INVALID" | "INSUFFICIENT_ACTIVE_LISTING_REFERENCES" | "INSUFFICIENT_SOLD_REFERENCES" | "CLIENT_DEADLINE_EXCEEDED" | "SERVER_DEADLINE_EXCEEDED";
+  code: "AUTO_MODE_UNSUPPORTED" | "IDENTIFICATION_UNCERTAIN" | "NEEDS_CASTING_CONFIRMATION" | "INSUFFICIENT_IDENTITY" | "UNSUPPORTED_OR_UNRECOGNIZED_ITEM" | "RECOGNITION_TIMEOUT" | "RECOGNITION_ERROR" | "EBAY_AUTH_FAILED" | "COMP_AUTH_FAILED" | "COMP_RATE_LIMITED" | "COMP_TIMEOUT" | "COMP_PROVIDER_ERROR" | "COMP_RESPONSE_INVALID" | "INSUFFICIENT_ACTIVE_LISTING_REFERENCES" | "INSUFFICIENT_SOLD_REFERENCES" | "CLIENT_DEADLINE_EXCEEDED" | "SERVER_DEADLINE_EXCEEDED";
   message: string;
   retryable: boolean;
 }
 
 export interface StageTiming {
-  stage: "recognize_item" | "normalize_identity" | "build_pricing_query_plan" | "verify_evidence_relevance" | "verify_candidate" | "retrieve_comps" | "calculate_valuation" | "retrieve_repriced_comps" | "calculate_repriced_valuation";
+  stage: "subject_crop" | "recognize_item" | "normalize_identity" | "build_pricing_query_plan" | "verify_evidence_relevance" | "verify_candidate" | "retrieve_comps" | "calculate_valuation" | "retrieve_repriced_comps" | "calculate_repriced_valuation";
   duration_ms: number;
   status: "success" | "skipped" | "error";
 }
@@ -161,6 +161,15 @@ export interface WorkflowDiagnostics {
   risk_flags?: Array<string>;
 }
 
+export interface ProgressTraceSummary {
+  lifecycle_phase: "capture" | "recognition" | "identity" | "pricing" | "verification" | "repricing" | "late_sold" | "terminal";
+  emitted_by: "api_route" | "langgraph" | "scan_service" | "identity_correction" | "late_sold_refresh" | "ai_refinement";
+  state_reason: "frame_captured" | "recognition_success" | "recognition_unavailable" | "identity_gate_blocked" | "fast_price_ready" | "valuation_ready" | "verifier_pending" | "verifier_completed" | "repricing_started" | "repricing_completed" | "late_sold_completed" | "late_sold_unavailable" | "scan_completed" | "scan_degraded" | "identity_correction_priced" | "ai_refinement_completed" | "unknown";
+  terminal: boolean;
+  user_visible: boolean;
+  parent_sequence?: number;
+}
+
 export interface CandidateVerificationResult {
   verifier_id: string;
   status: "confirmed" | "ambiguous" | "rejected" | "insufficient_image_quality";
@@ -204,6 +213,7 @@ export interface ScanResult {
   error?: DomainError | null;
   warnings?: Array<string>;
   timings: Array<StageTiming>;
+  trace_summary?: ProgressTraceSummary;
   diagnostics?: WorkflowDiagnostics;
   product_identity?: ProductIdentity;
   pricing_query_plan?: PricingQueryPlan;
@@ -233,6 +243,7 @@ export interface ScanProgressResult {
   error?: DomainError | null;
   warnings: Array<string>;
   timings: Array<StageTiming>;
+  trace_summary?: ProgressTraceSummary;
   diagnostics?: WorkflowDiagnostics;
   product_identity?: ProductIdentity;
   pricing_query_plan?: PricingQueryPlan;
