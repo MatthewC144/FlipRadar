@@ -1,0 +1,138 @@
+# Whatnot FlipRadar
+
+Evidence-backed pricing for collectibles from a single browser scan.
+
+Whatnot FlipRadar is a Chrome extension and local FastAPI service that turns a captured product image into a traceable valuation for live resale decisions. It combines visual recognition, structured product identity, marketplace comparable retrieval, evidence-quality gates, and deterministic valuation while keeping slow or uncertain verification work off the initial response path.
+
+> Current focus: carded Hot Wheels. The workflow and provider interfaces are designed to support additional collectible categories.
+
+## Why this project exists
+
+Visual-search titles and marketplace listings are noisy. A plausible Lens result may contain marketplace prefixes, collection numbers, packaging terms, or the wrong casting. Marketplace search can then return lots, loose items, customs, damaged cards, unrelated variants, or unsupported asking-price outliers.
+
+Whatnot FlipRadar treats pricing as an evidence pipeline rather than a single model response:
+
+1. identify the likely product;
+2. normalize it into a structured identity;
+3. build bounded marketplace queries;
+4. reject non-comparable evidence;
+5. calculate a deterministic, sold-first valuation;
+6. expose warnings, rejected comparisons, and stage timings to the user.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Chrome extension<br/>capture + progressive UI"] --> B["FastAPI scan API<br/>pairing + request gate"]
+    B --> C["Subject crop + visual recognition"]
+    C --> D["LangGraph workflow<br/>identity + candidate verification"]
+    D --> E["Marketplace adapters<br/>active + sold comparables"]
+    E --> F["Evidence gate<br/>relevance + listing-form checks"]
+    F --> G["Deterministic valuation<br/>sold-first policy"]
+    G --> H["Fast result"]
+    G --> I["Background refinement<br/>late sold + conditional AI verification"]
+    I --> A
+    H --> A
+```
+
+The browser extension and Python service share generated contracts. Recognition, candidate verification, identity normalization, comparable providers, evidence verification, and valuation are injected behind explicit ports so fixture tests and live providers exercise the same workflow semantics.
+
+## Key engineering decisions
+
+- **Hybrid AI and deterministic policies.** Models handle ambiguous perception and optional verification. Identity gates, evidence rejection, degradation semantics, and valuation remain explainable and regression-testable.
+- **Fast path plus background refinement.** Active listings can produce an initial result quickly; slower sold retrieval and conditional AI verification update the scan asynchronously.
+- **Degraded results are explicit.** Provider timeouts, insufficient evidence, and low-confidence identity do not silently become prices. A degraded response suppresses an unsafe valuation and carries a retryable domain error when appropriate.
+- **Evidence before arithmetic.** Lots, sets, loose items, damaged packaging, custom builds, parts-only listings, wrong castings, and unsupported outliers are filtered before valuation.
+- **One contract across two runtimes.** Generated TypeScript and Python types prevent the extension and service from drifting as workflow state evolves.
+- **Provider seams over provider lock-in.** Visual search, active prices, sold prices, candidate verification, and identity normalization can be replaced without rewriting orchestration.
+
+## Repository layout
+
+```text
+apps/extension/                 Chrome extension, capture flow, and progressive UI
+packages/contracts/             Shared schema and generated Python contracts
+services/agent/                 FastAPI service, LangGraph workflow, providers, and tests
+services/agent/tests/fixtures/  Deterministic evaluation datasets
+docs/                           Architecture, decisions, evidence, PRDs, and project log
+specs/                          Requirement/design/task slices for major changes
+```
+
+## Local development
+
+### Prerequisites
+
+- Node.js 24
+- pnpm 10.15.1 via Corepack
+- Python 3.12
+- Chrome or Chromium
+- Provider credentials for live recognition/pricing; fixture and unit tests do not require paid-provider calls
+
+### Install
+
+```bash
+corepack enable
+pnpm install
+
+python3.12 -m venv services/agent/.venv
+services/agent/.venv/bin/pip install -e services/agent
+cp .env.example .env
+```
+
+Configure `.env` with a random session token of at least 32 characters, the exact unpacked extension origin, and only the server-side provider credentials you intend to use. Never place provider keys in the extension.
+
+### Build and verify
+
+```bash
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+Run the deterministic quality gates individually:
+
+```bash
+pnpm agent:eval:identity-normalization
+pnpm agent:eval:identity-query-plan
+pnpm agent:eval:sold-relevance
+pnpm agent:eval:evidence-relevance
+```
+
+### Run the local service
+
+Export the values from `.env`, then start the loopback API:
+
+```bash
+services/agent/.venv/bin/uvicorn flipradar_agent.app:app \
+  --app-dir services/agent/src \
+  --host 127.0.0.1 \
+  --port 8765
+```
+
+Build the extension with `pnpm build`, open `chrome://extensions`, enable Developer mode, and load `apps/extension/dist` as an unpacked extension. Set `FLIPRADAR_EXTENSION_ORIGIN` to its exact `chrome-extension://...` origin before restarting the service.
+
+## Security model
+
+- The agent listens on loopback and validates the expected host.
+- Scan endpoints require an exact extension origin and a session token compared with constant-time semantics.
+- Request size is bounded before scan processing.
+- API keys stay server-side and are represented only by empty placeholders in `.env.example`.
+- Debug provider payload capture is opt-in and intended only for sanitized local diagnosis.
+
+## Known limitations
+
+- Live visual recognition is still the largest quality bottleneck; current fixed-fixture scores do not measure unseen-image top-1 casting accuracy.
+- Grounding DINO subject crop is viable but too slow on the measured CPU path to enable by default without a GPU or lighter detector.
+- Active asking prices are lower latency but weaker evidence than sold transactions.
+- Live provider latency, quotas, and marketplace drift make paid smoke tests unsuitable as deterministic CI gates.
+- Current evaluation is strongest for carded Hot Wheels and should not be generalized to every collectible category.
+
+## Documentation
+
+- [Benchmark methodology and results](docs/BENCHMARKS.md)
+- [AI workflow architecture](docs/ai-agent-workflow-architecture.md)
+- [AI identity-layer verification](docs/evidence/ai-identity-layer-verification.md)
+- [Engineering project log](docs/PROJECT-LOG.md)
+
+## Project status
+
+Whatnot FlipRadar is an independent engineering portfolio project and local decision-support tool. It is not affiliated with, endorsed by, or sponsored by Whatnot. It does not automatically bid, purchase, or list items. Valuations are estimates derived from available evidence and should be manually verified before a transaction.
