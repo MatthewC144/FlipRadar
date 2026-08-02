@@ -13,7 +13,6 @@ import {
   LatestRequestGate,
   applyPanelPosition,
   captureScanFrame,
-  captureVideoFrame,
   clampPanelPosition,
   createProgressDashboardViewModel,
   createDiagnosticsPayload,
@@ -1157,34 +1156,46 @@ describe("manual scan", () => {
   it("reports capture failure and always clears the canvas", async () => {
     const canvas = canvasReturning(null);
     await expect(
-      captureVideoFrame(fakeVideo(), () => canvas),
+      captureScanFrame(fakeVideo(), () => canvas),
     ).rejects.toThrow("could not be encoded");
     expect(canvas.width).toBe(0);
     expect(canvas.height).toBe(0);
     expect(canvas.remove).toHaveBeenCalledOnce();
   });
 
-  it("crops lower-center and downsizes the recognition frame before encoding", async () => {
+  it("captures the full frame and downsizes it before backend subject crop", async () => {
     const blob = new Blob(["jpeg"], { type: "image/jpeg" });
     const fixture = inspectableCanvasReturning(blob);
 
     await expect(
-      captureVideoFrame(
+      captureScanFrame(
         fakeVideo({ videoWidth: 1920, videoHeight: 1080 }),
         () => fixture.canvas,
       ),
-    ).resolves.toBe(blob);
+    ).resolves.toMatchObject({
+      lensFrame: blob,
+      previewFrame: blob,
+      cropDecision: {
+        strategy: "backend_subject_crop_v1",
+        crop: {
+          x: 0,
+          y: 0,
+          width: 1920,
+          height: 1080,
+        },
+      },
+    });
 
     expect(fixture.drawImage).toHaveBeenCalledWith(
       expect.anything(),
-      192,
-      194,
-      1536,
-      799,
+      0,
+      0,
+      1920,
+      1080,
       0,
       0,
       960,
-      499,
+      540,
     );
     expect(fixture.toBlob).toHaveBeenCalledWith(
       expect.any(Function),

@@ -33,12 +33,9 @@ from .identity import IdentityNormalizationResult
 from .identity import IdentityNormalizerPort
 from .identity import PricingIdentityGateResult
 from .identity import build_pricing_query_plan
-from .identity import build_product_identity
 from .recognition import (
     DeterministicDemoRecognitionAdapter,
-    CONFIRMATION_THRESHOLD,
     RecognitionPort,
-    RecognitionProviderError,
 )
 from .valuation import SoldFirstValuationPolicy, ValuationPolicy
 from .verification import (
@@ -46,22 +43,22 @@ from .verification import (
     CandidateVerificationRoutingConfig,
     DeterministicCandidateVerifier,
 )
-from .workflow.candidates import apply_candidate_verification
+from .workflow.candidates import apply_candidate_verification_for_pricing
 from .workflow.candidates import (
     verification_requests_repricing as _verification_requests_repricing,
 )
-from .workflow.diagnostics import provider_cache_state as _provider_cache_state
 from .workflow.diagnostics import workflow_diagnostics as _workflow_diagnostics
 from .workflow.identity_selection import select_identity_for_pricing
-from .workflow.pricing import comp_provider_error as _comp_provider_error
-from .workflow.pricing import comp_provider_state_from_cache as _comp_provider_state
-from .workflow.pricing import retrieve_comp_evidence
-from .workflow.pricing import valuation_error as _valuation_error
-from .workflow.pricing import valuation_success_warnings
+from .workflow.pricing import evaluate_repriced_valuation_for_workflow
+from .workflow.pricing import evaluate_valuation_for_workflow
+from .workflow.pricing import retrieve_comps_for_workflow
+from .workflow.pricing import retrieve_repriced_comps_for_workflow
 from .workflow.pricing import verify_evidence_relevance
 from .workflow.progress import ProgressState, progress_from_graph_state
-from .workflow.progress import progress_trace_summary
+from .workflow.progress import graph_node_update
+from .workflow.progress import scan_result_from_graph_state
 from .workflow.progress import stage_timing as _timing
+from .workflow.recognition import recognize_frame_for_workflow
 
 
 class GraphState(TypedDict):
@@ -169,139 +166,37 @@ def build_fixture_graph(
 
     def recognize_item(state: GraphState) -> dict[str, Any]:
         started = monotonic()
-        try:
-            output = recognition.recognize(state["frame"])
-        except RecognitionProviderError as error:
-            diagnostic_state: GraphState = {
-                **state,
-                "candidates": [],
-                "error": DomainError(
-                    code=error.code,
-                    message="The recognition provider could not identify this frame.",
-                    retryable=error.code == "RECOGNITION_TIMEOUT",
-                ),
-            }
-            updates = {
-                "candidates": [],
-                "error": diagnostic_state["error"],
-                "timings": [
-                    *state["timings"],
-                    _timing("recognize_item", started, "error"),
-                ],
-                "diagnostics": workflow_diagnostics(
-                    state=diagnostic_state,
-                    recognition=recognition,
-                    comps=comps,
-                    provider_state="degraded",
-                ),
-            }
-            emit_progress(
-                state,
-                updates,
-                progress_state="degraded",
-                sequence=1,
-            )
-            return updates
-        except Exception:
-            diagnostic_state = {
-                **state,
-                "candidates": [],
-                "error": DomainError(
-                    code="RECOGNITION_ERROR",
-                    message="The recognition provider returned an invalid result.",
-                    retryable=False,
-                ),
-            }
-            updates = {
-                "candidates": [],
-                "error": diagnostic_state["error"],
-                "timings": [
-                    *state["timings"],
-                    _timing("recognize_item", started, "error"),
-                ],
-                "diagnostics": workflow_diagnostics(
-                    state=diagnostic_state,
-                    recognition=recognition,
-                    comps=comps,
-                    provider_state="degraded",
-                ),
-            }
-            emit_progress(
-                state,
-                updates,
-                progress_state="degraded",
-                sequence=1,
-            )
-            return updates
-        if output.disposition == "unsupported":
-            message = (
-                "Demo recognition only accepts checksum-pinned synthetic "
-                "fixtures; this is not live CV."
-                if output.recognition_mode == "demo"
-                else "The recognition provider returned no usable product candidates."
-            )
-            diagnostic_state = {
-                **state,
-                "candidates": [],
-                "error": DomainError(
-                    code="UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
-                    message=message,
-                    retryable=False,
-                ),
-            }
-            updates = {
-                "candidates": [],
-                "error": diagnostic_state["error"],
-                "timings": [
-                    *state["timings"],
-                    _timing("recognize_item", started, "error"),
-                ],
-                "diagnostics": workflow_diagnostics(
-                    state=diagnostic_state,
-                    recognition=recognition,
-                    comps=comps,
-                    provider_state="degraded",
-                ),
-            }
-            emit_progress(
-                state,
-                updates,
-                progress_state="degraded",
-                sequence=1,
-            )
-            return updates
-        warnings = list(state["warnings"])
-        if not output.confirmed and output.candidates:
-            warnings.append(
-                (
-                    "Product identity confidence is below "
-                    f"{int(CONFIRMATION_THRESHOLD * 100)}%; pricing was still "
-                    "retrieved, but valuation is high-risk and should be manually verified."
-                )
-            )
+        outcome = recognize_frame_for_workflow(
+            recognition=recognition,
+            frame=state["frame"],
+            existing_warnings=state["warnings"],
+        )
         diagnostic_state = {
             **state,
-            "candidates": list(output.candidates),
-            "warnings": warnings,
+            "candidates": outcome.candidates,
+            "warnings": outcome.warnings,
         }
-        updates = {
-            "candidates": list(output.candidates),
-            "warnings": warnings,
-            "timings": [
-                *state["timings"],
-                _timing("recognize_item", started, "success"),
-            ],
-            "diagnostics": workflow_diagnostics(
+        if outcome.error is not None:
+            diagnostic_state = {**diagnostic_state, "error": outcome.error}
+        updates = graph_node_update(
+            state,
+            timing=_timing("recognize_item", started, outcome.timing_status),
+            diagnostics=workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
-                provider_state="running",
+                provider_state=outcome.provider_state,
             ),
-        }
+            extra={"candidates": outcome.candidates},
+        )
+        if outcome.error is None:
+            updates["warnings"] = outcome.warnings
+        else:
+            updates["error"] = outcome.error
         emit_progress(
             state,
             updates,
-            progress_state="recognized",
+            progress_state=outcome.progress_state,
             sequence=1,
         )
         return updates
@@ -315,19 +210,17 @@ def build_fixture_graph(
         started = monotonic()
         candidates = state.get("candidates", [])
         if not candidates:
-            updates = {
-                "identity_normalization": None,
-                "timings": [
-                    *state["timings"],
-                    _timing("normalize_identity", started, "skipped"),
-                ],
-                "diagnostics": workflow_diagnostics(
+            updates = graph_node_update(
+                state,
+                timing=_timing("normalize_identity", started, "skipped"),
+                diagnostics=workflow_diagnostics(
                     state=state,
                     recognition=recognition,
                     comps=comps,
                     provider_state="running",
                 ),
-            }
+                extra={"identity_normalization": None},
+            )
             return updates
         selection = select_identity_for_pricing(
             candidates=candidates,
@@ -344,24 +237,24 @@ def build_fixture_graph(
             "identity_gate": selection.identity_gate,
             "warnings": selection.warnings,
         }
-        updates = {
-            "candidates": selection.candidates,
-            "identity_normalization": selection.identity_normalization,
-            "product_identity": selection.product_identity,
-            "pricing_query_plan": selection.pricing_query_plan,
-            "identity_gate": selection.identity_gate,
-            "warnings": selection.warnings,
-            "timings": [
-                *state["timings"],
-                _timing("normalize_identity", started, selection.timing_status),
-            ],
-            "diagnostics": workflow_diagnostics(
+        updates = graph_node_update(
+            state,
+            timing=_timing("normalize_identity", started, selection.timing_status),
+            diagnostics=workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
                 provider_state="running",
             ),
-        }
+            extra={
+                "candidates": selection.candidates,
+                "identity_normalization": selection.identity_normalization,
+                "product_identity": selection.product_identity,
+                "pricing_query_plan": selection.pricing_query_plan,
+                "identity_gate": selection.identity_gate,
+                "warnings": selection.warnings,
+            },
+        )
         return updates
 
     def build_pricing_query_plan_node(state: GraphState) -> dict[str, Any]:
@@ -376,31 +269,31 @@ def build_fixture_graph(
                     retryable=True,
                 ),
             }
-            updates = {
-                "error": diagnostic_state["error"],
-                "warnings": list(
-                    dict.fromkeys(
-                        [
-                            *state["warnings"],
-                            *[
-                                f"Possible casting: {casting}"
-                                for casting in identity_gate.possible_castings[:3]
-                            ],
-                        ]
-                    )
-                ),
-                "timings": [
-                    *state["timings"],
-                    _timing("build_pricing_query_plan", started, "skipped"),
-                ],
-                "diagnostics": workflow_diagnostics(
+            updates = graph_node_update(
+                state,
+                timing=_timing("build_pricing_query_plan", started, "skipped"),
+                diagnostics=workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
                     provider_state="degraded",
                     risk_flags=list(identity_gate.decision_reasons),
                 ),
-            }
+                extra={
+                    "error": diagnostic_state["error"],
+                    "warnings": list(
+                        dict.fromkeys(
+                            [
+                                *state["warnings"],
+                                *[
+                                    f"Possible casting: {casting}"
+                                    for casting in identity_gate.possible_castings[:3]
+                                ],
+                            ]
+                        )
+                    ),
+                },
+            )
             emit_progress(
                 state,
                 updates,
@@ -410,35 +303,31 @@ def build_fixture_graph(
             return updates
         identity = state.get("product_identity")
         if identity is None:
-            updates = {
-                "pricing_query_plan": None,
-                "timings": [
-                    *state["timings"],
-                    _timing("build_pricing_query_plan", started, "skipped"),
-                ],
-                "diagnostics": workflow_diagnostics(
+            updates = graph_node_update(
+                state,
+                timing=_timing("build_pricing_query_plan", started, "skipped"),
+                diagnostics=workflow_diagnostics(
                     state=state,
                     recognition=recognition,
                     comps=comps,
                     provider_state="running",
                 ),
-            }
+                extra={"pricing_query_plan": None},
+            )
             return updates
         query_plan = state.get("pricing_query_plan") or build_pricing_query_plan(identity)
         diagnostic_state = {**state, "pricing_query_plan": query_plan}
-        updates = {
-            "pricing_query_plan": query_plan,
-            "timings": [
-                *state["timings"],
-                _timing("build_pricing_query_plan", started, "success"),
-            ],
-            "diagnostics": workflow_diagnostics(
+        updates = graph_node_update(
+            state,
+            timing=_timing("build_pricing_query_plan", started, "success"),
+            diagnostics=workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
                 provider_state="running",
             ),
-        }
+            extra={"pricing_query_plan": query_plan},
+        )
         return updates
 
     def after_identity_normalization(state: GraphState) -> str:
@@ -481,55 +370,47 @@ def build_fixture_graph(
                 missing_evidence=["Verified candidate identity"],
             )
 
-        verification_decision = apply_candidate_verification(
+        verification_context = apply_candidate_verification_for_pricing(
             candidates=state["candidates"],
             verification=verification,
+            identity_normalization=state.get("identity_normalization"),
+            product_identity=state.get("product_identity"),
+            pricing_query_plan=state.get("pricing_query_plan"),
+            identity_normalizer=identity_normalizer,
             existing_warnings=state["warnings"],
         )
-        candidates = verification_decision.candidates
-        identity_normalization = state.get("identity_normalization")
-        product_identity = state.get("product_identity")
-        pricing_query_plan = state.get("pricing_query_plan")
-        if verification_decision.reprice_requested and candidates:
-            identity_normalization = identity_normalizer.normalize(candidates[0].display_name)
-            product_identity = build_product_identity(
-                candidate=candidates[0],
-                normalization=identity_normalization,
-            )
-            pricing_query_plan = build_pricing_query_plan(product_identity)
-
         diagnostic_state = {
             **state,
-            "candidates": candidates,
-            "identity_normalization": identity_normalization,
-            "product_identity": product_identity,
-            "pricing_query_plan": pricing_query_plan,
+            "candidates": verification_context.candidates,
+            "identity_normalization": verification_context.identity_normalization,
+            "product_identity": verification_context.product_identity,
+            "pricing_query_plan": verification_context.pricing_query_plan,
             "candidate_verification": verification,
-            "warnings": verification_decision.warnings,
+            "warnings": verification_context.warnings,
         }
-        updates = {
-            "candidates": candidates,
-            "identity_normalization": identity_normalization,
-            "product_identity": product_identity,
-            "pricing_query_plan": pricing_query_plan,
-            "candidate_verification": verification,
-            "warnings": verification_decision.warnings,
-            "timings": [
-                *state["timings"],
-                _timing("verify_candidate", started, "success"),
-            ],
-            "diagnostics": workflow_diagnostics(
+        updates = graph_node_update(
+            state,
+            timing=_timing("verify_candidate", started, "success"),
+            diagnostics=workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
                 provider_state="valued",
             ),
-        }
+            extra={
+                "candidates": verification_context.candidates,
+                "identity_normalization": verification_context.identity_normalization,
+                "product_identity": verification_context.product_identity,
+                "pricing_query_plan": verification_context.pricing_query_plan,
+                "candidate_verification": verification,
+                "warnings": verification_context.warnings,
+            },
+        )
         emit_progress(
             state,
             updates,
             progress_state=(
-                "repricing" if verification_decision.reprice_requested else "verified"
+                "repricing" if verification_context.reprice_requested else "verified"
             ),
             sequence=_valuation_sequence(state) + 1,
         )
@@ -551,123 +432,120 @@ def build_fixture_graph(
 
     def retrieve_comps(state: GraphState) -> dict[str, Any]:
         started = monotonic()
-        try:
-            evidence = retrieve_comp_evidence(
-                provider=comps,
-                frame=state["frame"],
-                candidate=state["candidates"][0],
-                normalization=state.get("identity_normalization"),
-                normalizer=identity_normalizer,
-                query_plan=state.get("pricing_query_plan"),
-            )
-        except Exception as error:
+        retrieval = retrieve_comps_for_workflow(
+            provider=comps,
+            frame=state["frame"],
+            candidate=state["candidates"][0],
+            normalization=state.get("identity_normalization"),
+            normalizer=identity_normalizer,
+            query_plan=state.get("pricing_query_plan"),
+        )
+        if retrieval.error is not None:
             diagnostic_state = {
                 **state,
-                "evidence": [],
-                "error": _comp_provider_error(error),
+                "evidence": retrieval.evidence,
+                "error": retrieval.error,
             }
-            updates = {
-                "evidence": [],
-                "error": diagnostic_state["error"],
-                "timings": [
-                    *state["timings"],
-                    _timing("retrieve_comps", started, "error"),
-                ],
-                "diagnostics": workflow_diagnostics(
+            updates = graph_node_update(
+                state,
+                timing=_timing("retrieve_comps", started, retrieval.timing_status),
+                diagnostics=workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
-                    provider_state="degraded",
+                    provider_state=retrieval.provider_state,
                 ),
-            }
+                extra={
+                    "evidence": retrieval.evidence,
+                    "error": diagnostic_state["error"],
+                },
+            )
             emit_progress(
                 state,
                 updates,
-                progress_state="degraded",
+                progress_state=retrieval.progress_state,
                 sequence=_comp_sequence(state),
             )
             return updates
-        diagnostic_state = {**state, "evidence": evidence}
-        updates = {
-            "evidence": evidence,
-            "timings": [
-                *state["timings"],
-                _timing("retrieve_comps", started, "success"),
-            ],
-            "diagnostics": workflow_diagnostics(
+        diagnostic_state = {**state, "evidence": retrieval.evidence}
+        updates = graph_node_update(
+            state,
+            timing=_timing("retrieve_comps", started, retrieval.timing_status),
+            diagnostics=workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
-                provider_state=_comp_provider_state(_provider_cache_state(comps)),
+                provider_state=retrieval.provider_state,
             ),
-        }
+            extra={"evidence": retrieval.evidence},
+        )
         emit_progress(
             state,
             updates,
-            progress_state="fast_priced",
+            progress_state=retrieval.progress_state,
             sequence=_comp_sequence(state),
         )
         return updates
 
     def retrieve_repriced_comps(state: GraphState) -> dict[str, Any]:
         started = monotonic()
-        try:
-            evidence = retrieve_comp_evidence(
-                provider=comps,
-                frame=state["frame"],
-                candidate=state["candidates"][0],
-                normalization=state.get("identity_normalization"),
-                normalizer=identity_normalizer,
-                query_plan=state.get("pricing_query_plan"),
-            )
-        except Exception:
-            warnings = [
-                *state["warnings"],
-                "Repricing with the verified candidate failed; keeping the fast estimate.",
-            ]
+        retrieval = retrieve_repriced_comps_for_workflow(
+            provider=comps,
+            frame=state["frame"],
+            candidate=state["candidates"][0],
+            normalization=state.get("identity_normalization"),
+            normalizer=identity_normalizer,
+            query_plan=state.get("pricing_query_plan"),
+            existing_warnings=state["warnings"],
+        )
+        if retrieval.error is not None or retrieval.timing_status == "error":
             diagnostic_state = {
                 **state,
-                "warnings": warnings,
+                "warnings": retrieval.warnings,
             }
-            updates = {
-                "warnings": warnings,
-                "timings": [
-                    *state["timings"],
-                    _timing("retrieve_repriced_comps", started, "error"),
-                ],
-                "diagnostics": workflow_diagnostics(
+            updates = graph_node_update(
+                state,
+                timing=_timing(
+                    "retrieve_repriced_comps",
+                    started,
+                    retrieval.timing_status,
+                ),
+                diagnostics=workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
-                    provider_state="valued",
-                    risk_flags=["repricing_failed_fast_estimate_retained"],
+                    provider_state=retrieval.provider_state,
+                    risk_flags=retrieval.risk_flags,
                 ),
-            }
+                extra={"warnings": retrieval.warnings},
+            )
             emit_progress(
                 state,
                 updates,
-                progress_state="verified",
+                progress_state=retrieval.progress_state,
                 sequence=5,
             )
             return updates
-        diagnostic_state = {**state, "repriced_evidence": evidence}
-        updates = {
-            "repriced_evidence": evidence,
-            "timings": [
-                *state["timings"],
-                _timing("retrieve_repriced_comps", started, "success"),
-            ],
-            "diagnostics": workflow_diagnostics(
+        diagnostic_state = {**state, "repriced_evidence": retrieval.evidence}
+        updates = graph_node_update(
+            state,
+            timing=_timing(
+                "retrieve_repriced_comps",
+                started,
+                retrieval.timing_status,
+            ),
+            diagnostics=workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
-                provider_state="retrieved",
+                provider_state=retrieval.provider_state,
             ),
-        }
+            extra={"repriced_evidence": retrieval.evidence},
+        )
         emit_progress(
             state,
             updates,
-            progress_state="repricing",
+            progress_state=retrieval.progress_state,
             sequence=5,
         )
         return updates
@@ -697,36 +575,33 @@ def build_fixture_graph(
             existing_warnings=state["warnings"],
         )
         filtered_evidence = relevance_selection.evidence
-        evidence_decisions = list(
-            relevance_selection.relevance.decisions(state.get("evidence", []))
-        )
         diagnostic_state = {
             **state,
             "evidence": filtered_evidence,
-            "evidence_decisions": evidence_decisions,
+            "evidence_decisions": relevance_selection.evidence_decisions,
             "evidence_relevance": relevance_selection.relevance,
             "warnings": relevance_selection.warnings,
         }
-        updates = {
-            "evidence": filtered_evidence,
-            "evidence_decisions": evidence_decisions,
-            "evidence_relevance": relevance_selection.relevance,
-            "warnings": relevance_selection.warnings,
-            "timings": [
-                *state["timings"],
-                _timing(
-                    "verify_evidence_relevance",
-                    started,
-                    relevance_selection.timing_status,
-                ),
-            ],
-            "diagnostics": workflow_diagnostics(
+        updates = graph_node_update(
+            state,
+            timing=_timing(
+                "verify_evidence_relevance",
+                started,
+                relevance_selection.timing_status,
+            ),
+            diagnostics=workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
                 provider_state="retrieved",
             ),
-        }
+            extra={
+                "evidence": filtered_evidence,
+                "evidence_decisions": relevance_selection.evidence_decisions,
+                "evidence_relevance": relevance_selection.relevance,
+                "warnings": relevance_selection.warnings,
+            },
+        )
         return updates
 
     def after_evidence_relevance(state: GraphState) -> str:
@@ -734,62 +609,67 @@ def build_fixture_graph(
 
     def calculate_valuation(state: GraphState) -> dict[str, Any]:
         started = monotonic()
-        try:
-            result = valuation.evaluate(
-                state["evidence"],
-                identification_confidence=state["candidates"][0].confidence,
-                contemplated_bid=state["request"].contemplated_bid,
-            )
-        except Exception as error:
+        valuation_outcome = evaluate_valuation_for_workflow(
+            policy=valuation,
+            evidence=state["evidence"],
+            identification_confidence=state["candidates"][0].confidence,
+            contemplated_bid=state["request"].contemplated_bid,
+            existing_warnings=state["warnings"],
+        )
+        if valuation_outcome.error is not None:
             diagnostic_state = {
                 **state,
-                "valuation": None,
-                "error": _valuation_error(error),
+                "valuation": valuation_outcome.valuation,
+                "error": valuation_outcome.error,
             }
-            updates = {
-                "valuation": None,
-                "error": diagnostic_state["error"],
-                "timings": [
-                    *state["timings"],
-                    _timing("calculate_valuation", started, "error"),
-                ],
-                "diagnostics": workflow_diagnostics(
+            updates = graph_node_update(
+                state,
+                timing=_timing(
+                    "calculate_valuation",
+                    started,
+                    valuation_outcome.timing_status,
+                ),
+                diagnostics=workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
-                    provider_state="degraded",
+                    provider_state=valuation_outcome.provider_state,
                 ),
-            }
+                extra={
+                    "valuation": valuation_outcome.valuation,
+                    "error": diagnostic_state["error"],
+                },
+            )
             emit_progress(
                 state,
                 updates,
-                progress_state="degraded",
+                progress_state=valuation_outcome.progress_state,
                 sequence=_valuation_sequence(state),
             )
             return updates
-        warnings = valuation_success_warnings(
-            existing_warnings=state["warnings"],
-            result=result,
-        )
         diagnostic_state = {
             **state,
-            "valuation": result,
-            "warnings": warnings,
+            "valuation": valuation_outcome.valuation,
+            "warnings": valuation_outcome.warnings,
         }
-        updates = {
-            "valuation": result,
-            "warnings": warnings,
-            "timings": [
-                *state["timings"],
-                _timing("calculate_valuation", started, "success"),
-            ],
-            "diagnostics": workflow_diagnostics(
+        updates = graph_node_update(
+            state,
+            timing=_timing(
+                "calculate_valuation",
+                started,
+                valuation_outcome.timing_status,
+            ),
+            diagnostics=workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
-                provider_state="valued",
+                provider_state=valuation_outcome.provider_state,
             ),
-        }
+            extra={
+                "valuation": valuation_outcome.valuation,
+                "warnings": valuation_outcome.warnings,
+            },
+        )
         progress_state: ProgressState = (
             "verification_pending"
             if should_verify_after_valuation(diagnostic_state) == "verify_candidate"
@@ -805,72 +685,70 @@ def build_fixture_graph(
 
     def calculate_repriced_valuation(state: GraphState) -> dict[str, Any]:
         started = monotonic()
-        try:
-            result = valuation.evaluate(
-                state["repriced_evidence"],
-                identification_confidence=state["candidates"][0].confidence,
-                contemplated_bid=state["request"].contemplated_bid,
-            )
-        except Exception:
-            warnings = [
-                *state["warnings"],
-                "Repriced evidence could not be valued safely; keeping the fast estimate.",
-            ]
+        valuation_outcome = evaluate_repriced_valuation_for_workflow(
+            policy=valuation,
+            repriced_evidence=state["repriced_evidence"],
+            identification_confidence=state["candidates"][0].confidence,
+            contemplated_bid=state["request"].contemplated_bid,
+            existing_warnings=state["warnings"],
+        )
+        if valuation_outcome.valuation is None:
             diagnostic_state = {
                 **state,
-                "warnings": warnings,
+                "warnings": valuation_outcome.warnings,
             }
-            updates = {
-                "warnings": warnings,
-                "timings": [
-                    *state["timings"],
-                    _timing("calculate_repriced_valuation", started, "error"),
-                ],
-                "diagnostics": workflow_diagnostics(
+            updates = graph_node_update(
+                state,
+                timing=_timing(
+                    "calculate_repriced_valuation",
+                    started,
+                    valuation_outcome.timing_status,
+                ),
+                diagnostics=workflow_diagnostics(
                     state=diagnostic_state,
                     recognition=recognition,
                     comps=comps,
-                    provider_state="valued",
-                    risk_flags=["repricing_failed_fast_estimate_retained"],
+                    provider_state=valuation_outcome.provider_state,
+                    risk_flags=valuation_outcome.risk_flags,
                 ),
-            }
+                extra={"warnings": valuation_outcome.warnings},
+            )
             emit_progress(
                 state,
                 updates,
-                progress_state="verified",
+                progress_state=valuation_outcome.progress_state,
                 sequence=6,
             )
             return updates
-        warnings = valuation_success_warnings(
-            existing_warnings=state["warnings"],
-            result=result,
-            repriced=True,
-        )
         diagnostic_state = {
             **state,
-            "evidence": state["repriced_evidence"],
-            "valuation": result,
-            "warnings": warnings,
+            "evidence": valuation_outcome.evidence,
+            "valuation": valuation_outcome.valuation,
+            "warnings": valuation_outcome.warnings,
         }
-        updates = {
-            "evidence": state["repriced_evidence"],
-            "valuation": result,
-            "warnings": warnings,
-            "timings": [
-                *state["timings"],
-                _timing("calculate_repriced_valuation", started, "success"),
-            ],
-            "diagnostics": workflow_diagnostics(
+        updates = graph_node_update(
+            state,
+            timing=_timing(
+                "calculate_repriced_valuation",
+                started,
+                valuation_outcome.timing_status,
+            ),
+            diagnostics=workflow_diagnostics(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
-                provider_state="valued",
+                provider_state=valuation_outcome.provider_state,
             ),
-        }
+            extra={
+                "evidence": valuation_outcome.evidence,
+                "valuation": valuation_outcome.valuation,
+                "warnings": valuation_outcome.warnings,
+            },
+        )
         emit_progress(
             state,
             updates,
-            progress_state="verified",
+            progress_state=valuation_outcome.progress_state,
             sequence=6,
         )
         return updates
@@ -988,26 +866,9 @@ def run_fixture_scan(
         identity_normalizer=identity_normalizer,
         evidence_verifier=evidence_verifier,
     ).invoke(initial)
-    degraded = final.get("error") is not None
-    return ScanResult(
-        scan_id=request.scan_id,
-        execution_mode=request.execution_mode,
-        status="degraded" if degraded else "complete",
-        candidates=final.get("candidates", []),
-        evidence=final.get("evidence", []),
-        evidence_decisions=final.get("evidence_decisions", []),
-        valuation=None if degraded else final.get("valuation"),
-        error=final.get("error"),
-        warnings=final.get("warnings", []),
-        timings=final.get("timings", []),
-        trace_summary=progress_trace_summary(
-            state="degraded" if degraded else "completed",
-            emitted_by="langgraph",
-        ),
-        diagnostics=final.get("diagnostics"),
-        product_identity=final.get("product_identity"),
-        pricing_query_plan=final.get("pricing_query_plan"),
-        candidate_verification=final.get("candidate_verification"),
+    return scan_result_from_graph_state(
+        request=request,
         recognition_mode=recognition.recognition_mode,
         recognition_adapter=recognition.adapter_id,
+        graph_state=final,
     )

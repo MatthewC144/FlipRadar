@@ -85,12 +85,6 @@ export type {
 const HAVE_CURRENT_DATA = 2;
 const RECOGNITION_FRAME_MAX_LONG_EDGE = 960;
 const RECOGNITION_FRAME_JPEG_QUALITY = 0.9;
-const RECOGNITION_FRAME_FALLBACK_CROP = {
-  x: 0.1,
-  y: 0.18,
-  width: 0.8,
-  height: 0.74,
-} as const;
 
 export type FrameCapturedCallback = (frame: Blob, scanId: string) => void;
 export type SubjectCropSelectedCallback = (
@@ -107,10 +101,7 @@ export interface FrameCropRect {
 
 export interface SubjectCropDecision {
   crop: FrameCropRect;
-  strategy:
-    | "saliency_grid_v1"
-    | "fallback_lower_center_v1"
-    | "backend_subject_crop_v1";
+  strategy: "backend_subject_crop_v1";
   reason: string;
   areaRatio: number;
 }
@@ -567,18 +558,6 @@ export function selectSingleActiveVideo(
   return candidates[0];
 }
 
-export async function captureVideoFrame(
-  video: HTMLVideoElement,
-  createCanvas: () => HTMLCanvasElement = () =>
-    document.createElement("canvas"),
-): Promise<Blob> {
-  return captureVideoFrameRegion(
-    video,
-    recognitionFrameCrop(video.videoWidth, video.videoHeight),
-    createCanvas,
-  );
-}
-
 export async function captureScanFrame(
   video: HTMLVideoElement,
   createCanvas: () => HTMLCanvasElement = () =>
@@ -650,37 +629,6 @@ async function captureVideoFrameRegion(
     canvas.height = 0;
     canvas.remove();
   }
-}
-
-function recognitionFrameCrop(
-  videoWidth: number,
-  videoHeight: number,
-): FrameCropRect {
-  return normalizedCropToPixels(
-    RECOGNITION_FRAME_FALLBACK_CROP,
-    videoWidth,
-    videoHeight,
-  );
-}
-
-function normalizedCropToPixels(
-  crop: { x: number; y: number; width: number; height: number },
-  videoWidth: number,
-  videoHeight: number,
-): FrameCropRect {
-  const width = Math.max(1, Math.round(videoWidth * crop.width));
-  const height = Math.max(
-    1,
-    Math.round(videoHeight * crop.height),
-  );
-  const x = Math.max(0, Math.round(videoWidth * crop.x));
-  const y = Math.max(0, Math.round(videoHeight * crop.y));
-  return {
-    x: Math.min(x, Math.max(0, videoWidth - width)),
-    y: Math.min(y, Math.max(0, videoHeight - height)),
-    width: Math.min(width, videoWidth),
-    height: Math.min(height, videoHeight),
-  };
 }
 
 function defaultProgressWait(milliseconds: number): Promise<void> {

@@ -2,9 +2,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from flipradar_contracts import Candidate, CandidateVerificationResult, PricingQueryPlan
+from flipradar_contracts import (
+    Candidate,
+    CandidateVerificationResult,
+    PricingQueryPlan,
+    ProductIdentity,
+)
 
-from ..identity import IdentityNormalizationResult, IdentityNormalizerPort
+from ..identity import (
+    IdentityNormalizationResult,
+    IdentityNormalizerPort,
+    build_pricing_query_plan,
+    build_product_identity,
+)
 from ..verification import reorder_candidates_by_verification
 
 
@@ -25,6 +35,16 @@ VERIFICATION_BLOCKED_PRICING_WARNING = (
 @dataclass(frozen=True)
 class CandidateVerificationDecision:
     candidates: list[Candidate]
+    warnings: list[str]
+    reprice_requested: bool
+
+
+@dataclass(frozen=True)
+class CandidateVerificationPricingContext:
+    candidates: list[Candidate]
+    identity_normalization: IdentityNormalizationResult | None
+    product_identity: ProductIdentity | None
+    pricing_query_plan: PricingQueryPlan | None
     warnings: list[str]
     reprice_requested: bool
 
@@ -74,6 +94,43 @@ def apply_candidate_verification(
         candidates=active_candidates,
         warnings=warnings,
         reprice_requested=reprice_requested,
+    )
+
+
+def apply_candidate_verification_for_pricing(
+    *,
+    candidates: list[Candidate],
+    verification: CandidateVerificationResult,
+    identity_normalization: IdentityNormalizationResult | None,
+    product_identity: ProductIdentity | None,
+    pricing_query_plan: PricingQueryPlan | None,
+    identity_normalizer: IdentityNormalizerPort,
+    existing_warnings: list[str] | None = None,
+) -> CandidateVerificationPricingContext:
+    decision = apply_candidate_verification(
+        candidates=candidates,
+        verification=verification,
+        existing_warnings=existing_warnings,
+    )
+    active_identity_normalization = identity_normalization
+    active_product_identity = product_identity
+    active_pricing_query_plan = pricing_query_plan
+    if decision.reprice_requested and decision.candidates:
+        active_identity_normalization = identity_normalizer.normalize(
+            decision.candidates[0].display_name
+        )
+        active_product_identity = build_product_identity(
+            candidate=decision.candidates[0],
+            normalization=active_identity_normalization,
+        )
+        active_pricing_query_plan = build_pricing_query_plan(active_product_identity)
+    return CandidateVerificationPricingContext(
+        candidates=decision.candidates,
+        identity_normalization=active_identity_normalization,
+        product_identity=active_product_identity,
+        pricing_query_plan=active_pricing_query_plan,
+        warnings=decision.warnings,
+        reprice_requested=decision.reprice_requested,
     )
 
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from time import monotonic
-from typing import Any, Literal
+from typing import Any, Literal, Mapping
 
 from flipradar_contracts import (
     Candidate,
@@ -125,6 +125,57 @@ def progress_trace_summary(
     )
 
 
+def background_progress_update(
+    current: ScanProgressResult,
+    *,
+    state: ProgressState,
+    emitted_by: str,
+    state_reason: str,
+    timings: list[StageTiming],
+    sequence: int | None = None,
+    extra: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build the shared update fields for background progress emissions.
+
+    Background tasks append new stage timings and advance the progress sequence
+    while preserving caller-owned business fields such as evidence, valuation,
+    warnings, diagnostics, and errors.
+    """
+
+    return {
+        **(extra or {}),
+        "sequence": sequence if sequence is not None else current.sequence + 1,
+        "timings": [*current.timings, *timings],
+        "trace_summary": progress_trace_summary(
+            state=state,
+            emitted_by=emitted_by,
+            state_reason=state_reason,
+            parent_sequence=current.sequence,
+        ),
+        "updated_at": now_iso(),
+    }
+
+
+def graph_node_update(
+    state: Mapping[str, Any],
+    *,
+    timing: StageTiming,
+    diagnostics: WorkflowDiagnostics,
+    extra: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build shared LangGraph node update fields.
+
+    LangGraph nodes own their business fields, but timing append and diagnostics
+    projection should stay consistent across nodes.
+    """
+
+    return {
+        **(extra or {}),
+        "timings": [*state.get("timings", []), timing],
+        "diagnostics": diagnostics,
+    }
+
+
 def graph_progress(
     *,
     request: ScanRequest,
@@ -204,6 +255,39 @@ def progress_from_graph_state(
         candidate_verification=graph_state.get("candidate_verification"),
         emitted_by="langgraph",
         state_reason=state_reason,
+    )
+
+
+def scan_result_from_graph_state(
+    *,
+    request: ScanRequest,
+    recognition_mode: str,
+    recognition_adapter: str,
+    graph_state: Mapping[str, Any],
+) -> ScanResult:
+    degraded = graph_state.get("error") is not None
+    progress_state: ProgressState = "degraded" if degraded else "completed"
+    return ScanResult(
+        scan_id=request.scan_id,
+        execution_mode=request.execution_mode,
+        status="degraded" if degraded else "complete",
+        candidates=graph_state.get("candidates", []),
+        evidence=graph_state.get("evidence", []),
+        evidence_decisions=graph_state.get("evidence_decisions", []),
+        valuation=None if degraded else graph_state.get("valuation"),
+        error=graph_state.get("error"),
+        warnings=graph_state.get("warnings", []),
+        timings=graph_state.get("timings", []),
+        trace_summary=progress_trace_summary(
+            state=progress_state,
+            emitted_by="langgraph",
+        ),
+        diagnostics=graph_state.get("diagnostics"),
+        product_identity=graph_state.get("product_identity"),
+        pricing_query_plan=graph_state.get("pricing_query_plan"),
+        candidate_verification=graph_state.get("candidate_verification"),
+        recognition_mode=recognition_mode,
+        recognition_adapter=recognition_adapter,
     )
 
 

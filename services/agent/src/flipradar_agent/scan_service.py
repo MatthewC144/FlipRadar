@@ -33,18 +33,29 @@ from .verification import (
     CandidateVerificationRoutingConfig,
 )
 from .workflow.progress import FAST_PROGRESS_TERMINAL_DOWNGRADE_STATES
+from .workflow.progress import background_progress_update
 from .workflow.progress import captured_progress as workflow_captured_progress
 from .workflow.progress import graph_progress
 from .workflow.progress import late_sold_sequence
 from .workflow.progress import now_iso as _now
 from .workflow.progress import progress_from_scan_result as workflow_progress_from_scan_result
-from .workflow.progress import progress_trace_summary
 from .workflow.progress import stage_timing as _stage_timing
+from .workflow.diagnostics import append_unique_risk_flags
+from .workflow.diagnostics import comp_provider_diagnostics
+from .workflow.diagnostics import evidence_diagnostics_summary
+from .workflow.diagnostics import provider_cache_state
+from .workflow.diagnostics import rejected_evidence_summary
 from .workflow.pricing import LATE_SOLD_BELOW_THRESHOLDS_WARNING
 from .workflow.pricing import LATE_SOLD_STILL_UNAVAILABLE_WARNING
-from .workflow.pricing import identity_correction_repricing_failed_warnings
-from .workflow.pricing import identity_correction_success_warnings
-from .workflow.pricing import identity_correction_valuation_failed_warnings
+from .workflow.pricing import ai_refinement_failed_outcome
+from .workflow.pricing import ai_refinement_retained_outcome
+from .workflow.pricing import ai_refinement_success_outcome
+from .workflow.pricing import ai_refinement_valuation_failed_outcome
+from .workflow.pricing import background_pricing_error
+from .workflow.pricing import evidence_relevance_selection_from_result
+from .workflow.pricing import identity_correction_repricing_failed_outcome
+from .workflow.pricing import identity_correction_success_outcome
+from .workflow.pricing import identity_correction_valuation_failed_outcome
 from .workflow.pricing import late_sold_success_warnings
 from .workflow.pricing import retrieve_comp_evidence
 
@@ -220,73 +231,64 @@ class ScanService:
                 "success",
             )
         except Exception:
+            outcome = ai_refinement_failed_outcome(
+                current_state=current.state,
+                existing_warnings=current.warnings,
+            )
             self.save_progress(
                 current.model_copy(
-                    update={
-                        "sequence": current.sequence + 1,
-                        "warnings": list(
-                            dict.fromkeys(
-                                [
-                                    *current.warnings,
-                                    "AI evidence refinement failed; keeping the fast estimate.",
-                                ]
-                            )
-                        ),
-                        "timings": [
-                            *current.timings,
+                    update=background_progress_update(
+                        current,
+                        state=outcome.state,
+                        emitted_by="ai_refinement",
+                        state_reason=outcome.state_reason,
+                        timings=[
                             _stage_timing(
                                 "verify_evidence_relevance",
                                 started,
                                 "error",
                             ),
                         ],
-                        "trace_summary": _progress_trace(
-                            current=current,
-                            state=current.state,
-                            emitted_by="ai_refinement",
-                            state_reason="unknown",
-                        ),
-                        "updated_at": _now(),
-                    }
+                        extra={"warnings": outcome.warnings},
+                    )
                 )
             )
             return
 
-        refined_evidence = list(refined.accepted_evidence)
-        refined_decisions = list(refined.decisions(current.evidence))
+        refined_selection = evidence_relevance_selection_from_result(
+            relevance=refined,
+            evidence=current.evidence,
+            existing_warnings=current.warnings,
+            timing_status="success",
+        )
+        refined_evidence = refined_selection.evidence
+        refined_decisions = refined_selection.evidence_decisions
         if _same_evidence_refs(refined_evidence, current.evidence):
+            outcome = ai_refinement_retained_outcome(
+                current_state=current.state,
+                existing_warnings=current.warnings,
+            )
             self.save_progress(
                 current.model_copy(
-                    update={
-                        "state": "verified" if current.state == "fast_priced" else current.state,
-                        "sequence": current.sequence + 1,
-                        "evidence_decisions": refined_decisions,
-                        "warnings": list(
-                            dict.fromkeys(
-                                [
-                                    *current.warnings,
-                                    "AI evidence refinement completed; fast estimate retained.",
-                                ]
-                            )
-                        ),
-                        "diagnostics": _refinement_diagnostics(
-                            current,
-                            evidence=refined_evidence,
-                            evidence_decisions=refined_decisions,
-                            verifier_provider=refined.provider_id,
-                            provider_state="valued",
-                        ),
-                        "timings": [*current.timings, verify_timing],
-                        "trace_summary": _progress_trace(
-                            current=current,
-                            state="verified"
-                            if current.state == "fast_priced"
-                            else current.state,
-                            emitted_by="ai_refinement",
-                            state_reason="ai_refinement_completed",
-                        ),
-                        "updated_at": _now(),
-                    }
+                    update=background_progress_update(
+                        current,
+                        state=outcome.state,
+                        emitted_by="ai_refinement",
+                        state_reason=outcome.state_reason,
+                        timings=[verify_timing],
+                        extra={
+                            "state": outcome.state,
+                            "evidence_decisions": refined_decisions,
+                            "warnings": outcome.warnings,
+                            "diagnostics": _refinement_diagnostics(
+                                current,
+                                evidence=refined_evidence,
+                                evidence_decisions=refined_decisions,
+                                verifier_provider=refined_selection.relevance.provider_id,
+                                provider_state=outcome.provider_state,
+                            ),
+                        },
+                    )
                 )
             )
             return
@@ -304,30 +306,18 @@ class ScanService:
                 "success",
             )
         except Exception:
+            outcome = ai_refinement_valuation_failed_outcome(
+                current_state=current.state,
+                existing_warnings=current.warnings,
+            )
             self.save_progress(
                 current.model_copy(
-                    update={
-                        "state": "verified" if current.state == "fast_priced" else current.state,
-                        "sequence": current.sequence + 1,
-                        "evidence_decisions": refined_decisions,
-                        "warnings": list(
-                            dict.fromkeys(
-                                [
-                                    *current.warnings,
-                                    "AI evidence refinement changed evidence, but refined valuation failed; keeping the fast estimate.",
-                                ]
-                            )
-                        ),
-                        "diagnostics": _refinement_diagnostics(
-                            current,
-                            evidence=refined_evidence,
-                            evidence_decisions=refined_decisions,
-                            verifier_provider=refined.provider_id,
-                            provider_state="degraded",
-                            risk_flag="ai_refinement_valuation_failed",
-                        ),
-                        "timings": [
-                            *current.timings,
+                    update=background_progress_update(
+                        current,
+                        state=outcome.state,
+                        emitted_by="ai_refinement",
+                        state_reason=outcome.state_reason,
+                        timings=[
                             verify_timing,
                             _stage_timing(
                                 "calculate_valuation",
@@ -335,55 +325,53 @@ class ScanService:
                                 "error",
                             ),
                         ],
-                        "trace_summary": _progress_trace(
-                            current=current,
-                            state="verified"
-                            if current.state == "fast_priced"
-                            else current.state,
-                            emitted_by="ai_refinement",
-                            state_reason="ai_refinement_completed",
-                        ),
-                        "updated_at": _now(),
-                    }
+                        extra={
+                            "state": outcome.state,
+                            "evidence_decisions": refined_decisions,
+                            "warnings": outcome.warnings,
+                            "diagnostics": _refinement_diagnostics(
+                                current,
+                                evidence=refined_evidence,
+                                evidence_decisions=refined_decisions,
+                                verifier_provider=refined_selection.relevance.provider_id,
+                                provider_state=outcome.provider_state,
+                                risk_flag=outcome.risk_flag,
+                            ),
+                        },
+                    )
                 )
             )
             return
 
-        warnings = [
-            *current.warnings,
-            "Estimate refined after AI evidence verification.",
-        ]
-        if valuation.evidence_kind == "active_listing_proxy":
-            warnings.append(
-                "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
-            )
+        outcome = ai_refinement_success_outcome(
+            existing_warnings=current.warnings,
+            result=valuation,
+        )
         self.save_progress(
             current.model_copy(
-                update={
-                    "state": "verified",
-                    "sequence": current.sequence + 1,
-                    "evidence": refined_evidence,
-                    "evidence_decisions": refined_decisions,
-                    "valuation": valuation,
-                    "error": None,
-                    "warnings": list(dict.fromkeys(warnings)),
-                    "diagnostics": _refinement_diagnostics(
-                        current,
-                        evidence=refined_evidence,
-                        evidence_decisions=refined_decisions,
-                        verifier_provider=refined.provider_id,
-                        provider_state="valued",
-                        risk_flag="ai_evidence_refined",
-                    ),
-                    "timings": [*current.timings, verify_timing, valuation_timing],
-                    "trace_summary": _progress_trace(
-                        current=current,
-                        state="verified",
-                        emitted_by="ai_refinement",
-                        state_reason="ai_refinement_completed",
-                    ),
-                    "updated_at": _now(),
-                }
+                update=background_progress_update(
+                    current,
+                    state=outcome.state,
+                    emitted_by="ai_refinement",
+                    state_reason=outcome.state_reason,
+                    timings=[verify_timing, valuation_timing],
+                    extra={
+                        "state": outcome.state,
+                        "evidence": refined_evidence,
+                        "evidence_decisions": refined_decisions,
+                        "valuation": valuation,
+                        "error": None,
+                        "warnings": outcome.warnings,
+                        "diagnostics": _refinement_diagnostics(
+                            current,
+                            evidence=refined_evidence,
+                            evidence_decisions=refined_decisions,
+                            verifier_provider=refined_selection.relevance.provider_id,
+                            provider_state=outcome.provider_state,
+                            risk_flag=outcome.risk_flag,
+                        ),
+                    },
+                )
             )
         )
 
@@ -415,80 +403,77 @@ class ScanService:
             if current.valuation is not None:
                 self.save_progress(
                     current.model_copy(
-                        update={
-                            "state": "completed",
-                            "sequence": late_sold_sequence(current.sequence),
-                            "warnings": [
-                                *current.warnings,
-                                LATE_SOLD_STILL_UNAVAILABLE_WARNING,
-                            ],
-                            "diagnostics": _late_sold_diagnostics(
-                                current,
-                                provider=late_sold_provider,
-                                provider_state="degraded",
-                            ),
-                            "timings": [*current.timings, timing],
-                            "trace_summary": _progress_trace(
-                                current=current,
-                                state="completed",
-                                emitted_by="late_sold_refresh",
-                                state_reason="late_sold_unavailable",
-                            ),
-                            "updated_at": _now(),
-                        }
+                        update=background_progress_update(
+                            current,
+                            state="completed",
+                            emitted_by="late_sold_refresh",
+                            state_reason="late_sold_unavailable",
+                            timings=[timing],
+                            sequence=late_sold_sequence(current.sequence),
+                            extra={
+                                "state": "completed",
+                                "warnings": [
+                                    *current.warnings,
+                                    LATE_SOLD_STILL_UNAVAILABLE_WARNING,
+                                ],
+                                "diagnostics": _late_sold_diagnostics(
+                                    current,
+                                    provider=late_sold_provider,
+                                    provider_state="degraded",
+                                ),
+                            },
+                        )
                     )
                 )
                 return
             if _has_active_evidence(current):
                 self.save_progress(
                     current.model_copy(
-                        update={
-                            "state": "degraded",
-                            "sequence": late_sold_sequence(current.sequence),
-                            "error": current.error
-                            or _insufficient_active_evidence_error(),
-                            "warnings": [
-                                *current.warnings,
-                                _late_sold_unavailable_warning(error),
-                            ],
-                            "diagnostics": _late_sold_diagnostics(
-                                current,
-                                evidence=current.evidence,
-                                provider=late_sold_provider,
-                                provider_state="degraded",
-                            ),
-                            "timings": [*current.timings, timing],
-                            "trace_summary": _progress_trace(
-                                current=current,
-                                state="degraded",
-                                emitted_by="late_sold_refresh",
-                                state_reason="late_sold_unavailable",
-                            ),
-                            "updated_at": _now(),
-                        }
+                        update=background_progress_update(
+                            current,
+                            state="degraded",
+                            emitted_by="late_sold_refresh",
+                            state_reason="late_sold_unavailable",
+                            timings=[timing],
+                            sequence=late_sold_sequence(current.sequence),
+                            extra={
+                                "state": "degraded",
+                                "error": current.error
+                                or _insufficient_active_evidence_error(),
+                                "warnings": [
+                                    *current.warnings,
+                                    _late_sold_unavailable_warning(error),
+                                ],
+                                "diagnostics": _late_sold_diagnostics(
+                                    current,
+                                    evidence=current.evidence,
+                                    provider=late_sold_provider,
+                                    provider_state="degraded",
+                                ),
+                            },
+                        )
                     )
                 )
                 return
             self.save_progress(
                 current.model_copy(
-                    update={
-                        "state": "degraded",
-                        "sequence": late_sold_sequence(current.sequence),
-                        "error": _comp_error(error),
-                        "diagnostics": _late_sold_diagnostics(
-                            current,
-                            provider=late_sold_provider,
-                            provider_state="degraded",
-                        ),
-                        "timings": [*current.timings, timing],
-                        "trace_summary": _progress_trace(
-                            current=current,
-                            state="degraded",
-                            emitted_by="late_sold_refresh",
-                            state_reason="late_sold_unavailable",
-                        ),
-                        "updated_at": _now(),
-                    }
+                    update=background_progress_update(
+                        current,
+                        state="degraded",
+                        emitted_by="late_sold_refresh",
+                        state_reason="late_sold_unavailable",
+                        timings=[timing],
+                        sequence=late_sold_sequence(current.sequence),
+                        extra={
+                            "state": "degraded",
+                            "error": background_pricing_error(error),
+                            "diagnostics": _late_sold_diagnostics(
+                                current,
+                                provider=late_sold_provider,
+                                provider_state="degraded",
+                            ),
+                        },
+                    )
                 )
             )
             return
@@ -512,67 +497,57 @@ class ScanService:
             if current.valuation is not None:
                 self.save_progress(
                     current.model_copy(
-                        update={
-                            "state": "completed",
-                            "sequence": late_sold_sequence(current.sequence),
-                            "evidence": combined_evidence,
-                            "warnings": [
-                                *current.warnings,
-                                *([cache_warning] if cache_warning else []),
-                                LATE_SOLD_BELOW_THRESHOLDS_WARNING,
-                            ],
-                            "diagnostics": _late_sold_diagnostics(
-                                current,
-                                evidence=combined_evidence,
-                                provider=late_sold_provider,
-                                provider_state="retrieved",
-                            ),
-                            "timings": [
-                                *current.timings,
-                                retrieve_timing,
-                                valuation_timing,
-                            ],
-                            "updated_at": _now(),
-                            "trace_summary": _progress_trace(
-                                current=current,
-                                state="completed",
-                                emitted_by="late_sold_refresh",
-                                state_reason="late_sold_unavailable",
-                            ),
-                        }
+                        update=background_progress_update(
+                            current,
+                            state="completed",
+                            emitted_by="late_sold_refresh",
+                            state_reason="late_sold_unavailable",
+                            timings=[retrieve_timing, valuation_timing],
+                            sequence=late_sold_sequence(current.sequence),
+                            extra={
+                                "state": "completed",
+                                "evidence": combined_evidence,
+                                "warnings": [
+                                    *current.warnings,
+                                    *([cache_warning] if cache_warning else []),
+                                    LATE_SOLD_BELOW_THRESHOLDS_WARNING,
+                                ],
+                                "diagnostics": _late_sold_diagnostics(
+                                    current,
+                                    evidence=combined_evidence,
+                                    provider=late_sold_provider,
+                                    provider_state="retrieved",
+                                ),
+                            },
+                        )
                     )
                 )
                 return
             self.save_progress(
                 current.model_copy(
-                    update={
-                        "state": "degraded",
-                        "sequence": late_sold_sequence(current.sequence),
-                        "evidence": combined_evidence,
-                        "error": _comp_error(error),
-                        "warnings": [
-                            *current.warnings,
-                            *([cache_warning] if cache_warning else []),
-                        ],
-                        "diagnostics": _late_sold_diagnostics(
-                            current,
-                            evidence=combined_evidence,
-                            provider=late_sold_provider,
-                            provider_state="degraded",
-                        ),
-                        "timings": [
-                            *current.timings,
-                            retrieve_timing,
-                            valuation_timing,
-                        ],
-                        "updated_at": _now(),
-                        "trace_summary": _progress_trace(
-                            current=current,
-                            state="degraded",
-                            emitted_by="late_sold_refresh",
-                            state_reason="late_sold_unavailable",
-                        ),
-                    }
+                    update=background_progress_update(
+                        current,
+                        state="degraded",
+                        emitted_by="late_sold_refresh",
+                        state_reason="late_sold_unavailable",
+                        timings=[retrieve_timing, valuation_timing],
+                        sequence=late_sold_sequence(current.sequence),
+                        extra={
+                            "state": "degraded",
+                            "evidence": combined_evidence,
+                            "error": background_pricing_error(error),
+                            "warnings": [
+                                *current.warnings,
+                                *([cache_warning] if cache_warning else []),
+                            ],
+                            "diagnostics": _late_sold_diagnostics(
+                                current,
+                                evidence=combined_evidence,
+                                provider=late_sold_provider,
+                                provider_state="degraded",
+                            ),
+                        },
+                    )
                 )
             )
             return
@@ -645,33 +620,30 @@ class ScanService:
             retrieve_timing = _stage_timing("retrieve_comps", retrieve_started, "success")
         except Exception as error:
             retrieve_timing = _stage_timing("retrieve_comps", retrieve_started, "error")
+            outcome = identity_correction_repricing_failed_outcome(current.warnings)
             progress = current.model_copy(
-                update={
-                    "state": "degraded",
-                    "sequence": current.sequence + 1,
-                    "product_identity": product_identity,
-                    "pricing_query_plan": query_plan,
-                    "error": _comp_error(error),
-                    "warnings": identity_correction_repricing_failed_warnings(
-                        current.warnings
-                    ),
-                    "timings": [*current.timings, retrieve_timing],
-                    "updated_at": _now(),
-                    "trace_summary": _progress_trace(
-                        current=current,
-                        state="degraded",
-                        emitted_by="identity_correction",
-                        state_reason="identity_correction_priced",
-                    ),
-                    "diagnostics": _correction_diagnostics(
-                        current,
-                        product_identity=product_identity,
-                        query_plan=query_plan,
-                        evidence=[],
-                        evidence_decisions=[],
-                        provider_state="degraded",
-                    ),
-                }
+                update=background_progress_update(
+                    current,
+                    state=outcome.state,
+                    emitted_by="identity_correction",
+                    state_reason=outcome.state_reason,
+                    timings=[retrieve_timing],
+                    extra={
+                        "state": outcome.state,
+                        "product_identity": product_identity,
+                        "pricing_query_plan": query_plan,
+                        "error": background_pricing_error(error),
+                        "warnings": outcome.warnings,
+                        "diagnostics": _correction_diagnostics(
+                            current,
+                            product_identity=product_identity,
+                            query_plan=query_plan,
+                            evidence=[],
+                            evidence_decisions=[],
+                            provider_state=outcome.provider_state,
+                        ),
+                    },
+                )
             )
             self.save_progress(progress)
             return progress
@@ -681,8 +653,14 @@ class ScanService:
             normalized_identity=query_plan.primary_query,
             evidence=evidence,
         )
-        accepted_evidence = list(relevance.accepted_evidence)
-        evidence_decisions = list(relevance.decisions(evidence))
+        relevance_selection = evidence_relevance_selection_from_result(
+            relevance=relevance,
+            evidence=evidence,
+            existing_warnings=current.warnings,
+            timing_status="success",
+        )
+        accepted_evidence = relevance_selection.evidence
+        evidence_decisions = relevance_selection.evidence_decisions
         verify_timing = _stage_timing(
             "verify_evidence_relevance",
             verify_started,
@@ -701,43 +679,40 @@ class ScanService:
                 valuation_started,
                 "success",
             )
-            warnings = identity_correction_success_warnings(
+            outcome = identity_correction_success_outcome(
                 existing_warnings=current.warnings,
                 result=valuation,
             )
             progress = current.model_copy(
-                update={
-                    "state": "completed",
-                    "sequence": current.sequence + 1,
-                    "product_identity": product_identity,
-                    "pricing_query_plan": query_plan,
-                    "evidence": accepted_evidence,
-                    "evidence_decisions": evidence_decisions,
-                    "valuation": valuation,
-                    "error": None,
-                    "warnings": warnings,
-                    "timings": [
-                        *current.timings,
+                update=background_progress_update(
+                    current,
+                    state=outcome.state,
+                    emitted_by="identity_correction",
+                    state_reason=outcome.state_reason,
+                    timings=[
                         retrieve_timing,
                         verify_timing,
                         valuation_timing,
                     ],
-                    "updated_at": _now(),
-                    "trace_summary": _progress_trace(
-                        current=current,
-                        state="completed",
-                        emitted_by="identity_correction",
-                        state_reason="identity_correction_priced",
-                    ),
-                    "diagnostics": _correction_diagnostics(
-                        current,
-                        product_identity=product_identity,
-                        query_plan=query_plan,
-                        evidence=accepted_evidence,
-                        evidence_decisions=evidence_decisions,
-                        provider_state="valued",
-                    ),
-                }
+                    extra={
+                        "state": outcome.state,
+                        "product_identity": product_identity,
+                        "pricing_query_plan": query_plan,
+                        "evidence": accepted_evidence,
+                        "evidence_decisions": evidence_decisions,
+                        "valuation": valuation,
+                        "error": None,
+                        "warnings": outcome.warnings,
+                        "diagnostics": _correction_diagnostics(
+                            current,
+                            product_identity=product_identity,
+                            query_plan=query_plan,
+                            evidence=accepted_evidence,
+                            evidence_decisions=evidence_decisions,
+                            provider_state=outcome.provider_state,
+                        ),
+                    },
+                )
             )
             self.save_progress(progress)
             return progress
@@ -747,41 +722,37 @@ class ScanService:
                 valuation_started,
                 "error",
             )
+            outcome = identity_correction_valuation_failed_outcome(current.warnings)
             progress = current.model_copy(
-                update={
-                    "state": "degraded",
-                    "sequence": current.sequence + 1,
-                    "product_identity": product_identity,
-                    "pricing_query_plan": query_plan,
-                    "evidence": accepted_evidence,
-                    "evidence_decisions": evidence_decisions,
-                    "valuation": None,
-                    "error": _comp_error(error),
-                    "warnings": identity_correction_valuation_failed_warnings(
-                        current.warnings
-                    ),
-                    "timings": [
-                        *current.timings,
+                update=background_progress_update(
+                    current,
+                    state=outcome.state,
+                    emitted_by="identity_correction",
+                    state_reason=outcome.state_reason,
+                    timings=[
                         retrieve_timing,
                         verify_timing,
                         valuation_timing,
                     ],
-                    "updated_at": _now(),
-                    "trace_summary": _progress_trace(
-                        current=current,
-                        state="degraded",
-                        emitted_by="identity_correction",
-                        state_reason="identity_correction_priced",
-                    ),
-                    "diagnostics": _correction_diagnostics(
-                        current,
-                        product_identity=product_identity,
-                        query_plan=query_plan,
-                        evidence=accepted_evidence,
-                        evidence_decisions=evidence_decisions,
-                        provider_state="degraded",
-                    ),
-                }
+                    extra={
+                        "state": outcome.state,
+                        "product_identity": product_identity,
+                        "pricing_query_plan": query_plan,
+                        "evidence": accepted_evidence,
+                        "evidence_decisions": evidence_decisions,
+                        "valuation": None,
+                        "error": background_pricing_error(error),
+                        "warnings": outcome.warnings,
+                        "diagnostics": _correction_diagnostics(
+                            current,
+                            product_identity=product_identity,
+                            query_plan=query_plan,
+                            evidence=accepted_evidence,
+                            evidence_decisions=evidence_decisions,
+                            provider_state=outcome.provider_state,
+                        ),
+                    },
+                )
             )
             self.save_progress(progress)
             return progress
@@ -793,21 +764,6 @@ def _progress_from_scan_result(
     sequence: int = 1,
 ) -> ScanProgressResult:
     return workflow_progress_from_scan_result(result, sequence=sequence)
-
-
-def _progress_trace(
-    *,
-    current: ScanProgressResult,
-    state: str,
-    emitted_by: str,
-    state_reason: str,
-):
-    return progress_trace_summary(
-        state=state,
-        emitted_by=emitted_by,
-        state_reason=state_reason,
-        parent_sequence=current.sequence,
-    )
 
 
 def _captured_progress(
@@ -916,49 +872,26 @@ def _late_sold_diagnostics(
     if diagnostics is None:
         return None
     merged_evidence = list(current.evidence if evidence is None else evidence)
-    active_count = sum(
-        1 for item in merged_evidence if item.evidence_kind == "active_listing_proxy"
-    )
-    sold_count = sum(
-        1 for item in merged_evidence if item.evidence_kind == "sold_transaction"
-    )
-    has_active = active_count > 0
-    has_sold = sold_count > 0
-    price_source = (
-        "mixed"
-        if has_active and has_sold
-        else "sold_transaction"
-        if has_sold
-        else "active_listing_proxy"
-        if has_active
-        else "none"
-    )
-    comp_cache_state = getattr(provider, "last_cache_state", None)
-    if comp_cache_state not in {
-        "disabled",
-        "not_checked",
-        "miss",
-        "fresh_hit",
-        "stale_hit",
-        "stale_refresh",
-        "expired",
-    }:
+    evidence_summary = evidence_diagnostics_summary(merged_evidence)
+    raw_comp_cache_state = getattr(provider, "last_cache_state", None)
+    comp_cache_state = provider_cache_state(provider)
+    if raw_comp_cache_state is None or comp_cache_state == "disabled":
         comp_cache_state = diagnostics.comp_cache_state
-    risk_flags = list(diagnostics.risk_flags or [])
-    if has_active and not has_sold and "active_price_only" not in risk_flags:
-        risk_flags.append("active_price_only")
-    if comp_cache_state == "stale_hit" and "stale_comp_cache" not in risk_flags:
-        risk_flags.append("stale_comp_cache")
-    provider_stats = _comp_provider_diagnostics(provider)
+    risk_flags = append_unique_risk_flags(
+        diagnostics.risk_flags,
+        "active_price_only" if evidence_summary.active_price_only else None,
+        "stale_comp_cache" if comp_cache_state == "stale_hit" else None,
+    )
+    provider_stats = comp_provider_diagnostics(provider)
     selected = current.candidates[0] if current.candidates else None
     return diagnostics.model_copy(
         update={
             "provider_state": provider_state,
             "comp_cache_state": comp_cache_state,
-            "evidence_count": len(merged_evidence),
-            "active_evidence_count": active_count,
-            "sold_evidence_count": sold_count,
-            "price_source": price_source,
+            "evidence_count": evidence_summary.evidence_count,
+            "active_evidence_count": evidence_summary.active_evidence_count,
+            "sold_evidence_count": evidence_summary.sold_evidence_count,
+            "price_source": evidence_summary.price_source,
             "selected_candidate_name": (
                 selected.display_name
                 if selected is not None
@@ -975,7 +908,7 @@ def _late_sold_diagnostics(
             ),
             "sold_accepted_count": provider_stats.get(
                 "sold_accepted_count",
-                sold_count,
+                evidence_summary.sold_evidence_count,
             ),
             "sold_rejected_count": provider_stats.get(
                 "sold_rejected_count",
@@ -990,26 +923,6 @@ def _late_sold_diagnostics(
     )
 
 
-def _comp_provider_diagnostics(provider: object) -> dict[str, object]:
-    source = _provider_with_attribute(provider, "last_raw_count")
-    if source is None:
-        return {}
-    raw_count = getattr(source, "last_raw_count", None)
-    accepted_count = getattr(source, "last_normalized_count", None)
-    rejected_count = getattr(source, "last_rejected_count", None)
-    reasons = getattr(source, "last_rejection_reasons", None)
-    return {
-        "sold_raw_count": raw_count if isinstance(raw_count, int) else None,
-        "sold_accepted_count": (
-            accepted_count if isinstance(accepted_count, int) else None
-        ),
-        "sold_rejected_count": (
-            rejected_count if isinstance(rejected_count, int) else None
-        ),
-        "sold_rejection_reasons": reasons if isinstance(reasons, list) else None,
-    }
-
-
 def _correction_diagnostics(
     current: ScanProgressResult,
     *,
@@ -1020,30 +933,20 @@ def _correction_diagnostics(
     provider_state: str,
 ) -> WorkflowDiagnostics:
     diagnostics = current.diagnostics or WorkflowDiagnostics()
-    active_count = sum(
-        1 for item in evidence if item.evidence_kind == "active_listing_proxy"
+    evidence_summary = evidence_diagnostics_summary(evidence)
+    rejected_count, rejection_reasons = rejected_evidence_summary(evidence_decisions)
+    risk_flags = append_unique_risk_flags(
+        diagnostics.risk_flags,
+        "user_identity_correction",
+        "active_price_only" if evidence_summary.active_price_only else None,
     )
-    sold_count = sum(1 for item in evidence if item.evidence_kind == "sold_transaction")
-    rejected = [decision for decision in evidence_decisions if not decision.accepted]
-    risk_flags = list(diagnostics.risk_flags or [])
-    if "user_identity_correction" not in risk_flags:
-        risk_flags.append("user_identity_correction")
-    if active_count and not sold_count and "active_price_only" not in risk_flags:
-        risk_flags.append("active_price_only")
-    price_source = "none"
-    if active_count and sold_count:
-        price_source = "mixed"
-    elif sold_count:
-        price_source = "sold_transaction"
-    elif active_count:
-        price_source = "active_listing_proxy"
     return diagnostics.model_copy(
         update={
             "provider_state": provider_state,
-            "evidence_count": len(evidence),
-            "active_evidence_count": active_count,
-            "sold_evidence_count": sold_count,
-            "price_source": price_source,
+            "evidence_count": evidence_summary.evidence_count,
+            "active_evidence_count": evidence_summary.active_evidence_count,
+            "sold_evidence_count": evidence_summary.sold_evidence_count,
+            "price_source": evidence_summary.price_source,
             "selected_pricing_keyword": query_plan.primary_query,
             "normalized_identity": query_plan.primary_query,
             "identity_version": product_identity.identity_version,
@@ -1051,15 +954,9 @@ def _correction_diagnostics(
             "primary_pricing_query": query_plan.primary_query,
             "required_pricing_anchors": query_plan.required_anchors,
             "evidence_raw_count": len(evidence_decisions),
-            "evidence_accepted_count": len(evidence),
-            "evidence_rejected_count": len(rejected),
-            "evidence_rejection_reasons": list(
-                dict.fromkeys(
-                    reason
-                    for decision in rejected
-                    for reason in decision.rejection_reasons
-                )
-            )[:8],
+            "evidence_accepted_count": evidence_summary.evidence_count,
+            "evidence_rejected_count": rejected_count,
+            "evidence_rejection_reasons": rejection_reasons,
             "risk_flags": risk_flags[:8],
         }
     )
@@ -1075,40 +972,22 @@ def _refinement_diagnostics(
     risk_flag: str | None = None,
 ) -> WorkflowDiagnostics:
     diagnostics = current.diagnostics or WorkflowDiagnostics()
-    active_count = sum(
-        1 for item in evidence if item.evidence_kind == "active_listing_proxy"
-    )
-    sold_count = sum(1 for item in evidence if item.evidence_kind == "sold_transaction")
-    rejected = [decision for decision in evidence_decisions if not decision.accepted]
-    risk_flags = list(diagnostics.risk_flags or [])
-    if risk_flag is not None and risk_flag not in risk_flags:
-        risk_flags.append(risk_flag)
-    price_source = "none"
-    if active_count and sold_count:
-        price_source = "mixed"
-    elif sold_count:
-        price_source = "sold_transaction"
-    elif active_count:
-        price_source = "active_listing_proxy"
+    evidence_summary = evidence_diagnostics_summary(evidence)
+    rejected_count, rejection_reasons = rejected_evidence_summary(evidence_decisions)
+    risk_flags = append_unique_risk_flags(diagnostics.risk_flags, risk_flag)
     return diagnostics.model_copy(
         update={
             "provider_state": provider_state,
             "evidence_relevance_provider": verifier_provider,
             "effective_evidence_verifier_provider": verifier_provider,
-            "evidence_count": len(evidence),
-            "active_evidence_count": active_count,
-            "sold_evidence_count": sold_count,
-            "price_source": price_source,
+            "evidence_count": evidence_summary.evidence_count,
+            "active_evidence_count": evidence_summary.active_evidence_count,
+            "sold_evidence_count": evidence_summary.sold_evidence_count,
+            "price_source": evidence_summary.price_source,
             "evidence_raw_count": len(evidence_decisions),
-            "evidence_accepted_count": len(evidence),
-            "evidence_rejected_count": len(rejected),
-            "evidence_rejection_reasons": list(
-                dict.fromkeys(
-                    reason
-                    for decision in rejected
-                    for reason in decision.rejection_reasons
-                )
-            )[:8],
+            "evidence_accepted_count": evidence_summary.evidence_count,
+            "evidence_rejected_count": rejected_count,
+            "evidence_rejection_reasons": rejection_reasons,
             "risk_flags": risk_flags[:8],
         }
     )
@@ -1121,22 +1000,6 @@ def _same_evidence_refs(
     return [item.provider_item_ref for item in left] == [
         item.provider_item_ref for item in right
     ]
-
-
-def _provider_with_attribute(provider: object, attribute: str) -> object | None:
-    if hasattr(provider, attribute):
-        return provider
-    inner = getattr(provider, "_inner", None)
-    if inner is not None and inner is not provider:
-        found = _provider_with_attribute(inner, attribute)
-        if found is not None:
-            return found
-    primary = getattr(provider, "primary", None)
-    if primary is not None and primary is not provider:
-        found = _provider_with_attribute(primary, attribute)
-        if found is not None:
-            return found
-    return None
 
 
 def _merge_evidence(
@@ -1152,25 +1015,3 @@ def _merge_evidence(
         seen.add(key)
         evidence.append(item)
     return evidence
-
-
-def _comp_error(error: Exception) -> DomainError:
-    allowed_codes = {
-        "EBAY_AUTH_FAILED",
-        "COMP_AUTH_FAILED",
-        "COMP_RATE_LIMITED",
-        "COMP_TIMEOUT",
-        "COMP_PROVIDER_ERROR",
-        "COMP_RESPONSE_INVALID",
-        "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
-        "INSUFFICIENT_SOLD_REFERENCES",
-    }
-    code = getattr(error, "code", "COMP_PROVIDER_ERROR")
-    if code not in allowed_codes:
-        code = "COMP_PROVIDER_ERROR"
-    return DomainError(
-        code=code,
-        message="The configured comp provider could not return evidence.",
-        retryable=code
-        in {"COMP_RATE_LIMITED", "COMP_TIMEOUT", "COMP_PROVIDER_ERROR"},
-    )

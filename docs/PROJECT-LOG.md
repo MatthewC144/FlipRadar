@@ -1,7 +1,45 @@
 # FlipRadar Project Log
 
-> 最後更新：2026-08-01
+> 最後更新：2026-08-02
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
+
+## 2026-08-02 — Architecture hardening Task 40：extension capture API cleanup
+
+- 接續 Task 39，專門檢查 extension capture API 的殘留路徑。
+- 發現 `captureVideoFrame()` / `recognitionFrameCrop()` / lower-center fallback crop constants 只剩 unit tests 直接引用；runtime scan path 已全部走 `captureScanFrame()`，並上傳 full-frame capture 給 backend `SubjectCropService`。
+- 決策：刪除舊 exported `captureVideoFrame()` 與 normalized lower-center crop helper，讓 manual scan capture API 收斂為單一路徑；保留 private `captureVideoFrameRegion()`，因它仍負責 full-frame draw/resize/JPEG encode/canvas cleanup。
+- 測試更新：原本驗證 lower-center crop 的測試改為驗證目前真實行為：full-frame source rect、長邊縮到 960、lensFrame 與 previewFrame 使用同一個 captured blob、cropDecision 為 `backend_subject_crop_v1`。
+- 驗證：
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，45 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，311 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-02 — Architecture hardening Task 38：final LangGraph ScanResult projection
+
+- 接續 architecture-hardening Task 37，繼續縮小 `graph.py` 對回傳契約的直接責任。
+- 新增 `scan_result_from_graph_state()`，把 final graph state → `ScanResult` 的 projection 搬到 `workflow/progress.py`，讓 `run_fixture_scan()` 只負責執行 graph 並交給 shared projection helper。
+- 決策：本輪不改 LangGraph node routing、不改 complete/degraded 判斷、不改 degraded 時 valuation suppression、不改 candidates/evidence/evidence_decisions/warnings/timings/diagnostics/product_identity/pricing_query_plan/candidate_verification/recognition metadata 的回傳語義；只整理最後結果組裝的位置。
+- 補 regression tests：確認 complete result 保留 valuation；degraded result 即使 graph state 有 valuation，也不會把 valuation 外露給 UI。
+- 驗證：
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_workflow_progress.py`：PASS，11 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，311 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，45 tests。
+
+## 2026-08-02 — Architecture hardening Task 39：frontend subject-crop strategy residue cleanup
+
+- 接續 Task 38 的 residual cleanup，檢查 `graph.py` / `scan_service.py` / workflow helpers / extension capture path 是否還有已抽離後的低風險殘留。
+- 發現前端 `SubjectCropDecision.strategy` type union 仍宣稱支援舊 browser-side `saliency_grid_v1` 與 `fallback_lower_center_v1`，但目前 active scan path 已改成上傳 full frame，由 backend `SubjectCropService` 負責 crop。
+- 決策：先移除已不會輸出的 stale strategy 值，只保留 `backend_subject_crop_v1`；不刪 `captureVideoFrame()` 舊 helper，因它仍是 exported helper 且有測試覆蓋，若要移除需另開 extension capture API cleanup 切片。
+- 驗證：
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，45 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，311 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
 
 ## 2026-07-31 — Subject crop PRD v1.0 MVP implementation
 
@@ -2174,3 +2212,167 @@
 - 決策：本輪不調整 warning 文案、不改 late-sold fallback state、不改 identity-correction valuation 行為；只集中語義，避免 background path 和 LangGraph path 未來分岔。
 - 更新 `services/agent/tests/test_workflow_pricing.py`，新增 late-sold sold-upgrade warning cleanup、late-sold warning constants、identity-correction warning de-dup tests。
 - 驗證：focused backend workflow tests PASS（33 tests）；完整 backend discover PASS（285 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 19：ScanService diagnostics summary helpers
+
+- 接續 Task 18，執行 `specs/architecture-hardening/tasks.md` Task 19，把 `scan_service.py` 中 late-sold refresh、identity correction、AI refinement 三條 background diagnostics path 的 evidence summary / risk flag / rejected evidence reason 組裝收斂到 `services/agent/src/flipradar_agent/workflow/diagnostics.py`。
+- 新增 `EvidenceDiagnosticsSummary`、`evidence_diagnostics_summary()`、`append_unique_risk_flags()`、`rejected_evidence_summary()`，並讓既有 `workflow_diagnostics()` 也復用同一 evidence summary 規則。
+- `scan_service.py` 移除本地 `_comp_provider_diagnostics()` / `_provider_with_attribute()` duplicate implementation，改用 workflow diagnostics module 的 provider diagnostics helper。
+- 決策：本輪不改 diagnostics contract、不新增欄位、不改 UI、不調整 pricing/valuation 策略；只收斂重複規則，避免 active/sold count、price_source、risk_flags 在 graph path 與 background path 分岔。
+- 更新 `services/agent/tests/test_workflow_diagnostics.py`，新增 evidence summary、risk flag 去重與上限、rejected evidence reason 去重 regression。
+- 驗證：focused backend workflow tests PASS（36 tests）；完整 backend discover PASS（288 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 20：recognition workflow outcome mapping
+
+- 接續 Task 19，執行 `specs/architecture-hardening/tasks.md` Task 20，把 `graph.py` 中 `recognize_item` node 的 provider outcome mapping 抽到 `services/agent/src/flipradar_agent/workflow/recognition.py`。
+- 新增 `RecognitionWorkflowResult` 與 `recognize_frame_for_workflow()`，集中封裝 recognition provider timeout、generic provider error、unsupported result、confirmed result、uncertain low-confidence warning 對應的 candidates / error / warnings / timing status / provider state / progress state。
+- `graph.py` 的 `recognize_item` 現在只負責 monotonic timing、diagnostic state projection 與 progress emit；LangGraph routing、sequence=1、provider 執行順序與 diagnostics contract 不變。
+- 決策：本輪不改 Serper/Google Lens provider、不調整 confidence threshold、不新增 AI verifier；先把 AI recognition 入口的 failure/success semantics 變成可測 seam，後續要加入更強的車型辨識 AI provider 時會更好接。
+- 新增 `services/agent/tests/test_workflow_recognition.py`，覆蓋 confirmed success、uncertain low-confidence warning、timeout retryable degraded error、unsupported live no-candidate error。
+- 驗證：focused backend workflow tests PASS（40 tests）；完整 backend discover PASS（292 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 21：verifier repricing context rebuild
+
+- 接續 Task 20，執行 `specs/architecture-hardening/tasks.md` Task 21，把 `graph.py` 中 `verify_candidate` node 的「AI verifier 選到不同 candidate 後重建 identity normalization / product identity / pricing query plan」抽到 `services/agent/src/flipradar_agent/workflow/candidates.py`。
+- 新增 `CandidateVerificationPricingContext` 與 `apply_candidate_verification_for_pricing()`，將 verifier candidate reorder、repricing request、warnings、identity rebuild、query plan rebuild 收斂到同一個可測 seam。
+- `graph.py` 的 `verify_candidate` 現在只負責呼叫 verifier、呼叫 workflow helper、組裝 diagnostics/progress；`build_product_identity()` 不再由 LangGraph node 直接呼叫。
+- 決策：本輪不改 verifier prompt、不改 selected_candidate_index 規則、不改 repriced provider retrieval；只把「AI verifier 影響 pricing context」這段行為變成可測 domain helper，讓後續多模態 verifier / agent verifier 接入時更清楚。
+- 更新 `services/agent/tests/test_workflow_candidates.py`，新增 repricing 時重建 context、非 repricing 時保留 context 且不呼叫 normalizer 的 regression。
+- 驗證：focused backend workflow tests PASS（42 tests）；完整 backend discover PASS（294 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 22：valuation workflow outcome mapping
+
+- 接續 Task 21，執行 `specs/architecture-hardening/tasks.md` Task 22，把 `graph.py` 中 `calculate_valuation` / `calculate_repriced_valuation` 的 valuation 成功與失敗 mapping 抽到 `services/agent/src/flipradar_agent/workflow/pricing.py`。
+- 新增 `ValuationWorkflowResult`、`evaluate_valuation_for_workflow()`、`evaluate_repriced_valuation_for_workflow()`，集中封裝 valuation result、error、warnings、timing status、provider state、progress state 與 repricing risk flags。
+- `graph.py` 的 valuation nodes 現在只負責 timing、diagnostic state projection、verification_pending routing 與 progress emit；估值公式、primary valuation degraded 行為、repriced valuation 失敗時保留 fast estimate 的 verified fallback 行為不變。
+- 決策：本輪不改 `SoldFirstValuationPolicy`、不調整 active/sold valuation formulas、不改 warning copy；只把「估值結果如何映射成 workflow state」變成可測 seam，方便後續針對 price evaluation 加入更完整的策略層。
+- 更新 `services/agent/tests/test_workflow_pricing.py`，新增 primary valuation success/error、repriced valuation success/error regression，特別鎖住 repriced failure 不設 error、加 warning/risk flag、回 verified 的行為。
+- 驗證：focused backend workflow tests PASS（46 tests）；完整 backend discover PASS（298 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 23：comp retrieval workflow outcome mapping
+
+- 接續 Task 22，執行 `specs/architecture-hardening/tasks.md` Task 23，把 `graph.py` 中 `retrieve_comps` / `retrieve_repriced_comps` 的 comp retrieval 成功與失敗 mapping 抽到 `services/agent/src/flipradar_agent/workflow/pricing.py`。
+- 新增 `CompRetrievalWorkflowResult`、`retrieve_comps_for_workflow()`、`retrieve_repriced_comps_for_workflow()`，集中封裝 evidence、DomainError、warnings、timing status、provider state、progress state 與 repricing risk flags。
+- `graph.py` 的 retrieval nodes 現在只負責 timing、diagnostic state projection 與 progress emit；`CompQuery` shaping 仍沿用 `retrieve_comp_evidence()`，provider cache-state projection 維持既有規則。
+- 決策：本輪不改 comp provider adapter、不調整 provider timeout/cache、不改 pricing query 生成；只把 primary retrieval degraded 行為與 repriced retrieval 失敗時保留 fast estimate 的 verified fallback 行為集中到可測 seam。
+- 更新 `services/agent/tests/test_workflow_pricing.py`，新增 primary retrieval success/error、repriced retrieval success/error regression，特別鎖住 repriced retrieval failure 不設 error、加 warning/risk flag、回 verified 的行為。
+- 驗證：focused backend workflow tests PASS（50 tests）；完整 backend discover PASS（302 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 24：evidence relevance decision assembly
+
+- 接續 Task 23，執行 `specs/architecture-hardening/tasks.md` Task 24，把 `graph.py` 中 `verify_evidence_relevance_node` 的 `EvidenceDecision` assembly 收斂到 `services/agent/src/flipradar_agent/workflow/pricing.py`。
+- 擴充 `EvidenceRelevanceSelection`，讓 `verify_evidence_relevance()` 同時回傳 accepted evidence、`EvidenceRelevanceResult`、warnings、timing status 與 `evidence_decisions`。
+- `graph.py` 的 evidence relevance node 現在只負責 timing、diagnostic state projection 與 updates；不再直接知道 `relevance.decisions(raw_evidence)` 的組裝細節。
+- 決策：本輪不改 evidence relevance verifier 規則、不改 fail-open 策略、不改 diagnostics contract；只集中 evidence filtering 與 decision projection，避免 graph path 與 background path 未來分岔。
+- 更新 `services/agent/tests/test_workflow_pricing.py`，讓 fake verifier 產出 accepted/rejected items，並驗證 selection helper 會回傳對應 `EvidenceDecision`；fail-open path 維持 empty decisions。
+- 驗證：focused backend workflow tests PASS（50 tests）；完整 backend discover PASS（302 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 25：ScanService background evidence selection reuse
+
+- 接續 Task 24，執行 `specs/architecture-hardening/tasks.md` Task 25，讓 `scan_service.py` 的 AI evidence refinement 與 identity-correction repricing path 復用 workflow pricing 的 evidence relevance selection helper。
+- 新增 `evidence_relevance_selection_from_result()`，封裝「已有 `EvidenceRelevanceResult` → accepted evidence / `EvidenceDecision[]` / warnings / timing status」的 projection；`verify_evidence_relevance()` 也改用同一 helper。
+- `scan_service.py` 不再直接呼叫 `refined.accepted_evidence` / `refined.decisions(current.evidence)` 或 `relevance.accepted_evidence` / `relevance.decisions(evidence)`；改由 shared workflow helper 產生。
+- 決策：本輪不改 AI refinement verifier exception handling、不改 identity correction verifier exception propagation、不改 fail-open 行為、不改 warnings/progress state/diagnostics contract；只統一 accepted evidence 與 decision projection。
+- 更新 `services/agent/tests/test_workflow_pricing.py`，新增 direct projection helper regression，確保 background paths 可重用同一 accepted/rejected decision assembly。
+- 驗證：focused backend workflow tests PASS（51 tests）；完整 backend discover PASS（303 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 26：ScanService background pricing error projection
+
+- 接續 Task 25，執行 `specs/architecture-hardening/tasks.md` Task 26，把 `scan_service.py` 本地 `_comp_error()` 搬到 `services/agent/src/flipradar_agent/workflow/pricing.py` 的 `background_pricing_error()`。
+- `background_pricing_error()` 保留原 ScanService 行為：允許 comp provider error codes 與 `INSUFFICIENT_ACTIVE_LISTING_REFERENCES` / `INSUFFICIENT_SOLD_REFERENCES`，未知 code fallback 成 `COMP_PROVIDER_ERROR`，message 維持 `"The configured comp provider could not return evidence."`，retryable 只對 `COMP_RATE_LIMITED` / `COMP_TIMEOUT` / `COMP_PROVIDER_ERROR` 為 true。
+- `scan_service.py` 的 late-sold 與 identity-correction background error path 改用 shared helper，刪除本地 `_comp_error()`。
+- 決策：本輪不改 insufficient evidence 的背景錯誤 message/retryability，不把 background path 直接切到 graph `valuation_error()`；先完成 centralization，避免 user-visible behavior 在架構整理時被偷偷改動。
+- 更新 `services/agent/tests/test_workflow_pricing.py`，新增 `background_pricing_error()` regression，鎖住 comp timeout、insufficient active references 與 unknown code 的 code/message/retryable。
+- 驗證：focused backend workflow tests PASS（52 tests）；完整 backend discover PASS（304 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 27：AI evidence refinement outcomes
+
+- 接續 Task 26，執行 `specs/architecture-hardening/tasks.md` Task 27，把 `scan_service.py` 中 AI evidence refinement 的 failed / retained-fast-estimate / refined-valuation-failed / refined-success 四種 outcome 語意抽到 `services/agent/src/flipradar_agent/workflow/pricing.py`。
+- 新增 `AiRefinementOutcome` 與 `ai_refinement_failed_outcome()`、`ai_refinement_retained_outcome()`、`ai_refinement_valuation_failed_outcome()`、`ai_refinement_success_outcome()`，集中封裝 state、state_reason、provider_state、warnings、risk_flag。
+- `scan_service.py` 的 `refresh_ai_evidence_refinement()` 現在復用 outcome helpers；仍由 service 負責 timing、trace_summary、diagnostics projection 與 progress persistence。
+- 決策：本輪不改 AI refinement verifier、valuation policy、progress state、trace reason 或 warning copy；只集中 outcome 語意，避免 background path 字串與 risk flag 未來分岔。
+- 更新 `services/agent/tests/test_workflow_pricing.py`，新增 AI refinement outcome regression，覆蓋 failed、retained、valuation failed、active success、sold success。
+- 驗證：focused backend workflow tests PASS（53 tests）；完整 backend discover PASS（305 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 28：identity-correction outcomes
+
+- 接續 Task 27，執行 `specs/architecture-hardening/tasks.md` Task 28，把 `scan_service.py` 中 identity correction 的 repricing-failed / valuation-failed / success 三種 outcome 語意抽到 `services/agent/src/flipradar_agent/workflow/pricing.py`。
+- 新增 `IdentityCorrectionOutcome` 與 `identity_correction_repricing_failed_outcome()`、`identity_correction_success_outcome()`、`identity_correction_valuation_failed_outcome()`，集中封裝 state、state_reason、provider_state、warnings。
+- `scan_service.py` 的 `apply_identity_correction()` 現在復用 outcome helpers；仍由 service 負責 retrieval、evidence verification、valuation、timing、trace_summary、diagnostics projection 與 progress persistence。
+- 決策：本輪不改 correction endpoint 行為、不改 error projection、不改 valuation policy、不改 trace reason 或 warning copy；只集中 outcome 語意，避免 identity correction path 與其他 background pricing path 分岔。
+- 更新 `services/agent/tests/test_workflow_pricing.py`，新增 identity correction outcome regression，覆蓋 repricing failed、active-listing success、valuation failed。
+- 驗證：focused backend workflow tests PASS（54 tests）；完整 backend discover PASS（306 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 29：background progress update builder
+
+- 接續 Task 28，執行 `specs/architecture-hardening/tasks.md` Task 29，把 `scan_service.py` 中 background progress update 的共通樣板抽到 `services/agent/src/flipradar_agent/workflow/progress.py`。
+- 新增 `background_progress_update()`，集中處理 sequence +1、timings append、`trace_summary.parent_sequence`、`updated_at`；caller 只提供各自的 state、warning、diagnostics、evidence、valuation、error 等業務欄位。
+- `scan_service.py` 的 AI evidence refinement 與 identity-correction background paths 改用 shared builder；late-sold refresh 暫時保留既有 `_progress_trace()` wrapper，避免本輪順手改動 late-sold 行為。
+- 決策：本輪不改 progress state、不改 trace reason、不改 warning copy、不改 diagnostics contract、不改 valuation 或 pricing provider 行為；只集中 progress metadata construction，降低日後新增 Agent/LangGraph trace 時的重複與漏欄位風險。
+- 更新 `services/agent/tests/test_workflow_progress.py`，新增 background progress update regression，鎖住 sequence/timings/trace parent/updated_at/extra fields。
+- 驗證：focused backend workflow tests PASS（55 tests）；完整 backend discover PASS（307 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 30：late-sold background progress reuse
+
+- 接續 Task 29，執行 `specs/architecture-hardening/tasks.md` Task 30，讓 `scan_service.py` 的 late-sold refresh fallback/error updates 也復用 `workflow/progress.py` 的 `background_progress_update()`。
+- 擴充 `background_progress_update(sequence=...)`，預設仍是 `current.sequence + 1`；late-sold path 則明確傳入既有 `late_sold_sequence(current.sequence)`，保留 late-sold 最小 sequence=4 的 reserved policy。
+- 替換 late-sold provider error、active fallback retained、comp error degraded、valuation error retained-fast-estimate、valuation error degraded 五條 update dict；成功 valuation path 仍使用既有 `graph_progress()`，因為它本身已是集中化 progress projection。
+- 刪除 `scan_service.py` 本地 `_progress_trace()` wrapper 與對 `progress_trace_summary` 的直接 import，background trace construction 現在集中在 workflow progress helper。
+- 決策：本輪不改 sold provider 呼叫、不改 cache warning、不改 active/sold evidence merge、不改 valuation policy、不改 user-visible warning copy；只統一 background progress metadata。
+- 更新 `services/agent/tests/test_workflow_progress.py`，新增 reserved sequence policy regression，鎖住 late-sold 使用自訂 sequence 時仍保留 parent_sequence。
+- 驗證：late-sold focused app/progress tests PASS（66 tests）；完整 backend discover PASS（308 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 31：LangGraph valuation node update metadata
+
+- 接續 Task 30，執行 `specs/architecture-hardening/tasks.md` Task 31，把 `graph.py` 中 primary valuation 與 repriced valuation nodes 的 timing append + diagnostics update 樣板抽到 `workflow/progress.py`。
+- 新增 `graph_node_update()`，caller 提供業務欄位與 diagnostics，helper 統一回傳 `{extra..., timings: previous + timing, diagnostics}`。
+- `calculate_valuation` 與 `calculate_repriced_valuation` 四條 success/error branch 改用 `graph_node_update()`；`evaluate_valuation_for_workflow()` / `evaluate_repriced_valuation_for_workflow()` 的 outcome 語意、progress_state、sequence、warnings、risk_flags、evidence/error 行為不變。
+- 決策：本輪不改 LangGraph routing、不改 verifier pending 判斷、不改 valuation policy、不把所有 node 一次性改完；先以 valuation nodes 作為低風險模板，確認 helper seam 穩定。
+- 更新 `services/agent/tests/test_workflow_progress.py`，新增 graph node update regression，鎖住 timing append、diagnostics passthrough 與 extra fields。
+- 驗證：focused app/progress/pricing tests PASS（90 tests）；完整 backend discover PASS（309 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 32：LangGraph comp retrieval node update metadata
+
+- 接續 Task 31，執行 `specs/architecture-hardening/tasks.md` Task 32，讓 `graph.py` 中 primary comp retrieval 與 repriced comp retrieval nodes 也復用 `workflow/progress.py` 的 `graph_node_update()`。
+- `retrieve_comps` 的 success/error branches 現在只保留業務欄位：`evidence` / `error`，timing append 與 diagnostics passthrough 交給 shared helper。
+- `retrieve_repriced_comps` 的 success/error branches 現在只保留業務欄位：`repriced_evidence` / `warnings`，timing append、diagnostics passthrough、risk_flags diagnostics input 維持既有邏輯。
+- 決策：本輪不改 provider call、不改 `retrieve_comps_for_workflow()` / `retrieve_repriced_comps_for_workflow()` outcome semantics、不改 progress sequence 2/5、不改 after_repriced_comps routing；只統一 graph node update metadata。
+- 驗證：focused app/progress/pricing tests PASS（90 tests）；完整 backend discover PASS（309 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 33：LangGraph evidence relevance node update metadata
+
+- 接續 Task 32，執行 `specs/architecture-hardening/tasks.md` Task 33，讓 `graph.py` 中 `verify_evidence_relevance_node` 也復用 `workflow/progress.py` 的 `graph_node_update()`。
+- `verify_evidence_relevance_node` 現在只保留業務欄位：`evidence`、`evidence_decisions`、`evidence_relevance`、`warnings`；timing append 與 diagnostics passthrough 交給 shared helper。
+- 決策：本輪不改 evidence relevance verifier、不改 fail-open/filtering 行為、不改 accepted/rejected decision assembly、不改 provider_state=`retrieved`、不改 valuation routing；只統一 graph node update metadata。
+- 驗證：focused evidence-relevance/app/pricing tests PASS（93 tests）；完整 backend discover PASS（309 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 34：LangGraph candidate verification node update metadata
+
+- 接續 Task 33，執行 `specs/architecture-hardening/tasks.md` Task 34，讓 `graph.py` 中 `verify_candidate` node 也復用 `workflow/progress.py` 的 `graph_node_update()`。
+- `verify_candidate` 現在只保留業務欄位：`candidates`、`identity_normalization`、`product_identity`、`pricing_query_plan`、`candidate_verification`、`warnings`；timing append 與 diagnostics passthrough 交給 shared helper。
+- 決策：本輪不改 verifier provider call、不改 exception fallback 的 ambiguous verifier result、不改 `apply_candidate_verification_for_pricing()`、不改 candidate reorder / identity rebuild / query rebuild、不改 progress_state `repricing|verified`、不改 sequence=`valuation_sequence + 1`、不改 repricing routing。
+- 驗證：focused candidate/pricing/app tests PASS（91 tests）；完整 backend discover PASS（309 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 35：LangGraph identity normalization node update metadata
+
+- 接續 Task 34，執行 `specs/architecture-hardening/tasks.md` Task 35，讓 `graph.py` 中 `normalize_identity_node` 也復用 `workflow/progress.py` 的 `graph_node_update()`。
+- no-candidate skipped path 現在只保留業務欄位：`identity_normalization=None`；timing append 與 diagnostics passthrough 交給 shared helper。
+- normal selection path 現在只保留業務欄位：`candidates`、`identity_normalization`、`product_identity`、`pricing_query_plan`、`identity_gate`、`warnings`；timing append 與 diagnostics passthrough 交給 shared helper。
+- 決策：本輪不改 `select_identity_for_pricing()`、不改 identity normalizer、不改 deterministic fallback、不改 pricing query plan selection、不改 identity gate、不改 provider_state=`running`、不改 downstream routing；只統一 graph node update metadata。
+- 驗證：focused identity/app tests PASS（79 tests）；完整 backend discover PASS（309 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 36：LangGraph pricing-query-plan node update metadata
+
+- 接續 Task 35，執行 `specs/architecture-hardening/tasks.md` Task 36，讓 `graph.py` 中 `build_pricing_query_plan_node` 也復用 `workflow/progress.py` 的 `graph_node_update()`。
+- identity-gate blocked path 現在只保留業務欄位：`error` 與 possible-casting `warnings`；timing append 與 diagnostics passthrough 交給 shared helper。
+- missing-identity skipped path 現在只保留業務欄位：`pricing_query_plan=None`；timing append 與 diagnostics passthrough 交給 shared helper。
+- success path 現在只保留業務欄位：`pricing_query_plan`；timing append 與 diagnostics passthrough 交給 shared helper。
+- 決策：本輪不改 identity-gate blocked semantics、不改 possible-casting warning copy、不改 risk_flags=`identity_gate.decision_reasons`、不改 degraded progress emission sequence=2、不改 `build_pricing_query_plan()`、不改 provider_state、不中斷下游 routing；只統一 graph node update metadata。
+- 驗證：focused identity/app tests PASS（79 tests）；完整 backend discover PASS（309 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-01 — Architecture hardening Task 37：LangGraph recognition node update metadata
+
+- 接續 Task 36，執行 `specs/architecture-hardening/tasks.md` Task 37，讓 `graph.py` 中 `recognize_item` node 也復用 `workflow/progress.py` 的 `graph_node_update()`。
+- `recognize_item` 現在只保留業務欄位：`candidates`，並在原有分支中附加 `warnings` 或 `error`；timing append 與 diagnostics passthrough 交給 shared helper。
+- 決策：本輪不改 recognition provider execution、不改 `recognize_frame_for_workflow()`、不改 timeout/generic/unsupported/confirmed/low-confidence outcome mapping、不改 progress_state、不改 sequence=1、不改 downstream routing；只統一 graph node update metadata。
+- 驗證：focused recognition/app tests PASS（62 tests）；完整 backend discover PASS（309 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。

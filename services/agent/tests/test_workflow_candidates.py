@@ -9,14 +9,11 @@ from flipradar_agent.workflow.candidates import (
     REPRICE_WITH_VERIFIED_CANDIDATE_WARNING,
     VERIFICATION_BLOCKED_PRICING_WARNING,
     apply_candidate_verification,
+    apply_candidate_verification_for_pricing,
     candidate_for_pricing,
     verification_requests_repricing,
 )
-from flipradar_contracts import (
-    Candidate,
-    CandidateVerificationResult,
-    PricingQueryPlan,
-)
+from flipradar_contracts import Candidate, CandidateVerificationResult, PricingQueryPlan
 
 
 class FakeNormalizer:
@@ -146,6 +143,65 @@ class WorkflowCandidateTests(unittest.TestCase):
         self.assertFalse(decision.reprice_requested)
         self.assertEqual(decision.candidates, candidates)
         self.assertEqual(decision.warnings, [VERIFICATION_BLOCKED_PRICING_WARNING])
+
+    def test_apply_candidate_verification_for_pricing_rebuilds_context_for_reprice(self) -> None:
+        candidates = [candidate("top"), candidate("second")]
+        normalizer = FakeNormalizer()
+
+        context = apply_candidate_verification_for_pricing(
+            candidates=candidates,
+            verification=confirmed_verification(1),
+            identity_normalization=None,
+            product_identity=None,
+            pricing_query_plan=None,
+            identity_normalizer=normalizer,
+            existing_warnings=["existing"],
+        )
+
+        self.assertTrue(context.reprice_requested)
+        self.assertEqual([item.item_id for item in context.candidates], ["second", "top"])
+        self.assertEqual(normalizer.calls, ["Hot Wheels Ferrari F40 Amazon.com"])
+        self.assertIsNotNone(context.identity_normalization)
+        self.assertIsNotNone(context.product_identity)
+        self.assertIsNotNone(context.pricing_query_plan)
+        self.assertEqual(
+            context.warnings,
+            ["existing", REPRICE_WITH_VERIFIED_CANDIDATE_WARNING],
+        )
+
+    def test_apply_candidate_verification_for_pricing_retains_context_without_reprice(self) -> None:
+        candidates = [candidate("top"), candidate("second")]
+        normalizer = FakeNormalizer()
+        normalization = IdentityNormalizationResult(
+            provider_id="test-normalizer",
+            original_name=candidates[0].display_name,
+            normalized_identity="hot wheels ferrari f40",
+            pricing_keyword="hot wheels ferrari f40",
+            confidence=0.8,
+        )
+        query_plan = PricingQueryPlan(
+            primary_query="hot wheels ferrari f40",
+            fallback_queries=[],
+            required_anchors=["ferrari", "f40"],
+            optional_anchors=[],
+            excluded_terms=[],
+            query_version="test-query-v1",
+        )
+
+        context = apply_candidate_verification_for_pricing(
+            candidates=candidates,
+            verification=confirmed_verification(0),
+            identity_normalization=normalization,
+            product_identity=None,
+            pricing_query_plan=query_plan,
+            identity_normalizer=normalizer,
+        )
+
+        self.assertFalse(context.reprice_requested)
+        self.assertEqual(context.candidates, candidates)
+        self.assertIs(context.identity_normalization, normalization)
+        self.assertIs(context.pricing_query_plan, query_plan)
+        self.assertEqual(normalizer.calls, [])
 
     def test_candidate_for_pricing_prefers_query_plan_primary_query(self) -> None:
         normalizer = FakeNormalizer()

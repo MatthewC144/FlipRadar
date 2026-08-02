@@ -7,14 +7,26 @@ from flipradar_agent.workflow.progress import (
     ACTIVE_PROGRESS_STATES,
     RESERVED_PROGRESS_STATES,
     TERMINAL_PROGRESS_STATES,
+    background_progress_update,
     captured_progress,
     graph_progress,
+    graph_node_update,
     is_terminal_progress_state,
     late_sold_sequence,
     progress_from_scan_result,
+    scan_result_from_graph_state,
     stage_timing,
 )
-from flipradar_contracts import ScanRequest, ScanResult, WorkflowDiagnostics
+from flipradar_contracts import (
+    DomainError,
+    Money,
+    PriceInterval,
+    ScanRequest,
+    ScanResult,
+    StageTiming,
+    ValuationResult,
+    WorkflowDiagnostics,
+)
 
 
 def scan_request() -> ScanRequest:
@@ -41,6 +53,25 @@ def diagnostics() -> WorkflowDiagnostics:
         sold_evidence_count=0,
         price_source="none",
         risk_flags=[],
+    )
+
+
+def valuation_result() -> ValuationResult:
+    return ValuationResult(
+        evidence_kind="active_listing_proxy",
+        primary_basis="active_asking",
+        primary_interval=PriceInterval(
+            lower=Money(amount="20.00", currency="USD"),
+            center=Money(amount="25.00", currency="USD"),
+            upper=Money(amount="30.00", currency="USD"),
+            sample_count=3,
+        ),
+        estimated_net_profit=None,
+        max_bid=Money(amount="5.00", currency="USD"),
+        overall_confidence=0.6,
+        policy_version="test-policy-v1",
+        effective_parameters={"input_evidence_count": 3},
+        not_sold_history=True,
     )
 
 
@@ -104,6 +135,95 @@ class WorkflowProgressTests(unittest.TestCase):
         self.assertFalse(progress.trace_summary.terminal)
         self.assertTrue(progress.trace_summary.user_visible)
 
+    def test_graph_node_update_centralizes_timing_append_and_diagnostics(
+        self,
+    ) -> None:
+        existing_timing = StageTiming(
+            stage="recognize_item",
+            duration_ms=15,
+            status="success",
+        )
+        next_timing = StageTiming(
+            stage="calculate_valuation",
+            duration_ms=27,
+            status="success",
+        )
+
+        update = graph_node_update(
+            {"timings": [existing_timing]},
+            timing=next_timing,
+            diagnostics=diagnostics(),
+            extra={"warnings": ["Product identity should be manually verified."]},
+        )
+
+        self.assertEqual(update["timings"], [existing_timing, next_timing])
+        self.assertEqual(update["diagnostics"].provider_state, "not_started")
+        self.assertEqual(
+            update["warnings"],
+            ["Product identity should be manually verified."],
+        )
+
+    def test_background_progress_update_centralizes_sequence_timings_and_trace(
+        self,
+    ) -> None:
+        current = captured_progress(
+            scan_request(),
+            recognition_mode="live",
+            recognition_adapter="serper-lens",
+            diagnostics=diagnostics(),
+        ).model_copy(
+            update={
+                "sequence": 3,
+                "timings": [
+                    StageTiming(stage="subject_crop", duration_ms=12, status="success")
+                ],
+            }
+        )
+        verify_timing = StageTiming(
+            stage="verify_evidence_relevance",
+            duration_ms=34,
+            status="success",
+        )
+
+        update = background_progress_update(
+            current,
+            state="verified",
+            emitted_by="ai_refinement",
+            state_reason="ai_refinement_completed",
+            timings=[verify_timing],
+            extra={"warnings": ["manual verification recommended"]},
+        )
+
+        self.assertEqual(update["sequence"], 4)
+        self.assertEqual(update["timings"], [*current.timings, verify_timing])
+        self.assertEqual(update["warnings"], ["manual verification recommended"])
+        self.assertEqual(update["trace_summary"].lifecycle_phase, "verification")
+        self.assertEqual(update["trace_summary"].emitted_by, "ai_refinement")
+        self.assertEqual(update["trace_summary"].state_reason, "ai_refinement_completed")
+        self.assertEqual(update["trace_summary"].parent_sequence, 3)
+        self.assertTrue(update["trace_summary"].terminal)
+        self.assertTrue(update["updated_at"])
+
+    def test_background_progress_update_allows_reserved_sequence_policy(self) -> None:
+        current = captured_progress(
+            scan_request(),
+            recognition_mode="live",
+            recognition_adapter="serper-lens",
+            diagnostics=diagnostics(),
+        ).model_copy(update={"sequence": 1})
+
+        update = background_progress_update(
+            current,
+            state="completed",
+            emitted_by="late_sold_refresh",
+            state_reason="late_sold_completed",
+            timings=[],
+            sequence=late_sold_sequence(current.sequence),
+        )
+
+        self.assertEqual(update["sequence"], 4)
+        self.assertEqual(update["trace_summary"].parent_sequence, 1)
+
     def test_scan_result_projection_maps_complete_and_degraded_statuses(self) -> None:
         base = {
             "scan_id": scan_request().scan_id,
@@ -135,6 +255,65 @@ class WorkflowProgressTests(unittest.TestCase):
         self.assertEqual(degraded.sequence, 8)
         self.assertEqual(degraded.trace_summary.state_reason, "scan_degraded")
         self.assertTrue(degraded.trace_summary.terminal)
+
+    def test_scan_result_from_graph_state_projects_complete_result(self) -> None:
+        result = scan_result_from_graph_state(
+            request=scan_request(),
+            recognition_mode="live",
+            recognition_adapter="serper-lens",
+            graph_state={
+                "candidates": [],
+                "evidence": [],
+                "evidence_decisions": [],
+                "valuation": valuation_result(),
+                "error": None,
+                "warnings": ["manual verification recommended"],
+                "timings": [
+                    StageTiming(
+                        stage="calculate_valuation",
+                        duration_ms=27,
+                        status="success",
+                    )
+                ],
+                "diagnostics": diagnostics(),
+            },
+        )
+
+        self.assertEqual(result.status, "complete")
+        self.assertIsNotNone(result.valuation)
+        self.assertEqual(result.warnings, ["manual verification recommended"])
+        self.assertEqual(result.trace_summary.lifecycle_phase, "terminal")
+        self.assertEqual(result.trace_summary.emitted_by, "langgraph")
+        self.assertEqual(result.trace_summary.state_reason, "scan_completed")
+        self.assertTrue(result.trace_summary.terminal)
+
+    def test_scan_result_from_graph_state_suppresses_valuation_when_degraded(
+        self,
+    ) -> None:
+        result = scan_result_from_graph_state(
+            request=scan_request(),
+            recognition_mode="live",
+            recognition_adapter="serper-lens",
+            graph_state={
+                "candidates": [],
+                "evidence": [],
+                "evidence_decisions": [],
+                "valuation": valuation_result(),
+                "error": DomainError(
+                    code="RECOGNITION_ERROR",
+                    message="The recognition provider could not identify this frame.",
+                    retryable=True,
+                ),
+                "warnings": [],
+                "timings": [],
+                "diagnostics": diagnostics(),
+            },
+        )
+
+        self.assertEqual(result.status, "degraded")
+        self.assertIsNone(result.valuation)
+        self.assertEqual(result.error.code, "RECOGNITION_ERROR")
+        self.assertEqual(result.trace_summary.state_reason, "scan_degraded")
 
 
 if __name__ == "__main__":

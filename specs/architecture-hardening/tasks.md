@@ -74,3 +74,91 @@
 - [x] 18. Extract background pricing warning helpers from `scan_service.py`. _(→R2,R4,R9)_
   - Files: `services/agent/src/flipradar_agent/workflow/pricing.py`, `scan_service.py`.
   - Acceptance: late-sold success/retained-active warnings and identity-correction repricing/valuation warnings are centralized and unit tested without changing user-facing copy or background progress states.
+
+- [x] 19. Centralize ScanService diagnostics summary helpers. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/diagnostics.py`, `services/agent/src/flipradar_agent/scan_service.py`.
+  - Acceptance: late-sold, identity-correction, and AI-refinement diagnostics reuse shared evidence summary, risk-flag, rejected-evidence, and provider diagnostics helpers without changing diagnostics contract or user-visible flow; focused/full tests pass.
+
+- [x] 20. Extract recognition workflow outcome mapping from LangGraph node body. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/recognition.py`, `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: recognition provider timeout, generic error, unsupported result, confirmed result, and uncertain low-confidence warning mapping are centralized and unit tested without changing progress sequence, diagnostics contract, or provider execution order.
+
+- [x] 21. Extract verifier repricing context rebuild from LangGraph node body. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/candidates.py`, `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: AI verifier candidate reorder, repricing request, identity normalization rebuild, product identity rebuild, and pricing query rebuild are centralized and unit tested without changing verifier behavior, repricing progress state, or provider execution order.
+
+- [x] 22. Extract valuation workflow outcome mapping from LangGraph node body. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/pricing.py`, `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: primary valuation success/error mapping and repriced valuation success/error mapping are centralized and unit tested without changing valuation formulas, degraded behavior, verified fallback behavior, warnings, risk flags, progress state, or provider execution order.
+
+- [x] 23. Extract comp retrieval workflow outcome mapping from LangGraph node body. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/pricing.py`, `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: primary comp retrieval success/error mapping and repriced comp retrieval success/error mapping are centralized and unit tested without changing CompQuery shaping, provider cache-state projection, degraded behavior, verified fallback behavior, warnings, risk flags, progress state, or provider execution order.
+
+- [x] 24. Centralize evidence relevance decision assembly. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/pricing.py`, `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: evidence relevance filtering, fail-open fallback, warning propagation, timing status, and EvidenceDecision assembly are centralized and unit tested without changing accepted evidence, diagnostics contract, valuation routing, or verifier behavior.
+
+- [x] 25. Reuse evidence relevance selection helper from ScanService background paths. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/pricing.py`, `services/agent/src/flipradar_agent/scan_service.py`.
+  - Acceptance: AI evidence refinement and identity-correction repricing reuse the same accepted-evidence and EvidenceDecision projection helper as graph evidence relevance without changing fail-open behavior, exception propagation, warnings, progress states, diagnostics contract, or valuation behavior.
+
+- [x] 26. Centralize ScanService background pricing error projection. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/pricing.py`, `services/agent/src/flipradar_agent/scan_service.py`.
+  - Acceptance: ScanService late-sold and identity-correction background paths reuse a shared background pricing error helper without changing allowed error codes, message copy, retryability, progress states, diagnostics contract, or valuation behavior.
+
+- [x] 27. Centralize AI evidence refinement outcome semantics. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/pricing.py`, `services/agent/src/flipradar_agent/scan_service.py`.
+  - Acceptance: AI refinement failed, retained-fast-estimate, refined-valuation-failed, and refined-success warning/state/provider-state/risk-flag semantics are centralized and unit tested without changing progress states, trace reasons, diagnostics contract, or valuation behavior.
+
+- [x] 28. Centralize identity-correction outcome semantics. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/pricing.py`, `services/agent/src/flipradar_agent/scan_service.py`.
+  - Acceptance: identity-correction repricing-failed, valuation-failed, and success warning/state/provider-state semantics are centralized and unit tested without changing progress states, trace reasons, diagnostics contract, error projection, or valuation behavior.
+
+- [x] 29. Centralize ScanService background progress update boilerplate. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/progress.py`, `services/agent/src/flipradar_agent/scan_service.py`.
+  - Acceptance: AI refinement and identity-correction background updates reuse a shared update builder for sequence, timings, trace summary, and updated timestamp without changing states, warnings, diagnostics, error projection, evidence, or valuation behavior.
+
+- [x] 30. Reuse background progress update builder from late-sold refresh paths. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/progress.py`, `services/agent/src/flipradar_agent/scan_service.py`.
+  - Acceptance: late-sold unavailable, retained-active, retrieved-but-below-threshold, and degraded refresh updates reuse the same background progress update builder while preserving `late_sold_sequence()`, warning copy, diagnostics, evidence, error projection, and valuation behavior.
+
+- [x] 31. Centralize LangGraph valuation node update metadata. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/progress.py`, `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: primary and repriced valuation nodes reuse a shared graph node update helper for timing append and diagnostics projection without changing valuation outcomes, progress states, sequence values, warnings, risk flags, evidence, or error behavior.
+
+- [x] 32. Reuse LangGraph node update helper from comp retrieval nodes. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: primary and repriced comp retrieval nodes reuse the shared graph node update helper for timing append and diagnostics projection without changing retrieval outcomes, progress states, sequence values, warnings, risk flags, evidence, repriced evidence, or error behavior.
+
+- [x] 33. Reuse LangGraph node update helper from evidence relevance node. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: evidence relevance filtering node reuses the shared graph node update helper for timing append and diagnostics projection without changing accepted evidence, evidence decisions, relevance result, warnings, provider state, valuation routing, or degraded behavior.
+
+- [x] 34. Reuse LangGraph node update helper from candidate verification node. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: candidate verification node reuses the shared graph node update helper for timing append and diagnostics projection without changing verifier fallback, candidate reorder, identity rebuild, pricing query rebuild, warnings, progress state, sequence value, or repricing routing.
+
+- [x] 35. Reuse LangGraph node update helper from identity normalization node. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: identity normalization node reuses the shared graph node update helper for timing append and diagnostics projection without changing no-candidate skipped behavior, selected candidates, identity normalization, product identity, pricing query plan, identity gate, warnings, provider state, or downstream routing.
+
+- [x] 36. Reuse LangGraph node update helper from pricing-query-plan node. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: pricing-query-plan node reuses the shared graph node update helper for timing append and diagnostics projection without changing identity-gate blocked behavior, possible-casting warnings, risk flags, degraded progress emission, missing-identity skipped behavior, pricing query plan selection, provider state, or downstream routing.
+
+- [x] 37. Reuse LangGraph node update helper from recognition node. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: recognition node reuses the shared graph node update helper for timing append and diagnostics projection without changing provider execution, recognition outcome mapping, unsupported/no-candidate behavior, low-confidence warnings, error projection, progress state, sequence value, or downstream routing.
+
+- [x] 38. Extract final LangGraph scan result projection. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/progress.py`, `services/agent/src/flipradar_agent/graph.py`.
+  - Acceptance: `run_fixture_scan()` reuses a shared graph-state-to-`ScanResult` projection helper without changing complete/degraded status mapping, degraded valuation suppression, candidates, evidence, decisions, warnings, timings, diagnostics, identity, pricing query plan, candidate verification, recognition metadata, or trace summary semantics.
+
+- [x] 39. Remove stale frontend subject-crop strategy contract residue. _(→R6,R9)_
+  - Files: `apps/extension/src/main.ts`.
+  - Acceptance: `SubjectCropDecision.strategy` only exposes the currently active backend-owned subject crop strategy, preventing stale browser saliency/fallback crop modes from appearing as supported runtime states without changing capture behavior, frame upload behavior, preview behavior, or dashboard dataset logging.
+
+- [x] 40. Retire legacy extension lower-center capture helper. _(→R6,R9)_
+  - Files: `apps/extension/src/main.ts`, `apps/extension/tests/main.test.ts`.
+  - Acceptance: runtime and tests use `captureScanFrame()` as the single exported manual-scan capture API; legacy `captureVideoFrame()`, lower-center crop constants, and normalized crop conversion are removed without changing current full-frame upload, resize-to-960-long-edge behavior, preview/lens frame identity, crop decision metadata, failure handling, or canvas cleanup.

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Mapping
 
 from flipradar_contracts import (
     Candidate,
     CandidateVerificationResult,
+    EvidenceDecision,
     PriceEvidence,
     WorkflowDiagnostics,
 )
@@ -28,6 +30,15 @@ _CACHE_STATES = {
 }
 
 
+@dataclass(frozen=True)
+class EvidenceDiagnosticsSummary:
+    evidence_count: int
+    active_evidence_count: int
+    sold_evidence_count: int
+    price_source: str
+    active_price_only: bool
+
+
 def provider_cache_state(provider: object) -> str:
     state = getattr(provider, "last_cache_state", None)
     return state if isinstance(state, str) and state in _CACHE_STATES else "disabled"
@@ -43,6 +54,46 @@ def price_source(evidence: list[PriceEvidence]) -> str:
     if has_active:
         return "active_listing_proxy"
     return "none"
+
+
+def evidence_diagnostics_summary(
+    evidence: list[PriceEvidence],
+) -> EvidenceDiagnosticsSummary:
+    active_count = sum(
+        1 for item in evidence if item.evidence_kind == "active_listing_proxy"
+    )
+    sold_count = sum(1 for item in evidence if item.evidence_kind == "sold_transaction")
+    return EvidenceDiagnosticsSummary(
+        evidence_count=len(evidence),
+        active_evidence_count=active_count,
+        sold_evidence_count=sold_count,
+        price_source=price_source(evidence),
+        active_price_only=active_count > 0 and sold_count == 0,
+    )
+
+
+def append_unique_risk_flags(
+    existing: list[str] | tuple[str, ...] | None,
+    *flags: str | None,
+    limit: int = 8,
+) -> list[str]:
+    merged = list(existing or [])
+    for flag in flags:
+        if flag is not None and flag not in merged:
+            merged.append(flag)
+    return merged[:limit]
+
+
+def rejected_evidence_summary(
+    evidence_decisions: list[EvidenceDecision],
+) -> tuple[int, list[str]]:
+    rejected = [decision for decision in evidence_decisions if not decision.accepted]
+    reasons = list(
+        dict.fromkeys(
+            reason for decision in rejected for reason in decision.rejection_reasons
+        )
+    )[:8]
+    return len(rejected), reasons
 
 
 def identity_status(candidates: list[Candidate]) -> str:
@@ -105,10 +156,7 @@ def workflow_diagnostics(
     top = candidates[0] if candidates else None
     recognition_cache_state = provider_cache_state(recognition)
     comp_cache_state = provider_cache_state(comps)
-    active_count = sum(
-        1 for item in evidence if item.evidence_kind == "active_listing_proxy"
-    )
-    sold_count = sum(1 for item in evidence if item.evidence_kind == "sold_transaction")
+    evidence_summary = evidence_diagnostics_summary(evidence)
     provider_selection = provider_selection or {}
     provider_stats = comp_provider_diagnostics(comps)
     normalized = state.get("identity_normalization")
@@ -142,10 +190,10 @@ def workflow_diagnostics(
         top_candidate_confidence=top.confidence if top is not None else None,
         identity_anchor_count=len(top.identity_anchors or []) if top is not None else 0,
         candidate_count=len(candidates),
-        evidence_count=len(evidence),
-        active_evidence_count=active_count,
-        sold_evidence_count=sold_count,
-        price_source=price_source(evidence),
+        evidence_count=evidence_summary.evidence_count,
+        active_evidence_count=evidence_summary.active_evidence_count,
+        sold_evidence_count=evidence_summary.sold_evidence_count,
+        price_source=evidence_summary.price_source,
         selected_candidate_name=top.display_name if top is not None else None,
         selected_pricing_keyword=(
             normalized.pricing_keyword
