@@ -3,6 +3,21 @@
 > 最後更新：2026-08-02
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
 
+## 2026-08-02 — Repository README merge and hygiene pass
+
+- 合併遠端 branch `origin/agent/add-whatnot-flipradar-readme`，新增 portfolio-facing `README.md` 與 `docs/BENCHMARKS.md`。
+- Repo cleanup 掃描結果：
+  - `outputs/task40/` 與 `outputs/task45/` 雖然看起來像產物，但仍被 `docs/evidence/ai-evals/sold-comp-relevance.md` 與既有 Project Log 用作 AI/eval evidence；本輪保留，不當作垃圾檔刪除。
+  - `.DS_Store`、`.tmp/`、`dist/`、`node_modules/`、`.venv/`、`__pycache__/` 都是 ignored local artifacts，不屬於 GitHub tracked repo；本輪不把它們納入 commit。
+  - PRD / RFC / specs docs 仍被 specs、README 或 Project Log 引用；本輪保留作為決策/需求脈絡。
+- 刪除 `services/agent/scripts/apify_smoke.py`：該 tracked smoke script 沒有 package script、test、README 或 runbook 引用；Apify 行為已有 provider tests 與 `docs/runbooks/live-provider-smoke.md` 作為正式驗證入口，保留孤立 script 會讓 smoke 流程有兩套來源。
+- 驗證：
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，45 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，311 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
 ## 2026-08-02 — Architecture hardening Task 40：extension capture API cleanup
 
 - 接續 Task 39，專門檢查 extension capture API 的殘留路徑。
