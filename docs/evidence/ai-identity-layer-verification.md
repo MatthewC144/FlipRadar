@@ -3,7 +3,12 @@
 > Last updated: 2026-07-29
 > Scope: `specs/ai-identity-layer/` Tasks 1–11.
 
-## Latest local evidence
+> Current benchmark source: for the latest verification and benchmark snapshot,
+> see [`docs/BENCHMARKS.md`](../BENCHMARKS.md). The pass counts below are
+> retained as historical implementation evidence for the AI identity layer and
+> should not be read as current project-wide status.
+
+## Historical local evidence
 
 | Check | Result | Notes |
 |---|---|---|

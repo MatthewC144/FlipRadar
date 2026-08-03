@@ -71,15 +71,9 @@ This boundary is intentional. It lets the project demonstrate AI orchestration w
 | Agent unit tests | Python unittest suite under `services/agent/tests/`. | LangGraph, providers, valuation, persistence, and API behavior. |
 | Extension tests/typecheck | Vitest + TypeScript checks under `apps/extension/`. | Chrome panel rendering, diagnostics, and client contract usage. |
 
-Latest recorded verification snapshot:
-
-- Agent full unittest: 198 PASS.
-- Extension Vitest `main.test.ts`: 42 PASS.
-- Extension typecheck: PASS.
-- Contract drift: PASS.
-- Identity normalization eval: 6/6 PASS.
-- Evidence relevance eval: 6/6 PASS.
-- Sold relevance eval: PASS.
+For the latest verification and benchmark snapshot, see
+[`docs/BENCHMARKS.md`](BENCHMARKS.md). Historical pass counts in this document
+are intentionally not maintained as current project status.
 
 ## Resume / interview talking points
 

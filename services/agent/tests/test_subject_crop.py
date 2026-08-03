@@ -2,12 +2,17 @@ from __future__ import annotations
 
 import time
 import unittest
+from unittest.mock import patch
 
 from flipradar_agent.subject_crop import (
+    MissingImageProcessor,
     SubjectCropBox,
     SubjectCropConfig,
     SubjectCropService,
 )
+
+
+_ORIGINAL_IMPORT = __import__
 
 
 class FakeImageProcessor:
@@ -105,6 +110,31 @@ class SubjectCropServiceTests(unittest.TestCase):
 
         self.assertEqual(result.status, "success")
         self.assertGreaterEqual(result.duration_ms, 9)
+
+    def test_enabled_environment_without_crop_extra_fails_open(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_SUBJECT_CROP_ENABLED": "1",
+                "FLIPRADAR_GDINO_MODEL_ID": "IDEA-Research/grounding-dino-tiny",
+            },
+            clear=False,
+        ), patch("builtins.__import__", side_effect=_missing_crop_extra_import):
+            service = SubjectCropService.from_environment()
+
+        self.assertIsInstance(service.image_processor, MissingImageProcessor)
+        result = service.crop(b"original-frame")
+
+        self.assertEqual(result.status, "error")
+        self.assertEqual(result.frame_bytes, b"original-frame")
+        self.assertEqual(result.fallback_reason, "RuntimeError")
+        self.assertIn("original frame was used", result.warning or "")
+
+
+def _missing_crop_extra_import(name, *args, **kwargs):  # type: ignore[no-untyped-def]
+    if name in {"PIL", "torch", "transformers"}:
+        raise ImportError(name)
+    return _ORIGINAL_IMPORT(name, *args, **kwargs)
 
 
 if __name__ == "__main__":

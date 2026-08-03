@@ -72,6 +72,30 @@ def evidence_diagnostics_summary(
     )
 
 
+def evidence_diagnostics_update(
+    evidence: list[PriceEvidence],
+    evidence_decisions: list[EvidenceDecision] | None = None,
+) -> dict[str, Any]:
+    summary = evidence_diagnostics_summary(evidence)
+    update: dict[str, Any] = {
+        "evidence_count": summary.evidence_count,
+        "active_evidence_count": summary.active_evidence_count,
+        "sold_evidence_count": summary.sold_evidence_count,
+        "price_source": summary.price_source,
+    }
+    if evidence_decisions is not None:
+        rejected_count, rejection_reasons = rejected_evidence_summary(evidence_decisions)
+        update.update(
+            {
+                "evidence_raw_count": len(evidence_decisions),
+                "evidence_accepted_count": summary.evidence_count,
+                "evidence_rejected_count": rejected_count,
+                "evidence_rejection_reasons": rejection_reasons,
+            }
+        )
+    return update
+
+
 def append_unique_risk_flags(
     existing: list[str] | tuple[str, ...] | None,
     *flags: str | None,

@@ -20,8 +20,8 @@ from .comp import (
     comp_elapsed_ms,
     comp_stage_started,
 )
+from .listing_forms import is_excluded_sold_title
 from .provider_runs import ProviderRunRecord, ProviderRunStore
-from .valuation import is_excluded_sold_title
 
 
 APIFY_ACTOR_ID = "caffein.dev~ebay-sold-listings"

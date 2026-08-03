@@ -1,0 +1,542 @@
+{
+  "schema_version": "golden-trace-v1",
+  "description": "Replayable Hot Wheels scan traces for the pricing decision pipeline. These traces are synthetic/sanitized and require no live provider calls.",
+  "traces": [
+    {
+      "case_id": "sold-civic-type-r-complete",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:00:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "confirmed",
+        "candidates": [
+          {
+            "item_id": "civic-top",
+            "display_name": "Hot Wheels 99 Honda Civic Type R Silver Series Carded",
+            "condition": "carded",
+            "confidence": 0.74
+          }
+        ]
+      },
+      "raw_active_evidence": [],
+      "raw_sold_evidence": [
+        {
+          "provider_item_ref": "civic-sold-1",
+          "amount": "7.00",
+          "source_title": "Hot Wheels '99 Honda Civic Type R Silver Series Carded"
+        },
+        {
+          "provider_item_ref": "civic-sold-2",
+          "amount": "8.50",
+          "source_title": "Hot Wheels 99 Honda Civic Type R Silver Series"
+        },
+        {
+          "provider_item_ref": "civic-sold-3",
+          "amount": "9.00",
+          "source_title": "Hot Wheels Honda Civic Type R Silver Single Card"
+        }
+      ],
+      "expected": {
+        "status": "complete",
+        "selected_candidate_id": "civic-top",
+        "product_identity": {
+          "brand": "Hot Wheels",
+          "casting": "99 Honda Civic Type R"
+        },
+        "pricing_query_plan": {
+          "primary_query": "hot wheels 99 honda civic type r silver"
+        },
+        "accepted_evidence_ids": [
+          "civic-sold-1",
+          "civic-sold-2",
+          "civic-sold-3"
+        ],
+        "rejected_evidence": {},
+        "valuation_evidence_kind": "sold_transaction",
+        "valuation_sample_count": 3,
+        "unsafe_valuation_exposed": false
+      }
+    },
+    {
+      "case_id": "low-confidence-active-proxy-still-prices",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:01:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "uncertain",
+        "candidates": [
+          {
+            "item_id": "crx-low-confidence",
+            "display_name": "Hot Wheels 1985 Honda CR-X Yellow",
+            "condition": "carded",
+            "confidence": 0.32
+          }
+        ]
+      },
+      "raw_active_evidence": [
+        {
+          "provider_item_ref": "crx-active-1",
+          "amount": "4.99",
+          "source_title": "Hot Wheels 1985 Honda Cr-x HW J-Imports New 2026 Yellow"
+        },
+        {
+          "provider_item_ref": "crx-active-2",
+          "amount": "7.99",
+          "source_title": "Hot Wheels 1985 Honda CR-X Yellow Carded"
+        },
+        {
+          "provider_item_ref": "crx-active-3",
+          "amount": "10.94",
+          "source_title": "Hot Wheels 1985 Honda Cr-x Yellow Single"
+        }
+      ],
+      "raw_sold_evidence": [],
+      "expected": {
+        "status": "complete",
+        "selected_candidate_id": "crx-low-confidence",
+        "product_identity": {
+          "brand": "Hot Wheels",
+          "casting": "Honda Cr X"
+        },
+        "pricing_query_plan": {
+          "primary_query": "hot wheels honda cr x 1985"
+        },
+        "accepted_evidence_ids": [
+          "crx-active-1",
+          "crx-active-2",
+          "crx-active-3"
+        ],
+        "rejected_evidence": {},
+        "valuation_evidence_kind": "active_listing_proxy",
+        "valuation_sample_count": 3,
+        "required_warning_substrings": [
+          "Product identity confidence is below 60%",
+          "active listing asking prices"
+        ],
+        "unsafe_valuation_exposed": false
+      }
+    },
+    {
+      "case_id": "sold-lot-set-loose-rejected-degraded",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:02:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "confirmed",
+        "candidates": [
+          {
+            "item_id": "mini-truck",
+            "display_name": "Hot Wheels Mini Truck Low N Cool Yellow",
+            "condition": "carded",
+            "confidence": 0.69
+          }
+        ]
+      },
+      "raw_active_evidence": [],
+      "raw_sold_evidence": [
+        {
+          "provider_item_ref": "mini-sold-lot",
+          "amount": "22.00",
+          "source_title": "Hot Wheels Mini Truck Low N Cool Yellow Lot Of 4"
+        },
+        {
+          "provider_item_ref": "mini-sold-set",
+          "amount": "19.50",
+          "source_title": "Hot Wheels Mini Truck Low N Cool Set of 2"
+        },
+        {
+          "provider_item_ref": "mini-sold-loose",
+          "amount": "8.00",
+          "source_title": "Hot Wheels Mini Truck Low N Cool Yellow Loose"
+        }
+      ],
+      "expected": {
+        "status": "degraded",
+        "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+        "selected_candidate_id": "mini-truck",
+        "accepted_evidence_ids": [],
+        "rejected_evidence": {
+          "mini-sold-lot": [
+            "marketplace_listing_form_ineligible"
+          ],
+          "mini-sold-set": [
+            "marketplace_listing_form_ineligible"
+          ],
+          "mini-sold-loose": [
+            "marketplace_listing_form_ineligible"
+          ]
+        },
+        "valuation_evidence_kind": null,
+        "unsafe_valuation_exposed": false
+      }
+    },
+    {
+      "case_id": "active-relative-outlier-rejected",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:03:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "confirmed",
+        "candidates": [
+          {
+            "item_id": "hypervan",
+            "display_name": "Hot Wheels Kowloon d Hypervan HW Metro Green",
+            "condition": "carded",
+            "confidence": 0.66
+          }
+        ]
+      },
+      "raw_active_evidence": [
+        {
+          "provider_item_ref": "hypervan-active-1",
+          "amount": "2.99",
+          "source_title": "Hot Wheels Kowloon'd Hypervan HW Metro Green"
+        },
+        {
+          "provider_item_ref": "hypervan-active-2",
+          "amount": "5.00",
+          "source_title": "2024 Hot Wheels Kowloon'd Hypervan HW Metro"
+        },
+        {
+          "provider_item_ref": "hypervan-active-3",
+          "amount": "6.50",
+          "source_title": "Hot Wheels Kowloon d Hypervan Single Card"
+        },
+        {
+          "provider_item_ref": "hypervan-active-outlier",
+          "amount": "320.90",
+          "source_title": "Hot Wheels Kowloon'd Hypervan *2034226546682"
+        }
+      ],
+      "raw_sold_evidence": [],
+      "expected": {
+        "status": "complete",
+        "selected_candidate_id": "hypervan",
+        "accepted_evidence_ids": [
+          "hypervan-active-1",
+          "hypervan-active-2",
+          "hypervan-active-3"
+        ],
+        "rejected_evidence": {
+          "hypervan-active-outlier": [
+            "active_asking_relative_outlier_without_support"
+          ]
+        },
+        "valuation_evidence_kind": "active_listing_proxy",
+        "valuation_sample_count": 3,
+        "unsafe_valuation_exposed": false
+      }
+    },
+    {
+      "case_id": "comp-provider-timeout-degraded-no-valuation",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:04:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "confirmed",
+        "candidates": [
+          {
+            "item_id": "f40-timeout",
+            "display_name": "Hot Wheels Ferrari F40 Red Carded Mainline",
+            "condition": "carded",
+            "confidence": 0.71
+          }
+        ]
+      },
+      "provider_error_code": "COMP_TIMEOUT",
+      "raw_active_evidence": [],
+      "raw_sold_evidence": [],
+      "expected": {
+        "status": "degraded",
+        "error_code": "COMP_TIMEOUT",
+        "selected_candidate_id": "f40-timeout",
+        "accepted_evidence_ids": [],
+        "rejected_evidence": {},
+        "valuation_evidence_kind": null,
+        "unsafe_valuation_exposed": false
+      }
+    },
+    {
+      "case_id": "wrong-sold-casting-rejected",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:05:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "confirmed",
+        "candidates": [
+          {
+            "item_id": "mustang-th",
+            "display_name": "Hot Wheels 2007 Treasure Hunt 2005 Ford Mustang GT",
+            "condition": "carded",
+            "confidence": 0.68
+          }
+        ]
+      },
+      "raw_active_evidence": [],
+      "raw_sold_evidence": [
+        {
+          "provider_item_ref": "mustang-sold-1",
+          "amount": "14.00",
+          "source_title": "2007 Hot Wheels Treasure Hunt 2005 Ford Mustang GT",
+          "identity_match": 0.91
+        },
+        {
+          "provider_item_ref": "mustang-sold-2",
+          "amount": "16.00",
+          "source_title": "2008 Hot Wheels Treasure Hunt 2005 Ford Mustang GT",
+          "identity_match": 0.9
+        },
+        {
+          "provider_item_ref": "mustang-wrong-plymouth",
+          "amount": "99.00",
+          "source_title": "HOT WHEELS 2002 LIMITED EDITION TREASURE HUNT 1971 PLYMOUTH GTX",
+          "identity_match": 0.35
+        }
+      ],
+      "expected": {
+        "status": "degraded",
+        "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+        "selected_candidate_id": "mustang-th",
+        "accepted_evidence_ids": [
+          "mustang-sold-1",
+          "mustang-sold-2"
+        ],
+        "rejected_evidence": {
+          "mustang-wrong-plymouth": [
+            "identity_match_below_evidence_threshold"
+          ]
+        },
+        "valuation_evidence_kind": null,
+        "unsafe_valuation_exposed": false
+      }
+    },
+    {
+      "case_id": "high-supported-godzilla-active-risk-accepted",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:06:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "confirmed",
+        "candidates": [
+          {
+            "item_id": "godzilla-skyline",
+            "display_name": "Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34",
+            "condition": "carded",
+            "confidence": 0.73
+          }
+        ]
+      },
+      "raw_active_evidence": [
+        {
+          "provider_item_ref": "godzilla-active-1",
+          "amount": "109.99",
+          "source_title": "Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34 Pop Culture"
+        },
+        {
+          "provider_item_ref": "godzilla-active-2",
+          "amount": "124.99",
+          "source_title": "Hot Wheels Godzilla Nissan Skyline GT-R BNR34 Premium"
+        },
+        {
+          "provider_item_ref": "godzilla-active-3",
+          "amount": "135.00",
+          "source_title": "Hot Wheels Premium Pop Culture Godzilla Nissan Skyline"
+        }
+      ],
+      "raw_sold_evidence": [],
+      "expected": {
+        "status": "complete",
+        "selected_candidate_id": "godzilla-skyline",
+        "accepted_evidence_ids": [
+          "godzilla-active-1",
+          "godzilla-active-2",
+          "godzilla-active-3"
+        ],
+        "accepted_risk_flags": {
+          "godzilla-active-1": [
+            "high_active_asking_supported_by_identity_signal"
+          ],
+          "godzilla-active-2": [
+            "high_active_asking_supported_by_identity_signal"
+          ],
+          "godzilla-active-3": [
+            "high_active_asking_supported_by_identity_signal"
+          ]
+        },
+        "rejected_evidence": {},
+        "valuation_evidence_kind": "active_listing_proxy",
+        "valuation_sample_count": 3,
+        "unsafe_valuation_exposed": false
+      }
+    },
+    {
+      "case_id": "sold-first-over-active-proxy",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:07:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "confirmed",
+        "candidates": [
+          {
+            "item_id": "f40-sold-first",
+            "display_name": "Hot Wheels Ferrari F40 Red Carded Mainline",
+            "condition": "carded",
+            "confidence": 0.76
+          }
+        ]
+      },
+      "raw_active_evidence": [
+        {
+          "provider_item_ref": "f40-active-1",
+          "amount": "25.00",
+          "source_title": "Hot Wheels Ferrari F40 Red Carded Mainline"
+        },
+        {
+          "provider_item_ref": "f40-active-2",
+          "amount": "30.00",
+          "source_title": "Hot Wheels Ferrari F40 Red Mainline"
+        },
+        {
+          "provider_item_ref": "f40-active-lot",
+          "amount": "60.00",
+          "source_title": "Hot Wheels Ferrari F40 Red Lot of 5"
+        }
+      ],
+      "raw_sold_evidence": [
+        {
+          "provider_item_ref": "f40-sold-1",
+          "amount": "12.00",
+          "source_title": "Hot Wheels Ferrari F40 Red Carded Mainline"
+        },
+        {
+          "provider_item_ref": "f40-sold-2",
+          "amount": "14.99",
+          "source_title": "Hot Wheels Ferrari F40 Red Mainline"
+        },
+        {
+          "provider_item_ref": "f40-sold-3",
+          "amount": "16.00",
+          "source_title": "Hot Wheels Ferrari F40 Red Card"
+        }
+      ],
+      "expected": {
+        "status": "complete",
+        "selected_candidate_id": "f40-sold-first",
+        "accepted_evidence_ids": [
+          "f40-active-1",
+          "f40-active-2",
+          "f40-sold-1",
+          "f40-sold-2",
+          "f40-sold-3"
+        ],
+        "rejected_evidence": {
+          "f40-active-lot": [
+            "marketplace_listing_form_ineligible"
+          ]
+        },
+        "valuation_evidence_kind": "sold_transaction",
+        "valuation_sample_count": 3,
+        "unsafe_valuation_exposed": false
+      }
+    },
+    {
+      "case_id": "low-confidence-sold-pricing-with-warning",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:08:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "uncertain",
+        "candidates": [
+          {
+            "item_id": "mini-truck-low-confidence",
+            "display_name": "Hot Wheels Mini Truck Low N Cool Yellow",
+            "condition": "carded",
+            "confidence": 0.41
+          }
+        ]
+      },
+      "raw_active_evidence": [],
+      "raw_sold_evidence": [
+        {
+          "provider_item_ref": "mini-low-sold-1",
+          "amount": "5.99",
+          "source_title": "Hot Wheels Mini Truck Low N Cool Yellow Carded"
+        },
+        {
+          "provider_item_ref": "mini-low-sold-2",
+          "amount": "7.25",
+          "source_title": "Hot Wheels Low N Cool Series Mini Truck Yellow"
+        },
+        {
+          "provider_item_ref": "mini-low-sold-3",
+          "amount": "8.50",
+          "source_title": "Hot Wheels Mini Truck Yellow Single Card"
+        }
+      ],
+      "expected": {
+        "status": "complete",
+        "selected_candidate_id": "mini-truck-low-confidence",
+        "accepted_evidence_ids": [
+          "mini-low-sold-1",
+          "mini-low-sold-2",
+          "mini-low-sold-3"
+        ],
+        "rejected_evidence": {},
+        "valuation_evidence_kind": "sold_transaction",
+        "valuation_sample_count": 3,
+        "required_warning_substrings": [
+          "Product identity confidence is below 60%"
+        ],
+        "unsafe_valuation_exposed": false
+      }
+    },
+    {
+      "case_id": "empty-provider-result-degraded-no-valuation",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:09:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "confirmed",
+        "candidates": [
+          {
+            "item_id": "empty-provider",
+            "display_name": "Hot Wheels Ferrari F40 Red Carded Mainline",
+            "condition": "carded",
+            "confidence": 0.72
+          }
+        ]
+      },
+      "raw_active_evidence": [],
+      "raw_sold_evidence": [],
+      "expected": {
+        "status": "degraded",
+        "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+        "selected_candidate_id": "empty-provider",
+        "accepted_evidence_ids": [],
+        "rejected_evidence": {},
+        "valuation_evidence_kind": null,
+        "unsafe_valuation_exposed": false
+      }
+    }
+  ]
+}

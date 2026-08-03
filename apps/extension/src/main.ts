@@ -137,7 +137,7 @@ export class LatestProgressSequenceGate {
 
   accept(progress: Pick<ScanProgressResult, "scan_id" | "sequence">): boolean {
     const latest = this.latestByScanId.get(progress.scan_id);
-    if (latest !== undefined && progress.sequence < latest) {
+    if (latest !== undefined && progress.sequence <= latest) {
       return false;
     }
     this.latestByScanId.set(progress.scan_id, progress.sequence);
@@ -709,6 +709,9 @@ export async function pollScanProgress(
       await wait(accepted.poll_after_ms);
     }
     const progress = await progressTransport(accepted.scan_id);
+    if (progress.scan_id !== accepted.scan_id) {
+      continue;
+    }
     if (!sequenceGate.accept(progress)) {
       continue;
     }

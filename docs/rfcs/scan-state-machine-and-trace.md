@@ -99,7 +99,10 @@ stateDiagram-v2
 
 ### Important nuance: sequence and background refresh
 
-`sequence` is the conflict-resolution mechanism. Clients should only apply newer progress snapshots for the same `scan_id`.
+`sequence` is the conflict-resolution mechanism. Clients should only apply
+strictly newer progress snapshots for the same `scan_id`; older or
+equal-sequence payloads are treated as stale. Different `scan_id` values are
+tracked independently.
 
 Current notable sequence behavior:
 
@@ -109,6 +112,10 @@ Current notable sequence behavior:
 - Valuation usually uses sequence `3`.
 - Verifier and repricing use higher sequences.
 - Late sold refresh uses `max(current.sequence + 1, 4)` and may update a scan after a fast active estimate.
+- Late sold refresh and AI evidence refinement must re-check the latest saved
+  product identity and pricing query context before writing a background result.
+  If a user correction changed the effective query payload while the background
+  work was running, the stale result is discarded.
 
 The user-facing state can move from a terminal-looking business outcome to a later upgraded snapshot. For example, a fast active estimate may become a sold-backed `completed` result after the late sold provider finishes.
 

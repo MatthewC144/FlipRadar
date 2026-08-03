@@ -37,6 +37,10 @@ flowchart TD
 
 The browser extension and Python service share generated contracts. Recognition, candidate verification, identity normalization, comparable providers, evidence verification, and valuation are injected behind explicit ports so fixture tests and live providers exercise the same workflow semantics.
 
+Current implementation boundaries are documented in
+`docs/architecture-layer-boundaries.md`; provider adapters normalize external
+payloads while domain policy owns evidence eligibility and valuation safety.
+
 ## Key engineering decisions
 
 - **Hybrid AI and deterministic policies.** Models handle ambiguous perception and optional verification. Identity gates, evidence rejection, degradation semantics, and valuation remain explainable and regression-testable.
@@ -79,6 +83,14 @@ cp .env.example .env
 ```
 
 Configure `.env` with a random session token of at least 32 characters, the exact unpacked extension origin, and only the server-side provider credentials you intend to use. Never place provider keys in the extension.
+
+Optional backend subject crop uses Grounding DINO and heavyweight vision
+dependencies. It is disabled by default and is not required for normal tests or
+local development. Install it only for crop-specific experiments:
+
+```bash
+services/agent/.venv/bin/pip install -e 'services/agent[crop]'
+```
 
 ### Build and verify
 
@@ -129,6 +141,8 @@ Build the extension with `pnpm build`, open `chrome://extensions`, enable Develo
 ## Documentation
 
 - [Benchmark methodology and results](docs/BENCHMARKS.md)
+- [Provider timeout and budget policy](docs/provider-budget-policy.md)
+- [Architecture layer boundaries](docs/architecture-layer-boundaries.md)
 - [AI workflow architecture](docs/ai-agent-workflow-architecture.md)
 - [AI identity-layer verification](docs/evidence/ai-identity-layer-verification.md)
 - [Engineering project log](docs/PROJECT-LOG.md)

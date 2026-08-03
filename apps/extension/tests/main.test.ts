@@ -869,6 +869,7 @@ describe("manual scan", () => {
 
     expect(gate.accept({ scan_id: "scan-1", sequence: 1 })).toBe(true);
     expect(gate.accept({ scan_id: "scan-1", sequence: 3 })).toBe(true);
+    expect(gate.accept({ scan_id: "scan-1", sequence: 3 })).toBe(false);
     expect(gate.accept({ scan_id: "scan-1", sequence: 2 })).toBe(false);
     expect(gate.accept({ scan_id: "scan-2", sequence: 1 })).toBe(true);
   });
@@ -942,6 +943,27 @@ describe("manual scan", () => {
       "recognized",
       "completed",
     ]);
+  });
+
+  it("ignores progressive snapshots for a different scan id", async () => {
+    const wrongScan = progressResult("scan-a", 2);
+    const rightScan = progressResult("scan-b", 2);
+    const progressTransport = vi
+      .fn()
+      .mockResolvedValueOnce(wrongScan)
+      .mockResolvedValueOnce(rightScan);
+    const updates: ScanProgressResult[] = [];
+
+    await expect(
+      pollScanProgress(acceptedResult("scan-b"), {
+        progressTransport,
+        wait: vi.fn(async () => undefined),
+        onProgress: (progress) => updates.push(progress),
+      }),
+    ).resolves.toMatchObject({ scan_id: "scan-b", state: "completed" });
+
+    expect(progressTransport).toHaveBeenCalledTimes(2);
+    expect(updates.map((update) => update.scan_id)).toEqual(["scan-b"]);
   });
 
   it("prefers trace terminal flag when polling progressive scans", async () => {

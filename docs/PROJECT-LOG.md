@@ -1,7 +1,268 @@
 # FlipRadar Project Log
 
-> 最後更新：2026-08-02
+> 最後更新：2026-08-03
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
+
+## 2026-08-03 — Architecture hardening plan adoption：P1 layer boundary cleanup
+
+- 接續 `docs/ARCHITECTURE_HARDENING_PLAN.md` 的 P1「Make Layer Boundaries Explicit」。
+- 新增 `docs/architecture-layer-boundaries.md`，明確拆分 API layer、Workflow orchestration layer、Domain policy layer、Provider adapter layer、Contract/projection layer 的責任、owner files、允許依賴與禁止事項。
+- 邊界修正：新增 `services/agent/src/flipradar_agent/listing_forms.py`，將 listing-form eligibility 從 `valuation.py` 抽成 domain helper；`apify.py` 改為引用該 domain helper，不再從 provider adapter import valuation module。
+- 新增 `services/agent/tests/test_architecture_boundaries.py`，用 AST/static checks 保護三個高風險邊界：
+  - provider adapters 不 import valuation policy module/classes；
+  - `graph.py` 不依賴 Apify / eBay HTML / Serper Shopping / SerpApi Shopping 等 concrete live marketplace adapters；
+  - marketplace title-cleanup token lists 不嵌入 LangGraph node bodies。
+- 決策：本輪允許 `graph.py` 保留 fixture/demo default adapters，因為 live provider composition 已集中在 `bootstrap/providers.py`；不在此切片強拆 fixture graph，以避免擴大變更面。
+- 驗證：
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_architecture_boundaries.py`：PASS，3 tests。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，46 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，318 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-03 — Architecture hardening plan adoption：P1 fixture composition root cleanup
+
+- 接續 P1 layer boundary cleanup，進一步清理 `graph.py` 中 deterministic fixture/demo provider defaults。
+- 新增 `services/agent/src/flipradar_agent/fixture_scan.py` 作為 deterministic fixture/demo composition root，集中建立 `DeterministicDemoRecognitionAdapter`、`FixtureCompAdapter`、`SoldFirstValuationPolicy`、`DeterministicIdentityNormalizer`、`DeterministicEvidenceRelevanceVerifier`、`DeterministicCandidateVerifier`。
+- `graph.py` 改為 provider-explicit workflow builder：
+  - `build_scan_graph()` 只接受已注入的 ports/policies；
+  - `run_scan()` 只執行已注入 provider 的 scan；
+  - 保留 backward-compatible `build_fixture_graph()` / `run_fixture_scan()` wrapper，舊 caller 仍可運作，但 fixture defaults 不再由 graph module 持有。
+- `ScanService.scan()` 改用 `run_scan()`，讓 production path 語意上不再是 fixture scan。
+- `services/agent/tests/test_architecture_boundaries.py` 調嚴：如果 `FixtureCompAdapter`、`DeterministicDemoRecognitionAdapter`、`DeterministicCandidateVerifier`、`DeterministicEvidenceRelevanceVerifier`、`DeterministicIdentityNormalizer`、`SoldFirstValuationPolicy` 回到 `graph.py`，static boundary test 會失敗。
+- 文件更新：`docs/architecture-layer-boundaries.md` 移除「graph owns fixture defaults」例外，改記錄 `bootstrap/providers.py` 與 `fixture_scan.py` 分別作為 runtime / fixture composition root。
+- 驗證：
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_architecture_boundaries.py services/agent/tests/test_golden_traces.py`：PASS，4 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services.agent.tests.test_app.AppTests.test_graph_passes_provider_neutral_comp_query services.agent.tests.test_app.AppTests.test_graph_emits_progressive_snapshots_after_each_node services.agent.tests.test_app.AppTests.test_graph_returns_active_proxy_when_sold_is_unavailable services.agent.tests.test_app.AppTests.test_graph_returns_rejected_evidence_decisions_without_valuation_input`：PASS，4 tests。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，46 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，318 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-03 — Architecture hardening plan adoption：P1 valuation policy injection
+
+- 接續 P1 boundary cleanup，把 valuation policy 從 service 內部 direct construction 改成 runtime dependency injection。
+- `ProviderRuntime` 新增 `valuation_policy`，目前由 `bootstrap/providers.py` 建立 `SoldFirstValuationPolicy()` 作為 composition root 責任。
+- `create_app()` 將 `providers.valuation_policy` 注入 `ScanService`。
+- `ScanService` 新增 `valuation_policy: ValuationPolicy` constructor dependency，並在四條 valuation path 共用同一注入 policy：
+  - initial scan / fast path；
+  - AI evidence refinement repricing；
+  - late sold refresh；
+  - identity correction repricing。
+- `scan_service.py` 不再 import 或建構 `SoldFirstValuationPolicy()`，讓 service 更像 orchestration layer；valuation concrete policy 留在 domain/composition root。
+- `services/agent/tests/test_architecture_boundaries.py` 新增 regression，若 `scan_service.py` 再出現 `SoldFirstValuationPolicy` 會失敗。
+- 文件更新：`docs/architecture-layer-boundaries.md` 記錄 valuation policy 必須由 runtime composition 注入，service 只能 evaluate injected policy。
+- 驗證：
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_architecture_boundaries.py`：PASS，4 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services.agent.tests.test_app.AppTests.test_fast_evidence_refinement_run_scan_uses_baseline_without_delegate services.agent.tests.test_app.AppTests.test_ai_evidence_refinement_updates_fast_progress_after_delegate services.agent.tests.test_app.AppTests.test_ai_evidence_refinement_reprices_when_delegate_changes_evidence`：PASS，3 tests。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，46 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，319 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-03 — Architecture hardening plan adoption：P1 background valuation helper
+
+- 接續 P1 valuation policy injection，整理 `ScanService` 三條 background valuation flow 的重複計時/求值邏輯。
+- 新增 `BackgroundValuationAttempt` 與 `ScanService._evaluate_background_valuation()`，集中處理：
+  - `calculate_valuation` timing start；
+  - injected `valuation_policy.evaluate(...)`；
+  - success/error `StageTiming`；
+  - exception capture for existing error mapping。
+- 三條 path 改為共用該 helper：
+  - AI evidence refinement repricing；
+  - late sold refresh sold-upgrade valuation；
+  - identity correction repricing valuation。
+- 決策：本輪不改 valuation formulas、不改 contemplated bid 傳入、不改 stale-context guard 位置、不改 progress state / warnings / diagnostics / evidence merge；只縮小 service 內背景估值的重複實作面。
+- `services/agent/tests/test_architecture_boundaries.py` 補 regression：`scan_service.py` 中 `self.valuation_policy.evaluate(` 只能出現一次，且不得再散落 `valuation_started = monotonic()` blocks。
+- 文件更新：`docs/architecture-layer-boundaries.md` 記錄 background valuation attempts 必須透過 shared helper，以維持 timing/error semantics 一致。
+- 驗證：
+  - `python3 -m py_compile services/agent/src/flipradar_agent/scan_service.py`：PASS。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services.agent.tests.test_app.AppTests.test_fast_evidence_refinement_run_scan_uses_baseline_without_delegate services.agent.tests.test_app.AppTests.test_ai_evidence_refinement_updates_fast_progress_after_delegate services.agent.tests.test_app.AppTests.test_ai_evidence_refinement_reprices_when_delegate_changes_evidence services.agent.tests.test_app.AppTests.test_late_sold_timeout_preserves_active_evidence_error services.agent.tests.test_app.AppTests.test_late_sold_refresh_does_not_overwrite_identity_correction services.agent.tests.test_app.AppTests.test_identity_correction_endpoint_rebuilds_query_and_reprices`：PASS，6 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_architecture_boundaries.py`：PASS，4 tests。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，46 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，319 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-03 — Architecture hardening plan adoption：P1 background progress save helper
+
+- 接續 P1 background valuation helper，整理 `ScanService` 中多個 background branches 重複的 `current.model_copy(update=background_progress_update(...))` + `save_progress()` 模板。
+- 新增 `ScanService.save_background_progress_update()`，集中處理：
+  - `background_progress_update()` projection；
+  - `current.model_copy(update=...)`；
+  - `save_progress()`，因此仍同步寫入 memory progress store 與 SQLite job store。
+- AI evidence refinement、late sold refresh fallback/error branches、identity correction repricing branches 改用該 helper。
+- 決策：late sold 完整成功分支仍保留 `graph_progress()`，因為它是完整 progress projection 而不是 patch-style background update；本輪不改該語意。
+- 保留 late-sold explicit sequence override：所有 late-sold fallback/error 分支仍傳 `sequence=late_sold_sequence(current.sequence)`。
+- `services/agent/tests/test_architecture_boundaries.py` 補 regression：`scan_service.py` 只能在 helper 內直接呼叫一次 `background_progress_update()`。
+- 文件更新：`docs/architecture-layer-boundaries.md` 記錄 background progress persistence 必須透過 shared save helper，以維持 sequence、trace parentage、updated_at 與 job-store persistence 一致。
+- 驗證：
+  - `python3 -m py_compile services/agent/src/flipradar_agent/scan_service.py`：PASS。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services.agent.tests.test_app.AppTests.test_fast_evidence_refinement_run_scan_uses_baseline_without_delegate services.agent.tests.test_app.AppTests.test_ai_evidence_refinement_updates_fast_progress_after_delegate services.agent.tests.test_app.AppTests.test_ai_evidence_refinement_reprices_when_delegate_changes_evidence services.agent.tests.test_app.AppTests.test_late_sold_timeout_preserves_active_evidence_error services.agent.tests.test_app.AppTests.test_late_sold_refresh_does_not_overwrite_identity_correction services.agent.tests.test_app.AppTests.test_identity_correction_endpoint_rebuilds_query_and_reprices`：PASS，6 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_architecture_boundaries.py`：PASS，4 tests。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，46 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，319 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-03 — Architecture hardening plan adoption：P1 evidence diagnostics projection helper
+
+- 接續 P1 background progress save helper，整理 background diagnostics builder 中重複的 evidence count / price source / evidence decision count 欄位。
+- `workflow/diagnostics.py` 新增 `evidence_diagnostics_update()`，集中產生可直接用於 `WorkflowDiagnostics.model_copy(update=...)` 的 evidence diagnostic fields：
+  - `evidence_count`
+  - `active_evidence_count`
+  - `sold_evidence_count`
+  - `price_source`
+  - `evidence_raw_count`
+  - `evidence_accepted_count`
+  - `evidence_rejected_count`
+  - `evidence_rejection_reasons`
+- `scan_service.py` 的 `_late_sold_diagnostics()`、`_correction_diagnostics()`、`_refinement_diagnostics()` 改用該 helper；保留各自原本的 provider state、cache state、risk flags、sold provider stats、selected candidate、identity/query metadata。
+- 決策：本輪不改 diagnostics contract、不新增 UI 欄位、不改 risk flag 合併規則、不改 sold provider stats fallback；只把 evidence diagnostics projection 收斂到 workflow diagnostics layer。
+- `services/agent/tests/test_workflow_diagnostics.py` 新增 helper unit test，確認 active/sold counts 與 evidence decision raw/accepted/rejected/reasons projection。
+- `services/agent/tests/test_architecture_boundaries.py` 補 regression：`scan_service.py` 不得 import `rejected_evidence_summary` 或直接手寫 `evidence_raw_count` / `evidence_rejected_count`。
+- 文件更新：`docs/architecture-layer-boundaries.md` 記錄 evidence-count / evidence-decision diagnostic projection 屬於 workflow diagnostics helper layer。
+- 驗證：
+  - `python3 -m py_compile services/agent/src/flipradar_agent/workflow/diagnostics.py services/agent/src/flipradar_agent/scan_service.py`：PASS。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_workflow_diagnostics.py`：PASS，8 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services.agent.tests.test_app.AppTests.test_ai_evidence_refinement_reprices_when_delegate_changes_evidence services.agent.tests.test_app.AppTests.test_late_sold_refresh_marks_cached_sold_evidence_for_ui services.agent.tests.test_app.AppTests.test_late_sold_refresh_marks_stale_cache_refresh_for_ui services.agent.tests.test_app.AppTests.test_identity_correction_endpoint_rebuilds_query_and_reprices`：PASS，4 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_architecture_boundaries.py`：PASS，4 tests。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，46 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，320 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-03 — Architecture hardening plan adoption：P1 workflow background update helpers
+
+- 接續 P1 evidence diagnostics projection helper，把 background update 的低階 primitives 從 `ScanService` 下沉到 workflow layer。
+- 新增 `services/agent/src/flipradar_agent/workflow/background_updates.py`：
+  - `BackgroundValuationAttempt`
+  - `evaluate_background_valuation()`
+  - `build_background_progress_update()`
+- `ScanService` 現在只負責：
+  - 傳入 injected `valuation_policy`；
+  - 決定 AI refinement / late sold / identity correction 的分支與 business fields；
+  - 呼叫 helper 取得 valuation attempt 或 progress projection；
+  - 保存 progress。
+- `ScanService` 不再直接呼叫 `self.valuation_policy.evaluate()`，也不再直接呼叫 `background_progress_update()`。
+- 新增 `services/agent/tests/test_workflow_background_updates.py`，覆蓋：
+  - valuation helper success timing；
+  - valuation helper error timing；
+  - background progress projection / model copy / trace parent。
+- `services/agent/tests/test_architecture_boundaries.py` 更新 regression：`scan_service.py` 不得直接持有 `BackgroundValuationAttempt`、不得直接呼叫 injected valuation policy arithmetic、不得直接呼叫 `background_progress_update()`。
+- 文件更新：`docs/architecture-layer-boundaries.md` 記錄 background valuation attempts 與 background progress projection 由 `workflow/background_updates.py` 擁有。
+- 驗證：
+  - `python3 -m py_compile services/agent/src/flipradar_agent/workflow/background_updates.py services/agent/src/flipradar_agent/scan_service.py`：PASS。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_workflow_background_updates.py services/agent/tests/test_architecture_boundaries.py`：PASS，7 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services.agent.tests.test_app.AppTests.test_ai_evidence_refinement_reprices_when_delegate_changes_evidence services.agent.tests.test_app.AppTests.test_late_sold_refresh_marks_cached_sold_evidence_for_ui services.agent.tests.test_app.AppTests.test_identity_correction_endpoint_rebuilds_query_and_reprices`：PASS，3 tests。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，46 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，323 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-03 — Architecture hardening plan adoption：Slice 3 provider budget policy
+
+- 接續 `docs/ARCHITECTURE_HARDENING_PLAN.md` 的 Slice 3「Provider Timeout and Budget Policy」。
+- 新增 `docs/provider-budget-policy.md`，正式定義 frame capture、subject crop、recognition、Fandom cleanup、identity normalization、pricing query planning、active comps、sold comps、candidate verifier、evidence verifier、valuation 的 timeout / target、是否阻塞 first usable estimate、以及失敗/timeout 時的 partial-output preservation 規則。
+- 決策：本輪只文件化既有 runtime policy，不更動 provider 呼叫順序、不新增 provider race、不調整 valuation arithmetic、不把 Grounding DINO 開進 CPU fast path。
+- 明確化 active-first / sold-late：Active Listings 可以作為快速 proxy estimate；Apify sold evidence 是 preferred source 但在 active provider 存在時不得阻塞首屏，後續以 late refresh 改善結果。
+- 明確化 optional AI：candidate verifier、identity normalizer、evidence verifier 可提升品質，但缺 key、timeout、ambiguous 或 provider failure 時必須 deterministic fallback / fail-open-safe，不能讓使用者等不到第一個安全估值。
+- README 新增 provider budget policy 入口；scan lifecycle runbook 新增 related policy，並分清 lifecycle doc 管 transition、provider policy 管 stage budget。
+- 驗證：
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，45 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，312 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-03 — Architecture hardening plan adoption：Slice 4 golden trace replay baseline
+
+- 接續 `docs/ARCHITECTURE_HARDENING_PLAN.md` 的 Slice 4「End-to-end Golden Trace Dataset」。
+- 新增 `services/agent/tests/fixtures/golden_traces/hotwheels_pricing_pipeline.v1.json`，第一版放入 10 條 Hot Wheels pricing pipeline traces，全部為 synthetic / sanitized fixture data，不需要 live provider 或 paid API。
+- 新增 `services/agent/tests/test_golden_traces.py`，用 trace-provided Recognition adapter 與 Comp adapter replay `run_fixture_scan()`，實際走 LangGraph recognition → identity normalization → pricing query plan → comp retrieval → evidence relevance → valuation/degraded projection。
+- 覆蓋場景包含：正常 sold valuation、低 confidence 但 active/sold 仍查價、lot/set/loose rejected、active asking relative outlier rejected、provider timeout degraded、wrong sold casting rejected、高價但有 Godzilla/Skyline support signal、sold-first over active proxy、empty provider result degraded。
+- 決策：第一版 golden trace 先鎖 price/evidence decision pipeline，不使用 live debug captures、不引入 paid provider replay、不把 Qombee/Treasure Hunt sold-title rare-variant policy 洞混入 baseline；該問題可成為後續獨立 trace/policy task。
+- 測試會失敗於兩種安全違規：rejected evidence 進入 valuation input，或 degraded result 仍暴露 unsafe valuation。
+- `docs/BENCHMARKS.md` 新增 Golden trace replay row，並將 backend unit count 更新為 313。
+- 驗證：
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_golden_traces.py`：PASS。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，45 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，313 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-03 — Architecture hardening plan adoption：Slice 5 optional crop dependency cleanup
+
+- 接續 `docs/ARCHITECTURE_HARDENING_PLAN.md` 的 Slice 5「Optional Crop Dependency Cleanup」。
+- 更新 `services/agent/pyproject.toml`：將 `pillow`、`transformers`、`torch` 從 default dependencies 移到 `[project.optional-dependencies].crop`。
+- 使用 `uv lock` 重新產生 `services/agent/uv.lock`，lock metadata 現在以 `extra == 'crop'` 標記三個 crop dependencies，default backend install 不再宣告重模型依賴。
+- 補 `services/agent/tests/test_subject_crop.py` regression：在 `FLIPRADAR_SUBJECT_CROP_ENABLED=1` 且缺少 `PIL` / `torch` / `transformers` 時，`SubjectCropService.from_environment()` 仍可建立服務，執行 crop 會 fail-open 回原 frame，並回傳可診斷的 fallback reason / warning。
+- README 新增 crop extra 安裝說明：`services/agent/.venv/bin/pip install -e 'services/agent[crop]'`；`docs/provider-budget-policy.md` 補充 subject crop heavy deps behind `crop` extra 與 disabled-by-default policy。
+- 決策：本輪不啟用 Grounding DINO fast path、不下載模型、不新增 GPU/worker 架構；只清理 dependency boundary，保留 lazy-load + fail-open 行為。
+- `docs/BENCHMARKS.md` 將 backend unit count 更新為 314。
+- 驗證：
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services/agent/tests/test_subject_crop.py`：PASS，4 tests。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，45 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，314 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-03 — Architecture hardening P1：concurrency and stale-background guards
+
+- 接續 `docs/ARCHITECTURE_HARDENING_PLAN.md` 的 P1 stale-update / concurrency 測試建議。
+- 後端修正：`ScanService.refresh_ai_evidence_refinement()` 現在和 late-sold refresh 一樣，在 evidence verifier 成功/失敗回來後、以及 valuation 成功/失敗寫回前，檢查最新 saved progress 的 `product_identity` / `pricing_query_plan` 是否仍與開始時一致；若 identity correction 已更動 query context，會丟棄 stale AI refinement result。
+- 後端 regression：新增 `test_ai_evidence_refinement_does_not_overwrite_identity_correction`，模擬 evidence delegate 執行期間 progress 已被 identity correction 改成 corrected query，確認 AI refinement 不覆蓋 correction。
+- 前端修正：`pollScanProgress()` 會忽略 `scan_id` 不等於 async accepted scan 的 progress payload，避免 Scan A 的 late payload 進入 Scan B 的 polling update。
+- 前端 regression：新增「ignores progressive snapshots for a different scan id」，確認 wrong scan payload 不觸發 `onProgress`，且會繼續 poll 到正確 scan。
+- 文件更新：`docs/runbooks/scan-lifecycle.md` 與 `docs/rfcs/scan-state-machine-and-trace.md` 補上 AI evidence refinement 的 stale context guard ownership；`docs/BENCHMARKS.md` 更新 backend 315 / Extension 46。
+- 決策：本輪不引入 background cancellation token / queue ownership layer；先以 context signature guard + UI scan_id guard 鎖住目前 async-capable local architecture 的核心 race。
+- 驗證：
+  - `CI=true pnpm --filter @flipradar/extension test -- --run main.test.ts -t "ignores progressive snapshots"`：PASS。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest services.agent.tests.test_app.AppTests.test_ai_evidence_refinement_does_not_overwrite_identity_correction`：PASS。
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，46 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，315 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-02 — Architecture hardening plan adoption：Slice 1 benchmark consistency
+
+- 查詢遠端 branch `origin/agent/add-architecture-hardening-plan`，確認其新增 `docs/ARCHITECTURE_HARDENING_PLAN.md`。
+- 採納 plan 方向：先做 Slice 1「Documentation Consistency」，不一次性新增 provider 或大改 workflow。
+- 決策：`docs/BENCHMARKS.md` 作為唯一 current benchmark / verification snapshot source；其他歷史架構或 evidence 文件只能保留過去任務的 implementation evidence，不再宣稱 current project-wide pass counts。
+- 更新 `docs/ai-agent-workflow-architecture.md`：移除舊的 latest verification snapshot 數字，改指向 `docs/BENCHMARKS.md`。
+- 更新 `docs/evidence/ai-identity-layer-verification.md` 與 `docs/evidence/platform-foundation-verification.md`：新增 current benchmark source 提示，並將「Latest local evidence」改為 historical local evidence。
+- 注意：plan 建議新增 `docs/scan-lifecycle.md`，但 repo 已有 `docs/runbooks/scan-lifecycle.md` 與 `docs/rfcs/scan-state-machine-and-trace.md`；後續 Slice 2 應優先整合/更新既有文件，而不是新增重複 lifecycle 文檔。
+- 驗證：
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，45 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，311 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
+
+## 2026-08-02 — Architecture hardening plan adoption：Slice 2 scan lifecycle stale-update semantics
+
+- 接續 `docs/ARCHITECTURE_HARDENING_PLAN.md` 的 Slice 2。因 repo 已有 `docs/runbooks/scan-lifecycle.md` 與 `docs/rfcs/scan-state-machine-and-trace.md`，本輪選擇整合既有 lifecycle 文件，不新增重複的 `docs/scan-lifecycle.md`。
+- 更新 `docs/runbooks/scan-lifecycle.md`：補 allowed transitions、update ownership、Extension stale gate、Agent background guard、identity correction invalidation、degraded valuation suppression 與 safe partial data preservation 規則。
+- 更新 `docs/rfcs/scan-state-machine-and-trace.md`：將 sequence policy 明確改為同 scan 僅接受 strictly newer payload；late sold refresh 必須在寫回前確認 identity/query context 仍是原本版本。
+- 前端調整：`LatestProgressSequenceGate` 對同一 `scan_id` 改為拒絕 older or equal sequence payload，避免 identity correction 與 late refresh 同 sequence 時被舊 payload 覆蓋。
+- 後端調整：`ScanService.refresh_late_sold()` 在 provider 成功或錯誤回來後，若最新 saved progress 的 `product_identity` 或 `pricing_query_plan` 已不同，會丟棄該 stale late-sold update。
+- Regression：新增測試覆蓋 same-sequence stale UI payload rejection，以及 late sold provider 回來前 identity correction 已寫入時，不覆蓋 corrected query/result。
+- 驗證：
+  - `apps/extension/node_modules/.bin/tsc -p apps/extension/tsconfig.json --noEmit`：PASS。
+  - `CI=true pnpm --filter @flipradar/extension test -- --run`：PASS，45 tests。
+  - `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m unittest discover -s services/agent/tests`：PASS，312 tests。
+  - `node packages/contracts/scripts/generate-contracts.mjs --check`：PASS。
+  - `git diff --check`：PASS。
 
 ## 2026-08-02 — Repository README merge and hygiene pass
 

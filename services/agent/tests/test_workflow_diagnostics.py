@@ -7,6 +7,7 @@ from flipradar_agent.workflow.diagnostics import (
     append_unique_risk_flags,
     comp_provider_diagnostics,
     evidence_diagnostics_summary,
+    evidence_diagnostics_update,
     identity_status,
     price_source,
     provider_cache_state,
@@ -167,6 +168,34 @@ class WorkflowDiagnosticsTests(unittest.TestCase):
 
         self.assertEqual(rejected_count, 2)
         self.assertEqual(reasons, ["missing_anchor", "price_outlier", "wrong_scale"])
+
+    def test_evidence_diagnostics_update_projects_decision_counts(self) -> None:
+        active = active_evidence()
+        update = evidence_diagnostics_update(
+            [active],
+            [
+                evidence_decision(accepted=True, evidence_id="accepted"),
+                evidence_decision(
+                    accepted=False,
+                    evidence_id="rejected",
+                    rejection_reasons=["wrong_casting"],
+                ),
+            ],
+        )
+
+        self.assertEqual(
+            update,
+            {
+                "evidence_count": 1,
+                "active_evidence_count": 1,
+                "sold_evidence_count": 0,
+                "price_source": "active_listing_proxy",
+                "evidence_raw_count": 2,
+                "evidence_accepted_count": 1,
+                "evidence_rejected_count": 1,
+                "evidence_rejection_reasons": ["wrong_casting"],
+            },
+        )
 
     def test_provider_diagnostics_walks_inner_wrappers(self) -> None:
         wrapped = ProviderWrapper(FakeCompProvider())

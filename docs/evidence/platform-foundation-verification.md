@@ -3,6 +3,11 @@
 > Last updated: 2026-07-19  
 > Scope: MVP platform foundation Tasks 16–18.
 
+> Current benchmark source: for the latest verification and benchmark snapshot,
+> see [`docs/BENCHMARKS.md`](../BENCHMARKS.md). The pass counts below are
+> retained as historical platform-foundation evidence and should not be read as
+> current project-wide status.
+
 ## Verification gates
 
 | Gate | Command | Required? | Notes |
@@ -25,7 +30,7 @@ The eval is considered passing when:
 - any false negative is reviewed before changing production thresholds;
 - new marketplace failure examples are appended as JSONL rows instead of being handled only by ad hoc code.
 
-## Latest local evidence
+## Historical local evidence
 
 Updated after each implementation round with command results from the developer workstation or Codex sandbox.
 

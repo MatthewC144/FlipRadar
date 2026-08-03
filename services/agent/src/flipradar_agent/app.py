@@ -74,6 +74,7 @@ def create_app(
         evidence_verifier=providers.evidence_verifier,
         verification_routing=providers.verification_routing,
         comps=providers.comps,
+        valuation_policy=providers.valuation_policy,
         provider_selection=providers.provider_selection,
         subject_crop=subject_crop,
     )

@@ -162,3 +162,55 @@
 - [x] 40. Retire legacy extension lower-center capture helper. _(→R6,R9)_
   - Files: `apps/extension/src/main.ts`, `apps/extension/tests/main.test.ts`.
   - Acceptance: runtime and tests use `captureScanFrame()` as the single exported manual-scan capture API; legacy `captureVideoFrame()`, lower-center crop constants, and normalized crop conversion are removed without changing current full-frame upload, resize-to-960-long-edge behavior, preview/lens frame identity, crop decision metadata, failure handling, or canvas cleanup.
+
+- [x] 41. Adopt architecture hardening plan and centralize current benchmark references. _(→R2,R9)_
+  - Files: `docs/ARCHITECTURE_HARDENING_PLAN.md`, `docs/ai-agent-workflow-architecture.md`, `docs/evidence/ai-identity-layer-verification.md`, `docs/evidence/platform-foundation-verification.md`.
+  - Acceptance: the architecture hardening plan is present in `docs/`; `docs/BENCHMARKS.md` remains the only document presenting current benchmark/test counts; older architecture/evidence documents either point to `docs/BENCHMARKS.md` or clearly mark pass counts as historical implementation evidence without claiming fixture results as unseen/live accuracy.
+
+- [x] 42. Harden scan lifecycle stale-update and correction invalidation semantics. _(→R2,R4,R9)_
+  - Files: `docs/runbooks/scan-lifecycle.md`, `docs/rfcs/scan-state-machine-and-trace.md`, `apps/extension/src/main.ts`, `apps/extension/tests/main.test.ts`, `services/agent/src/flipradar_agent/scan_service.py`, `services/agent/tests/test_app.py`.
+  - Acceptance: lifecycle docs define allowed transitions, field update ownership, stale update rejection, and identity-correction invalidation; Extension progress gating rejects older or equal-sequence payloads for the same scan; late sold refresh discards results computed from an outdated identity/pricing query context; regression tests cover same-sequence stale UI payloads and late sold completion after correction.
+
+- [x] 43. Formalize provider timeout and budget policy. _(→R2,R5,R9)_
+  - Files: `docs/provider-budget-policy.md`, `README.md`, `docs/runbooks/scan-lifecycle.md`.
+  - Acceptance: provider timeout values, blocking behavior, active-first/sold-late ownership, optional AI fail-open semantics, subject-crop default constraints, and diagnostics expectations are documented; README and scan lifecycle docs point to the policy without duplicating benchmark counts.
+
+- [x] 44. Add replayable golden traces for pricing pipeline decisions. _(→R4,R7,R9)_
+  - Files: `services/agent/tests/fixtures/golden_traces/hotwheels_pricing_pipeline.v1.json`, `services/agent/tests/test_golden_traces.py`, `docs/BENCHMARKS.md`.
+  - Acceptance: at least 10 Hot Wheels golden traces replay locally without paid provider calls through the LangGraph scan path; traces include recognition candidates, raw active/sold evidence, expected accepted/rejected evidence decisions, valuation/degraded expectations, and diagnostics assertions; tests fail if rejected evidence enters valuation or a degraded result exposes unsafe valuation.
+
+- [x] 45. Move subject-crop heavy dependencies behind an optional extra. _(→R6,R8,R9)_
+  - Files: `services/agent/pyproject.toml`, `services/agent/uv.lock`, `services/agent/tests/test_subject_crop.py`, `README.md`, `docs/provider-budget-policy.md`.
+  - Acceptance: default backend install no longer declares `torch`, `transformers`, or `pillow`; crop experiments can install `services/agent[crop]`; subject-crop tests cover missing crop extra fail-open behavior; setup docs state crop dependencies are optional and disabled by default.
+
+- [x] 46. Add concurrency and stale-background regression coverage. _(→R4,R7,R9)_
+  - Files: `services/agent/src/flipradar_agent/scan_service.py`, `services/agent/tests/test_app.py`, `apps/extension/src/main.ts`, `apps/extension/tests/main.test.ts`, `docs/runbooks/scan-lifecycle.md`, `docs/rfcs/scan-state-machine-and-trace.md`.
+  - Acceptance: AI evidence refinement discards results computed from an outdated identity/pricing query context; progressive polling ignores payloads for a different scan id; lifecycle docs cover AI refinement stale-update ownership; focused/full backend and Extension tests pass.
+
+- [x] 47. Make architecture layer boundaries explicit and executable. _(→R2,R4,R9)_
+  - Files: `docs/architecture-layer-boundaries.md`, `services/agent/src/flipradar_agent/listing_forms.py`, `services/agent/src/flipradar_agent/valuation.py`, `services/agent/src/flipradar_agent/apify.py`, `services/agent/src/flipradar_agent/comp_relevance_eval.py`, `services/agent/tests/test_architecture_boundaries.py`, `README.md`.
+  - Acceptance: API, workflow, domain policy, provider adapter, and contract/projection ownership are documented; listing-form eligibility is no longer imported from valuation by provider adapters; static regression coverage fails if provider adapters import valuation policies, if LangGraph depends on concrete live marketplace adapters, or if marketplace title-cleanup token lists are embedded in graph node bodies; focused/full backend and Extension tests pass.
+
+- [x] 48. Move fixture/demo provider defaults out of LangGraph workflow. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/graph.py`, `services/agent/src/flipradar_agent/fixture_scan.py`, `services/agent/src/flipradar_agent/scan_service.py`, `services/agent/tests/test_app.py`, `services/agent/tests/test_golden_traces.py`, `services/agent/tests/test_architecture_boundaries.py`, `docs/architecture-layer-boundaries.md`.
+  - Acceptance: `graph.py` exposes a provider-explicit `build_scan_graph()` / `run_scan()` path; deterministic demo and fixture defaults live in `fixture_scan.py`; legacy fixture wrappers remain backward-compatible; production scan service calls `run_scan()` with injected runtime ports; static boundary tests fail if fixture/demo defaults return to `graph.py`; focused/full backend and Extension tests pass.
+
+- [x] 49. Inject valuation policy into scan service runtime. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/bootstrap/providers.py`, `services/agent/src/flipradar_agent/app.py`, `services/agent/src/flipradar_agent/scan_service.py`, `services/agent/tests/test_app.py`, `services/agent/tests/test_architecture_boundaries.py`, `docs/architecture-layer-boundaries.md`.
+  - Acceptance: runtime composition exposes a `valuation_policy`; `ScanService` receives and reuses the injected `ValuationPolicy` for initial scan, AI evidence refinement, late sold refresh, and identity correction; `scan_service.py` no longer imports or constructs `SoldFirstValuationPolicy`; static boundary tests fail if direct construction returns; focused/full backend and Extension tests pass.
+
+- [x] 50. Centralize background valuation attempt timing in scan service. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/scan_service.py`, `services/agent/tests/test_architecture_boundaries.py`, `docs/architecture-layer-boundaries.md`.
+  - Acceptance: AI evidence refinement, late sold refresh, and identity correction reuse a shared background valuation helper for policy evaluation and `calculate_valuation` timing; valuation formulas, contemplated bid input, warnings, diagnostics, stale-context guards, provider ordering, progress states, and error mapping remain unchanged; static boundary tests fail if direct background `valuation_started = monotonic()` blocks or multiple injected policy evaluate call sites return; focused/full backend and Extension tests pass.
+
+- [x] 51. Centralize background progress persistence in scan service. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/scan_service.py`, `services/agent/tests/test_architecture_boundaries.py`, `docs/architecture-layer-boundaries.md`.
+  - Acceptance: AI evidence refinement, late sold refresh fallback/error branches, and identity correction reuse `save_background_progress_update()` for `background_progress_update()` projection, `model_copy()`, and `save_progress()` persistence; explicit late-sold sequence override remains preserved; complete late-sold success still uses full `graph_progress()` projection; progress states, warnings, diagnostics, evidence, valuation, errors, sequence, trace parentage, and job-store persistence remain unchanged; static boundary tests fail if direct background update call sites return; focused/full backend and Extension tests pass.
+
+- [x] 52. Centralize evidence diagnostics projection fields. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/diagnostics.py`, `services/agent/src/flipradar_agent/scan_service.py`, `services/agent/tests/test_workflow_diagnostics.py`, `services/agent/tests/test_architecture_boundaries.py`, `docs/architecture-layer-boundaries.md`.
+  - Acceptance: evidence count, active/sold count, price source, raw evidence decision count, accepted count, rejected count, and rejection reasons are projected through a provider-neutral diagnostics helper; late sold, AI refinement, and identity correction diagnostics reuse the helper without changing existing diagnostics field values, risk flags, provider-state values, cache-state behavior, sold provider stats, selected candidate fields, or identity/query metadata; static boundary tests fail if scan service directly rebuilds evidence raw/rejected fields; focused/full backend and Extension tests pass.
+
+- [x] 53. Move background update helper primitives into workflow layer. _(→R2,R4,R9)_
+  - Files: `services/agent/src/flipradar_agent/workflow/background_updates.py`, `services/agent/src/flipradar_agent/scan_service.py`, `services/agent/tests/test_workflow_background_updates.py`, `services/agent/tests/test_architecture_boundaries.py`, `docs/architecture-layer-boundaries.md`.
+  - Acceptance: background valuation attempt timing/error capture and background progress projection/model-copy helpers live in the workflow layer; `ScanService` passes the injected valuation policy into workflow helpers but no longer directly calls `valuation_policy.evaluate()` or `background_progress_update()`; AI refinement, late sold refresh, and identity correction behavior remains unchanged; helper tests cover success/error valuation timing and progress projection; static boundary tests fail if low-level helper logic returns to `scan_service.py`; focused/full backend and Extension tests pass.

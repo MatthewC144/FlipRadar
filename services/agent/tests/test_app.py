@@ -24,7 +24,7 @@ from flipradar_agent.evidence_relevance import (
     OpenAIEvidenceRelevanceVerifier,
 )
 from flipradar_agent.fixtures import FixtureCompAdapter
-from flipradar_agent.graph import run_fixture_scan
+from flipradar_agent.fixture_scan import run_fixture_scan
 from flipradar_agent.identity import (
     DeterministicIdentityNormalizer,
     OpenAIIdentityNormalizer,
@@ -33,6 +33,7 @@ from flipradar_agent.jobs import ScanJobStore
 from flipradar_agent.scan_service import ScanService
 from flipradar_agent.storage import AgentStorage
 from flipradar_agent.subject_crop import SubjectCropResult, SubjectCropService
+from flipradar_agent.valuation import SoldFirstValuationPolicy
 from flipradar_agent import recognition
 from flipradar_agent.recognition import (
     DeterministicDemoRecognitionAdapter,
@@ -109,6 +110,7 @@ def scan_service_for_late_sold(
         evidence_verifier=evidence_verifier,
         verification_routing=CandidateVerificationRoutingConfig(),
         comps=comps,
+        valuation_policy=SoldFirstValuationPolicy(),
         provider_selection={
             "requested_recognition_provider": "demo",
             "effective_recognition_provider": recognition_adapter.adapter_id,
@@ -1889,6 +1891,7 @@ class AppTests(unittest.TestCase):
             evidence_verifier=evidence_verifier,
             verification_routing=CandidateVerificationRoutingConfig(),
             comps=comps,
+            valuation_policy=SoldFirstValuationPolicy(),
             provider_selection={
                 "requested_recognition_provider": "demo",
                 "effective_recognition_provider": recognition_adapter.adapter_id,
@@ -1930,6 +1933,7 @@ class AppTests(unittest.TestCase):
             evidence_verifier=evidence_verifier,
             verification_routing=CandidateVerificationRoutingConfig(),
             comps=comps,
+            valuation_policy=SoldFirstValuationPolicy(),
             provider_selection={},
         )
         request = ScanRequest.model_validate_json(metadata())
@@ -2022,6 +2026,7 @@ class AppTests(unittest.TestCase):
             evidence_verifier=evidence_verifier,
             verification_routing=CandidateVerificationRoutingConfig(),
             comps=FixtureCompAdapter(),
+            valuation_policy=SoldFirstValuationPolicy(),
             provider_selection={},
         )
         request = ScanRequest.model_validate_json(metadata())
@@ -2112,6 +2117,133 @@ class AppTests(unittest.TestCase):
             progress.diagnostics.evidence_relevance_provider,
             "trimming-evidence-delegate-v1",
         )
+
+    def test_ai_evidence_refinement_does_not_overwrite_identity_correction(
+        self,
+    ) -> None:
+        scan_id = "550e8400-e29b-41d4-a716-446655440000"
+        request = ScanRequest.model_validate_json(metadata(scan_id=scan_id))
+        original_query = PricingQueryPlan(
+            primary_query="hot wheels original skyline",
+            fallback_queries=[],
+            required_anchors=["original"],
+            optional_anchors=[],
+            excluded_terms=[],
+            query_version="test-query-v1",
+        )
+        corrected_query = PricingQueryPlan(
+            primary_query="hot wheels corrected skyline",
+            fallback_queries=[],
+            required_anchors=["corrected"],
+            optional_anchors=[],
+            excluded_terms=[],
+            query_version="test-query-v1",
+        )
+        risky_evidence = PriceEvidence(
+            evidence_kind="active_listing_proxy",
+            price_basis="active_asking",
+            amount=Money(amount="129.99", currency="USD"),
+            source="test",
+            provider_item_ref="risky-active",
+            retrieved_at="2026-07-29T00:00:00Z",
+            identity_match=0.95,
+            provider_operation="shopping",
+            provider_endpoint="/shopping",
+            marketplace="fixture",
+            source_title="Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34",
+        )
+        current = ScanProgressResult(
+            scan_id=scan_id,
+            execution_mode=request.execution_mode,
+            state="fast_priced",
+            sequence=3,
+            candidates=[
+                Candidate(
+                    item_id="candidate-1",
+                    display_name="Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34",
+                    condition="carded",
+                    confidence=0.9,
+                )
+            ],
+            evidence=[risky_evidence],
+            evidence_decisions=[],
+            valuation=None,
+            error=None,
+            warnings=[],
+            timings=[],
+            diagnostics=WorkflowDiagnostics(
+                provider_state="valued",
+                recognition_cache_state="disabled",
+                comp_cache_state="disabled",
+                ai_identity_status="confirmed",
+                ai_identity_summary="candidate",
+                candidate_count=1,
+                evidence_count=1,
+                active_evidence_count=1,
+                sold_evidence_count=0,
+                price_source="active_listing_proxy",
+                risk_flags=[],
+            ),
+            product_identity=None,
+            pricing_query_plan=original_query,
+            candidate_verification=None,
+            recognition_mode="demo",
+            recognition_adapter="flipradar-demo-recognition-v1",
+            updated_at="2026-07-29T00:00:00Z",
+        )
+        progress_store = {scan_id: current}
+
+        class MutatingEvidenceDelegate:
+            adapter_id = "mutating-evidence-delegate-v1"
+
+            def __init__(self) -> None:
+                self.calls = 0
+
+            def verify(
+                self,
+                *,
+                normalized_identity: str | None,
+                evidence: list[PriceEvidence],
+            ) -> EvidenceRelevanceResult:
+                del normalized_identity
+                self.calls += 1
+                progress_store[scan_id] = current.model_copy(
+                    update={
+                        "state": "completed",
+                        "sequence": 5,
+                        "pricing_query_plan": corrected_query,
+                        "warnings": ["identity correction applied"],
+                    }
+                )
+                return DeterministicEvidenceRelevanceVerifier().verify(
+                    normalized_identity=corrected_query.primary_query,
+                    evidence=evidence,
+                )
+
+        delegate = MutatingEvidenceDelegate()
+        evidence_verifier = ConditionalEvidenceRelevanceVerifier(delegate=delegate)
+        recognition_adapter = DeterministicDemoRecognitionAdapter()
+        scan_service = ScanService(
+            progress_store=progress_store,
+            job_store=None,
+            recognition=recognition_adapter,
+            verifier=DeterministicCandidateVerifier(),
+            identity_normalizer=DeterministicIdentityNormalizer(),
+            evidence_verifier=evidence_verifier,
+            verification_routing=CandidateVerificationRoutingConfig(),
+            comps=FixtureCompAdapter(),
+            valuation_policy=SoldFirstValuationPolicy(),
+            provider_selection={},
+        )
+
+        scan_service.refresh_ai_evidence_refinement(request)
+
+        progress = progress_store[scan_id]
+        self.assertEqual(delegate.calls, 1)
+        self.assertEqual(progress.sequence, 5)
+        self.assertEqual(progress.pricing_query_plan.primary_query, corrected_query.primary_query)
+        self.assertEqual(progress.warnings, ["identity correction applied"])
+        self.assertIsNone(progress.valuation)
 
     def test_late_sold_timeout_preserves_active_evidence_error(self) -> None:
         class TimeoutSoldProvider:
@@ -2204,6 +2336,93 @@ class AppTests(unittest.TestCase):
         self.assertTrue(
             any("Sold listings timed out" in warning for warning in progress.warnings)
         )
+
+    def test_late_sold_refresh_does_not_overwrite_identity_correction(
+        self,
+    ) -> None:
+        scan_id = "550e8400-e29b-41d4-a716-446655440000"
+        request = ScanRequest.model_validate_json(metadata(scan_id=scan_id))
+        original_query = PricingQueryPlan(
+            primary_query="hot wheels original casting",
+            fallback_queries=[],
+            required_anchors=["original"],
+            optional_anchors=[],
+            excluded_terms=[],
+            query_version="test-query-v1",
+        )
+        corrected_query = PricingQueryPlan(
+            primary_query="hot wheels corrected casting",
+            fallback_queries=[],
+            required_anchors=["corrected"],
+            optional_anchors=[],
+            excluded_terms=[],
+            query_version="test-query-v1",
+        )
+        current = ScanProgressResult(
+            scan_id=scan_id,
+            execution_mode="fixture",
+            state="fast_priced",
+            sequence=2,
+            candidates=[
+                Candidate(
+                    item_id="demo-carded-car",
+                    display_name="Synthetic Demo Carded Car",
+                    condition="carded",
+                    confidence=0.76,
+                )
+            ],
+            evidence=[],
+            evidence_decisions=[],
+            valuation=None,
+            error=None,
+            warnings=[],
+            timings=[],
+            diagnostics=WorkflowDiagnostics(
+                provider_state="retrieved",
+                recognition_cache_state="disabled",
+                comp_cache_state="disabled",
+                ai_identity_status="confirmed",
+                ai_identity_summary="candidate",
+                candidate_count=1,
+                evidence_count=0,
+                active_evidence_count=0,
+                sold_evidence_count=0,
+                price_source="none",
+                risk_flags=[],
+            ),
+            product_identity=None,
+            pricing_query_plan=original_query,
+            recognition_mode="demo",
+            recognition_adapter="flipradar-demo-recognition-v1",
+            updated_at="2026-07-03T00:00:00Z",
+        )
+        progress_store = {scan_id: current}
+
+        class MutatingSoldProvider:
+            adapter_id = "mutating-sold-provider"
+
+            def retrieve(self, query: CompQuery):
+                progress_store[scan_id] = current.model_copy(
+                    update={
+                        "state": "completed",
+                        "sequence": 4,
+                        "pricing_query_plan": corrected_query,
+                        "warnings": ["identity correction applied"],
+                    }
+                )
+                return FixtureCompAdapter().retrieve(query)
+
+        scan_service_for_late_sold(progress_store).refresh_late_sold(
+            request,
+            demo_bytes("demo-confirmed.fixture"),
+            late_sold_provider=MutatingSoldProvider(),
+        )
+
+        progress = progress_store[scan_id]
+        self.assertEqual(progress.sequence, 4)
+        self.assertEqual(progress.pricing_query_plan.primary_query, corrected_query.primary_query)
+        self.assertEqual(progress.warnings, ["identity correction applied"])
+        self.assertIsNone(progress.valuation)
 
     def test_late_sold_refresh_marks_cached_sold_evidence_for_ui(self) -> None:
         class CachedFixtureSoldProvider:

@@ -23,25 +23,18 @@ from flipradar_contracts import (
 
 from .comp import CompProviderPort
 from .evidence_relevance import (
-    DeterministicEvidenceRelevanceVerifier,
     EvidenceRelevanceResult,
     EvidenceRelevanceVerifierPort,
 )
-from .fixtures import FixtureCompAdapter
-from .identity import DeterministicIdentityNormalizer
 from .identity import IdentityNormalizationResult
 from .identity import IdentityNormalizerPort
 from .identity import PricingIdentityGateResult
 from .identity import build_pricing_query_plan
-from .recognition import (
-    DeterministicDemoRecognitionAdapter,
-    RecognitionPort,
-)
-from .valuation import SoldFirstValuationPolicy, ValuationPolicy
+from .recognition import RecognitionPort
+from .valuation import ValuationPolicy
 from .verification import (
     CandidateVerificationPort,
     CandidateVerificationRoutingConfig,
-    DeterministicCandidateVerifier,
 )
 from .workflow.candidates import apply_candidate_verification_for_pricing
 from .workflow.candidates import (
@@ -84,24 +77,19 @@ class GraphState(TypedDict):
 ProgressSink = Callable[[ScanProgressResult], None]
 
 
-def build_fixture_graph(
-    recognition: RecognitionPort | None = None,
-    verifier: CandidateVerificationPort | None = None,
+def build_scan_graph(
+    *,
+    recognition: RecognitionPort,
+    verifier: CandidateVerificationPort,
     verification_routing: CandidateVerificationRoutingConfig | None = None,
-    comps: CompProviderPort | None = None,
-    valuation: ValuationPolicy | None = None,
-    identity_normalizer: IdentityNormalizerPort | None = None,
-    evidence_verifier: EvidenceRelevanceVerifierPort | None = None,
+    comps: CompProviderPort,
+    valuation: ValuationPolicy,
+    identity_normalizer: IdentityNormalizerPort,
+    evidence_verifier: EvidenceRelevanceVerifierPort,
     progress_sink: ProgressSink | None = None,
     provider_selection: dict[str, str | None] | None = None,
 ) -> Any:
-    recognition = recognition or DeterministicDemoRecognitionAdapter()
-    verifier = verifier or DeterministicCandidateVerifier()
     verification_routing = verification_routing or CandidateVerificationRoutingConfig()
-    comps = comps or FixtureCompAdapter()
-    valuation = valuation or SoldFirstValuationPolicy()
-    identity_normalizer = identity_normalizer or DeterministicIdentityNormalizer()
-    evidence_verifier = evidence_verifier or DeterministicEvidenceRelevanceVerifier()
     provider_selection = provider_selection or {
         "requested_recognition_provider": recognition.adapter_id,
         "effective_recognition_provider": recognition.adapter_id,
@@ -822,20 +810,20 @@ def build_fixture_graph(
     return graph.compile()
 
 
-def run_fixture_scan(
+def run_scan(
     request: ScanRequest,
     frame: bytes,
-    recognition: RecognitionPort | None = None,
-    verifier: CandidateVerificationPort | None = None,
+    *,
+    recognition: RecognitionPort,
+    verifier: CandidateVerificationPort,
     verification_routing: CandidateVerificationRoutingConfig | None = None,
-    comps: CompProviderPort | None = None,
-    valuation: ValuationPolicy | None = None,
+    comps: CompProviderPort,
+    valuation: ValuationPolicy,
+    identity_normalizer: IdentityNormalizerPort,
+    evidence_verifier: EvidenceRelevanceVerifierPort,
     progress_sink: ProgressSink | None = None,
     provider_selection: dict[str, str | None] | None = None,
-    identity_normalizer: IdentityNormalizerPort | None = None,
-    evidence_verifier: EvidenceRelevanceVerifierPort | None = None,
 ) -> ScanResult:
-    recognition = recognition or DeterministicDemoRecognitionAdapter()
     initial: GraphState = {
         "request": request,
         "frame": frame,
@@ -855,7 +843,7 @@ def run_fixture_scan(
         "timings": [],
         "diagnostics": None,
     }
-    final = build_fixture_graph(
+    final = build_scan_graph(
         recognition=recognition,
         verifier=verifier,
         verification_routing=verification_routing,
@@ -872,3 +860,21 @@ def run_fixture_scan(
         recognition_adapter=recognition.adapter_id,
         graph_state=final,
     )
+
+
+def build_fixture_graph(*args: Any, **kwargs: Any) -> Any:
+    """Compatibility wrapper for older fixture callers.
+
+    New code should call `build_scan_graph()` with explicit injected ports, or
+    `flipradar_agent.fixture_scan.build_fixture_graph()` for fixture defaults.
+    """
+    from .fixture_scan import build_fixture_graph as _build_fixture_graph
+
+    return _build_fixture_graph(*args, **kwargs)
+
+
+def run_fixture_scan(*args: Any, **kwargs: Any) -> ScanResult:
+    """Compatibility wrapper for older fixture callers."""
+    from .fixture_scan import run_fixture_scan as _run_fixture_scan
+
+    return _run_fixture_scan(*args, **kwargs)

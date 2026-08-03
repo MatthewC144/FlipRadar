@@ -22,6 +22,7 @@ A perfect fixture score means the current policy handles the labeled cases. It d
 | Valuation contamination | 100 | 0 cases | Expected rejects that were incorrectly allowed into valuation |
 | Identity normalization | 6 | 6/6 exact match | Noisy page titles to normalized pricing keywords |
 | Sold-title relevance | 5 | Candidate-match FP/FN 0/0; valuation-eligible FP/FN 0/0 | Product match and pricing eligibility as separate axes |
+| Golden trace replay | 10 | 10/10 passing | End-to-end pricing-pipeline decisions through fixture-backed LangGraph scans |
 
 The 100-row evidence set includes active and sold listings, accepted and rejected examples, lots/sets/cases, loose or damaged items, customized/parts-only listings, wrong castings, supported high-price variants, and unsupported relative outliers. Rows derived from provider logs are sanitized before being committed.
 
@@ -40,6 +41,7 @@ Evaluation sources:
 - `services/agent/tests/fixtures/identity_query_plan.hotwheels.jsonl`
 - `services/agent/tests/fixtures/sold_comp_relevance_v2.hotwheels_regression.jsonl`
 - `services/agent/tests/fixtures/evidence_relevance.hotwheels.jsonl`
+- `services/agent/tests/fixtures/golden_traces/hotwheels_pricing_pipeline.v1.json`
 
 ## Automated verification
 
@@ -47,8 +49,8 @@ Latest project-log snapshot:
 
 | Check | Result |
 |---|---:|
-| Backend unit tests | 311 passing |
-| Extension unit tests | 45 passing |
+| Backend unit tests | 323 passing |
+| Extension unit tests | 46 passing |
 | Extension typecheck | Passing |
 | Contract drift check | Passing |
 | Diff whitespace check | Passing |

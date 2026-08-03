@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Iterable
 
 from .apify import title_identity_match
-from .valuation import is_excluded_sold_title_v1
+from .listing_forms import is_excluded_sold_title_v1
 
 
 SCHEMA_VERSION = "sold-comp-relevance-v1"

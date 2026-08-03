@@ -53,6 +53,7 @@ from ..shopping import (
     SerperGoogleShoppingAdapter,
     SerperShoppingCredentials,
 )
+from ..valuation import SoldFirstValuationPolicy, ValuationPolicy
 from ..verification import (
     CandidateVerificationPort,
     CandidateVerificationRoutingConfig,
@@ -68,6 +69,7 @@ class ProviderRuntime:
     recognition: RecognitionPort
     comps: CompProviderPort
     late_sold_provider: CompProviderPort | None
+    valuation_policy: ValuationPolicy
     verifier: CandidateVerificationPort
     identity_normalizer: IdentityNormalizerPort
     evidence_verifier: EvidenceRelevanceVerifierPort
@@ -124,6 +126,7 @@ def build_provider_runtime(
         recognition=recognition,
         comps=comps,
         late_sold_provider=late_sold_provider,
+        valuation_policy=SoldFirstValuationPolicy(),
         verifier=verifier,
         identity_normalizer=identity_normalizer,
         evidence_verifier=evidence_verifier,
@@ -560,4 +563,3 @@ def _legacy_sold_shadow_enabled(settings: AgentSettings | None = None) -> bool:
 def _apify_async_runs_enabled(settings: AgentSettings | None = None) -> bool:
     settings = settings or load_agent_settings()
     return settings.apify_async_runs
-
