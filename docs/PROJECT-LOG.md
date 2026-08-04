@@ -1,7 +1,15 @@
 # FlipRadar Project Log
 
-> 最後更新：2026-08-03
+> 最後更新：2026-08-04
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
+
+## 2026-08-04 — AI agent verifier guide documentation
+
+- 使用者提供 OpenAI API key 後，要求整理 AI agent verifier 的完整說明，包括流程、與不使用 AI/agent 的差別、成本/延遲 trade-off，以及各 provider 開關的責任邊界。
+- 新增 `docs/ai-agent-verifier-guide.md`，把 Identity AI、Evidence AI、Image/Candidate verifier 三層分開說明，並明確指出 `FLIPRADAR_VERIFIER_PROVIDER` 只控制 candidate/image verifier，不是所有 AI verifier 的總開關。
+- 文件補上 deterministic-only flow 與 AI-assisted verifier flow 的差異：AI 負責 identity/evidence/candidate refinement；valuation arithmetic、max-bid、sold-first/active-proxy policy 與 never-auto-bid safety rule 仍由 deterministic code 負責。
+- 決策：建議近期使用 `FLIPRADAR_IDENTITY_PROVIDER=openai` + `FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=conditional_openai`，並保持 `FLIPRADAR_VERIFIER_PROVIDER=deterministic`，避免每次 scan 都承擔圖片 verifier 的成本與延遲。
+- 文件補上 Terra 粗估成本、timeout/fallback policy、observability expectations、eval gates 與 portfolio/interview talking points，讓 AI 層從「用了 API」變成可被面試說清楚的架構主題。
 
 ## 2026-08-03 — Architecture hardening plan adoption：P1 layer boundary cleanup
 
