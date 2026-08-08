@@ -10,6 +10,20 @@
 - 刪除本機 OS artifact：`docs/.DS_Store`、`docs/evidence/.DS_Store`、`docs/evidence/ai-evals/.DS_Store`。
 - 刪除早期 typo 命名且已被後續 production-oriented docs 取代的 `docs/decisions/fliper.md` 與 `docs/evidence/fliper-mvp.md`；早期歷史仍保留在 Git history 與 `PROJECT-LOG` 中。
 
+## 2026-08-08 — AI eval hardening：evidence labeling priority plan
+
+- 盤點既有 `real-noisy-scan-evidence-labeling-queue`：
+  - evidence rows：812。
+  - cases with evidence：42。
+  - cases without evidence：9。
+  - `human_expected_accepted`：目前 812 筆皆待人工標注。
+- 新增 `docs/evidence/ai-evals/evidence-labeling-priority-plan.md`，定義最小可執行 evidence labeling slice。
+- 決策：先不一次標完 812 rows；先處理最容易造成 valuation contamination 的 P0 3 cases / 93 rows：
+  - `ui-scan-89c7805b-5226-494a-b7c1-767e6963fd70`：Custom '01 Acura Integra，custom / real-riders / high-price contamination。
+  - `ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41`：'62 Corvette Gasser，STH/RLC/high-price contamination。
+  - `ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76`：Birthday Burner Treasure Hunt，TH + extreme outlier contamination。
+- 邊界：不使用 deterministic verifier、provider output 或 AI output 自動填 ground truth；`human_expected_accepted` 仍由人工標注決定。
+
 ## 2026-08-08 — AI agent production hardening：architecture deep dive artifact
 
 - 根據 `docs/ai-agent-layer-production-hardening-prd.md` 補上面試導向的 AI system deep dive 文件：
