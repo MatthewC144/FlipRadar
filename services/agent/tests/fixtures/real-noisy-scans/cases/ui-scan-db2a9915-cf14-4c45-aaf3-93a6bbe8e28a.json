@@ -1,0 +1,126 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-db2a9915-cf14-4c45-aaf3-93a6bbe8e28a",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [],
+  "identity": {
+    "critical_tokens": [],
+    "expected_brand": null,
+    "expected_casting": null,
+    "expected_pricing_keyword": null,
+    "expected_series": null,
+    "expected_variant": null,
+    "expected_year": null
+  },
+  "label_confidence": "ambiguous",
+  "label_notes": "Pending human verification of exact vehicle identity, evidence labels, and failure taxonomy.",
+  "recognition": {
+    "expected_candidate": null,
+    "raw_candidates": []
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": []
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-db2a9915-cf14-4c45-aaf3-93a6bbe8e28a-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "6328f6c9ce246fa5ebc2646bfc91188a2c9d36d58b017d9f86800965193e8242",
+    "size_bytes": 105842
+  }
+}

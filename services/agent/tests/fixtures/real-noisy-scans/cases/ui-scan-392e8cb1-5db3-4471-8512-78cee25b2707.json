@@ -1,0 +1,198 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-392e8cb1-5db3-4471-8512-78cee25b2707",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "18.95",
+        "currency": "USD",
+        "evidence_id": "15633332410372447712",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium 2018 Car Culture Drag Strip Demons: '65 Dodge"
+      },
+      {
+        "amount": "10.45",
+        "currency": "USD",
+        "evidence_id": "13628297985480717345",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2018 Car Culture '65 Dodge Coronet Dragster Real Riders"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "'65",
+      "dodge",
+      "coronet",
+      "car",
+      "culture"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "65 Dodge Coronet",
+    "expected_pricing_keyword": "Hot Wheels '65 Dodge Coronet, Car Culture",
+    "expected_series": "Premium",
+    "expected_variant": "Car Culture",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels '65 Dodge Coronet, Car Culture",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-1077610293b94960",
+        "confidence": 0.7458,
+        "display_name": "Hot Wheels '65 Dodge Coronet, Car Culture 1/5",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-bd3ab5ef34745b50",
+        "confidence": 0.2819,
+        "display_name": "Hot Wheels '63 Plymouth Belvedere 426 Max Wedge",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-b3e194d78a4acded",
+        "confidence": 0.0444,
+        "display_name": "Hot Wheels Dodge Diecast Vehicles for sale | Shop with Afterpay",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 2,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels '65 Dodge Coronet, Car Culture 1/5",
+      "selected_pricing_keyword": "hot wheels 65 dodge coronet car culture",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1092,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 2,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels '65 Dodge Coronet, Car Culture 1/5",
+      "selected_pricing_keyword": "hot wheels '65 dodge coronet car culture 1/5",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 2,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels '65 Dodge Coronet, Car Culture 1/5",
+      "selected_pricing_keyword": "hot wheels '65 dodge coronet car culture 1/5",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 2,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels '65 Dodge Coronet, Car Culture 1/5",
+      "selected_pricing_keyword": "hot wheels '65 dodge coronet car culture 1/5",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": []
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-392e8cb1-5db3-4471-8512-78cee25b2707-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "809594a4b110e308373e6e0cc3b00e2d212762173a42d26aac0573e31f104b35",
+    "size_bytes": 180294
+  }
+}

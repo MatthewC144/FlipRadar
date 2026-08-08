@@ -1,0 +1,304 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-1e00982c-797d-4c03-9150-84699497048f",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "13234140788085721296",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Silver Series Hw 2025 Toyota Series Toyota Off-road Truck"
+      },
+      {
+        "amount": "4.65",
+        "currency": "USD",
+        "evidence_id": "10911511824370075392",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Silver Series Toyota Trucks Toyota Off-road Truck 5/5"
+      },
+      {
+        "amount": "8.00",
+        "currency": "USD",
+        "evidence_id": "9213887711532858915",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Silver Series Toyota Off-road Truck 2025 5/5"
+      },
+      {
+        "amount": "12.75",
+        "currency": "USD",
+        "evidence_id": "9032624212327218703",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Silver Series Toyota Off- Road Truck 5/5"
+      },
+      {
+        "amount": "11.50",
+        "currency": "USD",
+        "evidence_id": "8776730643942129459",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "2025 Hotwheels Toyota Off-road Truck Exclusive Silver Series Toyota"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "14018695279157893688",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Silver Series Toyota Off-road Truck 5/5 (m)"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "10565439480277150874",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "2025 - Hot Wheels Silver Series: Toyota Off Road Truck"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "5060759474594868589",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Silver Series Toyota Trucks 5/5 Toyota Off- Road Truck"
+      },
+      {
+        "amount": "6.65",
+        "currency": "USD",
+        "evidence_id": "16675865127471747333",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toyota Off-road Truck Silver Series 5/5 (metal Base) 2025"
+      },
+      {
+        "amount": "5.20",
+        "currency": "USD",
+        "evidence_id": "742545071194154805",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Silver Series Toyota Off- Road Truck 5/5 Sandblaster"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "6668958669273750538",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Silver Series - Toyota Off-road Truck (5/5) Silver"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "8427854294738282386",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Silver Series Toyota 5 Toyota Off-road Truck"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2025",
+      "hot",
+      "wheels",
+      "silver",
+      "series",
+      "toyota",
+      "off",
+      "road",
+      "truck",
+      "5",
+      "jcb75"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Toyota Off-Road Truck",
+    "expected_pricing_keyword": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+    "expected_series": "Silver Series",
+    "expected_variant": "Silver Series",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-be8c9722d0f617fb",
+        "confidence": 0.4801,
+        "display_name": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-900e27a0291404d4",
+        "confidence": 0.2068,
+        "display_name": "\ud83d\udd25 Hot Wheels Toyota Trucks \u2013 Silver Series (Set of 5) \ud83d\udd25 [Limited Edition] | [Premium Diecast] | [Must-Have for Collectors] \ud83d\ude98 Set Includes: 1\ufe0f\u20e3 '10 [Toyota Tundr",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-9ac65d9faceaa8b3",
+        "confidence": 0.1219,
+        "display_name": "Hot wheels pickup \ud83d\udefb truck set (selling as set ), Toys & Collectibles, Figurines & Models, Vehicle & Diecast Models on Carousell",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 12,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "selected_pricing_keyword": "2025 hot wheels silver toyota off road truck toyota jcb75",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1240,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 12,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "selected_pricing_keyword": "2025 hot wheels silver series toyota off-road truck toyota series 5/5 jcb75",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 12,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "selected_pricing_keyword": "2025 hot wheels silver series toyota off-road truck toyota series 5/5 jcb75",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 12,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "selected_pricing_keyword": "2025 hot wheels silver series toyota off-road truck toyota series 5/5 jcb75",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 6699,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-1e00982c-797d-4c03-9150-84699497048f-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "7cacc208760c3668915bd9b8f60fa6212c8f2974c192b8b6ff7f127218bfa28a",
+    "size_bytes": 111656
+  }
+}

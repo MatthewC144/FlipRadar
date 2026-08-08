@@ -1,0 +1,281 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-74fcf754-8777-4592-86cc-5d86c0e5e219",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "7.50",
+        "currency": "USD",
+        "evidence_id": "14243956292079804563",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "1999 Hot Wheels \"Surf Crate\" Hot Rod"
+      },
+      {
+        "amount": "11.95",
+        "currency": "USD",
+        "evidence_id": "10021346682688236559",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Surf Crate HW Showroom Hot Wheels *Buy 4, get *"
+      },
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "6547996968507574062",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Surf Crate Treasure Hunt '12 Hot Wheels *Buy 4, get *"
+      },
+      {
+        "amount": "8.99",
+        "currency": "USD",
+        "evidence_id": "3285868916722491372",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Surf Crate 2000 First Editions Hot Wheels *Buy 4, get *"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "9421546407982079165",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Surf Crate Green car Truck 1/64 Die Cast Free USA Shipping"
+      },
+      {
+        "amount": "3.95",
+        "currency": "USD",
+        "evidence_id": "1706738561160423553",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Vintage 1999 Hot Wheels Surf Crate Red & Gold White Surf Board"
+      },
+      {
+        "amount": "9.95",
+        "currency": "USD",
+        "evidence_id": "6035675709400682036",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Vintage 1999 Hot Wheels First Edition Gold Surf Crate W/surfboard -"
+      },
+      {
+        "amount": "3.00",
+        "currency": "USD",
+        "evidence_id": "15671234361801854813",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels ((1999 Release)) Surf Crate"
+      },
+      {
+        "amount": "3.80",
+        "currency": "USD",
+        "evidence_id": "507211037562547465",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - Surf Crate - 1999 - Purple - Toys & Collectibles"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant",
+    "year_mismatch",
+    "marketplace_wrapper_pollution",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "2000",
+      "first",
+      "editions",
+      "surf",
+      "crate"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Surf Crate",
+    "expected_pricing_keyword": "Hot Wheels 2000 First Editions Surf Crate",
+    "expected_series": "mainline,  2000 First Editions 2000 First Editions",
+    "expected_variant": null,
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels 2000 First Editions Surf Crate",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-a77ffa2731ae75e8",
+        "confidence": 0.2642,
+        "display_name": "1999 Hot Wheels \"surf Crate\" Hot Rod - Etsy",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-8d2a028045669d95",
+        "confidence": 0.2642,
+        "display_name": "Hot Wheels 2000 First Editions Surf Crate",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-87e93807309d9092",
+        "confidence": 0.1778,
+        "display_name": "Vintage Hot Wheels 2001 SURF CRATE MAINELINE GOLD Diecast Vehicle #107 MATTEL",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 9,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 13,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "1999 Hot Wheels \"surf Crate\" Hot Rod - Etsy",
+      "selected_pricing_keyword": "1999 hot wheels surf crate hot rod etsy",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 871,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 9,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 13,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "1999 Hot Wheels \"surf Crate\" Hot Rod - Etsy",
+      "selected_pricing_keyword": "1999 hot wheels surf crate hot rod",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 9,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 13,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "1999 Hot Wheels \"surf Crate\" Hot Rod - Etsy",
+      "selected_pricing_keyword": "1999 hot wheels surf crate hot rod",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 40,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 13,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels 2000 First Editions Surf Crate",
+      "selected_pricing_keyword": "hot wheels 2000 first editions surf crate",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_repriced_valuation": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "retrieve_repriced_comps": 957,
+        "verify_candidate": 4533,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Verifier selected a different candidate; repricing with the verified candidate.",
+        "Estimate updated after verifier selected a different candidate.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-74fcf754-8777-4592-86cc-5d86c0e5e219-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "822610e267537c12f2ed8459c9beb7ae700c53cf703c16257d4d3f6eebd86401",
+    "size_bytes": 126656
+  }
+}

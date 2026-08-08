@@ -89,7 +89,7 @@ This gives the project an AI-forward architecture while preserving auditability.
 Configuration:
 
 ```env
-FLIPRADAR_IDENTITY_PROVIDER=openai
+FLIPRADAR_IDENTITY_PROVIDER=identity_ai
 FLIPRADAR_OPENAI_IDENTITY_MODEL=gpt-5.6-terra
 FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS=4
 ```
@@ -141,7 +141,7 @@ This is currently the highest-value AI layer because many pricing errors start f
 Configuration:
 
 ```env
-FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=conditional_openai
+FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=deterministic
 FLIPRADAR_OPENAI_EVIDENCE_MODEL=gpt-5.6-terra
 FLIPRADAR_OPENAI_EVIDENCE_TIMEOUT_SECONDS=4
 ```
@@ -179,9 +179,9 @@ Provider modes:
 
 | Mode | Behavior | Recommended use |
 |---|---|---|
-| `deterministic` | Local rules only. | Fast baseline, CI, demos without API key. |
+| `deterministic` | Local rules only. | Current live-scan default, fast baseline, CI, demos without API key. |
 | `openai` | Every evidence batch goes through OpenAI when evidence exists. | Deep quality tests, not ideal for fastest UX. |
-| `conditional_openai` | Deterministic verification runs first; OpenAI is called only when risk flags justify deeper reasoning. | Recommended production-oriented default. |
+| `conditional_openai` | Deterministic verification runs first; OpenAI is called only when risk flags justify deeper reasoning. | Optional eval/experiment mode; not the current live default. |
 
 What it may do:
 
@@ -339,13 +339,11 @@ For current production-oriented development, the recommended setup is:
 ```env
 OPENAI_API_KEY=<server-side only>
 
-FLIPRADAR_IDENTITY_PROVIDER=openai
+FLIPRADAR_IDENTITY_PROVIDER=identity_ai
 FLIPRADAR_OPENAI_IDENTITY_MODEL=gpt-5.6-terra
 FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS=4
 
-FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=conditional_openai
-FLIPRADAR_OPENAI_EVIDENCE_MODEL=gpt-5.6-terra
-FLIPRADAR_OPENAI_EVIDENCE_TIMEOUT_SECONDS=4
+FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=deterministic
 
 FLIPRADAR_VERIFIER_PROVIDER=deterministic
 ```
@@ -353,7 +351,8 @@ FLIPRADAR_VERIFIER_PROVIDER=deterministic
 Why:
 
 - Identity AI attacks the highest-leverage problem: bad search keywords.
-- Conditional Evidence AI improves price quality only when the deterministic baseline sees risk.
+- Evidence AI is intentionally not the live default right now: the layer is useful for eval/experiments, but current behavior is less stable than Identity AI for the synchronous scan path.
+- Full multimodal candidate verification remains too slow for every scan and should stay reserved for manual retry, high-risk review, or dataset collection.
 - Candidate/image verifier stays deterministic by default to avoid making every scan slower and more expensive.
 
 Use OpenAI candidate verifier selectively when:

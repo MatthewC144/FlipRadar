@@ -46,7 +46,7 @@
           "casting": "99 Honda Civic Type R"
         },
         "pricing_query_plan": {
-          "primary_query": "hot wheels 99 honda civic type r silver"
+          "primary_query": "hot wheels 99 honda civic type r silver series"
         },
         "accepted_evidence_ids": [
           "civic-sold-1",
@@ -103,7 +103,7 @@
           "casting": "Honda Cr X"
         },
         "pricing_query_plan": {
-          "primary_query": "hot wheels honda cr x 1985"
+          "primary_query": "hot wheels honda cr x yellow 1985"
         },
         "accepted_evidence_ids": [
           "crx-active-1",

@@ -1,0 +1,284 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "5.90",
+        "currency": "USD",
+        "evidence_id": "16636046074700400064",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ground FX Animal Diecast Vehicle"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "17183994505027072483",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Muppets Animal Ground FX"
+      },
+      {
+        "amount": "14.58",
+        "currency": "USD",
+        "evidence_id": "18442396588548243356",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Disney The Muppets Animal Ground FX 5/5 Jim Henson"
+      },
+      {
+        "amount": "41.02",
+        "currency": "USD",
+        "evidence_id": "11600930124612913468",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "hot wheels ground fx, [red] the muppets 5/5"
+      },
+      {
+        "amount": "19.00",
+        "currency": "USD",
+        "evidence_id": "2462223256026488502",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Mattel Hot Wheels Disney The Muppets Ground Fx collectible car"
+      },
+      {
+        "amount": "6.77",
+        "currency": "USD",
+        "evidence_id": "11524485412930255614",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Mattel 2020 Hot Wheels The Muppets Animal Ground FX - New Toys & Collectibles | Color: Red"
+      },
+      {
+        "amount": "11.50",
+        "currency": "USD",
+        "evidence_id": "3635349707019566128",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Disney The Muppets-animal 5/5 Ground Fx Red W/white 5"
+      },
+      {
+        "amount": "17.00",
+        "currency": "USD",
+        "evidence_id": "12900288319528480541",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Disney The Muppets Animal Ground FX - New Toys & Collectibles | Color: Red"
+      },
+      {
+        "amount": "11.77",
+        "currency": "USD",
+        "evidence_id": "7413932916201886607",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ground Fx Animal 2019 1:64 The Muppets Disney Character Car"
+      },
+      {
+        "amount": "7.21",
+        "currency": "USD",
+        "evidence_id": "11914452904261240052",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels THE MUPPETS GROUND FX & COOL-ONE - New Toys & Collectibles | Color: Red"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2020",
+      "hot",
+      "wheels",
+      "disney",
+      "the",
+      "muppets",
+      "animal",
+      "ground",
+      "fx"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Ground FX",
+    "expected_pricing_keyword": "2020 Hot Wheels Disney  The Muppets Animal Ground FX",
+    "expected_series": "Hot Wheels",
+    "expected_variant": "disney",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2020 Hot Wheels The Muppets Animal Ground FX",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-54d4e321de45c293",
+        "confidence": 0.2135,
+        "display_name": "2020 Hot Wheels The Muppets Animal Ground FX",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-add2c649b6a85402",
+        "confidence": 0.1391,
+        "display_name": "Hot Wheels Animals Model Vehicles | Mercari",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-d30cabccf72dcffa",
+        "confidence": 0.1773,
+        "display_name": "Hot Wheels The Muppets Series 2021",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 10,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2020 Hot Wheels The Muppets Animal Ground FX",
+      "selected_pricing_keyword": "2020 hot wheels the muppets animal ground fx",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 965,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 10,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2020 Hot Wheels The Muppets Animal Ground FX",
+      "selected_pricing_keyword": "2020 hot wheels the muppets animal ground fx",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 10,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2020 Hot Wheels The Muppets Animal Ground FX",
+      "selected_pricing_keyword": "2020 hot wheels the muppets animal ground fx",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 10,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2020 Hot Wheels The Muppets Animal Ground FX",
+      "selected_pricing_keyword": "2020 hot wheels the muppets animal ground fx",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 5510,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "51fab839518893413d5aee5e9315895eb4dc1fc36d07effeffbcd893280f84f3",
+    "size_bytes": 105925
+  }
+}

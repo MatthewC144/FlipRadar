@@ -1,0 +1,179 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-c515cf2a-a3fe-45f5-9eb6-439b4cc1f4ce",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "sold_zero_result",
+    "ambiguous_variant",
+    "color_variant_mismatch",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "matchbox",
+      "2025",
+      "2023",
+      "bmw",
+      "m2"
+    ],
+    "expected_brand": "matchbox",
+    "expected_casting": "2023 bmw m2",
+    "expected_pricing_keyword": "matchbox 2025 2023 bmw m2",
+    "expected_series": "Match box mainline",
+    "expected_variant": "red",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "matchbox 2025 2023 bmw m2",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-978ce716dad49ea4",
+        "confidence": 0.6015,
+        "display_name": "Matchbox 2025 - 2023 Bmw M2 [77/125] | MercadoLibre",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-b9dfce4f04a2496d",
+        "confidence": 0.1094,
+        "display_name": "BMW M2 Matchbox 1:64 NEUVE - Etsy Canada",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-d79badf85eeea3c4",
+        "confidence": 0.1038,
+        "display_name": "Vintage 1973 Matchbox Lesney Superfast Toe Joe No. 74 Diecast Truck - Etsy Australia",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Matchbox 2025 - 2023 Bmw M2 [77/125] | MercadoLibre",
+      "selected_pricing_keyword": "matchbox 2025 2023 bmw m2",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 385,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Matchbox 2025 - 2023 Bmw M2 [77/125] | MercadoLibre",
+      "selected_pricing_keyword": "matchbox 2025 2023 bmw m2",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Matchbox 2025 - 2023 Bmw M2 [77/125] | MercadoLibre",
+      "selected_pricing_keyword": "matchbox 2025 2023 bmw m2",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Matchbox 2025 - 2023 Bmw M2 [77/125] | MercadoLibre",
+      "selected_pricing_keyword": "matchbox 2025 2023 bmw m2",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": []
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-c515cf2a-a3fe-45f5-9eb6-439b4cc1f4ce-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "d25c3acb688d43589e9e1f49a45e19c269074b3c5ef69e444ba63f38f9d9a831",
+    "size_bytes": 109001
+  }
+}

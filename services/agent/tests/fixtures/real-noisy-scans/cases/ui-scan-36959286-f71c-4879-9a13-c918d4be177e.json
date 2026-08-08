@@ -1,0 +1,341 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-36959286-f71c-4879-9a13-c918d4be177e",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "24.99",
+        "currency": "USD",
+        "evidence_id": "11110886080071019212",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 NEW Case K Nissan Skyline GT-R (BNR34"
+      },
+      {
+        "amount": "24.99",
+        "currency": "USD",
+        "evidence_id": "17921134032966324581",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 NEW Case K Nissan Skyline GT-R (BNR34) SC"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "988117681904827642",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Nissan Skyline Gtr (bnr34) K Case,plastic Protector"
+      },
+      {
+        "amount": "39.90",
+        "currency": "USD",
+        "evidence_id": "14330581218702036172",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Case K Nissan Skyline Gt-r (bnr34) Long Card"
+      },
+      {
+        "amount": "28.99",
+        "currency": "USD",
+        "evidence_id": "5328526316187065600",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Nissan Skyline Gt-r Bnr34 Case K Release Long Card Jdm"
+      },
+      {
+        "amount": "20.99",
+        "currency": "USD",
+        "evidence_id": "16927298118586887270",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 K Case Nissan Skyline Gt-r (bnr34) Mainline"
+      },
+      {
+        "amount": "36.00",
+        "currency": "USD",
+        "evidence_id": "16538693885017278239",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 K Case Nissan Skyline GT-R (BNR34"
+      },
+      {
+        "amount": "69.99",
+        "currency": "USD",
+        "evidence_id": "10356818624557643332",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Case K Nissan Skyline Gt-r (bnr34)"
+      },
+      {
+        "amount": "39.90",
+        "currency": "USD",
+        "evidence_id": "15853032843617354955",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Case K Nissan Skyline Gt-r (bnr34) Blue Hw J-imports"
+      },
+      {
+        "amount": "22.99",
+        "currency": "USD",
+        "evidence_id": "9603500180478275326",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Case K Nissan Skyline Gt-r Bnr34 Sc Blue 1:64 Diecast"
+      },
+      {
+        "amount": "50.00",
+        "currency": "USD",
+        "evidence_id": "10939128430885982159",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Case K Nissan Skyline Gt-r Bnr34 Blue Jdm Mattel"
+      },
+      {
+        "amount": "11.00",
+        "currency": "USD",
+        "evidence_id": "3243596533848018966",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Nissan Skyline Gt-r Bnr34 K Case-new blue"
+      },
+      {
+        "amount": "19.90",
+        "currency": "USD",
+        "evidence_id": "12477325630993973466",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Blue Nissan Skyline Gt-r Bnr34 R34 K Case Ships In"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "2072929002396442525",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Nissan Skyline GT-R (BNR34) 1:64"
+      },
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "8563188410638580822",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Nissan Skyline Gt-r (bnr34) 1:64"
+      },
+      {
+        "amount": "25.99",
+        "currency": "USD",
+        "evidence_id": "15364401635303930859",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "2026 K Case Hot Wheels J-imports Nissan Skyline Gt-r Bnr34 Starion"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant",
+    "color_variant_mismatch",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2026",
+      "hot",
+      "wheels",
+      "nissan",
+      "skyline",
+      "gtr",
+      "bnr34",
+      "k",
+      "case"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Nissan Skyline GTR (BNR34)",
+    "expected_pricing_keyword": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case",
+    "expected_series": "mainline",
+    "expected_variant": "blue, 2026 K Case",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-2e47ff5a48aa1961",
+        "confidence": 0.2507,
+        "display_name": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case,plastic Protector",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-a2686ae09d329d10",
+        "confidence": 0.2507,
+        "display_name": "\u30df\u30cb\u30ab\u30fc Hot Wheels Nissan Skyline GT-R (BNR34) 2022 Hot Wheels RLC Exclusive Nissan Skyline GT-R BNR34 Nismo Ltd",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-8b28c98e386c60c1",
+        "confidence": 0.2266,
+        "display_name": "2026 Hot Wheels Drop! Brian O'Conner's Nissan Skyline GT-R (R34) just got a \ud83d\udd25 upgrade in this XL edition packaging! Clean design. Iconic livery. Pure nostalgia",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 16,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case,plastic Protector",
+      "selected_pricing_keyword": "2026 hot wheels nissan skyline gtr k case plastic protector",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1114,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 16,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case,plastic Protector",
+      "selected_pricing_keyword": "2026 hot wheels nissan skyline gtr (bnr34) k case",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 16,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case,plastic Protector",
+      "selected_pricing_keyword": "2026 hot wheels nissan skyline gtr (bnr34) k case",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 16,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case,plastic Protector",
+      "selected_pricing_keyword": "2026 hot wheels nissan skyline gtr (bnr34) k case",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 8076,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-36959286-f71c-4879-9a13-c918d4be177e-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "57d5c8313d91a3bdf799302aa4c8ce4ea3eb59433e0c64fbdaf71542156d53bd",
+    "size_bytes": 124326
+  }
+}

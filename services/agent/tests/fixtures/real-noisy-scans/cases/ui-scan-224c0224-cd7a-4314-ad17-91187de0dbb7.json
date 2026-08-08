@@ -1,0 +1,263 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "22.00",
+        "currency": "USD",
+        "evidence_id": "16933241559916259692",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '67 Pontiac GTO - Real Riders (2005)"
+      },
+      {
+        "amount": "10.99",
+        "currency": "USD",
+        "evidence_id": "6835264074800438285",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2005 Hot Wheels Classics Series 2 67' Pontiac Gto - 14/30 Green"
+      },
+      {
+        "amount": "29.00",
+        "currency": "USD",
+        "evidence_id": "10836976294676836128",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Need For Speed '67 Pontiac GTO Die-Cast Retro Entertainment Series"
+      },
+      {
+        "amount": "5.59",
+        "currency": "USD",
+        "evidence_id": "11822644728492205819",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Pontiac GTO Diecast Hot Wheels 67 Model Tiger Design Orange White Car"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "16300173425158170267",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Classics Series 4 '67 Pontiac Gto Convertible"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "6344168206993784129",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hot Wheels '67 Pontiac Gto Toy Car - White And Orange | Color: Orange | Size: Osbb | Carrieannroyce's Closet"
+      },
+      {
+        "amount": "30.00",
+        "currency": "USD",
+        "evidence_id": "16909480601759687806",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Rlc Neo-classics Series '67 Pontiac Gto"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "casting_token_loss",
+    "year_mismatch",
+    "lot_or_multipack",
+    "all_candidates_wrong"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "classics",
+      "27",
+      "1969",
+      "pontiac",
+      "gto"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "1969 Pontiac GTO",
+    "expected_pricing_keyword": "Hot Wheels Classics #27 1969 Pontiac GTO",
+    "expected_series": "Hot Wheels Classics",
+    "expected_variant": "Hot Wheels Classics",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels Classics #27 1969 Pontiac GTO",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-a0036e60c79285e1",
+        "confidence": 0.5147,
+        "display_name": "2005 Hot Wheels Classics Series 2 1967 Pontiac GTO Lot of 5 green red purple +++ 798627054673",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-b717c1dbca679f21",
+        "confidence": 0.1784,
+        "display_name": "Hot Wheels - 1967 Pontiac GTO Convertible 1/64 #13 of 15 Series 4 - A & D Products NY Corp. Cool Toy Den",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-ec7d99cfa77b3a2e",
+        "confidence": 0.1675,
+        "display_name": "Hot Wheels 69 Pontiac GTO Chrome Silver | Mercari",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 7,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2005 Hot Wheels Classics Series 2 1967 Pontiac GTO Lot of 5 green red purple +++ 798627054673",
+      "selected_pricing_keyword": "2005 hot wheels classics 1967 pontiac gto of green red purple",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1226,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 7,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2005 Hot Wheels Classics Series 2 1967 Pontiac GTO Lot of 5 green red purple +++ 798627054673",
+      "selected_pricing_keyword": "2005 hot wheels classics series 2 1967 pontiac gto green red purple",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 1,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 7,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2005 Hot Wheels Classics Series 2 1967 Pontiac GTO Lot of 5 green red purple +++ 798627054673",
+      "selected_pricing_keyword": "2005 hot wheels classics series 2 1967 pontiac gto green red purple",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 40,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels 69 Pontiac GTO Chrome Silver | Mercari",
+      "selected_pricing_keyword": "hot wheels 69 pontiac gto chrome silver",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_repriced_valuation": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "retrieve_repriced_comps": 829,
+        "verify_candidate": 10170,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Verifier selected a different candidate; repricing with the verified candidate.",
+        "Estimate updated after verifier selected a different candidate.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "0b579972a0b3b35c3631634fa1881a716915e8e27b166c787f758137d49a3cf7",
+    "size_bytes": 97886
+  }
+}

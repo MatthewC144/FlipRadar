@@ -1,0 +1,263 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-03096ee6-dff5-4294-914b-0a60d3f78916",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "20.00",
+        "currency": "USD",
+        "evidence_id": "3095147235698412565",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Fast & Furious 1970 Chevrolet Chevelle SS"
+      },
+      {
+        "amount": "20.00",
+        "currency": "USD",
+        "evidence_id": "18383554395466929500",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2017 Fast and Furious 1/4 Mile Muscle - 1970 Chevrolet Chevelle SS1"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "5737207469729059102",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1970 Chevrolet Chevelle SS"
+      },
+      {
+        "amount": "9.82",
+        "currency": "USD",
+        "evidence_id": "13982916259207758922",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1970 Chevrolet Chevelle Ss Red Black Stripes Diecast Car"
+      },
+      {
+        "amount": "4.04",
+        "currency": "USD",
+        "evidence_id": "11353809064409127383",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Chevrolet Chevelle SS Express 1970 Diecast Car1"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "16242458298491895117",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 70 1970 Chevy Chevelle Ss Motor City Muscle Chevrolet Car"
+      },
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "844389652252963155",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1970 Chevrolet Chevelle SS Fast & Furious 25th Anniversary Premium"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "5210236315318747074",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Fast Furious 25th Anniversary 1970 Chevrolet Chevelle SS - New Toys & Collectibles"
+      },
+      {
+        "amount": "12.00",
+        "currency": "USD",
+        "evidence_id": "8253706786454974915",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Motor City Muscle 1970 Chevrolet Chevelle Ss Diecast 1:64"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [],
+  "identity": {
+    "critical_tokens": [],
+    "expected_brand": null,
+    "expected_casting": null,
+    "expected_pricing_keyword": null,
+    "expected_series": null,
+    "expected_variant": null,
+    "expected_year": null
+  },
+  "label_confidence": "ambiguous",
+  "label_notes": "Pending human verification of exact vehicle identity, evidence labels, and failure taxonomy.",
+  "recognition": {
+    "expected_candidate": null,
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-c729cdb51b1652e3",
+        "confidence": 0.3796,
+        "display_name": "Hot Wheels Fast & Furious 1/4 Mile Muscle 1970 Chevrolet Chevelle SS",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-0a0e927e76300718",
+        "confidence": 0.1168,
+        "display_name": "Hot Wheels Fast Furious Chevelle SS on sahibinden.com - 1316776298",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-055276ab992161db",
+        "confidence": 0.1668,
+        "display_name": "Hot Wheels '69 Mercury Cougar Eliminator",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 9,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels Fast & Furious 1/4 Mile Muscle 1970 Chevrolet Chevelle SS",
+      "selected_pricing_keyword": "hot wheels fast furious mile muscle 1970 chevrolet chevelle ss",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 2323,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 9,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels Fast & Furious 1/4 Mile Muscle 1970 Chevrolet Chevelle SS",
+      "selected_pricing_keyword": "hot wheels fast & furious 1/4 mile muscle 1970 chevrolet chevelle ss",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 9,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels Fast & Furious 1/4 Mile Muscle 1970 Chevrolet Chevelle SS",
+      "selected_pricing_keyword": "hot wheels fast & furious 1/4 mile muscle 1970 chevrolet chevelle ss",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 9,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels Fast & Furious 1/4 Mile Muscle 1970 Chevrolet Chevelle SS",
+      "selected_pricing_keyword": "hot wheels fast & furious 1/4 mile muscle 1970 chevrolet chevelle ss",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 7502,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-03096ee6-dff5-4294-914b-0a60d3f78916-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "6f09cbc6361c12164dd85db27687940124ff7d17d9ca7af0ffeefa174e2ccc91",
+    "size_bytes": 111374
+  }
+}

@@ -1,0 +1,2907 @@
+{
+  "average_previous_critical_token_recall": 0.7349120324120324,
+  "average_replayed_critical_token_recall": 0.8021753801753801,
+  "case_results": [
+    {
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "expected_candidate": "Hot Wheels '70 Chevelle SS Wagon",
+      "expected_pricing_keyword": "Hot Wheels '70 Chevelle SS Wagon blue",
+      "failure_categories": [
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.2857142857142857,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "70",
+        "blue",
+        "chevelle",
+        "ss",
+        "wagon"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Chevrolet Chevelle SS 1970 Wagon Hot Wheels",
+      "previous_selected_pricing_keyword": "hot wheels",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7142857142857143,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.2857142857142857,
+      "replayed_extra_tokens": [
+        "1970",
+        "chevrolet"
+      ],
+      "replayed_missing_tokens": [
+        "70",
+        "blue"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Chevrolet Chevelle SS 1970 Wagon Hot Wheels",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels chevrolet chevelle ss wagon 1970",
+      "selection_changed": true,
+      "token_recall_delta": 0.4285714285714286,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-c515cf2a-a3fe-45f5-9eb6-439b4cc1f4ce",
+      "expected_candidate": "matchbox 2025 2023 bmw m2",
+      "expected_pricing_keyword": "matchbox 2025 2023 bmw m2",
+      "failure_categories": [
+        "sold_zero_result",
+        "ambiguous_variant",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": true,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "Matchbox 2025 - 2023 Bmw M2 [77/125] | MercadoLibre",
+      "previous_selected_pricing_keyword": "matchbox 2025 2023 bmw m2",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.2857142857142857,
+      "replayed_extra_tokens": [
+        "125",
+        "77"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "Matchbox 2025 - 2023 Bmw M2 [77/125] | MercadoLibre",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "matchbox 2023 bmw m2 2025 77/125",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76",
+      "expected_candidate": "2025 hot wheels  Treasure Hunt birthday burner Factory Sealed",
+      "expected_pricing_keyword": "2025 hot wheels  Treasure Hunt birthday burner Factory Sealed",
+      "failure_categories": [
+        "ambiguous_variant",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.7777777777777778,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.3,
+      "previous_extra_tokens": [
+        "celebration",
+        "hw",
+        "racers"
+      ],
+      "previous_missing_tokens": [
+        "factory",
+        "sealed"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2025 HOT WHEELS HW CELEBRATION RACERS 5/10 HW TREASURE HUNT BIRTHDAY BURNER",
+      "previous_selected_pricing_keyword": "2025 hot wheels hw celebration racers hw treasure hunt birthday burner",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7777777777777778,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.4166666666666667,
+      "replayed_extra_tokens": [
+        "10",
+        "5",
+        "celebration",
+        "hw",
+        "racers"
+      ],
+      "replayed_missing_tokens": [
+        "factory",
+        "sealed"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2025 HOT WHEELS HW CELEBRATION RACERS 5/10 HW TREASURE HUNT BIRTHDAY BURNER",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels hw celebration racers hw birthday burner 2025 treasure hunt 5/10",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "expected_candidate": "Hot Wheels Alien Space Series",
+      "expected_pricing_keyword": "Hot Wheels Alien Space Series",
+      "failure_categories": [
+        "ambiguous_variant",
+        "year_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.6,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.6666666666666666,
+      "previous_extra_tokens": [
+        "1996",
+        "1998",
+        "390",
+        "729",
+        "b138",
+        "on"
+      ],
+      "previous_missing_tokens": [
+        "series",
+        "space"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels 1996/1998 Alien Collector #390/#729 New On Card B138",
+      "previous_selected_pricing_keyword": "hot wheels 1996 1998 alien 390 729 on b138",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.6,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.7,
+      "replayed_extra_tokens": [
+        "1996",
+        "1998",
+        "390",
+        "729",
+        "b138",
+        "new",
+        "on"
+      ],
+      "replayed_missing_tokens": [
+        "series",
+        "space"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels 1996/1998 Alien Collector #390/#729 New On Card B138",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 1998 alien 390 729 new on b138 1996 #390 #729",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-74fcf754-8777-4592-86cc-5d86c0e5e219",
+      "expected_candidate": "Hot Wheels 2000 First Editions Surf Crate",
+      "expected_pricing_keyword": "Hot Wheels 2000 First Editions Surf Crate",
+      "failure_categories": [
+        "ambiguous_variant",
+        "year_mismatch",
+        "marketplace_wrapper_pollution",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.5714285714285714,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.42857142857142855,
+      "previous_extra_tokens": [
+        "1999",
+        "etsy",
+        "rod"
+      ],
+      "previous_missing_tokens": [
+        "2000",
+        "editions",
+        "first"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "1999 Hot Wheels \"surf Crate\" Hot Rod - Etsy",
+      "previous_selected_pricing_keyword": "1999 hot wheels surf crate hot rod etsy",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.5714285714285714,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.42857142857142855,
+      "replayed_extra_tokens": [
+        "1999",
+        "etsy",
+        "rod"
+      ],
+      "replayed_missing_tokens": [
+        "2000",
+        "editions",
+        "first"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "1999 Hot Wheels \"surf Crate\" Hot Rod - Etsy",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels surf crate rod etsy 1999",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "expected_candidate": "Hot Wheels '62 Corvette Gasser Red",
+      "expected_pricing_keyword": "Hot Wheels '62 Corvette Gasser Red",
+      "failure_categories": [
+        "ambiguous_variant",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.8333333333333334,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "red"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels '62 Corvette Gasser",
+      "previous_selected_pricing_keyword": "hot wheels 62 corvette gasser",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8333333333333334,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.0,
+      "replayed_extra_tokens": [],
+      "replayed_missing_tokens": [
+        "red"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels '62 Corvette Gasser",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 62 corvette gasser",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-36959286-f71c-4879-9a13-c918d4be177e",
+      "expected_candidate": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case",
+      "expected_pricing_keyword": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case",
+      "failure_categories": [
+        "ambiguous_variant",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.8888888888888888,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.2,
+      "previous_extra_tokens": [
+        "plastic",
+        "protector"
+      ],
+      "previous_missing_tokens": [
+        "bnr34"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case,plastic Protector",
+      "previous_selected_pricing_keyword": "2026 hot wheels nissan skyline gtr k case plastic protector",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8888888888888888,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.1111111111111111,
+      "replayed_extra_tokens": [
+        "plastic"
+      ],
+      "replayed_missing_tokens": [
+        "bnr34"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2026 Hot Wheels Nissan Skyline GTR (BNR34) K Case,plastic Protector",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels nissan skyline gtr k case plastic 2026",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-ce94c79c-216a-4704-974f-46c19d5a273a",
+      "expected_candidate": "Auto World Speedway 2020 Ford F-150 Lariat",
+      "expected_pricing_keyword": "Auto World Speedway 2020 Ford F-150 Lariat red",
+      "failure_categories": [
+        "sold_zero_result",
+        "casting_token_loss",
+        "top1_wrong_top3_correct",
+        "year_mismatch",
+        "wrong_casting",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.1111111111111111,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.9285714285714286,
+      "previous_extra_tokens": [
+        "29",
+        "a",
+        "and",
+        "classics",
+        "cool",
+        "finish",
+        "has",
+        "hot",
+        "is",
+        "it",
+        "pickup",
+        "spectrafrost",
+        "wheels"
+      ],
+      "previous_missing_tokens": [
+        "150",
+        "2020",
+        "auto",
+        "f",
+        "lariat",
+        "red",
+        "speedway",
+        "world"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "New-in-package die-cast metal toy truck. This orange and red vehicle is a Hot Wheels Cool Classics '29 Ford Pickup. It has a Spectrafrost finish and is part of",
+      "previous_selected_pricing_keyword": "hot wheels cool classics 29 ford pickup it has a spectrafrost finish and is",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.6666666666666666,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.5714285714285714,
+      "replayed_extra_tokens": [
+        "2024",
+        "64",
+        "cast",
+        "die",
+        "premium",
+        "release",
+        "truck",
+        "walmart"
+      ],
+      "replayed_missing_tokens": [
+        "lariat",
+        "red",
+        "speedway"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Auto World 1:64 Die Cast Premium 2020 Ford F-150 Truck 2024 Release 1 - Walmart.com",
+      "replayed_selected_index": 1,
+      "replayed_selected_pricing_keyword": "auto world 64 die cast ford f 150 truck 2024 release walmart 2020 premium",
+      "selection_changed": true,
+      "token_recall_delta": 0.5555555555555556,
+      "top_candidate_blocked": true,
+      "warnings": [
+        "Top Lens result was blocked by identity gate; pricing candidate was selected from another Lens result.",
+        "Identity gate: candidate description page"
+      ]
+    },
+    {
+      "case_id": "ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a",
+      "expected_candidate": "2020 Hot Wheels The Muppets Animal Ground FX",
+      "expected_pricing_keyword": "2020 Hot Wheels Disney  The Muppets Animal Ground FX",
+      "failure_categories": [
+        "ambiguous_variant"
+      ],
+      "previous_candidate_exact_match": true,
+      "previous_critical_token_recall": 0.8888888888888888,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "disney"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2020 Hot Wheels The Muppets Animal Ground FX",
+      "previous_selected_pricing_keyword": "2020 hot wheels the muppets animal ground fx",
+      "replayed_candidate_exact_match": true,
+      "replayed_critical_token_recall": 0.8888888888888888,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.0,
+      "replayed_extra_tokens": [],
+      "replayed_missing_tokens": [
+        "disney"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2020 Hot Wheels The Muppets Animal Ground FX",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels the muppets animal ground fx 2020",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "expected_candidate": "Hot Wheels '55 CHEVY BEL AIR GASSER Orange",
+      "expected_pricing_keyword": "Hot Wheels '55 CHEVY BEL AIR GASSER Orange",
+      "failure_categories": [
+        "ambiguous_variant",
+        "year_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.42857142857142855,
+      "previous_extra_tokens": [
+        "2015",
+        "207",
+        "factory",
+        "flame",
+        "fleet",
+        "heat"
+      ],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "2015 Hot Wheels '55 CHEVY BEL AIR GASSER #207\u221e Orange;flame\u221eHeat Fleet\u221eFACTORY \u221e",
+      "previous_selected_pricing_keyword": "2015 hot wheels 55 chevy bel air gasser 207 orange flame heat fleet factory",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.42857142857142855,
+      "replayed_extra_tokens": [
+        "2015",
+        "207",
+        "factory",
+        "flame",
+        "fleet",
+        "heat"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "2015 Hot Wheels '55 CHEVY BEL AIR GASSER #207\u221e Orange;flame\u221eHeat Fleet\u221eFACTORY \u221e",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 55 chevy bel air gasser 207 flame heat fleet factory orange 2015 #207",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "expected_candidate": "Hot Wheels 2012 ANGRY BIRDS MINION PIG",
+      "expected_pricing_keyword": "Hot Wheels 2012 ANGRY BIRDS MINION PIG",
+      "failure_categories": [
+        "ambiguous_variant",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.5,
+      "previous_extra_tokens": [
+        "1st",
+        "35",
+        "hw",
+        "model",
+        "nice",
+        "release",
+        "vhtf"
+      ],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "2012 HOT WHEELS ANGRY BIRDS MINION PIG, HW #35, 1ST RELEASE MODEL, NICE & VHTF",
+      "previous_selected_pricing_keyword": "2012 hot wheels angry birds minion pig hw 35 1st release model nice vhtf",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.4166666666666667,
+      "replayed_extra_tokens": [
+        "1st",
+        "35",
+        "hw",
+        "nice",
+        "release"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "2012 HOT WHEELS ANGRY BIRDS MINION PIG, HW #35, 1ST RELEASE MODEL, NICE & VHTF",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels angry birds minion pig hw 35 1st release nice 2012 #35",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-ecfcacca-7507-4700-828c-4177e41c3719",
+      "expected_candidate": "2026 Hot Wheels Silver Series Pantone  Blue Nissan Fairlady Z",
+      "expected_pricing_keyword": "2026 Hot Wheels Silver Series Pantone  Blue Nissan Fairlady Z",
+      "failure_categories": [
+        "ambiguous_variant",
+        "color_variant_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.8,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.1111111111111111,
+      "previous_extra_tokens": [
+        "533"
+      ],
+      "previous_missing_tokens": [
+        "blue",
+        "series"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2026 Hot Wheels Silver Series Nissan Fairlady Z \u2014 Pantone 533 (1/6)",
+      "previous_selected_pricing_keyword": "2026 hot wheels silver nissan fairlady z pantone 533",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.9,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.25,
+      "replayed_extra_tokens": [
+        "1",
+        "533",
+        "6"
+      ],
+      "replayed_missing_tokens": [
+        "blue"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2026 Hot Wheels Silver Series Nissan Fairlady Z \u2014 Pantone 533 (1/6)",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels nissan fairlady z pantone 533 2026 silver series 1/6",
+      "selection_changed": true,
+      "token_recall_delta": 0.09999999999999998,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-78980d42-fbc0-40ef-ba33-01283b2f2643",
+      "expected_candidate": "2025 Hot Wheels Treasure Hunt NISSAN LEAF NISMO RC",
+      "expected_pricing_keyword": "2025 Hot Wheels Treasure Hunt NISSAN LEAF NISMO RC",
+      "failure_categories": [
+        "ambiguous_variant",
+        "lot_or_multipack",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.18181818181818182,
+      "previous_extra_tokens": [
+        "02",
+        "ev"
+      ],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "2025 Hot Wheels Treasure Hunt NISSAN LEAF NISMO RC_02 EV | Lot Of 2 - NEW",
+      "previous_selected_pricing_keyword": "2025 hot wheels treasure hunt nissan leaf nismo rc 02 ev",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.18181818181818182,
+      "replayed_extra_tokens": [
+        "02",
+        "ev"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "2025 Hot Wheels Treasure Hunt NISSAN LEAF NISMO RC_02 EV | Lot Of 2 - NEW",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels nissan leaf nismo rc 02 ev 2025 treasure hunt",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "expected_candidate": "Hot Wheels Porsche 911 Carrera RS 2.7 Red",
+      "expected_pricing_keyword": "Hot Wheels Porsche 911 Carrera RS 2.7 Red",
+      "failure_categories": [
+        "ambiguous_variant",
+        "year_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.7777777777777778,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.36363636363636365,
+      "previous_extra_tokens": [
+        "2024",
+        "factory",
+        "fresh",
+        "htd08"
+      ],
+      "previous_missing_tokens": [
+        "2",
+        "7"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels HTD08 2024 Factory Fresh 4/10 Porsche 911 Carrera RS 2.7 46/250 Red",
+      "previous_selected_pricing_keyword": "hot wheels htd08 2024 factory fresh porsche 911 carrera rs red",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7777777777777778,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.5333333333333333,
+      "replayed_extra_tokens": [
+        "10",
+        "2024",
+        "250",
+        "4",
+        "46",
+        "factory",
+        "fresh",
+        "htd08"
+      ],
+      "replayed_missing_tokens": [
+        "2",
+        "7"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels HTD08 2024 Factory Fresh 4/10 Porsche 911 Carrera RS 2.7 46/250 Red",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels htd08 factory fresh porsche 911 carrera rs red 2024 4/10 46/250",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "expected_candidate": "Hot Wheels, HW Workshop, '67 Chevy C10 [Green]",
+      "expected_pricing_keyword": "Hot Wheels, HW Workshop, '67 Chevy C10 [Green]",
+      "failure_categories": [
+        "year_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.875,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.2222222222222222,
+      "previous_extra_tokens": [
+        "2015",
+        "exclusive"
+      ],
+      "previous_missing_tokens": [
+        "green"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels, 2015 HW Workshop, '67 Chevy C10 [Green] Exclusive #208/250",
+      "previous_selected_pricing_keyword": "hot wheels 2015 hw workshop 67 chevy c10 exclusive",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.3333333333333333,
+      "replayed_extra_tokens": [
+        "2015",
+        "208",
+        "250",
+        "exclusive"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "Hot Wheels, 2015 HW Workshop, '67 Chevy C10 [Green] Exclusive #208/250",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels hw workshop 67 chevy c10 exclusive 208 250 green 2015 #208 208/250",
+      "selection_changed": true,
+      "token_recall_delta": 0.125,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-b2eb568c-75f1-4043-a381-47ff3becd275",
+      "expected_candidate": "Hot Wheels -83 Chevy Silverado Blue",
+      "expected_pricing_keyword": "Hot Wheels -83 Chevy Silverado Blue",
+      "failure_categories": [
+        "ambiguous_variant",
+        "year_mismatch",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.8333333333333334,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.5454545454545454,
+      "previous_extra_tokens": [
+        "2024",
+        "249",
+        "and",
+        "extreme",
+        "now",
+        "then"
+      ],
+      "previous_missing_tokens": [
+        "blue"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2024 Hot Wheels -83 Chevy Silverado- Then and Now 9/10 #249 (HTC73) \u2013 Extreme Hobbies",
+      "previous_selected_pricing_keyword": "2024 hot wheels 83 chevy silverado then and now 249 extreme",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8333333333333334,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.6428571428571429,
+      "replayed_extra_tokens": [
+        "10",
+        "2024",
+        "249",
+        "9",
+        "and",
+        "extreme",
+        "hobbies",
+        "now",
+        "then"
+      ],
+      "replayed_missing_tokens": [
+        "blue"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2024 Hot Wheels -83 Chevy Silverado- Then and Now 9/10 #249 (HTC73) \u2013 Extreme Hobbies",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 83 chevy silverado then and now 249 extreme hobbies 2024 #249 9/10",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "expected_candidate": "2015 Hot Wheels HW Off Road - Kmart Exclusive - Subaru Brat - Pearl Yellow",
+      "expected_pricing_keyword": "2015 Hot Wheels HW Off Road - Kmart Exclusive - Subaru Brat - Pearl Yellow",
+      "failure_categories": [
+        "ambiguous_variant",
+        "color_variant_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.6666666666666666,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.2,
+      "previous_extra_tokens": [
+        "cast",
+        "die"
+      ],
+      "previous_missing_tokens": [
+        "exclusive",
+        "kmart",
+        "pearl",
+        "yellow"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels, 2015 HW Off-Road, Subaru Brat [Tan] Die-Cast Vehicle #123/250",
+      "previous_selected_pricing_keyword": "hot wheels 2015 hw off road subaru brat die cast",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.6666666666666666,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.38461538461538464,
+      "replayed_extra_tokens": [
+        "123",
+        "250",
+        "cast",
+        "die",
+        "vehicle"
+      ],
+      "replayed_missing_tokens": [
+        "exclusive",
+        "kmart",
+        "pearl",
+        "yellow"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels, 2015 HW Off-Road, Subaru Brat [Tan] Die-Cast Vehicle #123/250",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels hw off road subaru brat die cast vehicle 123 250 2015 #123 123/250",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "expected_candidate": "Hot Wheels Red Edition Ford Escort RS2000",
+      "expected_pricing_keyword": "Hot Wheels Red Edition Ford Escort RS2000",
+      "failure_categories": [
+        "ambiguous_variant",
+        "year_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.3,
+      "previous_extra_tokens": [
+        "2023",
+        "read",
+        "target"
+      ],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "Hot Wheels 2023 Target Red Edition Ford Escort RS2000 *read*",
+      "previous_selected_pricing_keyword": "hot wheels 2023 target red edition ford escort rs2000 read",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.3,
+      "replayed_extra_tokens": [
+        "2023",
+        "read",
+        "target"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "Hot Wheels 2023 Target Red Edition Ford Escort RS2000 *read*",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels target edition ford escort rs2000 read 2023 red edition",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993",
+      "expected_candidate": "Hot Wheels \u201819 Chevy Silverado Trail Boss LT red edition",
+      "expected_pricing_keyword": "Hot Wheels \u201819 Chevy Silverado Trail Boss LT red edition",
+      "failure_categories": [
+        "ambiguous_variant",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.8,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "edition",
+        "red"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels '19 Chevy Silverado Trail Boss LT, [red] Hot Trucks 299/365",
+      "previous_selected_pricing_keyword": "hot wheels 19 chevy silverado trail boss lt hot",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.9,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.25,
+      "replayed_extra_tokens": [
+        "299",
+        "365",
+        "trucks"
+      ],
+      "replayed_missing_tokens": [
+        "edition"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels '19 Chevy Silverado Trail Boss LT, [red] Hot Trucks 299/365",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 19 chevy silverado trail boss lt trucks red hot trucks 299/365",
+      "selection_changed": true,
+      "token_recall_delta": 0.09999999999999998,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-ddf97277-6bd6-4855-b415-3ee0dca21712",
+      "expected_candidate": "Hot Wheels Fast & Furious Honda Civic EG Yellow Diecast",
+      "expected_pricing_keyword": "Hot Wheels Fast & Furious Honda Civic EG Yellow Diecast",
+      "failure_categories": [
+        "ambiguous_variant",
+        "lot_or_multipack",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.2222222222222222,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.6,
+      "previous_extra_tokens": [
+        "car",
+        "gift",
+        "rare"
+      ],
+      "previous_missing_tokens": [
+        "civic",
+        "diecast",
+        "eg",
+        "fast",
+        "furious",
+        "honda",
+        "yellow"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Honda Civic EG W PROTECTOR CASE Fast & Furious Hot Wheels Rare Car 4/5 Toy Gift",
+      "previous_selected_pricing_keyword": "hot wheels rare car gift",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7777777777777778,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.46153846153846156,
+      "replayed_extra_tokens": [
+        "4",
+        "5",
+        "car",
+        "case",
+        "gift",
+        "toy"
+      ],
+      "replayed_missing_tokens": [
+        "diecast",
+        "yellow"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Honda Civic EG W PROTECTOR CASE Fast & Furious Hot Wheels Rare Car 4/5 Toy Gift",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels honda civic eg case car toy gift fast furious 4/5",
+      "selection_changed": true,
+      "token_recall_delta": 0.5555555555555556,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-1e00982c-797d-4c03-9150-84699497048f",
+      "expected_candidate": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "expected_pricing_keyword": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "failure_categories": [
+        "ambiguous_variant"
+      ],
+      "previous_candidate_exact_match": true,
+      "previous_critical_token_recall": 0.8181818181818182,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "5",
+        "series"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "previous_selected_pricing_keyword": "2025 hot wheels silver toyota off road truck toyota jcb75",
+      "replayed_candidate_exact_match": true,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": true,
+      "replayed_extra_token_rate": 0.0,
+      "replayed_extra_tokens": [],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels toyota off road truck toyota jcb75 2025 silver series 5/5",
+      "selection_changed": true,
+      "token_recall_delta": 0.18181818181818177,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-d9b54952-3f3a-42c9-bb34-23169d09b333",
+      "expected_candidate": "Hot Wheels '96 Nissan 180SX Type X Blue HW Race Team",
+      "expected_pricing_keyword": "Hot Wheels '96 Nissan 180SX Type X Blue HW Race Team",
+      "failure_categories": [
+        "casting_token_loss",
+        "year_mismatch",
+        "color_variant_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.7272727272727273,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.1111111111111111,
+      "previous_extra_tokens": [
+        "2017"
+      ],
+      "previous_missing_tokens": [
+        "blue",
+        "type",
+        "x"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2017 Hot Wheels HW Race Team '96 Nissan 180SX | Mercari",
+      "previous_selected_pricing_keyword": "2017 hot wheels hw race team 96 nissan 180sx",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7272727272727273,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.1111111111111111,
+      "replayed_extra_tokens": [
+        "2017"
+      ],
+      "replayed_missing_tokens": [
+        "blue",
+        "type",
+        "x"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2017 Hot Wheels HW Race Team '96 Nissan 180SX | Mercari",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels hw race team 96 nissan 180sx 2017",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-b74f75ef-7a03-4e03-ac75-9d0d74c8b919",
+      "expected_candidate": "Hot Wheels 2000 Chevy Nomad Orange #196 NIB",
+      "expected_pricing_keyword": "Hot Wheels 2000 Chevy Nomad Orange",
+      "failure_categories": [
+        "ambiguous_variant",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": true,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.25,
+      "previous_extra_tokens": [
+        "196",
+        "nib"
+      ],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "Hot Wheels 2000 Chevy Nomad Orange #196 NIB",
+      "previous_selected_pricing_keyword": "hot wheels 2000 chevy nomad orange 196 nib",
+      "replayed_candidate_exact_match": true,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.25,
+      "replayed_extra_tokens": [
+        "196",
+        "nib"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "Hot Wheels 2000 Chevy Nomad Orange #196 NIB",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels chevy nomad 196 nib orange 2000 #196",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "expected_candidate": "Hot Wheels RLC 1997 Toyota Supra HKS",
+      "expected_pricing_keyword": "Hot Wheels RLC 1997 Toyota Supra HKS",
+      "failure_categories": [
+        "all_candidates_wrong",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.7142857142857143,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.16666666666666666,
+      "previous_extra_tokens": [
+        "tunerz"
+      ],
+      "previous_missing_tokens": [
+        "hks",
+        "rlc"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels 1997 Toyota Supra Hot Tunerz",
+      "previous_selected_pricing_keyword": "hot wheels 1997 toyota supra hot tunerz",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7142857142857143,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.16666666666666666,
+      "replayed_extra_tokens": [
+        "tunerz"
+      ],
+      "replayed_missing_tokens": [
+        "hks",
+        "rlc"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels 1997 Toyota Supra Hot Tunerz",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels toyota supra tunerz 1997",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-286fe179-42b8-4120-806d-3b691ef63bab",
+      "expected_candidate": "2003 Hot Wheels #17 First Editions  SWITCHBACK Orange",
+      "expected_pricing_keyword": "2003 Hot Wheels #17 First Editions  SWITCHBACK Orange",
+      "failure_categories": [
+        "ambiguous_variant",
+        "year_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.5,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.5,
+      "previous_extra_tokens": [
+        "2000",
+        "hw",
+        "no",
+        "short"
+      ],
+      "previous_missing_tokens": [
+        "17",
+        "2003",
+        "editions",
+        "first"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels SHORT CARD 2000 HW SWITCHBACK ORANGE NO 5/42",
+      "previous_selected_pricing_keyword": "hot wheels short 2000 hw switchback orange no",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.5,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.6,
+      "replayed_extra_tokens": [
+        "2000",
+        "42",
+        "5",
+        "hw",
+        "no",
+        "short"
+      ],
+      "replayed_missing_tokens": [
+        "17",
+        "2003",
+        "editions",
+        "first"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels SHORT CARD 2000 HW SWITCHBACK ORANGE NO 5/42",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels short hw switchback no orange 2000 5/42",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7",
+      "expected_candidate": "Hot Wheels Classics #27 1969 Pontiac GTO",
+      "expected_pricing_keyword": "Hot Wheels Classics #27 1969 Pontiac GTO",
+      "failure_categories": [
+        "casting_token_loss",
+        "year_mismatch",
+        "lot_or_multipack",
+        "all_candidates_wrong"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.7142857142857143,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.5454545454545454,
+      "previous_extra_tokens": [
+        "1967",
+        "2005",
+        "green",
+        "of",
+        "purple",
+        "red"
+      ],
+      "previous_missing_tokens": [
+        "1969",
+        "27"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2005 Hot Wheels Classics Series 2 1967 Pontiac GTO Lot of 5 green red purple +++ 798627054673",
+      "previous_selected_pricing_keyword": "2005 hot wheels classics 1967 pontiac gto of green red purple",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7142857142857143,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.5454545454545454,
+      "replayed_extra_tokens": [
+        "1967",
+        "2005",
+        "798627054673",
+        "green",
+        "lot",
+        "of"
+      ],
+      "replayed_missing_tokens": [
+        "1969",
+        "27"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2005 Hot Wheels Classics Series 2 1967 Pontiac GTO Lot of 5 green red purple +++ 798627054673",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels classics 1967 pontiac gto lot of 798627054673 green 2005 hot wheels classics",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "expected_candidate": "Hot Wheels K.I.T.T. Super Pursuit Mode Knight Rider Black",
+      "expected_pricing_keyword": "Hot Wheels K.I.T.T. Super Pursuit Mode Knight Rider Black",
+      "failure_categories": [
+        "ambiguous_variant",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.9090909090909091,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "black"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels Knight Rider K.I.T.T. Super Pursuit Mode",
+      "previous_selected_pricing_keyword": "hot wheels knight rider k i t super pursuit mode",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.9090909090909091,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.0,
+      "replayed_extra_tokens": [],
+      "replayed_missing_tokens": [
+        "black"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels Knight Rider K.I.T.T. Super Pursuit Mode",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels knight rider k i t t super pursuit mode",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-5b5d7152-42ea-42cf-bbaf-360395bc8da2",
+      "expected_candidate": "Hot Wheels 2016 Walmart Exclusive Red BMW M1",
+      "expected_pricing_keyword": "Hot Wheels 2016 Walmart Exclusive Red BMW M1",
+      "failure_categories": [
+        "sold_zero_result",
+        "casting_token_loss",
+        "year_mismatch",
+        "all_candidates_wrong",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.375,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "2016",
+        "exclusive",
+        "m1",
+        "red",
+        "walmart"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels 1:8 BMW Diecast Cars, Trucks & Vans",
+      "previous_selected_pricing_keyword": "hot wheels bmw",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.375,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.5,
+      "replayed_extra_tokens": [
+        "s",
+        "trucks",
+        "vans"
+      ],
+      "replayed_missing_tokens": [
+        "2016",
+        "exclusive",
+        "m1",
+        "red",
+        "walmart"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels 1:8 BMW Diecast Cars, Trucks & Vans",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels bmw s trucks vans",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-89991151-a3cf-40a4-a6f7-73c6a60b95fa",
+      "expected_candidate": "M2 Machine Target Exclusive 1956 Ford F-100 Truck",
+      "expected_pricing_keyword": "M2 Machine Target Exclusive 1956 Ford F-100 Truck",
+      "failure_categories": [
+        "casting_token_loss",
+        "year_mismatch",
+        "wrong_casting",
+        "lot_or_multipack",
+        "all_candidates_wrong"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.1111111111111111,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.875,
+      "previous_extra_tokens": [
+        "2023",
+        "64",
+        "cast",
+        "die",
+        "machines",
+        "of",
+        "set"
+      ],
+      "previous_missing_tokens": [
+        "100",
+        "1956",
+        "exclusive",
+        "f",
+        "ford",
+        "machine",
+        "target",
+        "truck"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "SET OF 6 NEW 2023 M2 MACHINES 1:64 DIE-CAST GROUND POUNDERS WITH STORAGE SLEEVE",
+      "previous_selected_pricing_keyword": "set of 2023 m2 machines 64 die cast",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.1111111111111111,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.9230769230769231,
+      "replayed_extra_tokens": [
+        "2023",
+        "64",
+        "cast",
+        "die",
+        "ground",
+        "machines",
+        "new",
+        "of",
+        "pounders",
+        "set",
+        "sleeve",
+        "storage"
+      ],
+      "replayed_missing_tokens": [
+        "100",
+        "1956",
+        "exclusive",
+        "f",
+        "ford",
+        "machine",
+        "target",
+        "truck"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "SET OF 6 NEW 2023 M2 MACHINES 1:64 DIE-CAST GROUND POUNDERS WITH STORAGE SLEEVE",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "m2 machines set of new 64 die cast ground pounders storage sleeve 2023",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": [
+        "Identity gate: candidate lot or set"
+      ]
+    },
+    {
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "expected_candidate": "Hot Wheels XL Toyota Supra Greddy 1:43",
+      "expected_pricing_keyword": "Hot Wheels XL Toyota Supra Greddy 1:43",
+      "failure_categories": [
+        "mainline_premium_mismatch",
+        "ambiguous_variant",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.5,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.5,
+      "previous_extra_tokens": [
+        "82",
+        "premium",
+        "tour",
+        "world"
+      ],
+      "previous_missing_tokens": [
+        "1",
+        "43",
+        "greddy",
+        "xl"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot wheels 82 Toyota Supra premium World Tour | Mercari",
+      "previous_selected_pricing_keyword": "hot wheels 82 toyota supra premium world tour",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.5,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.5,
+      "replayed_extra_tokens": [
+        "82",
+        "premium",
+        "tour",
+        "world"
+      ],
+      "replayed_missing_tokens": [
+        "1",
+        "43",
+        "greddy",
+        "xl"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot wheels 82 Toyota Supra premium World Tour | Mercari",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 82 toyota supra world tour premium",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-effa5c4f-99e2-4f59-b980-78eaefebb84e",
+      "expected_candidate": "Hot Wheels  '83 Chevy Silverado black",
+      "expected_pricing_keyword": "Hot Wheels  '83 Chevy Silverado black",
+      "failure_categories": [
+        "sold_zero_result",
+        "ambiguous_variant",
+        "year_mismatch",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.8333333333333334,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.16666666666666666,
+      "previous_extra_tokens": [
+        "2025"
+      ],
+      "previous_missing_tokens": [
+        "black"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels 2025 '83 Chevy Silverado New | Mercari",
+      "previous_selected_pricing_keyword": "hot wheels 2025 83 chevy silverado",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8333333333333334,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.2857142857142857,
+      "replayed_extra_tokens": [
+        "2025",
+        "new"
+      ],
+      "replayed_missing_tokens": [
+        "black"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels 2025 '83 Chevy Silverado New | Mercari",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 83 chevy silverado new 2025",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-27e506f5-3603-4e8b-8b60-d1f43596e3b4",
+      "expected_candidate": "Hot Wheels  '83 Chevy Silverado baby blue",
+      "expected_pricing_keyword": "Hot Wheels  '83 Chevy Silverado baby blue",
+      "failure_categories": [
+        "sold_zero_result",
+        "mainline_premium_mismatch",
+        "ambiguous_variant",
+        "year_mismatch",
+        "lot_or_multipack",
+        "all_candidates_wrong",
+        "color_variant_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.7142857142857143,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.4444444444444444,
+      "previous_extra_tokens": [
+        "2025",
+        "case",
+        "h",
+        "hw"
+      ],
+      "previous_missing_tokens": [
+        "baby",
+        "blue"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2025 HOT WHEELS MAINLINE CASE H '83 CHEVY SILVERADO HW HOT TRUCKS",
+      "previous_selected_pricing_keyword": "2025 hot wheels case h 83 chevy silverado hw hot",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7142857142857143,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.5,
+      "replayed_extra_tokens": [
+        "2025",
+        "case",
+        "h",
+        "hw",
+        "trucks"
+      ],
+      "replayed_missing_tokens": [
+        "baby",
+        "blue"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2025 HOT WHEELS MAINLINE CASE H '83 CHEVY SILVERADO HW HOT TRUCKS",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels case h 83 chevy silverado hw trucks 2025 hot trucks",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-7e20ecfd-b69c-451d-97a9-6936c7597f12",
+      "expected_candidate": "Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+      "expected_pricing_keyword": "Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+      "failure_categories": [
+        "year_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.125,
+      "previous_extra_tokens": [
+        "2025"
+      ],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "2025 Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+      "previous_selected_pricing_keyword": "2025 hot wheels subaru brz walmart exclusive zamac",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.125,
+      "replayed_extra_tokens": [
+        "2025"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "2025 Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels subaru brz walmart exclusive zamac 2025",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-251763c1-7fca-4ca2-a02d-1aedf699f4e6",
+      "expected_candidate": "Hot Wheels Optimus Prime HW Screen Time",
+      "expected_pricing_keyword": "Hot Wheels Optimus Prime HW Screen Time",
+      "failure_categories": [
+        "sold_zero_result",
+        "year_mismatch",
+        "lot_or_multipack"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.36363636363636365,
+      "previous_extra_tokens": [
+        "2025",
+        "case",
+        "f",
+        "transformers"
+      ],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "2025 Hot Wheels HW Screen Time Transformers Optimus Prime - \u201cF\u201d Case",
+      "previous_selected_pricing_keyword": "2025 hot wheels hw screen time transformers optimus prime f case",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.36363636363636365,
+      "replayed_extra_tokens": [
+        "2025",
+        "case",
+        "f",
+        "transformers"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "2025 Hot Wheels HW Screen Time Transformers Optimus Prime - \u201cF\u201d Case",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels hw screen time transformers optimus prime f case 2025",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-d9599078-3553-4c43-8025-d9e3b09a8ef5",
+      "expected_candidate": "Hot Wheels Pink Black Widow '83 Chevy Silverado",
+      "expected_pricing_keyword": "Hot Wheels Pink Black Widow '83 Chevy Silverado",
+      "failure_categories": [
+        "sold_zero_result",
+        "casting_token_loss",
+        "top1_wrong_top3_correct",
+        "year_mismatch",
+        "custom_or_modified",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.625,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.5454545454545454,
+      "previous_extra_tokens": [
+        "2026",
+        "real",
+        "riders",
+        "spun",
+        "un",
+        "with"
+      ],
+      "previous_missing_tokens": [
+        "black",
+        "pink",
+        "widow"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2026 Hot Wheels '83 Chevy Silverado Un-Spun with Real Riders Wheels | Hotwheels\u00ae Die-Cast #1983 #chevy #silverado #hotwheels #mattel Source: Hobi.Shopee",
+      "previous_selected_pricing_keyword": "2026 hot wheels 83 chevy silverado un spun with real riders wheels",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.875,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.5,
+      "replayed_extra_tokens": [
+        "2026",
+        "3",
+        "5",
+        "along",
+        "etsy",
+        "exhaust",
+        "truckin"
+      ],
+      "replayed_missing_tokens": [
+        "pink"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels 2026 - 83 Chevy Silverado Black Widow Exhaust Truckin Along 3/5 - Etsy",
+      "replayed_selected_index": 1,
+      "replayed_selected_pricing_keyword": "hot wheels 83 chevy silverado widow exhaust truckin along etsy black 2026 3/5",
+      "selection_changed": true,
+      "token_recall_delta": 0.25,
+      "top_candidate_blocked": true,
+      "warnings": [
+        "Top Lens result was blocked by identity gate; pricing candidate was selected from another Lens result.",
+        "Identity gate: candidate custom or modified"
+      ]
+    },
+    {
+      "case_id": "ui-scan-afecd2a8-c573-4ea1-8609-76a6771e1f29",
+      "expected_candidate": "Hot Wheels 2024 Premium Boulevard De Tomaso Pantera Gruppo 4",
+      "expected_pricing_keyword": "Hot Wheels 2024 Premium Boulevard De Tomaso Pantera Gruppo 4",
+      "failure_categories": [
+        "sold_zero_result",
+        "casting_token_loss",
+        "mainline_premium_mismatch",
+        "top1_wrong_top3_correct",
+        "year_mismatch",
+        "wrong_casting",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 1.0,
+      "previous_extra_tokens": [
+        "1977",
+        "miniauto"
+      ],
+      "previous_missing_tokens": [
+        "2024",
+        "4",
+        "boulevard",
+        "de",
+        "gruppo",
+        "hot",
+        "pantera",
+        "premium",
+        "tomaso",
+        "wheels"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "1977 \u2013 MiniAuto",
+      "previous_selected_pricing_keyword": "1977 miniauto",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.2,
+      "replayed_extra_tokens": [
+        "2022",
+        "yellow"
+      ],
+      "replayed_missing_tokens": [
+        "2024",
+        "premium"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2022 Hot Wheels Boulevard #110 De Tomaso Pantera Gruppo 4 Yellow",
+      "replayed_selected_index": 2,
+      "replayed_selected_pricing_keyword": "hot wheels de tomaso pantera gruppo 4 yellow 2022 boulevard",
+      "selection_changed": true,
+      "token_recall_delta": 0.8,
+      "top_candidate_blocked": true,
+      "warnings": [
+        "Top Lens result was blocked by identity gate; pricing candidate was selected from another Lens result.",
+        "Identity gate: unsupported or missing diecast brand",
+        "Identity gate: unsupported or missing diecast brand"
+      ]
+    },
+    {
+      "case_id": "ui-scan-392e8cb1-5db3-4471-8512-78cee25b2707",
+      "expected_candidate": "Hot Wheels '65 Dodge Coronet, Car Culture",
+      "expected_pricing_keyword": "Hot Wheels '65 Dodge Coronet, Car Culture",
+      "failure_categories": [
+        "ambiguous_variant",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": true,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "Hot Wheels '65 Dodge Coronet, Car Culture 1/5",
+      "previous_selected_pricing_keyword": "hot wheels 65 dodge coronet car culture",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.2222222222222222,
+      "replayed_extra_tokens": [
+        "1",
+        "5"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "Hot Wheels '65 Dodge Coronet, Car Culture 1/5",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 65 dodge coronet car culture 1/5",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-0446b222-7094-400e-91d1-8a24faa4af26",
+      "expected_candidate": "Hot Wheels Car Culture Mercedes-Benz Sprinter Deutschland Design Premium",
+      "expected_pricing_keyword": "Hot Wheels Car Culture Mercedes-Benz Sprinter Deutschland Design Premium",
+      "failure_categories": [
+        "casting_token_loss",
+        "top1_wrong_top3_correct",
+        "wrong_casting",
+        "lot_or_multipack",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.6,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.5,
+      "previous_extra_tokens": [
+        "audi",
+        "cast",
+        "die",
+        "inc",
+        "porsche",
+        "set"
+      ],
+      "previous_missing_tokens": [
+        "benz",
+        "car",
+        "culture",
+        "sprinter"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "HOT WHEELS DIE CAST PREMIUM SET DEUTSCHLAND DESIGN SET INC PORSCHE AUDI MERCEDES",
+      "previous_selected_pricing_keyword": "hot wheels die cast premium set deutschland design set inc porsche audi mercedes",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.1111111111111111,
+      "replayed_extra_tokens": [
+        "hcj96"
+      ],
+      "replayed_missing_tokens": [
+        "car",
+        "culture"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels Mercedes Benz Sprinter HCJ96 \u2013 Crazy 4 Diecasts | Buy Diecast Cars Online India \u2013 Hot Wheels, Tomica, MINI GT",
+      "replayed_selected_index": 1,
+      "replayed_selected_pricing_keyword": "hot wheels mercedes benz sprinter hcj96 premium deutschland design",
+      "selection_changed": true,
+      "token_recall_delta": 0.20000000000000007,
+      "top_candidate_blocked": true,
+      "warnings": [
+        "Top Lens result was blocked by identity gate; pricing candidate was selected from another Lens result.",
+        "Identity gate: candidate lot or set"
+      ]
+    },
+    {
+      "case_id": "ui-scan-8a492f32-a27a-4319-9d5c-76b47c781a48",
+      "expected_candidate": "Hot Wheels Premium \u201818 Dodge Challenger SRT Demon  Power Trip",
+      "expected_pricing_keyword": "Hot Wheels Premium \u201818 Dodge Challenger SRT Demon  Power Trip",
+      "failure_categories": [
+        "mainline_premium_mismatch",
+        "ambiguous_variant",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.9,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.25,
+      "previous_extra_tokens": [
+        "car",
+        "carolinasdiecast",
+        "culture"
+      ],
+      "previous_missing_tokens": [
+        "premium"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot wheels car culture Power Trip 4/5 18 Dodge Challenger SRT Demon #4 \u2013 carolinasdiecast",
+      "previous_selected_pricing_keyword": "hot wheels car culture power trip 18 dodge challenger srt demon carolinasdiecast",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.9,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.35714285714285715,
+      "replayed_extra_tokens": [
+        "4",
+        "5",
+        "car",
+        "carolinasdiecast",
+        "culture"
+      ],
+      "replayed_missing_tokens": [
+        "premium"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot wheels car culture Power Trip 4/5 18 Dodge Challenger SRT Demon #4 \u2013 carolinasdiecast",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels car culture power trip 18 dodge challenger srt demon carolinasdiecast #4 4/5",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-7ef3db2a-7d0a-4edb-a7b7-a7da74ac0aee",
+      "expected_candidate": "Hot Wheels Car Culture Deutschland Design 1994 AMG-Mercedes C-Class DTM",
+      "expected_pricing_keyword": "Hot Wheels Car Culture Deutschland Design 1994 AMG-Mercedes C-Class DTM",
+      "failure_categories": [
+        "ambiguous_variant",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.9166666666666666,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.08333333333333333,
+      "previous_extra_tokens": [
+        "touring"
+      ],
+      "previous_missing_tokens": [
+        "culture"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels 1994 AMG Mercedes C Class DTM Touring Car Deutschland Design Diecast",
+      "previous_selected_pricing_keyword": "hot wheels 1994 amg mercedes c class dtm touring car deutschland design",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.9166666666666666,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.08333333333333333,
+      "replayed_extra_tokens": [
+        "touring"
+      ],
+      "replayed_missing_tokens": [
+        "culture"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels 1994 AMG Mercedes C Class DTM Touring Car Deutschland Design Diecast",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels amg mercedes c class dtm touring car deutschland design 1994",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-59932eae-59f1-416f-a4c6-8afe9ab768e4",
+      "expected_candidate": "HOT WHEELS PREMIUM CAR CULTURE WORLD TOUR SERIES ALFA ROMEO GTV6 3.0",
+      "expected_pricing_keyword": "HOT WHEELS PREMIUM CAR CULTURE WORLD TOUR SERIES ALFA ROMEO GTV6 3.0",
+      "failure_categories": [
+        "ambiguous_variant"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.7692307692307693,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "0",
+        "3",
+        "series"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels Premium Car Culture World Tour Alfa Romeo GTV6 3.0",
+      "previous_selected_pricing_keyword": "hot wheels premium car culture world tour alfa romeo gtv6",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7692307692307693,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.0,
+      "replayed_extra_tokens": [],
+      "replayed_missing_tokens": [
+        "0",
+        "3",
+        "series"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels Premium Car Culture World Tour Alfa Romeo GTV6 3.0",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels car culture world tour alfa romeo gtv6 premium",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-33e27f38-48f2-40ba-baf8-cbd5eb2a3f4f",
+      "expected_candidate": "Hot Wheels '20 Toyota Tacoma Baja Blazers",
+      "expected_pricing_keyword": "Hot Wheels '20 Toyota Tacoma Baja Blazers",
+      "failure_categories": [
+        "ambiguous_variant",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.8571428571428571,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.14285714285714285,
+      "previous_extra_tokens": [
+        "207"
+      ],
+      "previous_missing_tokens": [
+        "blazers"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels #207 '20 Toyota Tacoma White Baja | Mercari",
+      "previous_selected_pricing_keyword": "hot wheels 207 20 toyota tacoma baja",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8571428571428571,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.25,
+      "replayed_extra_tokens": [
+        "207",
+        "white"
+      ],
+      "replayed_missing_tokens": [
+        "blazers"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels #207 '20 Toyota Tacoma White Baja | Mercari",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 207 20 toyota tacoma baja white #207",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-d08ba3b1-547b-4140-99c1-dafb4d4fe2ba",
+      "expected_candidate": "Hot Wheels Nissan 300ZX Twin Turbo 90s Street Scene",
+      "expected_pricing_keyword": "Hot Wheels Nissan 300ZX Twin Turbo 90s Street Scene",
+      "failure_categories": [
+        "ambiguous_variant",
+        "year_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.18181818181818182,
+      "previous_extra_tokens": [
+        "2024",
+        "protector"
+      ],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "2024 Hot Wheels 90s Street Scene Nissan 300ZX Twin Turbo 3/5 - Free Protector",
+      "previous_selected_pricing_keyword": "2024 hot wheels 90s street scene nissan 300zx twin turbo protector",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.3076923076923077,
+      "replayed_extra_tokens": [
+        "2024",
+        "3",
+        "5",
+        "free"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "2024 Hot Wheels 90s Street Scene Nissan 300ZX Twin Turbo 3/5 - Free Protector",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 90s street scene nissan 300zx twin turbo free 2024 3/5",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-ea48a43b-8d0b-4101-b182-7262e095a14c",
+      "expected_candidate": "Hot Wheels Range Rover Velar HW Turbo",
+      "expected_pricing_keyword": "Hot Wheels Range Rover Velar HW Turbo",
+      "failure_categories": [
+        "ambiguous_variant",
+        "year_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.7142857142857143,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.375,
+      "previous_extra_tokens": [
+        "2019",
+        "factory",
+        "fresh"
+      ],
+      "previous_missing_tokens": [
+        "hw",
+        "turbo"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2019 Hot Wheels Range Rover Velar Factory Fresh 4/10 #237/250",
+      "previous_selected_pricing_keyword": "2019 hot wheels range rover velar factory fresh",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7142857142857143,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.5833333333333334,
+      "replayed_extra_tokens": [
+        "10",
+        "2019",
+        "237",
+        "250",
+        "4",
+        "factory",
+        "fresh"
+      ],
+      "replayed_missing_tokens": [
+        "hw",
+        "turbo"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2019 Hot Wheels Range Rover Velar Factory Fresh 4/10 #237/250",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels range rover velar factory fresh 237 250 2019 #237 4/10",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-f2c97ce7-17d1-400b-9b4c-fecd1e8ae891",
+      "expected_candidate": "2024 Hot Wheels Premium Car Culture 2-Pack Ford Bronco R & \u201917 Ford F-150 Raptor",
+      "expected_pricing_keyword": "2024 Hot Wheels Premium Car Culture 2-Pack Ford Bronco R & \u201917 Ford F-150 Raptor",
+      "failure_categories": [
+        "year_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.7333333333333333,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "2",
+        "2024",
+        "car",
+        "culture"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels Premium 2-Pack (2024) Ford Bronco R & '17 Ford F-150 Raptor",
+      "previous_selected_pricing_keyword": "hot wheels premium pack ford bronco r 17 ford f 150 raptor",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.0,
+      "replayed_extra_tokens": [],
+      "replayed_missing_tokens": [
+        "2",
+        "car",
+        "culture"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels Premium 2-Pack (2024) Ford Bronco R & '17 Ford F-150 Raptor",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels pack ford bronco r 17 ford f 150 raptor 2024 premium",
+      "selection_changed": true,
+      "token_recall_delta": 0.06666666666666676,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-02913d6a-b421-41f1-9a6f-2aebbeaa8c78",
+      "expected_candidate": "Hot Wheels the hot Ones Nissan Skyline RS",
+      "expected_pricing_keyword": "Hot Wheels the hot Ones Nissan Skyline RS",
+      "failure_categories": [],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": true,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "Hot Wheels the hot Ones Nissan Skyline RS | Mercari",
+      "previous_selected_pricing_keyword": "hot wheels the hot ones nissan skyline rs",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": true,
+      "replayed_extra_token_rate": 0.0,
+      "replayed_extra_tokens": [],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "Hot Wheels the hot Ones Nissan Skyline RS | Mercari",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels the ones nissan skyline rs the hot ones",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-734393fd-6b6a-4e78-8f40-fea03f233693",
+      "expected_candidate": "M2 Machines Coca Cola 1959 VW Microbus Deluxe USA Share A Coke With Mom",
+      "expected_pricing_keyword": "M2 Machines Coca Cola 1959 VW Microbus Deluxe USA Share A Coke With Mom",
+      "failure_categories": [
+        "casting_token_loss",
+        "year_mismatch",
+        "wrong_casting",
+        "all_candidates_wrong",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.21428571428571427,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.25,
+      "previous_extra_tokens": [
+        "bus"
+      ],
+      "previous_missing_tokens": [
+        "1959",
+        "a",
+        "coca",
+        "coke",
+        "cola",
+        "deluxe",
+        "microbus",
+        "mom",
+        "share",
+        "usa",
+        "with"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "M2 Machines Vw Bus",
+      "previous_selected_pricing_keyword": "m2 machines vw bus",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.21428571428571427,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.25,
+      "replayed_extra_tokens": [
+        "bus"
+      ],
+      "replayed_missing_tokens": [
+        "1959",
+        "a",
+        "coca",
+        "coke",
+        "cola",
+        "deluxe",
+        "microbus",
+        "mom",
+        "share",
+        "usa",
+        "with"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "M2 Machines Vw Bus",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "m2 machines vw bus",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-db987544-a868-48aa-a82f-0d5c2e16e5b0",
+      "expected_candidate": "M2 Machines Planters 1954 Studebaker 3R Truck",
+      "expected_pricing_keyword": "M2 Machines Planters 1954 Studebaker 3R Truck",
+      "failure_categories": [
+        "ambiguous_variant"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 1.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.125,
+      "previous_extra_tokens": [
+        "by"
+      ],
+      "previous_missing_tokens": [],
+      "previous_pricing_search_ready": true,
+      "previous_selected_candidate_name": "Planters - 1954 Studebaker 3R Truck by M2 Machines - Etsy Ireland",
+      "previous_selected_pricing_keyword": "planters 1954 studebaker 3r truck by m2 machines",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.3,
+      "replayed_extra_tokens": [
+        "by",
+        "etsy",
+        "ireland"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "Planters - 1954 Studebaker 3R Truck by M2 Machines - Etsy Ireland",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "m2 machines planters 1954 studebaker 3r truck by etsy ireland",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-21be5e58-1c6d-490e-872c-a5c93f438f35",
+      "expected_candidate": "Hot Wheels HW J-Imports Purple Nissan Skyline RS (KDR30)",
+      "expected_pricing_keyword": "Hot Wheels HW J-Imports Purple Nissan Skyline RS (KDR30)",
+      "failure_categories": [
+        "ambiguous_variant",
+        "year_mismatch",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.9,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.18181818181818182,
+      "previous_extra_tokens": [
+        "2024",
+        "short"
+      ],
+      "previous_missing_tokens": [
+        "purple"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2024 Hot Wheels Nissan Skyline RS KDR30 HW J-Imports Short Card 44/250 #1/10",
+      "previous_selected_pricing_keyword": "2024 hot wheels nissan skyline rs kdr30 hw j imports short",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.9,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.4,
+      "replayed_extra_tokens": [
+        "1",
+        "10",
+        "2024",
+        "250",
+        "44",
+        "short"
+      ],
+      "replayed_missing_tokens": [
+        "purple"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2024 Hot Wheels Nissan Skyline RS KDR30 HW J-Imports Short Card 44/250 #1/10",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels nissan skyline rs kdr30 hw j imports short 10 2024 #1 44/250",
+      "selection_changed": true,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-89c7805b-5226-494a-b7c1-767e6963fd70",
+      "expected_candidate": "Hot Wheels Premium Boulevard Custom '01 Acura Integra purplr",
+      "expected_pricing_keyword": "Hot Wheels Premium Boulevard Custom '01 Acura Integra purplr",
+      "failure_categories": [
+        "mainline_premium_mismatch",
+        "ambiguous_variant",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.6666666666666666,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.14285714285714285,
+      "previous_extra_tokens": [
+        "gsr"
+      ],
+      "previous_missing_tokens": [
+        "boulevard",
+        "premium",
+        "purplr"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels Custom '01 Acura Integra GSR",
+      "previous_selected_pricing_keyword": "hot wheels custom 01 acura integra gsr",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.6666666666666666,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.14285714285714285,
+      "replayed_extra_tokens": [
+        "gsr"
+      ],
+      "replayed_missing_tokens": [
+        "boulevard",
+        "premium",
+        "purplr"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels Custom '01 Acura Integra GSR",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels custom 01 acura integra gsr",
+      "selection_changed": false,
+      "token_recall_delta": 0.0,
+      "top_candidate_blocked": false,
+      "warnings": []
+    }
+  ],
+  "dataset_id": "real-noisy-scans",
+  "dataset_version": "real-noisy-scans-v1",
+  "evaluated_case_count": 50,
+  "implementation_version": "deterministic-candidate-gate-replay-v1",
+  "improved_count": 11,
+  "manifest_sha256": "b9e4a4e1d7329c2ca630df9d6c8519e20ce524b113a4d75471554a5eb998e8bf",
+  "previous_exact_keyword_accuracy": 0.06,
+  "previous_pricing_search_ready_rate": 0.24,
+  "regressed_count": 0,
+  "regression_risks": [],
+  "replayed_exact_keyword_accuracy": 0.04,
+  "replayed_pricing_search_ready_rate": 0.28,
+  "schema_version": "candidate-selection-replay-v1",
+  "selection_changed_count": 32,
+  "top_candidate_blocked_count": 4,
+  "top_improvements": [
+    {
+      "case_id": "ui-scan-afecd2a8-c573-4ea1-8609-76a6771e1f29",
+      "expected_candidate": "Hot Wheels 2024 Premium Boulevard De Tomaso Pantera Gruppo 4",
+      "expected_pricing_keyword": "Hot Wheels 2024 Premium Boulevard De Tomaso Pantera Gruppo 4",
+      "failure_categories": [
+        "sold_zero_result",
+        "casting_token_loss",
+        "mainline_premium_mismatch",
+        "top1_wrong_top3_correct",
+        "year_mismatch",
+        "wrong_casting",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.0,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 1.0,
+      "previous_extra_tokens": [
+        "1977",
+        "miniauto"
+      ],
+      "previous_missing_tokens": [
+        "2024",
+        "4",
+        "boulevard",
+        "de",
+        "gruppo",
+        "hot",
+        "pantera",
+        "premium",
+        "tomaso",
+        "wheels"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "1977 \u2013 MiniAuto",
+      "previous_selected_pricing_keyword": "1977 miniauto",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.2,
+      "replayed_extra_tokens": [
+        "2022",
+        "yellow"
+      ],
+      "replayed_missing_tokens": [
+        "2024",
+        "premium"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2022 Hot Wheels Boulevard #110 De Tomaso Pantera Gruppo 4 Yellow",
+      "replayed_selected_index": 2,
+      "replayed_selected_pricing_keyword": "hot wheels de tomaso pantera gruppo 4 yellow 2022 boulevard",
+      "selection_changed": true,
+      "token_recall_delta": 0.8,
+      "top_candidate_blocked": true,
+      "warnings": [
+        "Top Lens result was blocked by identity gate; pricing candidate was selected from another Lens result.",
+        "Identity gate: unsupported or missing diecast brand",
+        "Identity gate: unsupported or missing diecast brand"
+      ]
+    },
+    {
+      "case_id": "ui-scan-ce94c79c-216a-4704-974f-46c19d5a273a",
+      "expected_candidate": "Auto World Speedway 2020 Ford F-150 Lariat",
+      "expected_pricing_keyword": "Auto World Speedway 2020 Ford F-150 Lariat red",
+      "failure_categories": [
+        "sold_zero_result",
+        "casting_token_loss",
+        "top1_wrong_top3_correct",
+        "year_mismatch",
+        "wrong_casting",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.1111111111111111,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.9285714285714286,
+      "previous_extra_tokens": [
+        "29",
+        "a",
+        "and",
+        "classics",
+        "cool",
+        "finish",
+        "has",
+        "hot",
+        "is",
+        "it",
+        "pickup",
+        "spectrafrost",
+        "wheels"
+      ],
+      "previous_missing_tokens": [
+        "150",
+        "2020",
+        "auto",
+        "f",
+        "lariat",
+        "red",
+        "speedway",
+        "world"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "New-in-package die-cast metal toy truck. This orange and red vehicle is a Hot Wheels Cool Classics '29 Ford Pickup. It has a Spectrafrost finish and is part of",
+      "previous_selected_pricing_keyword": "hot wheels cool classics 29 ford pickup it has a spectrafrost finish and is",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.6666666666666666,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.5714285714285714,
+      "replayed_extra_tokens": [
+        "2024",
+        "64",
+        "cast",
+        "die",
+        "premium",
+        "release",
+        "truck",
+        "walmart"
+      ],
+      "replayed_missing_tokens": [
+        "lariat",
+        "red",
+        "speedway"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Auto World 1:64 Die Cast Premium 2020 Ford F-150 Truck 2024 Release 1 - Walmart.com",
+      "replayed_selected_index": 1,
+      "replayed_selected_pricing_keyword": "auto world 64 die cast ford f 150 truck 2024 release walmart 2020 premium",
+      "selection_changed": true,
+      "token_recall_delta": 0.5555555555555556,
+      "top_candidate_blocked": true,
+      "warnings": [
+        "Top Lens result was blocked by identity gate; pricing candidate was selected from another Lens result.",
+        "Identity gate: candidate description page"
+      ]
+    },
+    {
+      "case_id": "ui-scan-ddf97277-6bd6-4855-b415-3ee0dca21712",
+      "expected_candidate": "Hot Wheels Fast & Furious Honda Civic EG Yellow Diecast",
+      "expected_pricing_keyword": "Hot Wheels Fast & Furious Honda Civic EG Yellow Diecast",
+      "failure_categories": [
+        "ambiguous_variant",
+        "lot_or_multipack",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.2222222222222222,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.6,
+      "previous_extra_tokens": [
+        "car",
+        "gift",
+        "rare"
+      ],
+      "previous_missing_tokens": [
+        "civic",
+        "diecast",
+        "eg",
+        "fast",
+        "furious",
+        "honda",
+        "yellow"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Honda Civic EG W PROTECTOR CASE Fast & Furious Hot Wheels Rare Car 4/5 Toy Gift",
+      "previous_selected_pricing_keyword": "hot wheels rare car gift",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7777777777777778,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.46153846153846156,
+      "replayed_extra_tokens": [
+        "4",
+        "5",
+        "car",
+        "case",
+        "gift",
+        "toy"
+      ],
+      "replayed_missing_tokens": [
+        "diecast",
+        "yellow"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Honda Civic EG W PROTECTOR CASE Fast & Furious Hot Wheels Rare Car 4/5 Toy Gift",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels honda civic eg case car toy gift fast furious 4/5",
+      "selection_changed": true,
+      "token_recall_delta": 0.5555555555555556,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "expected_candidate": "Hot Wheels '70 Chevelle SS Wagon",
+      "expected_pricing_keyword": "Hot Wheels '70 Chevelle SS Wagon blue",
+      "failure_categories": [
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.2857142857142857,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "70",
+        "blue",
+        "chevelle",
+        "ss",
+        "wagon"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Chevrolet Chevelle SS 1970 Wagon Hot Wheels",
+      "previous_selected_pricing_keyword": "hot wheels",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.7142857142857143,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.2857142857142857,
+      "replayed_extra_tokens": [
+        "1970",
+        "chevrolet"
+      ],
+      "replayed_missing_tokens": [
+        "70",
+        "blue"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Chevrolet Chevelle SS 1970 Wagon Hot Wheels",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels chevrolet chevelle ss wagon 1970",
+      "selection_changed": true,
+      "token_recall_delta": 0.4285714285714286,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-d9599078-3553-4c43-8025-d9e3b09a8ef5",
+      "expected_candidate": "Hot Wheels Pink Black Widow '83 Chevy Silverado",
+      "expected_pricing_keyword": "Hot Wheels Pink Black Widow '83 Chevy Silverado",
+      "failure_categories": [
+        "sold_zero_result",
+        "casting_token_loss",
+        "top1_wrong_top3_correct",
+        "year_mismatch",
+        "custom_or_modified",
+        "color_variant_mismatch",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.625,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.5454545454545454,
+      "previous_extra_tokens": [
+        "2026",
+        "real",
+        "riders",
+        "spun",
+        "un",
+        "with"
+      ],
+      "previous_missing_tokens": [
+        "black",
+        "pink",
+        "widow"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2026 Hot Wheels '83 Chevy Silverado Un-Spun with Real Riders Wheels | Hotwheels\u00ae Die-Cast #1983 #chevy #silverado #hotwheels #mattel Source: Hobi.Shopee",
+      "previous_selected_pricing_keyword": "2026 hot wheels 83 chevy silverado un spun with real riders wheels",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.875,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.5,
+      "replayed_extra_tokens": [
+        "2026",
+        "3",
+        "5",
+        "along",
+        "etsy",
+        "exhaust",
+        "truckin"
+      ],
+      "replayed_missing_tokens": [
+        "pink"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels 2026 - 83 Chevy Silverado Black Widow Exhaust Truckin Along 3/5 - Etsy",
+      "replayed_selected_index": 1,
+      "replayed_selected_pricing_keyword": "hot wheels 83 chevy silverado widow exhaust truckin along etsy black 2026 3/5",
+      "selection_changed": true,
+      "token_recall_delta": 0.25,
+      "top_candidate_blocked": true,
+      "warnings": [
+        "Top Lens result was blocked by identity gate; pricing candidate was selected from another Lens result.",
+        "Identity gate: candidate custom or modified"
+      ]
+    },
+    {
+      "case_id": "ui-scan-0446b222-7094-400e-91d1-8a24faa4af26",
+      "expected_candidate": "Hot Wheels Car Culture Mercedes-Benz Sprinter Deutschland Design Premium",
+      "expected_pricing_keyword": "Hot Wheels Car Culture Mercedes-Benz Sprinter Deutschland Design Premium",
+      "failure_categories": [
+        "casting_token_loss",
+        "top1_wrong_top3_correct",
+        "wrong_casting",
+        "lot_or_multipack",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.6,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.5,
+      "previous_extra_tokens": [
+        "audi",
+        "cast",
+        "die",
+        "inc",
+        "porsche",
+        "set"
+      ],
+      "previous_missing_tokens": [
+        "benz",
+        "car",
+        "culture",
+        "sprinter"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "HOT WHEELS DIE CAST PREMIUM SET DEUTSCHLAND DESIGN SET INC PORSCHE AUDI MERCEDES",
+      "previous_selected_pricing_keyword": "hot wheels die cast premium set deutschland design set inc porsche audi mercedes",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.1111111111111111,
+      "replayed_extra_tokens": [
+        "hcj96"
+      ],
+      "replayed_missing_tokens": [
+        "car",
+        "culture"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels Mercedes Benz Sprinter HCJ96 \u2013 Crazy 4 Diecasts | Buy Diecast Cars Online India \u2013 Hot Wheels, Tomica, MINI GT",
+      "replayed_selected_index": 1,
+      "replayed_selected_pricing_keyword": "hot wheels mercedes benz sprinter hcj96 premium deutschland design",
+      "selection_changed": true,
+      "token_recall_delta": 0.20000000000000007,
+      "top_candidate_blocked": true,
+      "warnings": [
+        "Top Lens result was blocked by identity gate; pricing candidate was selected from another Lens result.",
+        "Identity gate: candidate lot or set"
+      ]
+    },
+    {
+      "case_id": "ui-scan-1e00982c-797d-4c03-9150-84699497048f",
+      "expected_candidate": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "expected_pricing_keyword": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "failure_categories": [
+        "ambiguous_variant"
+      ],
+      "previous_candidate_exact_match": true,
+      "previous_critical_token_recall": 0.8181818181818182,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "5",
+        "series"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "previous_selected_pricing_keyword": "2025 hot wheels silver toyota off road truck toyota jcb75",
+      "replayed_candidate_exact_match": true,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": true,
+      "replayed_extra_token_rate": 0.0,
+      "replayed_extra_tokens": [],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels toyota off road truck toyota jcb75 2025 silver series 5/5",
+      "selection_changed": true,
+      "token_recall_delta": 0.18181818181818177,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "expected_candidate": "Hot Wheels, HW Workshop, '67 Chevy C10 [Green]",
+      "expected_pricing_keyword": "Hot Wheels, HW Workshop, '67 Chevy C10 [Green]",
+      "failure_categories": [
+        "year_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.875,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.2222222222222222,
+      "previous_extra_tokens": [
+        "2015",
+        "exclusive"
+      ],
+      "previous_missing_tokens": [
+        "green"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels, 2015 HW Workshop, '67 Chevy C10 [Green] Exclusive #208/250",
+      "previous_selected_pricing_keyword": "hot wheels 2015 hw workshop 67 chevy c10 exclusive",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 1.0,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.3333333333333333,
+      "replayed_extra_tokens": [
+        "2015",
+        "208",
+        "250",
+        "exclusive"
+      ],
+      "replayed_missing_tokens": [],
+      "replayed_pricing_search_ready": true,
+      "replayed_selected_candidate_name": "Hot Wheels, 2015 HW Workshop, '67 Chevy C10 [Green] Exclusive #208/250",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels hw workshop 67 chevy c10 exclusive 208 250 green 2015 #208 208/250",
+      "selection_changed": true,
+      "token_recall_delta": 0.125,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993",
+      "expected_candidate": "Hot Wheels \u201819 Chevy Silverado Trail Boss LT red edition",
+      "expected_pricing_keyword": "Hot Wheels \u201819 Chevy Silverado Trail Boss LT red edition",
+      "failure_categories": [
+        "ambiguous_variant",
+        "series_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.8,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "edition",
+        "red"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels '19 Chevy Silverado Trail Boss LT, [red] Hot Trucks 299/365",
+      "previous_selected_pricing_keyword": "hot wheels 19 chevy silverado trail boss lt hot",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.9,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.25,
+      "replayed_extra_tokens": [
+        "299",
+        "365",
+        "trucks"
+      ],
+      "replayed_missing_tokens": [
+        "edition"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels '19 Chevy Silverado Trail Boss LT, [red] Hot Trucks 299/365",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels 19 chevy silverado trail boss lt trucks red hot trucks 299/365",
+      "selection_changed": true,
+      "token_recall_delta": 0.09999999999999998,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-ecfcacca-7507-4700-828c-4177e41c3719",
+      "expected_candidate": "2026 Hot Wheels Silver Series Pantone  Blue Nissan Fairlady Z",
+      "expected_pricing_keyword": "2026 Hot Wheels Silver Series Pantone  Blue Nissan Fairlady Z",
+      "failure_categories": [
+        "ambiguous_variant",
+        "color_variant_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.8,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.1111111111111111,
+      "previous_extra_tokens": [
+        "533"
+      ],
+      "previous_missing_tokens": [
+        "blue",
+        "series"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "2026 Hot Wheels Silver Series Nissan Fairlady Z \u2014 Pantone 533 (1/6)",
+      "previous_selected_pricing_keyword": "2026 hot wheels silver nissan fairlady z pantone 533",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.9,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.25,
+      "replayed_extra_tokens": [
+        "1",
+        "533",
+        "6"
+      ],
+      "replayed_missing_tokens": [
+        "blue"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "2026 Hot Wheels Silver Series Nissan Fairlady Z \u2014 Pantone 533 (1/6)",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels nissan fairlady z pantone 533 2026 silver series 1/6",
+      "selection_changed": true,
+      "token_recall_delta": 0.09999999999999998,
+      "top_candidate_blocked": false,
+      "warnings": []
+    },
+    {
+      "case_id": "ui-scan-f2c97ce7-17d1-400b-9b4c-fecd1e8ae891",
+      "expected_candidate": "2024 Hot Wheels Premium Car Culture 2-Pack Ford Bronco R & \u201917 Ford F-150 Raptor",
+      "expected_pricing_keyword": "2024 Hot Wheels Premium Car Culture 2-Pack Ford Bronco R & \u201917 Ford F-150 Raptor",
+      "failure_categories": [
+        "year_mismatch"
+      ],
+      "previous_candidate_exact_match": false,
+      "previous_critical_token_recall": 0.7333333333333333,
+      "previous_exact_keyword_match": false,
+      "previous_extra_token_rate": 0.0,
+      "previous_extra_tokens": [],
+      "previous_missing_tokens": [
+        "2",
+        "2024",
+        "car",
+        "culture"
+      ],
+      "previous_pricing_search_ready": false,
+      "previous_selected_candidate_name": "Hot Wheels Premium 2-Pack (2024) Ford Bronco R & '17 Ford F-150 Raptor",
+      "previous_selected_pricing_keyword": "hot wheels premium pack ford bronco r 17 ford f 150 raptor",
+      "replayed_candidate_exact_match": false,
+      "replayed_critical_token_recall": 0.8,
+      "replayed_exact_keyword_match": false,
+      "replayed_extra_token_rate": 0.0,
+      "replayed_extra_tokens": [],
+      "replayed_missing_tokens": [
+        "2",
+        "car",
+        "culture"
+      ],
+      "replayed_pricing_search_ready": false,
+      "replayed_selected_candidate_name": "Hot Wheels Premium 2-Pack (2024) Ford Bronco R & '17 Ford F-150 Raptor",
+      "replayed_selected_index": 0,
+      "replayed_selected_pricing_keyword": "hot wheels pack ford bronco r 17 ford f 150 raptor 2024 premium",
+      "selection_changed": true,
+      "token_recall_delta": 0.06666666666666676,
+      "top_candidate_blocked": false,
+      "warnings": []
+    }
+  ]
+}

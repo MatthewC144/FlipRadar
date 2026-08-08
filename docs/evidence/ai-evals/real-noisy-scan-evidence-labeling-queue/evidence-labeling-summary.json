@@ -1,0 +1,22 @@
+{
+  "case_count": 51,
+  "cases_without_evidence": [
+    "ui-scan-c515cf2a-a3fe-45f5-9eb6-439b4cc1f4ce",
+    "ui-scan-ce94c79c-216a-4704-974f-46c19d5a273a",
+    "ui-scan-82b18902-b4d1-43da-8e78-74c928038c8c",
+    "ui-scan-5b5d7152-42ea-42cf-bbaf-360395bc8da2",
+    "ui-scan-effa5c4f-99e2-4f59-b980-78eaefebb84e",
+    "ui-scan-27e506f5-3603-4e8b-8b60-d1f43596e3b4",
+    "ui-scan-251763c1-7fca-4ca2-a02d-1aedf699f4e6",
+    "ui-scan-d9599078-3553-4c43-8025-d9e3b09a8ef5",
+    "ui-scan-afecd2a8-c573-4ea1-8609-76a6771e1f29"
+  ],
+  "cases_without_evidence_count": 9,
+  "csv_path": "docs/evidence/ai-evals/real-noisy-scan-evidence-labeling-queue/evidence-labeling-queue.csv",
+  "evidence_row_count": 812,
+  "excluded_case_count": 4,
+  "manifest_sha256": "b9e4a4e1d7329c2ca630df9d6c8519e20ce524b113a4d75471554a5eb998e8bf",
+  "markdown_path": "docs/evidence/ai-evals/real-noisy-scan-evidence-labeling-queue/evidence-labeling-queue.md",
+  "schema_version": "real-noisy-scan-evidence-labeling-export-v1",
+  "xlsx_path": "docs/evidence/ai-evals/real-noisy-scan-evidence-labeling-queue/evidence-labeling-queue.xlsx"
+}

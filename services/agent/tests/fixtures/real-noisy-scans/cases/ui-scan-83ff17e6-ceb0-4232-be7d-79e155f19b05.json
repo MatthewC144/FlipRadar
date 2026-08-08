@@ -1,0 +1,434 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "42.00",
+        "currency": "USD",
+        "evidence_id": "2899106284505672867",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1997 Toyota Supra"
+      },
+      {
+        "amount": "68.00",
+        "currency": "USD",
+        "evidence_id": "17920369582485620256",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hotwheels Hot Tunerz Fast & Furious 1997 Toyota Supra Mini Car | Color: Orange | Size: Osbb | Thewaitingone89's Closet"
+      },
+      {
+        "amount": "45.00",
+        "currency": "USD",
+        "evidence_id": "13481087514021045335",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels RLC 1997 Toyota Supra Die-Cast Metal Car"
+      },
+      {
+        "amount": "22.00",
+        "currency": "USD",
+        "evidence_id": "12774823593161983921",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1997 Toyota Supra - Hot Tunerz"
+      },
+      {
+        "amount": "45.99",
+        "currency": "USD",
+        "evidence_id": "1869418321421954849",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels RLC Exclusive 1997 Toyota Supra"
+      },
+      {
+        "amount": "43.99",
+        "currency": "USD",
+        "evidence_id": "13196766713491745847",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "2002 Mattel Hot Wheels Car Tunerz Yokohama 1997 Toyota Supra"
+      },
+      {
+        "amount": "102.49",
+        "currency": "USD",
+        "evidence_id": "9253132510387618171",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot wheels 2024 RLC - 1997 Toyota Supra purple HWF07"
+      },
+      {
+        "amount": "13.00",
+        "currency": "USD",
+        "evidence_id": "11931485164741292770",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "2002 Hot Wheels Car Tunerz 1997 Toyota Supra Toyota 57512 Sealed"
+      },
+      {
+        "amount": "57.66",
+        "currency": "USD",
+        "evidence_id": "17343038233834753570",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Toyota Supra 1997 HKS Hot Wheels RLC Selection"
+      },
+      {
+        "amount": "8.25",
+        "currency": "USD",
+        "evidence_id": "14226061819337419597",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hot Tuners 1:64 1997 Toyota Supra Diecast Gold/green/black"
+      },
+      {
+        "amount": "11.95",
+        "currency": "USD",
+        "evidence_id": "3033863335279894975",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Car Tunerz 1997 Toyota Supra Green 2002"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "3072783783018324342",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Car Tunerz 1997 Toyota Supra Green | Toyo Tires"
+      },
+      {
+        "amount": "45.00",
+        "currency": "USD",
+        "evidence_id": "8079354610124886510",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1997 TOYOTA SUPRA Red LINE CLUB 2025 JCP18 New DIECAST METAL"
+      },
+      {
+        "amount": "20.00",
+        "currency": "USD",
+        "evidence_id": "2656125626013611285",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Car Tunerz 1997 Toyota Supra 1:64 Diecast Yokohama Unopened"
+      },
+      {
+        "amount": "18.50",
+        "currency": "USD",
+        "evidence_id": "7116672513294896755",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Car Tunerz Yokohama 1997 Orange Toyota Supra (s2)"
+      },
+      {
+        "amount": "21.99",
+        "currency": "USD",
+        "evidence_id": "974865166761343962",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1997 Toyota Supra - Orange - Hot Tunerz A"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "16623600488869067447",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Car 1997 Tunerz Orange Toyota Supra With Custom Wing"
+      },
+      {
+        "amount": "13.00",
+        "currency": "USD",
+        "evidence_id": "12490797415707826519",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2002 HOT TUNERZ 1997 Green Toyota Supra Toyo Tires"
+      },
+      {
+        "amount": "12.25",
+        "currency": "USD",
+        "evidence_id": "3098664902393850302",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Car Tunerz 1997 Yellow Toyota Supra (s2)"
+      },
+      {
+        "amount": "17.95",
+        "currency": "USD",
+        "evidence_id": "12510682784848271454",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "2002 Hot Wheels Car Tunerz Fast And Furious 1997 Toyota Supra Orange"
+      },
+      {
+        "amount": "45.99",
+        "currency": "USD",
+        "evidence_id": "11605106836930058297",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Rlc Selections 1997 Hks Toyota Supra"
+      },
+      {
+        "amount": "59.99",
+        "currency": "USD",
+        "evidence_id": "550905715118624702",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Rlc Exclusive Selections 1997 Toyota Supra Hks Black"
+      },
+      {
+        "amount": "49.00",
+        "currency": "USD",
+        "evidence_id": "5358299330222071158",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Red Line Club Exclusive 1997 Toyota Supra HKS sealed box"
+      },
+      {
+        "amount": "45.00",
+        "currency": "USD",
+        "evidence_id": "3787658641719591097",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Redline Club Exclusive 1997 Toyota Supra"
+      },
+      {
+        "amount": "55.00",
+        "currency": "USD",
+        "evidence_id": "8948284788991890400",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2025 Selections RLC 1997 Toyota Supra HKS"
+      },
+      {
+        "amount": "60.00",
+        "currency": "USD",
+        "evidence_id": "3651237479917821261",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Red Line Club Rlc Selections 1997 Toyota Supra Hks Black"
+      },
+      {
+        "amount": "48.00",
+        "currency": "USD",
+        "evidence_id": "9779762086611564955",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Rlc Selections 1997 Toyota Supra Hks Purple"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "all_candidates_wrong",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "rlc",
+      "1997",
+      "toyota",
+      "supra",
+      "hks"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "1997 Toyota Supra HKS",
+    "expected_pricing_keyword": "Hot Wheels RLC 1997 Toyota Supra HKS",
+    "expected_series": "RLC",
+    "expected_variant": "HKS",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels RLC 1997 Toyota Supra HKS",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-de30bf42a197d3e4",
+        "confidence": 0.7858,
+        "display_name": "Hot Wheels 1997 Toyota Supra Hot Tunerz",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-f45b36f62400f959",
+        "confidence": 0.124,
+        "display_name": "Hot Wheels Toyota Purple Diecast & Toy Vehicles",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-190e266771756dd0",
+        "confidence": 0.0701,
+        "display_name": "Red Toyota",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 27,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels 1997 Toyota Supra Hot Tunerz",
+      "selected_pricing_keyword": "hot wheels 1997 toyota supra hot tunerz",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1074,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 27,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels 1997 Toyota Supra Hot Tunerz",
+      "selected_pricing_keyword": "hot wheels 1997 toyota supra hot tunerz",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 40,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels 1997 Toyota Supra Hot Tunerz",
+      "selected_pricing_keyword": "hot wheels 1997 toyota supra hot tunerz",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 4103
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Evidence relevance verifier failed; provider evidence was passed through for deterministic valuation.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 40,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels 1997 Toyota Supra Hot Tunerz",
+      "selected_pricing_keyword": "hot wheels 1997 toyota supra hot tunerz",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 6890,
+        "verify_evidence_relevance": 4024
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Evidence relevance verifier failed; provider evidence was passed through for deterministic valuation.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "29d9e1bf2991662e5c6961ad898ae0d107f40954d22dfad348234f58b28083fc",
+    "size_bytes": 104907
+  }
+}

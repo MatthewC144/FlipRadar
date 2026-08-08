@@ -1,16 +1,27 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import httpx
 
+from flipradar_agent.ai_observability import (
+    AICostCalculator,
+    AIInvocationTraceStore,
+    ModelPricingRecord,
+    ModelPricingStore,
+    VerificationRoutingDecisionStore,
+    ai_trace_context,
+)
 from flipradar_agent.evidence_relevance import (
     ConditionalEvidenceRelevanceVerifier,
     DeterministicEvidenceRelevanceVerifier,
     EvidenceRelevanceResult,
     OpenAIEvidenceRelevanceVerifier,
 )
+from flipradar_agent.storage import AgentStorage
 from flipradar_contracts import Money, PriceEvidence
 
 
@@ -130,6 +141,96 @@ class ConditionalEvidenceRelevanceVerifierTests(unittest.TestCase):
             "hot wheels premium godzilla nissan skyline gt-r bnr34",
         )
         self.assertEqual(delegated_evidence[0].provider_item_ref, "risky")
+
+    def test_conditional_openai_records_routing_and_invocation_trace(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                json={
+                    "output_text": json.dumps(
+                        {
+                            "decisions": [
+                                {
+                                    "provider_item_ref": "risky",
+                                    "accepted": True,
+                                    "rejection_reasons": [],
+                                    "risk_flags": [
+                                        "high_active_asking_supported_by_identity_signal"
+                                    ],
+                                }
+                            ]
+                        }
+                    ),
+                    "usage": {
+                        "input_tokens": 2000,
+                        "output_tokens": 200,
+                        "total_tokens": 2200,
+                    },
+                },
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = AgentStorage(Path(tmp) / "agent.db")
+            storage.initialize()
+            pricing_store = ModelPricingStore(storage)
+            pricing_store.upsert(
+                ModelPricingRecord(
+                    provider="openai",
+                    model="test-evidence-model",
+                    pricing_version="test-pricing",
+                    input_token_price_per_million_usd="2.50",
+                    output_token_price_per_million_usd="15.00",
+                    effective_at="2026-08-04T00:00:00Z",
+                )
+            )
+            openai_verifier = OpenAIEvidenceRelevanceVerifier(
+                api_key="test-key",
+                model="test-evidence-model",
+                client=httpx.Client(transport=httpx.MockTransport(handler)),
+                trace_store=AIInvocationTraceStore(storage),
+                pricing_store=pricing_store,
+                cost_calculator=AICostCalculator(),
+            )
+            verifier = ConditionalEvidenceRelevanceVerifier(
+                delegate=openai_verifier,
+                routing_store=VerificationRoutingDecisionStore(storage),
+            )
+
+            with ai_trace_context(scan_id="scan-evidence"):
+                result = verifier.verify(
+                    normalized_identity=(
+                        "hot wheels premium godzilla nissan skyline gt-r bnr34"
+                    ),
+                    evidence=[
+                        evidence(
+                            "Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34",
+                            amount="129.99",
+                            reference="risky",
+                        )
+                    ],
+                )
+
+            with storage.connect() as connection:
+                routing = connection.execute(
+                    "SELECT * FROM verification_routing_decisions"
+                ).fetchone()
+                trace = connection.execute(
+                    "SELECT * FROM ai_invocation_traces"
+                ).fetchone()
+
+        self.assertEqual(result.provider_id, "openai-evidence-relevance-v1")
+        self.assertIsNotNone(routing)
+        self.assertEqual(routing["scan_id"], "scan-evidence")
+        self.assertEqual(routing["action"], "evidence_verify")
+        self.assertIn("high_value_item", routing["reason_codes_json"])
+        self.assertIsNotNone(trace)
+        self.assertEqual(trace["scan_id"], "scan-evidence")
+        self.assertEqual(trace["task_type"], "evidence_verification")
+        self.assertEqual(trace["routing_decision_id"], routing["id"])
+        self.assertEqual(trace["input_tokens"], 2000)
+        self.assertEqual(trace["output_tokens"], 200)
+        self.assertEqual(trace["estimated_cost_usd"], "0.008000")
+        self.assertEqual(trace["status"], "success")
 
     def test_rejects_extreme_active_asking_for_non_rare_single_item(self) -> None:
         verifier = DeterministicEvidenceRelevanceVerifier()
@@ -488,6 +589,100 @@ class ConditionalEvidenceRelevanceVerifierTests(unittest.TestCase):
         self.assertEqual(result.rejected_count, 4)
         self.assertIn(
             "marketplace_listing_form_ineligible",
+            result.rejection_reasons,
+        )
+
+    def test_rejects_nft_and_redemption_evidence_for_physical_carded_scan(
+        self,
+    ) -> None:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+
+        result = verifier.verify(
+            normalized_identity="2013 hot wheels bad to the blade treasure hunt 124/250",
+            evidence=[
+                evidence(
+                    "Hot Wheels Bad To The Blade 124/250 Treasure Hunt 2013 Mainline A",
+                    reference="single-carded",
+                ),
+                evidence(
+                    "Bad to the Blade - NFT series 31",
+                    reference="nft-series",
+                ),
+                evidence(
+                    "HOT WHEELS NFTH SERIES PHYSICAL REDEMPTION BAD TO THE BLADE series 3",
+                    reference="nfth-redemption",
+                ),
+                evidence(
+                    "Hot Wheels NFT Garage S3 BAD TO THE BLADE! Physical Car!!",
+                    reference="nft-garage-physical",
+                ),
+                evidence(
+                    "Hot Wheels 2013 Rlc Treasure Hunt Set (15)",
+                    reference="rlc-set-15",
+                ),
+                evidence(
+                    "2 Hot Wheels 2013 Treasure Hunts Factory Sealed: Bad To The Blade,",
+                    reference="two-treasure-hunts",
+                ),
+                evidence(
+                    "Mcdonald's Happy Meal Toys 2013 Team Hot Wheels 5 Bad To The Blade Nip",
+                    reference="happy-meal-toy",
+                ),
+            ],
+        )
+
+        self.assertEqual(result.accepted_count, 1)
+        self.assertEqual(
+            result.accepted_evidence[0].provider_item_ref,
+            "single-carded",
+        )
+        self.assertEqual(result.rejected_count, 6)
+        self.assertIn(
+            "marketplace_listing_form_ineligible",
+            result.rejection_reasons,
+        )
+
+    def test_rejects_cross_casting_treasure_hunt_matches(self) -> None:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+
+        result = verifier.verify(
+            normalized_identity="2013 hot wheels bad to the blade treasure hunt",
+            evidence=[
+                evidence(
+                    "Hot Wheels Bad To The Blade 124/250 Treasure Hunt 2013 Mainline A",
+                    reference="bad-to-the-blade",
+                ),
+                evidence(
+                    "Hot Wheels 2013 Hot Wheels Chevy Camaro SE 143/250 - Treasure Hunt - 2020",
+                    reference="chevy-camaro",
+                    identity_match=0.60,
+                ),
+                evidence(
+                    "TREASURE HUNT - Bread Box (Hwps) (regular card) - Hot Wheels HW City - 2013 (41/250)",
+                    reference="bread-box",
+                    identity_match=0.60,
+                ),
+                evidence(
+                    "Hot Wheels 2013 Chicane Silver & Red HW Race #162/250 Treasure Hunt (T-B)",
+                    reference="chicane",
+                    identity_match=0.60,
+                ),
+                evidence(
+                    "Hot Wheels 2013 Treasure Hunt 124 Bad To The Bone Black/blue",
+                    reference="bad-to-the-bone",
+                    identity_match=0.80,
+                ),
+            ],
+        )
+
+        self.assertEqual(result.accepted_count, 1)
+        self.assertEqual(
+            result.accepted_evidence[0].provider_item_ref,
+            "bad-to-the-blade",
+        )
+        self.assertEqual(result.rejected_count, 4)
+        self.assertIn(
+            "distinctive_identity_tokens_missing",
             result.rejection_reasons,
         )
 

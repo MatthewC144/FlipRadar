@@ -1,0 +1,10 @@
+{
+  "case_count": 55,
+  "csv_path": "docs/evidence/ai-evals/real-noisy-scan-labeling-queue/labeling-queue.csv",
+  "manifest_sha256": "b9e4a4e1d7329c2ca630df9d6c8519e20ce524b113a4d75471554a5eb998e8bf",
+  "markdown_path": "docs/evidence/ai-evals/real-noisy-scan-labeling-queue/labeling-queue.md",
+  "pending_case_count": 55,
+  "schema_version": "real-noisy-scan-labeling-export-v1",
+  "strict_error_count": 166,
+  "strict_ready": false
+}

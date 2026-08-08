@@ -1,0 +1,259 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-ecfcacca-7507-4700-828c-4177e41c3719",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "11502519514562009428",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Silver Series ~ Pantone 533 - Nissan Fairlady Z #1/6"
+      },
+      {
+        "amount": "13.99",
+        "currency": "USD",
+        "evidence_id": "4532580722779585380",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Silver Series 2026 Pantone 533 Nissan Fairlady Z 1/6"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "4431786801974977429",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Silver Series Nissan Fairlady Z 2026 Pantone 533"
+      },
+      {
+        "amount": "3.25",
+        "currency": "USD",
+        "evidence_id": "12674440591835163649",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Silver Series Nissan FairlLady Z Blue Variant Pantone 533"
+      },
+      {
+        "amount": "3.49",
+        "currency": "USD",
+        "evidence_id": "12800961431907695280",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Nissan Fairlady Z Pantone 533 Silver Series Blue 1/6"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "2734200327800437164",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels \u2022 Silver Series \u2022 Pantone \u2022 Nissan Fairlady Z \u2022 2026"
+      },
+      {
+        "amount": "18.99",
+        "currency": "USD",
+        "evidence_id": "18387228277587816395",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Silver Series PANTONE SERIES NISSAN FAIRLADY Z"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant",
+    "color_variant_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2026",
+      "hot",
+      "wheels",
+      "silver",
+      "series",
+      "pantone",
+      "blue",
+      "nissan",
+      "fairlady",
+      "z"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Nissan Fairlady Z",
+    "expected_pricing_keyword": "2026 Hot Wheels Silver Series Pantone  Blue Nissan Fairlady Z",
+    "expected_series": "Silver series",
+    "expected_variant": "pantone, blue",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2026 Hot Wheels Silver Series Pantone  Blue Nissan Fairlady Z",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-7c029daa08d50edb",
+        "confidence": 0.4174,
+        "display_name": "2026 Hot Wheels Silver Series Nissan Fairlady Z \u2014 Pantone 533 (1/6)",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-c3f9b7b19776b447",
+        "confidence": 0.1725,
+        "display_name": "Hot Wheels Nissan Fairlady Z - Pantone - Etsy Ireland",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-f94cd016d9311126",
+        "confidence": 0.1725,
+        "display_name": "Hot Wheels Nissan Fairlady Z 2026 Pantone JKY47-956A 1/64",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 7,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2026 Hot Wheels Silver Series Nissan Fairlady Z \u2014 Pantone 533 (1/6)",
+      "selected_pricing_keyword": "2026 hot wheels silver nissan fairlady z pantone 533",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1008,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 7,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2026 Hot Wheels Silver Series Nissan Fairlady Z \u2014 Pantone 533 (1/6)",
+      "selected_pricing_keyword": "2026 hot wheels silver series nissan fairlady z pantone 533 1/6",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 7,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2026 Hot Wheels Silver Series Nissan Fairlady Z \u2014 Pantone 533 (1/6)",
+      "selected_pricing_keyword": "2026 hot wheels silver series nissan fairlady z pantone 533 1/6",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 7,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2026 Hot Wheels Silver Series Nissan Fairlady Z \u2014 Pantone 533 (1/6)",
+      "selected_pricing_keyword": "2026 hot wheels silver series nissan fairlady z pantone 533 1/6",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 4349,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-ecfcacca-7507-4700-828c-4177e41c3719-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "1a831e1973edc1004e1b441e712677dc2d896a74c0d94d2bd20a28d4e065ce06",
+    "size_bytes": 82932
+  }
+}

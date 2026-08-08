@@ -1,0 +1,460 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-d08ba3b1-547b-4140-99c1-dafb4d4fe2ba",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "13982723925709684203",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 90's Street Scene Nissan 300ZX Twin Turbo Diecast Car"
+      },
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "11553168328442218285",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels 90s Street Scene Nissan 300zx Twin Turbo"
+      },
+      {
+        "amount": "9.00",
+        "currency": "USD",
+        "evidence_id": "10892755841088220058",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan 300zx Twin Turbo - 90's Street Scene 3/5 2024"
+      },
+      {
+        "amount": "26.15",
+        "currency": "USD",
+        "evidence_id": "8148100537611234100",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels NISSAN 300ZX TWIN TURBO 90'S STREET SCENE 3/5 1:64 New MODEL JCB"
+      },
+      {
+        "amount": "19.99",
+        "currency": "USD",
+        "evidence_id": "5572516192701597306",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 90\u2019s Street Scene Nissan 300zx Twin Turbo & 1st White."
+      },
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "8074178265766292067",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels 90\u2019s Street Scene Nissan 300zx Twin Turbo"
+      },
+      {
+        "amount": "12.67",
+        "currency": "USD",
+        "evidence_id": "5467431494408564520",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Car Culture Nissan 300ZX Twin Turbo Collectible"
+      },
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "905586043963495750",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 90\u2019s Street Scene Nissan 300zx Twin Turbo 3/5 Nitto"
+      },
+      {
+        "amount": "19.99",
+        "currency": "USD",
+        "evidence_id": "15076867100197890447",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels HW Turbo 1 of 5 Nissan 300zx Twin Turbo Zamac GTD24"
+      },
+      {
+        "amount": "18.99",
+        "currency": "USD",
+        "evidence_id": "3812683131280347725",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "hot wheels 90s street scene nissan 300zx twin turbo"
+      },
+      {
+        "amount": "15.99",
+        "currency": "USD",
+        "evidence_id": "11315399821059308754",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Car Culture Ronin Run 2/5 Nissan 300zx Twin Turbo"
+      },
+      {
+        "amount": "9.00",
+        "currency": "USD",
+        "evidence_id": "17925754772260351782",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan 300zx Twin Turbo, 90s Street Scene, 1:64,"
+      },
+      {
+        "amount": "5.71",
+        "currency": "USD",
+        "evidence_id": "11641596125993035818",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Boulevard Nissan 300ZX Twin Turbo"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "10652506814792857817",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 90s Street Scene Nissan 300zx Twin Turbo"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "1762098764297577402",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan 300zx Twin Turbo Exclusive Series 90's Street Scene"
+      },
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "2304966852399329138",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan 300zx Twin Turbo 2020 HW Turbo Toy Car"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "17741209866352686562",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Die-Cast Vehicle Nissan 300ZX Twin Turbo"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "2412867707139351353",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Boulevard Nissan 300ZX Twin Turbo Diecast Car"
+      },
+      {
+        "amount": "21.95",
+        "currency": "USD",
+        "evidence_id": "16855223245772421342",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan 300ZX Twin Turbo Diecast Model Car"
+      },
+      {
+        "amount": "27.99",
+        "currency": "USD",
+        "evidence_id": "4510254441546671791",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels 90s Street Scene Nissan 300zx Twin Turbo+96 Nissan"
+      },
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "1219917813400450061",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Boulevard 2026 Nissan 300ZX Twin Turbo / Bi- Turbo"
+      },
+      {
+        "amount": "9.83",
+        "currency": "USD",
+        "evidence_id": "7118647733247347829",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan 300zx Twin Turbo white #110/250"
+      },
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "12136118218501451508",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels \u201890s street scene NISSAN 300ZX TWIN TURBO # 3/5"
+      },
+      {
+        "amount": "19.99",
+        "currency": "USD",
+        "evidence_id": "12922122519867670818",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan 300ZX Twin Turbo HW Turbo Toy Car"
+      },
+      {
+        "amount": "200.00",
+        "currency": "USD",
+        "evidence_id": "7151580192613228106",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Super Treasure Hunt 2021 Nissan 300ZX Twin Turbo"
+      },
+      {
+        "amount": "8.50",
+        "currency": "USD",
+        "evidence_id": "9332314281639592119",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Car Culture Ronin Run Nissan 300ZX Twin Turbo"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "16624977692064850617",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan 300ZX Twin Turbo HW Rescue"
+      },
+      {
+        "amount": "6.85",
+        "currency": "USD",
+        "evidence_id": "15492797649939550383",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 28,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 90s Street Scene Nissan 300ZX Twin Turbo - New Toys & Collectibles"
+      },
+      {
+        "amount": "30.00",
+        "currency": "USD",
+        "evidence_id": "17938373831330543084",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 29,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Ronin Run Nissan 300zx Twin Turbo"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant",
+    "year_mismatch",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "nissan",
+      "300zx",
+      "twin",
+      "turbo",
+      "90s",
+      "street",
+      "scene"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Nissan 300ZX Twin Turbo 90s",
+    "expected_pricing_keyword": "Hot Wheels Nissan 300ZX Twin Turbo 90s Street Scene",
+    "expected_series": "Silver series",
+    "expected_variant": "Street Scene",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels Nissan 300ZX Twin Turbo 90s Street Scene",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-2b2cee85f32f2e2e",
+        "confidence": 0.2082,
+        "display_name": "2024 Hot Wheels 90s Street Scene Nissan 300ZX Twin Turbo 3/5 - Free Protector",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-e8467dbbb5bf4b3d",
+        "confidence": 0.1808,
+        "display_name": "Nissan 300ZX Twin Turbo 90s Street Scene... - \u20ac 7,00 - Vendora.bg",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-81d65de5e0b02e13",
+        "confidence": 0.2082,
+        "display_name": "Hot Wheels 90s Street Scene Nissan 300ZX Twin Turbo (2) Excellent Cards",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 29,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2024 Hot Wheels 90s Street Scene Nissan 300ZX Twin Turbo 3/5 - Free Protector",
+      "selected_pricing_keyword": "2024 hot wheels 90s street scene nissan 300zx twin turbo protector",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1133,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 29,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2024 Hot Wheels 90s Street Scene Nissan 300ZX Twin Turbo 3/5 - Free Protector",
+      "selected_pricing_keyword": "2024 hot wheels 90s street scene nissan 300zx twin turbo 3/5",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 40,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2024 Hot Wheels 90s Street Scene Nissan 300ZX Twin Turbo 3/5 - Free Protector",
+      "selected_pricing_keyword": "2024 hot wheels 90s street scene nissan 300zx twin turbo 3/5",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 4030
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Evidence relevance verifier failed; provider evidence was passed through for deterministic valuation.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 40,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2024 Hot Wheels 90s Street Scene Nissan 300ZX Twin Turbo 3/5 - Free Protector",
+      "selected_pricing_keyword": "2024 hot wheels 90s street scene nissan 300zx twin turbo 3/5",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 8038,
+        "verify_evidence_relevance": 4078
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Evidence relevance verifier failed; provider evidence was passed through for deterministic valuation.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-d08ba3b1-547b-4140-99c1-dafb4d4fe2ba-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "11f249eb6410059090ae534e9ab4962cf3b29f11459b8a2b40a1991648b4961c",
+    "size_bytes": 135686
+  }
+}

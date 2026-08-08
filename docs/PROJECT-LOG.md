@@ -1,7 +1,370 @@
 # FlipRadar Project Log
 
-> 最後更新：2026-08-04
+> 最後更新：2026-08-06
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
+
+## 2026-08-06 — AI agent production hardening：Identity AI selected for live identity cleanup
+
+- 根據 51 筆 real noisy scan dataset/eval 與使用者產品取捨，正式收斂 live scan AI 策略：
+  - 不把 `pricing-search-ready` 作為 runtime routing gate；它保留為 offline eval metric。
+  - 不把 Evidence AI 放進目前 live default；該層對 price evidence selection 仍較不穩定，保留為 eval/experiment。
+  - 不把 Full multimodal verifier 放進目前 live default；品質提升有限但同步延遲過高，保留給 manual retry / 高風險複查 / dataset collection。
+  - 現階段 live scan 採用 Identity AI 作為 identity/title cleanup layer，重點改善 Lens title noise → pricing keyword 的最高槓桿問題。
+- 調整 runtime provider selection：
+  - `FLIPRADAR_IDENTITY_PROVIDER=identity_ai` 現在會選用 `OpenAIIdentityNormalizer`。
+  - `FLIPRADAR_IDENTITY_PROVIDER=openai` 保留為 backwards-compatible alias。
+  - 若 `OPENAI_API_KEY` 缺失或 provider runtime 失敗，仍 fallback 到 deterministic identity normalizer 並在 diagnostics 顯示 fallback reason。
+- 本機 `.env` 已補 `FLIPRADAR_IDENTITY_PROVIDER=identity_ai`，重啟 agent 後 live scan 會使用 Identity AI；未改動任何 API key 值。
+- 更新 `.env.example`、AI verifier guide、provider budget policy、local verification runbook、workflow architecture docs，將推薦配置改為 Identity AI only + deterministic Evidence/Candidate verifier。
+- 驗證：
+  - focused app/security/settings tests PASS：72 tests。
+
+## 2026-08-06 — AI agent production hardening：conditional AI routing policy eval
+
+- 接續 `pricing-search-ready` metric，新增離線 conditional routing policy eval，用既有 51 筆 real noisy scan dataset 模擬正式產品的 AI fallback 策略，不新增任何 provider/API 呼叫。
+- 調整 `real_noisy_scan_comparison.py`：
+  - 新增三種 routing policy：deterministic-only、deterministic→Identity AI、deterministic→Identity AI→Full multimodal。
+  - 每個 policy 以 `pricing-search-ready` 作為 stop condition：前一層已足夠查價就停止，否則才進下一層。
+  - 報告 selected variant counts 與 accumulated latency，避免只看單一 variant quality，忽略實際產品路徑的時間成本。
+- Routing eval 結果（51 筆 identity-labeled cases）：
+  - Deterministic-only：search-ready 23.5%，exact keyword 5.9%，平均累積延遲 1201ms，p95 2051ms。
+  - Deterministic→Identity AI：search-ready 31.4%，exact keyword 9.8%，平均累積延遲 1202ms，p95 2053ms；12 筆停在 deterministic，39 筆進 Identity AI。
+  - Deterministic→Identity AI→Full multimodal：search-ready 33.3%，exact keyword 11.8%，平均累積延遲 4989ms，p95 13541ms；12 筆停在 deterministic，4 筆停在 Identity AI，35 筆進 Full multimodal。
+- 產品判斷：此 routing policy 只作為 offline eval/readout，不作為 runtime pricing-search-ready gate。Identity AI 是目前最划算的 live identity cleanup candidate；Full multimodal 有小幅 quality gain，但 latency trade-off 明顯，較適合高價/高風險商品、manual retry、或後台 dataset collection，而不是每次 scan 預設必跑。
+- 驗證：
+  - `test_real_noisy_scan_dataset` PASS：15 tests。
+  - real noisy scan comparison CLI PASS，已更新 `comparison-report.json` / `comparison-report.md`。
+
+## 2026-08-06 — AI agent production hardening：pricing-search-ready in 4-mode comparison
+
+- 接續 replay metric，將 `pricing-search-ready` 正式納入四模式 AI comparison，不再只在 candidate-selection replay 中使用。
+- 調整 `real_noisy_scan_comparison.py`：
+  - 每個 variant result 新增 `pricing_search_ready`、`query_missing_tokens`、`query_extra_tokens`、`query_extra_token_rate`。
+  - `variant_metrics` 新增 `pricing_search_ready_rate` 與 `average_query_extra_token_rate`。
+  - `failure_category_triage` CSV / Markdown 新增各 variant 的 search-ready rate。
+  - Review buckets 的 AI improvement/regression 判斷納入 search-ready，避免 exact keyword string difference 造成假 regression。
+- 四模式 comparison 更新結果（51 筆 identity-labeled cases）：
+  - Deterministic search-ready：23.5%。
+  - Identity AI search-ready：31.4%。
+  - Identity + conditional Evidence AI search-ready：31.4%。
+  - Full multimodal verifier search-ready：33.3%。
+  - Exact keyword 仍是 deterministic 5.9%、Identity AI 7.8%、Full multimodal 9.8%；search-ready 則更貼近 marketplace search 可用性。
+- 產品判斷：AI agent layer 的提升在 search-ready metric 下更清楚：Identity AI / Full multimodal 不只是 exact keyword 稍微提升，也讓更多 case 進入「可拿去查價」狀態。不過 full multimodal 仍有明顯 latency trade-off（p50 約 7.9s）。
+- 驗證：
+  - `test_real_noisy_scan_dataset` PASS：15 tests。
+  - real noisy scan comparison CLI PASS，已更新 `comparison-report.json`、`comparison-report.md`、`review-buckets.csv`、`failure-category-triage.csv`。
+
+## 2026-08-06 — AI agent production hardening：pricing-search-ready replay metric
+
+- 接續 candidate source quality replay 結果，修正 eval metric 本身的判讀問題：exact keyword accuracy 對 marketplace 查價太嚴格，會把 `hot wheels 65 dodge coronet car culture 1/5` 這種「多了可接受 collector fraction、但沒有少任何人工 critical token」的 query form difference 誤列為 regression。
+- 調整 `candidate_selection_replay.py`：
+  - 新增 `previous_pricing_search_ready` / `replayed_pricing_search_ready`。
+  - 定義：missing critical tokens 為空，且 extra token rate ≤ 50%，即視為 pricing-search-ready。
+  - CSV/JSON/Markdown 都輸出 search-ready rate、extra tokens、extra token rate。
+  - Regression 判斷改為 material regression：若 replayed query 已 search-ready，單純 exact keyword/candidate 字串不同不再算 regression。
+- Replay 結果更新（不呼叫 Serper/OpenAI/Apify/eBay）：
+  - Evaluated cases：50。
+  - Improved：11。
+  - Material regression risks：0（上一輪 exact/form regression 2）。
+  - Previous pricing-search-ready rate：24.0%；replayed pricing-search-ready rate：28.0%。
+  - Previous average token recall：73.5%；replayed average token recall：80.2%。
+  - Exact keyword accuracy 仍為 previous 6.0%、replayed 4.0%，但此 metric 現在被標記為輔助指標，不能單獨代表查價可用性。
+- 產品決策：後續 identity/query eval 應同時看 exact keyword、critical-token recall、pricing-search-ready。Exact keyword 適合 regression fixture；pricing-search-ready 更接近真實 search/valuation 使用者旅程。
+- 驗證：
+  - `test_real_noisy_scan_dataset` PASS：15 tests。
+  - candidate-selection replay CLI PASS，已更新 JSON/Markdown/CSV evidence。
+
+## 2026-08-06 — AI agent production hardening：candidate source quality and safe context grafting
+
+- 接續 replay 剩餘 regression，處理「top candidate 被 gate 擋掉後，selected candidate 車型較精準但丟掉 series/variant context」的問題。
+- 調整 `workflow/identity_selection.py`：
+  - 新增 safe blocked-context grafting。
+  - 若被擋 candidate 是 set/assortment/page 類，但帶有高信號 context（例如 `Deutschland Design`、`Premium`），而 selected lower-ranked candidate 帶有更具體 casting（例如 `Mercedes Benz Sprinter HCJ96`），則只借用非 casting context。
+  - 明確安全邊界：不借用 blocked candidate 的 casting/model text，避免拼出 Frankenstein query。
+  - 只有同品牌、且 blocked/selected identity 文字有 shared make/model token 時才 graft。
+- 調整 `identity.py`：
+  - 清理 `Crazy 4 Diecasts`、`Buy Diecast Cars Online India` 等 store/page suffix noise。
+  - 補 `HCJ96` code casing。
+  - 保護 `Super Pursuit Mode`：`super` 在 `super pursuit` phrase 中是車型/version context，不應被當成 Super Treasure Hunt noise 移除。
+- Replay 結果更新（不呼叫 Serper/OpenAI/Apify/eBay）：
+  - Evaluated cases：50。
+  - Improved：11。
+  - Regression risks：2（上一輪 4），且剩餘兩筆 token recall delta 皆為 0、missing tokens 皆為空，屬 query form difference，不是實質 token loss。
+  - Selection changed：32。
+  - Top candidate blocked：4。
+  - Previous average token recall：73.5%；replayed average token recall：80.2%。
+  - Previous exact keyword accuracy：6.0%；replayed exact keyword accuracy：4.0%。
+- 產品決策：candidate selection 不應只二選一使用某個 Lens title；對被擋 candidate 的高信號 context 可做 bounded graft，但必須保證不改 selected casting。這個策略比重跑 provider 或多模態 AI 更便宜，延遲接近零。
+- 驗證：
+  - `test_identity` + `test_workflow_identity_selection` PASS：36 tests。
+  - candidate-selection replay CLI PASS，已更新 JSON/Markdown/CSV evidence。
+
+## 2026-08-06 — AI agent production hardening：color/collector anchor policy + AI dataset readout
+
+- 接續 high-impact variant confidence policy，處理 candidate-selection replay 剩餘 regression 中最明確的 color token loss：例如 `Hot Wheels 2000 Chevy Nomad Orange #196 NIB` replay query 缺少 `orange`。
+- 調整 `identity.py`：
+  - 新增 `_color_field_confidence()`，把 color confidence 從「單純 Lens confidence」改成「Lens confidence + explicit color text」。
+  - 若 title 明確包含 low-risk color，且不是 STH/TH/Chase/RLC 這類高價/高誤判風險 rarity，color 可進 primary pricing query。
+  - 若是 `Super Treasure Hunt` / `Treasure Hunt` / `Chase` / `RLC`，color 即使被偵測到仍保持 optional，避免高價 rarity 場景中把錯色也塞進查價。
+  - Collector/identifier policy 保持保守：只收 `#123`、`3/12` 這類明確 identifier；不把所有裸數字都當 collector number，避免年份、比例、價格、listing rank 污染 query。
+- Replay 結果更新（不呼叫 Serper/OpenAI/Apify/eBay）：
+  - Evaluated cases：50。
+  - Improved：10。
+  - Regression risks：4（上一輪 6）。
+  - Selection changed：33。
+  - Top candidate blocked：4。
+  - Previous average token recall：73.5%；replayed average token recall：79.4%。
+  - Previous exact keyword accuracy：6.0%；replayed exact keyword accuracy：4.0%。
+- AI agent dataset readout（基於 `comparison-report.json` 中已收集的 51 筆 identity-labeled cases）：
+  - Deterministic exact keyword accuracy：5.9%；Identity AI：7.8%；Identity + conditional Evidence AI：7.8%；Full multimodal verifier：9.8%。
+  - Deterministic average critical-token recall：72.1%；Identity AI：76.2%；Full multimodal verifier：77.6%。
+  - Deterministic casting hit rate：76.5%；Full multimodal verifier：78.4%。
+  - 結論：AI agent layer 有提升，尤其 Full multimodal 在 exact keyword / token recall / casting hit 都比 deterministic 好；但提升仍是「早期可觀察訊號」而非可宣稱 production-ready accuracy。主要瓶頸仍在 Lens candidate quality、variant/color exactness、以及 evidence/pricing label 尚未完整標注。
+  - Trade-off：Identity AI 幾乎不增加 latency（目前 snapshots p50 約 2ms，很多是 cache/離線結果）；Full multimodal p50 約 7.9s、平均約 5.6s，品質較好但速度成本不適合作為每次 scan 的預設同步路徑。
+- 驗證：
+  - `test_identity` + `test_workflow_identity_selection` PASS：34 tests。
+  - identity query-plan eval PASS：30/30 exact。
+  - candidate-selection replay CLI PASS，已更新 JSON/Markdown/CSV evidence。
+
+## 2026-08-06 — AI agent production hardening：high-impact variant confidence policy
+
+- 接續 candidate-selection replay 中的 regression risks，優先處理 `Treasure Hunt`、`Super Treasure Hunt`、`Premium` 這類價格敏感 variant token。核心問題：Lens overall confidence 常偏低，但 title 文字裡的 explicit variant phrase 仍可能是強訊號；若完全跟 Lens confidence 綁死，會把 TH/Premium 留在 optional，造成 pricing query 低估高價 variant。
+- 調整 `identity.py`：
+  - 新增 `_rarity_field_confidence()`，把 rarity/variant confidence 從「單純 candidate confidence」改為 hybrid policy。
+  - `Treasure Hunt`：若 title 明確包含 `treasure hunt`，即使 Lens confidence 低，也可達到 query threshold 並進 primary query。
+  - `Premium`：若 title 明確包含 `premium`，尤其同時帶 `Car Culture` / `Boulevard` / `World Tour` / `Deutschland Design` 等 premium-context series，可進 primary query。
+  - `Super Treasure Hunt`：提高 primary threshold；只有 explicit `super treasure hunt` 且 candidate confidence 夠高時進 primary。低信心 STH 仍留 optional，避免誤把普通車當 STH 推高估值。
+  - `uncertain_fields` 改用各 variant 自己的 query threshold，而不是固定 0.75。
+- 產品決策：這不是「所有高價詞都放回 primary」。本輪只允許有明確文字支持且風險可解釋的 variant 進 primary；顏色、collector number、First Editions 等仍保留為後續獨立政策。
+- Replay 結果更新（不呼叫 Serper/OpenAI/Apify/eBay）：
+  - Evaluated cases：50。
+  - Improved：10（上一輪 9）。
+  - Regression risks：6（上一輪 9）。
+  - Selection changed：33。
+  - Top candidate blocked：4。
+  - Previous average token recall：73.5%；replayed average token recall：78.6%。
+  - Previous exact keyword accuracy：6.0%；replayed exact keyword accuracy：4.0%。
+- 剩餘 regression 主要集中在 color、First Editions、candidate source quality、collector number，而非 TH/Premium；下一步建議處理 color/series/collector-number confidence policy 或 candidate source quality。
+- 驗證：
+  - `test_identity` + `test_workflow_identity_selection` PASS：33 tests。
+  - identity query-plan eval PASS：30/30 exact。
+  - candidate-selection replay CLI PASS，已更新 JSON/Markdown/CSV evidence。
+
+## 2026-08-06 — AI agent production hardening：candidate-selection replay evidence
+
+- 接續 candidate-quality gate，新增離線 replay 工具，目的不是重跑 provider，而是把「目前最新 deterministic identity-selection code」套回已保存的 sanitized Lens candidates，量化 runtime rule 對歷史資料的改善與風險。
+- 新增 `services/agent/src/flipradar_agent/candidate_selection_replay.py`：
+  - 讀取 `services/agent/tests/fixtures/real-noisy-scans/manifest.json`。
+  - 對每筆 labeled case 的 `recognition.raw_candidates` 重跑 `select_identity_for_pricing()`。
+  - 比較舊 deterministic snapshot vs replayed selection：candidate 是否改選、top candidate 是否被 gate 擋、pricing keyword token recall 是否改善或退步。
+  - 輸出 `candidate-selection-replay.json`、`candidate-selection-replay.md`、`candidate-selection-replay.csv` 至 `docs/evidence/ai-evals/real-noisy-scan-comparison/`。
+- Replay 結果（不呼叫 Serper/OpenAI/Apify/eBay）：
+  - Evaluated cases：50。
+  - Selection changed：36。
+  - Top candidate blocked：4。
+  - Improved：9。
+  - Regression risks：9。
+  - Previous exact keyword accuracy：6.0%；replayed exact keyword accuracy：4.0%。
+  - Previous average token recall：73.5%；replayed average token recall：76.9%。
+- 決策調整：原本 candidate gate 把 `lot` 當作硬擋，replay 顯示這會錯殺 `Lot Of 2 - NEW` 但仍包含完整車名的 title，導致選到更差候選。因此本輪把 simple `lot` 從 candidate-selection hard block 移除；真正的 set/assortment/choose/pick/case-of 仍維持硬擋，`lot` 仍可在 pricing query / evidence valuation 層被清理或降權。
+- 產品判斷：candidate selection gate 必須比 evidence valuation 更保守。Lens candidate 的 `lot` 可能是「帶有髒 wrapper 的有用 identity source」，不能等同於「可估值 evidence」。
+- 後續風險：replay 仍顯示 Treasure Hunt / Premium / collector number 等高價 variant 在 exact keyword 上有 regression risk；下一步應獨立做 high-impact variant confidence policy，而不是把所有高價詞無條件放回 primary query。
+- 驗證：
+  - `test_workflow_identity_selection` + `test_real_noisy_scan_dataset` PASS：22 tests。
+  - candidate-selection replay CLI PASS，已生成 JSON/Markdown/CSV evidence。
+
+## 2026-08-05 — AI agent production hardening：failure category first-pass inference
+
+- 使用者確認 failure category 可由「此前最終拿來查價的 deterministic pricing keyword」與「human expected pricing keyword」差異推導；本輪因此先協助標注 identity/query 失敗類型，而不人工逐筆補 812 筆 evidence reject reason。
+- 新增 `real_noisy_scan_labeling.py --infer-failure-categories`，支援：
+  - `--failure-category-variant`：預設比較 deterministic variant 的 `selected_pricing_keyword`。
+  - `--dry-run`：先輸出 category counts / case categories，不寫入 case JSON。
+  - 寫入時只更新 `failure_categories` 與追加 audit `label_notes`；不把 `review_status` 改成 `labeled`，也不推斷 evidence accept/reject。
+- 推導規則以 token 差異為核心，分類包含 marketplace wrapper pollution、casting token loss、year mismatch、series mismatch、color/variant mismatch、mainline/premium mismatch、STH/TH contamination、lot/multipack、wrong casting、top1 wrong/top3 correct、all candidates wrong、sold zero result、ambiguous variant 等。
+- 套用結果：55 total cases；4 early cases excluded；51 included cases 中可推導者已更新 first-pass failure categories。分類覆蓋 13 類：ambiguous_variant 34、series_mismatch 36、year_mismatch 24、color_variant_mismatch 17、casting_token_loss 10、sold_zero_result 9、lot_or_multipack 7、all_candidates_wrong 6、wrong_casting 5、mainline_premium_mismatch 5、top1_wrong_top3_correct 4、marketplace_wrapper_pollution 1、custom_or_modified 1。
+- 修正 dataset validator：如果 deterministic selected pricing keyword 已與 human expected pricing keyword 完全一致，該 case 可作為 non-failure identity example，不強迫填 failure category，避免製造假錯誤標籤；同時讓 strict readiness 使用 manifest 中的 `minimum_case_count` / `minimum_failure_category_count`。
+- 更新 offline comparison report；目前 evidence metrics 仍標記為 `pending_human_evidence_labels`，這是刻意保留的人工作業邊界。
+- 驗證：dataset draft validation PASS（51 included / 13 failure categories）；real noisy scan comparison CLI PASS（51 evaluated identity cases）；focused real noisy scan dataset tests PASS（13 tests）；完整 backend unittest discover PASS（368 tests）；`git diff --check` PASS。
+
+## 2026-08-05 — AI agent production hardening：failure-category triage report
+
+- 接續 first-pass failure categories，新增 failure-category-driven eval/triage，讓下一輪優化不只看 overall exact accuracy，而是能看到每一類錯誤在 deterministic / Identity AI / Identity + conditional Evidence AI / Full multimodal verifier 下的差異。
+- 擴充 `real_noisy_scan_comparison.py`：
+  - JSON report 新增 `failure_category_triage`。
+  - Markdown report 新增 `Failure category triage` 與各 category 的 representative top cases。
+  - CSV 新增 `docs/evidence/ai-evals/real-noisy-scan-comparison/failure-category-triage.csv`。
+- Triage 維度：case count、best variant by recall、deterministic / Identity AI / Full multimodal critical-token recall、casting hit / exact keyword metrics，以及 recommended next action。
+- 目前 51 筆 human identity labeled cases 的主要訊號：
+  - `series_mismatch` 36 cases、`ambiguous_variant` 34 cases、`year_mismatch` 24 cases、`color_variant_mismatch` 17 cases 是最大宗；建議下一輪優先加強 identity/query anchor rules，保留 year、series、color、premium/mainline、custom 等價格敏感 token。
+  - `casting_token_loss` 10 cases、`all_candidates_wrong` 6 cases、`wrong_casting` 5 cases、`top1_wrong_top3_correct` 4 cases 更偏 recognition/candidate acquisition 問題；下游 identity cleanup 在 right casting 缺席時幫助有限。
+  - `sold_zero_result` 9 cases 指向 pricing provider query/evidence retrieval，而不是單純 identity 模型問題。
+- 決策：下一個工程切片建議先處理 identity/query-anchor 規則與 prompt examples，因為這是最高頻問題且不需要每次額外呼叫昂貴/慢速 provider；recognition/candidate acquisition 和 evidence labeling 仍保留為後續並行方向。
+- 驗證：focused real noisy scan dataset tests PASS（13 tests）；comparison CLI PASS 並產出 `comparison-report.json`、`comparison-report.md`、`review-buckets.csv`、`failure-category-triage.csv`。
+
+## 2026-08-05 — AI agent production hardening：deterministic query-anchor preservation
+
+- 接續 failure-category triage 的結論，優先處理 `series_mismatch`、`ambiguous_variant`、`year_mismatch`、`color_variant_mismatch` 中可由 deterministic query planning 低成本改善的部分。
+- 擴充 `identity.py` 的 Hot Wheels series / variant detection patterns，新增或強化：Fast & Furious、Power Trip、90s Street Scene、First Editions、HW Celebration Racers、HW Workshop、Heat Fleet、Red Edition、Zamac、The Hot Ones、Toyota Series 等。
+- 調整 `build_pricing_query_plan()`：
+  - series / retailer-exclusive 會被視為高信號 pricing anchors，若 casting 中尚未包含，會進 primary query。
+  - 一般低風險 color 在有 series/retailer context 時可進 primary query，以改善 color/variant mismatch。
+  - `Super Treasure Hunt` / `Treasure Hunt` / `Chase` / `RLC` 仍維持高信心才進 primary query；低信心時只留在 optional anchors，避免高價 claim 過度推高 pricing。
+  - 若 color token 已包含在 series 中，例如 `Silver Series`，primary query 不再重複輸出 `silver silver series`。
+  - query text 會把 `&` 正規化為空白，讓 marketplace search query 更穩定。
+- 更新 golden expectations：`Honda Civic Type R Silver Series` 現在保留 `silver series` 這個價格敏感 series anchor；`Fast & Furious 1967 Chevy Camaro Offroad Premium` 現在 primary query 也保留 `fast furious`。
+- 產品決策：本輪沒有把所有 Lens title token 無限制塞回 query；仍以 bounded anchors 為原則，保留價格敏感詞，同時避免 STH/TH 這類高價 variant 在低信心時主導 primary pricing。
+- 驗證：
+  - identity query-plan eval PASS：30/30 exact。
+  - identity normalization eval PASS：6/6 exact。
+  - focused golden/query/identity/workflow tests PASS：31 tests。
+  - full backend unittest discover PASS：370 tests。
+  - `git diff --check` PASS。
+
+## 2026-08-05 — AI agent production hardening：candidate-quality gate for noisy Lens candidates
+
+- 接續 recognition/candidate acquisition triage，處理 `casting_token_loss`、`wrong_casting`、`all_candidates_wrong`、`top1_wrong_top3_correct` 中可由 candidate selection 低成本改善的一部分。
+- 背景：`select_identity_for_pricing()` 原本採用「第一個通過 identity gate 的 Lens candidate」；若 top1 是 set/assortment、custom/un-spun、或 prose description page，但仍含 supported diecast brand，就可能直接拿去 pricing，阻止 lower-ranked 更精準候選被選中。
+- 調整 `identity.py`：
+  - 新增 candidate form risk gate：`candidate_lot_or_set`、`candidate_custom_or_modified`、`candidate_description_page`。
+  - 明確擋：assortment / complete set / set inc / set of / case of / pick your / choose your、un-spun / wheel swap / customized / custom made / repaint / restored、`New-in-package...` 類描述型頁面；simple `lot` 後續依 2026-08-06 replay 結果改為不硬擋。
+  - 不把 Hot Wheels 正式 casting 裡的 `Custom` 一律視為 modified；例如 `Custom '62 Chevy Pickup` 仍可通過。
+- 調整 `workflow/identity_selection.py`：當 top Lens candidate 被 gate 擋掉並選用後續候選時，warnings 會帶出被擋原因，方便 debug log / UI diagnostics 解釋「為什麼沒有用 top1」。
+- Regression 覆蓋：
+  - Deutschland Design premium set page 會被跳過，改選 Mercedes-Benz Sprinter 單品候選。
+  - `'83 Chevy Silverado Un-Spun with Real Riders Wheels` 會被跳過，改選 stock/product candidate。
+  - demo mode 不受 identity gate 影響。
+- 決策：本輪不新增 provider、不重跑 Lens、不引入多模態 AI；先把明顯不應 pricing 的候選擋在 deterministic gate，成本為零、延遲近乎零，且 debug 可解釋。
+- 驗證：
+  - identity query-plan eval PASS：30/30 exact。
+  - identity normalization eval PASS：6/6 exact。
+  - focused app/identity/workflow tests PASS：91 tests。
+  - full backend unittest discover PASS：372 tests。
+  - `git diff --check` PASS。
+
+## 2026-08-05 — AI agent production hardening：review-priority error buckets
+
+- 使用者確認暫時不逐筆標注 812 筆 active/sold evidence reject reason；決策改為先用 offline comparison 產生「高價值人工複查 bucket」，避免資料整理成本卡住 AI identity/verifier 優化。
+- 擴充 `services/agent/src/flipradar_agent/real_noisy_scan_comparison.py`：在既有 deterministic / Identity AI / Identity + conditional Evidence AI / Full multimodal verifier 四層 comparison 基礎上，新增 `review_buckets` 與 `review-buckets.csv` 輸出。
+- 新增 bucket 類型：`deterministic_too_generic`、`identity_ai_improved_keyword`、`identity_ai_noop`、`multimodal_improved_candidate_or_keyword`、`multimodal_regression_risk`、`variant_tokens_missing`、`high_latency_multimodal`、`cases_without_pricing_evidence`。
+- 目前 51 筆 included identity cases 的 bucket counts：deterministic too generic 18、Identity AI improved 5、Identity AI no-op 17、Full multimodal improved 7、Full multimodal regression risk 1、variant tokens missing 30、high-latency multimodal 25、no pricing evidence 9。
+- 產物：`docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.json`、`comparison-report.md`、`review-buckets.csv`。
+- 決策：本輪不重新呼叫 Serper/OpenAI/Apify provider，不產生額外 API cost；先用已收集的 sanitized snapshots 做離線診斷。下一步優先檢查 bucket 前 10–20 筆，決定要調 deterministic keyword cleaner、Identity AI prompt，還是 multimodal candidate verifier routing。
+- 驗證：focused real noisy scan dataset tests PASS（11 tests）；real noisy scan comparison CLI PASS（51 evaluated cases）。
+
+## 2026-08-05 — AI agent production hardening：identity selection and query-anchor tuning
+
+- 接續 review-priority buckets，優先處理 `deterministic_too_generic`、`identity_ai_noop`、`variant_tokens_missing` 中最影響查價的 identity/query 問題。
+- 調整 `identity.py`：
+  - `1977 – MiniAuto` 這類缺少 supported diecast brand 的 Lens 結果不再允許直接 pricing；live selection 會往後找下一個可 pricing 的候選，避免把通用/錯誤圖庫頁拿去查價。
+  - 新增 supported diecast brands：`M2 Machines`、`Auto World`，避免 dataset 中非 Hot Wheels 但仍是 diecast 的樣本被一律誤擋。
+  - 新增 series / retailer-exclusive 偵測：Boulevard、Car Culture、Deutschland Design、World Tour、Factory Fresh、HW Race Team、HW Turbo、HW Screen Time、HW J-Imports、HW Off-Road、Baja Blazers、Hot Trucks、Then and Now、Silver Series、Neon Speeders、Hot Wheels Classics、Walmart/Target/Kmart Exclusive 等會進入 query plan anchors。
+  - Casting 清理移除 `#110` 這類純 collector number，保留 `Gruppo 4` 的單位數 variant token，並補常見 acronym 格式如 `BRZ`、`GTR`、`VW`、`USA`。
+- 調整 OpenAI Identity prompt：明確要求模型不要盲從過短/generic deterministic baseline；看到 supported diecast brand、casting、series、retailer-exclusive 時要保留，且不得發明輸入不存在的細節。
+- 產品取捨：低信心候選仍不自動把顏色塞進 primary query，避免 Lens 誤讀顏色時放大錯價；顏色可以等 candidate/evidence 支援更強或人工點選 listing 後再進一步使用。
+- 補 security gate allowlist：`http://schemas.openxmlformats.org/` 是 XLSX writer/reader 使用的靜態 OpenXML namespace，不是 runtime product-source fetch endpoint。
+- 驗證：focused identity + workflow identity-selection tests PASS（26 tests）；identity/golden/query-plan gate PASS（29 tests）；完整 backend unittest discover PASS（366 tests）；`git diff --check` PASS。
+
+## 2026-08-04 — AI agent production hardening：table foundation
+
+- 先執行 `git pull --ff-only origin main`，同步 GitHub 上新增的 `docs/ai-agent-layer-production-hardening-prd.md` 到本機。
+- 依 PRD 與使用者要求，先建立後續 AI layer 紀錄所需的 SQLite table foundation；明確暫緩 50 筆 real noisy scan dataset，避免在缺少 trace/eval 落點前先累積難以比較的資料。
+- 新增 `specs/ai-agent-production-hardening-foundation/requirements.md`、`design.md`、`tasks.md`，把本輪 scope 定義為 passive persistence schema：AI invocation traces、verification routing decisions、prompt/model versions、model pricing metadata、background operations/events、AI eval runs/case results。
+- `services/agent/src/flipradar_agent/storage.py` schema 升級至 v4，使用 additive `CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS`，不改現有 scan jobs、cache、provider timings、provider runs 行為。
+- 新增 tables：
+  - `verification_routing_decisions`
+  - `ai_invocation_traces`
+  - `ai_prompt_versions`
+  - `ai_model_pricing`
+  - `background_operations`
+  - `background_operation_events`
+  - `ai_eval_runs`
+  - `ai_eval_case_results`
+- 決策：本輪只建立 table 與 tests，不接 runtime OpenAI call、不新增 Extension UI、不建立 dataset、不實作 cost calculator；下一步應接 writer APIs + cost/prompt registry，再進入 runtime trace integration。
+- 驗證：focused storage tests PASS（10 tests）；完整 backend unittest PASS（327 tests）；contract drift check PASS；`git diff --check` PASS。
+
+## 2026-08-04 — AI agent production hardening：writer APIs and cost registry foundation
+
+- 接續 table foundation，執行 `specs/ai-agent-production-hardening-foundation/tasks.md` Task 5–6：新增 passive writer APIs 與 prompt/model pricing/cost foundation。
+- 新增 `services/agent/src/flipradar_agent/ai_observability.py`，提供：
+  - `VerificationRoutingDecisionStore`：記錄 AI routing action、budget class、reason codes、requested verifiers、context。
+  - `AIInvocationTraceStore`：記錄每次 AI call 的 provider/model/prompt/schema、usage、estimated cost、latency、fallback、parse status、decision change、valuation recalculation 與 metadata。
+  - `PromptVersionStore`：保存 prompt/schema version metadata。
+  - `ModelPricingStore`：保存 model pricing metadata，支援 latest effective lookup。
+  - `AICostCalculator`：使用 `Decimal` 依 input/output/reasoning tokens 與 per-million-token pricing 計算 micro-USD 成本；pricing/usage 不足時回 `None`，不杜撰精準成本。
+- 決策：本輪仍不把 runtime OpenAI calls 接入 store、不改 LangGraph、不改 Extension UI、不建立 dataset；先讓後續 Identity AI / Evidence AI runtime trace integration 有穩定 API。
+- 更新 `specs/ai-agent-production-hardening-foundation/requirements.md`、`design.md`、`tasks.md`，新增 R8/R9 並將 Task 5–6 標記完成。
+- 新增 `services/agent/tests/test_ai_observability.py`，覆蓋 routing decision insert/read、AI invocation upsert/read、prompt upsert/read、latest model pricing lookup、cost calculation 與 incomplete pricing fallback。
+- 驗證：focused AI observability + storage tests PASS（16 tests）；完整 backend unittest PASS（333 tests）；contract drift check PASS；`git diff --check` PASS。
+
+## 2026-08-04 — AI agent production hardening：Identity/Evidence AI runtime trace integration
+
+- 接續 writer/cost foundation，執行 `specs/ai-agent-production-hardening-foundation/tasks.md` Task 7：把 Identity AI 與 conditional Evidence AI runtime 接入 `AIInvocationTraceStore`。
+- 新增 `ai_trace_context` / `current_ai_trace_context`，透過 `contextvars` 從 workflow 外層傳遞 `scan_id`、`operation_id`、routing decision ID 與 reason codes；決策是不改 `IdentityNormalizerPort` / `EvidenceRelevanceVerifierPort` 介面，避免把 observability metadata 污染到 domain ports。
+- `graph.run_scan()` 現在以 `ai_trace_context(scan_id=request.scan_id)` 包住 LangGraph invocation，讓同步 scan 中的 OpenAI identity/evidence calls 可寫入 scan-scoped trace。
+- `ScanService.refresh_ai_evidence_refinement()` 現在用 `operation_id=ai-evidence-refinement:<scan_id>:<sequence>` 包住 background Evidence AI call，為後續 stale-write validation 鋪路。
+- `OpenAIIdentityNormalizer` 支援 optional trace/cost dependencies；成功時記錄 provider/model/prompt/schema、token usage、latency、estimated cost（當 pricing metadata 存在）、status 與 decision_changed；timeout/provider error/parse error 也會 best-effort 寫 trace 後維持既有 exception/fallback 行為。
+- `ConditionalEvidenceRelevanceVerifier` 支援 optional `VerificationRoutingDecisionStore`；skip/escalate 時可寫 routing decision，escalate 到 OpenAI 時會把 routing decision ID 和 reason codes 傳給 `OpenAIEvidenceRelevanceVerifier`。
+- `OpenAIEvidenceRelevanceVerifier` 支援 optional trace/cost dependencies；成功/timeout/provider error/parse error 都可寫入 sanitized AI invocation trace，並用 baseline accepted refs vs model accepted refs 判斷 `decision_changed`。
+- `bootstrap/providers.py` 在 SQLite/job-store persistence 啟用時建立 AI observability stores 並注入 OpenAI identity/evidence providers；未啟用 SQLite 或測試直接注入 provider 時行為不變。
+- 決策：本輪不接 Candidate/Image verifier trace、不新增 Extension UI、不改 valuation、不把 runtime trace 暴露到 contracts；下一步可做 background stale-write validation 或 Candidate/Image verifier trace。
+- 驗證：focused identity/evidence/app/ai-observability tests PASS（97 tests）；完整 backend unittest PASS（335 tests）；contract drift check PASS；`git diff --check` PASS。
+
+## 2026-08-04 — AI agent production hardening：background stale-write validation APIs
+
+- 接續 runtime trace integration，執行 `specs/ai-agent-production-hardening-foundation/tasks.md` Task 8：新增 background operation stale-write validation APIs。
+- 新增 `services/agent/src/flipradar_agent/background_operations.py`，提供：
+  - `BackgroundOperationStore`：persist operation start/complete/stale-rejected lifecycle。
+  - `background_operation_from_progress()`：從 `ScanProgressResult` 建立 operation context。
+  - `pricing_query_fingerprint()` / `pricing_query_fingerprint_from_progress()`：用 stable identity/query fields 建立 SHA-256 fingerprint。
+  - `validate_background_write()`：用 scan ID、parent sequence、identity version key、pricing query fingerprint 與 operation status 判斷是否可寫入。
+- `background_operations` schema additive 新增 `identity_version_key TEXT`，避免把目前 `ProductIdentity.identity_version` 的字串版本硬塞進舊的 INTEGER 欄位。
+- Validation reason codes 覆蓋：`scan_id_mismatch`、`sequence_rolled_back`、`identity_version_mismatch`、`pricing_query_fingerprint_mismatch`、`operation_already_applied`、`operation_not_found`、`operation_context_incomplete`。
+- 決策：本輪先建立可共用、可測試的 operation-level contract，不立即替換 late-sold / AI-refinement / identity-correction runtime write paths；下一步可做 runtime integration，讓舊 `_has_stale_pricing_context()` 逐步退場。
+- 新增 `services/agent/tests/test_background_operations.py`，覆蓋 stable fingerprint、identity mismatch、query mismatch、duplicate/completed operation rejection、missing/incomplete context、start/complete/stale-rejected event lifecycle。
+- 驗證：focused background/storage/ai-observability tests PASS（24 tests）；完整 backend unittest PASS（343 tests）；contract drift check PASS；`git diff --check` PASS。
+
+## 2026-08-04 — AI agent production hardening：runtime background stale-write integration
+
+- 接續 background operation API，執行 `specs/ai-agent-production-hardening-foundation/tasks.md` Task 10：把 stale-write validation 接進主要 runtime background write paths。
+- `ScanService` 現在會在 SQLite-backed job store 可用時建立 `BackgroundOperationStore`，並為 late sold refresh、AI evidence refinement、identity correction 建立可追蹤 operation context。
+- Runtime operation ID 採穩定命名：`late-sold-refresh:<scan_id>:<parent_sequence>`、`ai-evidence-refinement:<scan_id>:<parent_sequence>`、`identity-correction:<scan_id>:<parent_sequence>:<target-query-hash>`。
+- 背景寫入前會用 persisted operation context 檢查 scan ID、parent sequence、identity version key、pricing query fingerprint 與 operation status；若已被新 pricing context 取代，會保留較新的 progress 並寫入 `stale_write_rejected` event。
+- 決策：保留舊 `_has_stale_pricing_context()` 作為 compatibility fallback，因為舊 progress snapshot 可能尚未包含完整 identity/query metadata；完全移除 legacy fallback 留待後續資料遷移或 snapshot coverage 完成後再做。
+- 更新 `requirements.md` / `design.md` / `tasks.md`，修正文檔漂移：本 slice 已包含 Identity/Evidence runtime trace 與 background stale-write runtime integration，但仍不包含 Candidate/Image AI trace、Extension contract/API 暴露、50-case dataset 或 eval CLI。
+
+## 2026-08-04 — AI agent production hardening：Candidate/Image AI trace integration
+
+- 接續 runtime trace integration，執行 `specs/ai-agent-production-hardening-foundation/tasks.md` Task 9：把 `OpenAICandidateVerifier` 接入 `AIInvocationTraceStore`。
+- `OpenAICandidateVerifier` 現在支援 optional `trace_store`、`pricing_store`、`cost_calculator` 與 prompt/schema metadata；成功、timeout、provider error、parse error 都會 best-effort 記錄 trace，且維持既有 OpenAI exception/fallback 行為。
+- `bootstrap/providers.py` 現在會在 SQLite-backed job store 可用時，把 observability runtime 注入 OpenAI candidate/image verifier；deterministic / disabled verifier 行為不變。
+- Trace 只記錄 sanitized metadata：candidate count、candidate IDs、title length、Lens confidence、selected index、verifier status/confidence、deterministic baseline selection/status/confidence；明確不存 frame screenshot、base64 image payload、raw provider response、authorization header 或 API key。
+- 決策：`decision_changed` 以 OpenAI verifier vs deterministic candidate verifier baseline 判斷，讓後續 50-case eval 可以量化「多模態 AI 是否真的改變候選排序/是否允許 pricing」。
+
+## 2026-08-04 — AI agent production hardening：real noisy scan dataset contract
+
+- 接續 Task 9/10，開始 Task 11；因 PRD 要求「real noisy scan」且 ground truth 必須由 human review 決定，本輪不偽造 50 筆資料，而是先建立可收集、可驗證、可進 milestone gate 的 dataset contract。
+- 新增 `services/agent/tests/fixtures/real-noisy-scans/manifest.json` 與 README；manifest 狀態為 `collection-in-progress`，目標 100 筆、最小 gate 50 筆、至少 12 類 failure category。
+- 新增 `services/agent/src/flipradar_agent/real_noisy_scan_dataset.py`，提供 draft/strict 兩種 validator：draft 模式允許資料收集中但回報 `strict_ready=false`；`--enforce-minimum` 則會要求至少 50 cases 與 12 failure categories。
+- Case schema 將 recognition candidates、expected identity、active/sold evidence、expected evidence decisions、valuation eligibility、failure categories 與 label confidence 放在同一筆 scan case，方便後續四模式 AI comparison harness 使用相同 case list。
+- 隱私決策：validator 會拒絕 raw frame/base64 image、screenshot、staged-frame URL、provider payload、API key、authorization、session token、cookie 等高風險欄位；raw captures 仍留在 `.gitignore` 的 `debug-captures/`，只有 sanitized JSON case 能進 repo。
+- 新增 `pnpm agent:eval:real-noisy-scans:validate`，作為 dataset draft validation 入口；真正 milestone gate 使用同一 module 加 `--enforce-minimum`。
+
+## 2026-08-04 — AI agent production hardening：pending live-scan dataset draft collector
+
+- 使用者確認 live scan collection 目標是累積 dataset，不先追 runtime；本輪因此先建立「可人工 verify」的 pending draft collection，而不是直接批量掃描。
+- 調整 dataset schema：允許 `visual_reference.frame_path` 指向 repo 內 local frame file，並用 `sha256`、`content_type`、`size_bytes`、`review_status` 保持可驗證；仍禁止 base64 image、staged URL、raw provider payload、token/cookie/API key。
+- 新增 `review_status=pending_human_label|labeled|excluded`；pending draft 可以先保留空的 `failure_categories` 與 `evidence.expected_decisions`，但 strict 50-case gate 仍要求 human-labeled、failure categories、每筆 evidence accept/reject label。
+- 新增 `variant_snapshots`，用來在同一 case 中記錄 deterministic、Identity AI、Identity + conditional Evidence AI、Full multimodal verifier 的中間結果摘要；這些是 system output，不是 ground truth。
+- 新增 `services/agent/src/flipradar_agent/scan_dataset_collection.py` 與 `pnpm agent:dataset:collect-draft`，可由一份 scan JSON + local frame file 寫出 pending-human-label case draft 與 frame reference。
+- 決策：第一輪 live collection 應使用 active-only / sold-disabled；同一 frame 先跑 deterministic baseline，再順序記錄 AI 分層結果。若 full multimodal verifier 沒改變候選，可重用前面 active evidence；若改變候選，只重跑必要下游 identity/evidence。
+
+## 2026-08-04 — AI agent production hardening：active-only layered live-scan runner
+
+- 接續 pending draft collector，完成 Task 11c：新增 `services/agent/src/flipradar_agent/layered_scan_collection.py` 與 `pnpm agent:dataset:collect-layered-live`。
+- Runner 以 active-only / sold-disabled 為原則：先呼叫 recognition provider 一次，再用 `FixedRecognitionAdapter` 將同一組候選餵給四個 variant，避免不同 provider response 造成比較不公平。
+- 四層 variant 順序為 deterministic → Identity AI → Identity + conditional Evidence AI → Full multimodal verifier；每層結果都寫入同一 case 的 `variant_snapshots`。
+- 為避免浪費 token/API cost，runner 使用 memoizing wrappers：`ActiveOnlyMemoizingCompProvider`、`MemoizingIdentityNormalizer`、`MemoizingEvidenceVerifier`、`MemoizingCandidateVerifier`。相同 frame/candidate/evidence/identity 輸入只呼叫底層 provider 一次。
+- Full multimodal verifier variant 會把 `direct_confirm_threshold` 設成 `1.01`，使低信心/一般信心候選在可 valuation 時都能跑 candidate verifier，方便 dataset 比較多模態層是否改變候選與後續價格。
 
 ## 2026-08-04 — AI agent verifier guide documentation
 
@@ -2660,3 +3023,98 @@
 - `recognize_item` 現在只保留業務欄位：`candidates`，並在原有分支中附加 `warnings` 或 `error`；timing append 與 diagnostics passthrough 交給 shared helper。
 - 決策：本輪不改 recognition provider execution、不改 `recognize_frame_for_workflow()`、不改 timeout/generic/unsupported/confirmed/low-confidence outcome mapping、不改 progress_state、不改 sequence=1、不改 downstream routing；只統一 graph node update metadata。
 - 驗證：focused recognition/app tests PASS（62 tests）；完整 backend discover PASS（309 tests）；contract drift check PASS；Extension typecheck PASS；Extension unit PASS（45 tests）。
+
+## 2026-08-04 — AI agent hardening：real noisy scan dataset smoke collection
+
+- 接續 `specs/ai-agent-production-hardening-foundation/tasks.md` Task 11c/11d，使用 active-only layered live-scan collector 執行第一筆 smoke draft collection。
+- 輸入 frame：`debug-captures/serper/20260801-131224-7f8d97ee-frame.jpg`；輸出 dataset case：`services/agent/tests/fixtures/real-noisy-scans/cases/hotwheels-smoke-001.json`；輸出本地 frame reference：`services/agent/tests/fixtures/real-noisy-scans/cases/hotwheels-smoke-001-frame.jpg`。
+- 決策：本次 live-scan collection 目標是累積 AI variant dataset，不做 runtime gate；依使用者要求暫停 sold listing retrieval，先只收集 deterministic、Identity AI、Identity + conditional Evidence AI、Full multimodal verifier 四層 snapshot。各層共用同一次 recognition/active evidence input，避免把分層比較變成重複燒 token/provider 的四次 scan。
+- 執行觀察：第一次在 sandbox 內呼叫 Serper Lens 失敗，debug log 記錄 `ConnectError`；經授權使用網路後第二次 provider call 成功返回 HTTP 200，但 Serper Lens `organic=0`，因此 adapter 產生 `candidate_count=0`，四層 snapshot 都沒有 candidate/evidence/valuation。此筆可保留為 pending failure draft，但目前不能視為可用 pricing/accuracy 樣本。
+- 測試調整：repository manifest 測試不再假設 fixture 永遠 0 筆，改為驗證 validator report 與 manifest cases 數量一致，讓 dataset 可以逐步累積。
+- 驗證：focused dataset/runner tests PASS（9 tests）；`npm run agent:eval:real-noisy-scans:validate` 對 draft manifest PASS；strict gate 預期仍未通過，原因是尚未達 50 cases、12 failure categories、human labels 與 evidence 覆蓋。
+
+## 2026-08-04 — AI agent hardening：dev-only UI-triggered layered dataset collection
+
+- 接續使用者確認：一般 UI Scan 目前只會跑當前 runtime 的一套 verifier/identity/evidence 流程，不會自動產生 deterministic baseline；為了收集 dataset，需要讓點 Scan 後額外記錄 deterministic + AI variants。
+- 新增 `FLIPRADAR_ENABLE_SCAN_DATASET_COLLECTION` 與 `FLIPRADAR_SCAN_DATASET_ROOT`。預設關閉；只有 local/dev evaluation 明確打開時，async manual scan 才會觸發 dataset collector。
+- 新增 `scan_dataset_collection_runtime.py`，封裝 dev-only collector port、env-gated construction 與穩定 case ID 生成：`ui-scan-<scan_id>`。
+- `/api/v1/scans/async` 的 background task 現在保留正常產品 scan 路徑，並在 `finally` 中 best-effort 呼叫 dataset collector。collector 失敗只記 log，不覆蓋正常 scan progress，也不讓使用者面板變失敗。
+- 決策：不改 Extension UI、不新增正式產品 toggle、不讓 collection 模式成為產品功能；這只是 50 筆 real noisy scan dataset 前的本地資料收集入口。
+- 驗證：focused async scan + layered collection tests PASS（3 tests）。
+
+## 2026-08-04 — AI agent hardening：seed UI dataset collection from normal scan recognition
+
+- 使用者連續點三筆 Scan 後，dataset case 有建立，但四層 variant 都是 no-candidate；debug log 顯示 normal UI scan 的第一輪 Serper Lens 有 candidates，dataset collector 額外第二輪 Serper Lens 對同一 frame 回 `organic=0`，導致 collection 寫入失敗的 recognition 結果。
+- 調整 `layered_scan_collection.py`：`collect_layered_scan_case_draft()` 支援外部傳入 `recognition_result`，有 seed 時不再呼叫 recognition provider。
+- 調整 `scan_dataset_collection_runtime.py`：從 normal `ScanResult` / `ScanProgressResult` 建立 seeded `RecognitionResult`，以 normal scan candidates 作為 deterministic + AI variants 的共同起點。
+- 調整 `/api/v1/scans/async` background：保存 `scan_service.run_scan()` 的 normal result，並傳給 dataset collector 的 `seed_scan`。
+- 決策：dataset collection 必須比較「同一次使用者點擊的同一份 recognition 候選」下 deterministic 與 AI layers 的差異；不應該二次呼叫 reverse-image provider，否則會多花 Serper 成本且可能收集到不同 recognition 結果。
+- 驗證：focused API/dataset/layered tests PASS（11 tests）。
+
+## 2026-08-04 — AI agent hardening：disable Identity AI timeout for dataset collection
+
+- 使用者確認本階段目標是 dataset collection，不要求即時回應，因此 `FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS` 不應限制 Identity AI 完整跑完。
+- 原行為：`bootstrap/settings.py` 將 identity timeout clamp 在 1–15 秒，即使 `.env` 填很大也無法真正放寬；本次 OpenAI Identity normalizer 在 `identity_ai` variant 中觸發 `httpx.ReadTimeout`，導致整筆 dataset case 未落盤。
+- 調整：新增 `optional_positive_env_float()`，支援 `FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS=none|0|unlimited|no-limit|off` 時回傳 `None`；`OpenAIIdentityNormalizer` 接受 `timeout_seconds=None` 並傳給 httpx，代表不設 timeout。
+- 本機 `.env` 設定 `FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS=none`，只用於本地資料收集；正式產品不應使用無限制 timeout。
+- 驗證：focused settings/identity/layered tests PASS（8 tests）；real noisy scan validator PASS。
+
+## 2026-08-04 — AI agent hardening：variant snapshot ID contract
+
+- 使用者檢查 UI-triggered dataset case 後，確認四層 AI variant 的 timing 已寫入 `variant_snapshots[].timings_ms`，但 snapshot 只有 `mode`，缺少更直覺、方便分析的 `variant_id` 欄位。
+- 調整：`variant_snapshot_from_scan()` 現在以 additive contract 同時寫入 `mode` 與 `variant_id`，兩者值一致；dataset validator 允許舊資料不含 `variant_id`，但若新資料有填則必須等於 `mode`。
+- 決策：保留 `mode` 避免破壞既有 fixtures / validator，相容舊資料；新增 `variant_id` 讓後續 50 筆 dataset 做 latency / accuracy 分析時不用靠 provider 組合反推層級。
+- 說明：layered collector 會 memoize 同一 frame / same candidate / same evidence 下的重複 provider input，因此後續 variant 出現多個階段 0–1ms 是預期行為；這代表共用前一層已完成的 deterministic / AI output，而不是漏跑。
+
+## 2026-08-05 — AI agent hardening：real noisy scan labeling queue
+
+- 使用者已收集超過 50 筆 real noisy scan cases；manifest 與 cases 目錄目前皆為 55 筆，已達到 Task 11e 的數量門檻，但所有 case 仍是 `pending_human_label`，不能當作 ground truth。
+- 新增 `services/agent/src/flipradar_agent/real_noisy_scan_labeling.py` 與 `pnpm agent:dataset:export-labeling-queue`，可將 sanitized manifest 匯出成人工 review queue。
+- 產出 `docs/evidence/ai-evals/real-noisy-scan-labeling-queue/labeling-queue.csv`、`labeling-queue.md`、`labeling-summary.json`；內容包含 frame path、recognition candidates、active evidence sample、四層 variant snapshot keyword/timing，以及空白 human-label 欄位。
+- 決策：exporter 不推論 ground truth、不自動修改 case JSON、不把 system output 複製成 expected identity；人工標注後才可將 `review_status` 改為 `labeled` 並補 evidence decisions / failure categories。
+- 測試調整：repository manifest 已超過 50 cases，因此 strict-mode tests 不再假設會出現 `at least 50 cases` 錯誤，而是檢查尚未人工標注造成的 strict failure。
+- 驗證：focused real noisy scan dataset tests PASS（9 tests）；direct labeling exporter PASS，輸出 55 cases / 55 pending human labels。
+
+## 2026-08-05 — AI agent hardening：import first-pass identity labels from XLSX
+
+- 使用者回傳 `docs/evidence/ai-evals/real-noisy-scan-labeling-queue/labeling-queue.xlsx`，要求改讀 XLSX 版本以避開 CSV 編碼異常；XLSX 內含 51 筆人工 identity label，缺少的 4 筆為早期 collection cases，使用者指定不納入。
+- 新增 XLSX reader / label importer 到 `real_noisy_scan_labeling.py`，使用 stdlib zip+xml 讀取 workbook，避免 agent venv 額外依賴 `openpyxl`。
+- 依使用者指示，51 筆人工 identity label 已回寫至 case JSON，`label_confidence=confirmed`；4 筆早期 case 已標 `review_status=excluded`、`visual_reference.review_status=excluded`，並保留在 repo 中供追溯但不納入 eval minimum。
+- 決策：因 workbook 尚未包含逐筆 evidence accept/reject，51 筆 case 仍保持 `review_status=pending_human_label`；只有補完 `evidence.expected_decisions[]` 後才可改成 `labeled`，避免把 pricing evidence relevance 自動當 ground truth。
+- 調整 dataset validator：strict readiness 的 minimum / failure category 統計現在排除 `review_status=excluded` cases，符合「保留資料但不納入 eval」的語義。
+- 驗證：XLSX import applied 51 cases / excluded 4 cases；draft dataset validator PASS，摘要為 included=51、excluded=4、confirmed=51、ambiguous=4；focused real noisy scan dataset tests PASS（9 tests）；`git diff --check` PASS。
+
+## 2026-08-05 — AI agent hardening：evidence accept/reject labeling queue
+
+- 接續 first-pass identity labels，開始 Task 11e 的 evidence labeling 子步驟：將 51 筆 non-excluded cases 的 active/sold evidence rows 展平成人工 accept/reject queue。
+- 新增 `export_evidence_labeling_queue()` 與 `pnpm agent:dataset:export-evidence-labeling-queue`，輸出 `docs/evidence/ai-evals/real-noisy-scan-evidence-labeling-queue/evidence-labeling-queue.csv`、`.md`、`.xlsx`、`evidence-labeling-summary.json`。
+- 本輪輸出：51 included cases、812 evidence rows、9 included cases without evidence、4 excluded cases skipped。XLSX 使用 repo 內 stdlib OOXML writer 產生，並用同 module 的 reader 回讀驗證 812 rows。
+- 決策：`human_expected_accepted`、`human_rejection_reasons`、`human_risk_flags`、`human_notes` 全部保持空白；不使用 deterministic/Evidence AI 既有判斷預填，避免污染 ground truth。
+- 驗證：focused real noisy scan dataset tests PASS（10 tests）；evidence queue direct export PASS；xlsx readback PASS（812 rows）。
+
+## 2026-08-05 — AI agent hardening：identity-only 4-mode comparison harness
+
+- 使用者確認 812 筆 evidence reject reason 標注成本太高；本輪因此先執行較高槓桿的 Task 12a：用 51 筆已完成的 human identity labels 評估四層 variant snapshot，不重跑 provider、不花 API。
+- 新增 `services/agent/src/flipradar_agent/real_noisy_scan_comparison.py` 與 `pnpm agent:eval:real-noisy-scans:compare`，輸出 `docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.json` 與 `.md`。
+- Metrics v1 定義：`exact_keyword_accuracy`、`candidate_exact_accuracy`、`casting_hit_rate`、`average_critical_token_recall`、`average_extra_token_rate`、`decision_change_rate`、P50/P95/average latency；evidence precision/recall 明確標記為 `pending_human_evidence_labels`。
+- 本輪結果摘要（51 cases）：deterministic casting hit 76.5% / token recall 72.1% / p50 1111ms；Identity AI token recall 76.2% / p50 2ms（多數為 layered cache）；Identity+Evidence AI token recall同 Identity AI / p95 4045ms；Full multimodal casting hit 78.4% / token recall 77.6% / decision change 68.6% / p50 7858ms。
+- 決策：這份報告用保守 exact keyword metric，因此 exact accuracy 偏低；這是刻意設計，避免把近似同款、不同 variant 的 keyword 誤算為完全正確。後續若要展示產品價值，應同時看 casting hit / critical-token recall / decision-change，而不是只看 exact string match。
+- 驗證：focused real noisy scan dataset tests PASS（11 tests）；comparison CLI PASS；dataset validator PASS；`git diff --check` PASS。
+
+## 2026-08-06 — Recognition ranking hardening：prevent auction/category clusters from driving pricing
+
+- 使用者回報 `HOT WHEELS TREASURE HUNTS Gangster Grin 6/12-50/240-R7439 2010 Mattel T-Hunt` 顯示 `$169.50` active estimate；debug payload 顯示真正 Gangster Grin shopping median 約 `$10.00`，而 `$169.50` 來自錯誤 pricing keyword `auction` 的 Serper Shopping 結果。
+- 根因：Serper Lens raw titles 中有正確 Gangster Grin，但 recognition title-cluster ranking 使用 cluster score 加總，讓兩筆 generic auction titles（`Diecast treasure hunt cars auction` / `Sold at Auction: HOT WHEELS TREASURE HUNT 4 CAR LOT`）因文字共識勝出；另一個西文 eBay category page 因含 `Ford` 被錯加 product quality bonus。
+- 調整 `recognition.py`：新增 auction / live auction / sold at auction / 西文 marketplace-category page 等低品質 title phrases；cluster ranking 改為「best title score + bounded consensus bonus + small average score」，避免多筆 generic page 用加總分數壓過單筆具體商品。
+- 調整 `identity.py`：新增 auction page 與西文 category taxonomy gate；`car lot`/auction page 不可進 pricing；保留既有「具體商品 + Lot Of 2」可作 identity source、pricing keyword 自行去除 lot 的行為。
+- 新增 regression tests：重播 Gangster Grin Lens titles 時，`candidate[0]` 必須是 Gangster Grin，不可被 auction cluster 或 `Las mejores ofertas...` category page 取代；auction/category fallback candidate 也不可通過 pricing gate。
+- 驗證：focused recognition/identity/identity-selection unittest PASS（75 tests）；完整 backend unittest discover PASS（384 tests）。真實 titles 本地重播後 candidate[0] 為 `HOT WHEELS TREASURE HUNTS Gangster Grin 6/12-50/240-R7439 2010 Mattel T-Hunt`。
+
+## 2026-08-08 — Evidence relevance hardening：exclude NFT/redemption/set rows from single-card valuation
+
+- 使用者回報 Bad To The Blade scan 的 active valuation 被 `HOT WHEELS NFTH SERIES PHYSICAL REDEMPTION BAD TO THE BLADE series 3`、`Bad to the Blade - NFT series 31` 等高價結果拉高；這些 listing 與直播中要估的單一卡裝車不是同一商品形態。
+- 檢查 `debug-captures/serper/provider-payloads.ndjson` 後確認，同一 query `hot wheels bad to the blade 2013 treasure hunt` 的 Serper Shopping raw 40 筆混入 NFT/NFTH/redemption、RLC Treasure Hunt Set (15)、lot / multi-item、McDonald’s Happy Meal toy 與跨車型 Treasure Hunt row。
+- 調整 `evidence_relevance.py`：新增 digital collectible / redemption listing-form gate（NFT、NFTH、NFT Garage、physical redemption、redeemable 等），並補 `Set (15)`、`2 Hot Wheels ...`、McDonald’s/Happy Meal toy 等不適合單一卡裝估值的 evidence form。
+- 新增 borderline distinctive identity token gate：只在 identity match 低於 0.85 且沒有其他 rejection reason 時，要求 listing title 保留 query 中非泛用 casting token；避免 `Chevy Camaro`、`Bread Box`、`Chicane`、`Bad To The Bone` 只因共享 `2013 / Hot Wheels / Treasure Hunt` 而進入 Bad To The Blade 的 active evidence pool。
+- 真實 Bad To The Blade payload 重播：兩份 raw 40 筆 active payload 都收斂為 accepted 13 / rejected 27；accepted range 約 `$3.99–$24.00` / `$3.99–$20.00`，median 均為 `$10.00`，NFT/NFTH/Set(15)/跨車型高價 row 已排除。
+- 驗證：focused evidence relevance unittest PASS（15 tests）；evidence relevance eval gate PASS（precision/recall/F1=1.0，reason exact match=1.0）；完整 backend unittest discover PASS（386 tests）。

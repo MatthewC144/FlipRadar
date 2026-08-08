@@ -1,0 +1,265 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-89991151-a3cf-40a4-a6f7-73c6a60b95fa",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "64.99",
+        "currency": "USD",
+        "evidence_id": "9945509128327725008",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Auto-Thentics6 Piece Set 1/64 Diecast Model Cars"
+      },
+      {
+        "amount": "49.99",
+        "currency": "USD",
+        "evidence_id": "2282652910572068789",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 1:64 Auto-Thentics Series 107(6pc Set)"
+      },
+      {
+        "amount": "98.99",
+        "currency": "USD",
+        "evidence_id": "11389413272884642156",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "M2 MACHINES SWEETHEARTS 2023 COMPLETE SET OF 6 WITH SLEEVE"
+      },
+      {
+        "amount": "75.89",
+        "currency": "USD",
+        "evidence_id": "7704850020818706932",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "\"Auto News\" Release 20 Set of 4 Cars Limited Edition to 4500 pieces Worldwide 1/64 Diecast Model Cars by M2 Machines"
+      },
+      {
+        "amount": "46.99",
+        "currency": "USD",
+        "evidence_id": "18137473680959995094",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Sodas Set of 3 pieces Release 64 Limited Edition Diecast Model Cars"
+      },
+      {
+        "amount": "56.18",
+        "currency": "USD",
+        "evidence_id": "3637273040842484650",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Model Kit 3 piece Car Set Release 84 Limited Edition to 6000 pieces Worldwide 1/64 Diecast Model Cars by M2 Machines"
+      },
+      {
+        "amount": "51.99",
+        "currency": "USD",
+        "evidence_id": "11858462425235877002",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Model Kit 4 piece Car Set Release 24 1/64 Diecast Model Cars by M2 Machines"
+      },
+      {
+        "amount": "51.99",
+        "currency": "USD",
+        "evidence_id": "9268801384356603174",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 3 Piece Car Set 1/64 Diecast Models"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "casting_token_loss",
+    "year_mismatch",
+    "wrong_casting",
+    "lot_or_multipack",
+    "all_candidates_wrong"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "m2",
+      "machine",
+      "target",
+      "exclusive",
+      "1956",
+      "ford",
+      "f",
+      "100",
+      "truck"
+    ],
+    "expected_brand": "M2",
+    "expected_casting": "1956 Ford F-100 Truck",
+    "expected_pricing_keyword": "M2 Machine Target Exclusive 1956 Ford F-100 Truck",
+    "expected_series": "M2",
+    "expected_variant": "Target Exclusive",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "M2 Machine Target Exclusive 1956 Ford F-100 Truck",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-7c074c19edc14c15",
+        "confidence": 0.1185,
+        "display_name": "SET OF 6 NEW 2023 M2 MACHINES 1:64 DIE-CAST GROUND POUNDERS WITH STORAGE SLEEVE",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-2982031ab08bf09f",
+        "confidence": 0.1185,
+        "display_name": "Funline Muscle Cars 1:64 scale '56 Ford Pickup in factory sealed blister 2000",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-733f60cefc0cae5d",
+        "confidence": 0.113,
+        "display_name": "Muscle Machines Funline '56 Ford Pickup 1:64 | Mercari",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 8,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "SET OF 6 NEW 2023 M2 MACHINES 1:64 DIE-CAST GROUND POUNDERS WITH STORAGE SLEEVE",
+      "selected_pricing_keyword": "set of 2023 m2 machines 64 die cast",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 833,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 8,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "SET OF 6 NEW 2023 M2 MACHINES 1:64 DIE-CAST GROUND POUNDERS WITH STORAGE SLEEVE",
+      "selected_pricing_keyword": "2023 m2 machines ground pounders 1:64 set of 6 storage sleeve",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 8,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "SET OF 6 NEW 2023 M2 MACHINES 1:64 DIE-CAST GROUND POUNDERS WITH STORAGE SLEEVE",
+      "selected_pricing_keyword": "2023 m2 machines ground pounders 1:64 set of 6 storage sleeve",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 8,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "SET OF 6 NEW 2023 M2 MACHINES 1:64 DIE-CAST GROUND POUNDERS WITH STORAGE SLEEVE",
+      "selected_pricing_keyword": "2023 m2 machines ground pounders 1:64 set of 6 storage sleeve",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-89991151-a3cf-40a4-a6f7-73c6a60b95fa-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "4de4a16f885d747389181abcc438adefba5ebb31b7a37423d7193ae429c1b0b9",
+    "size_bytes": 116683
+  }
+}

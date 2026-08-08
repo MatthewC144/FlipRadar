@@ -1,0 +1,445 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-7e20ecfd-b69c-451d-97a9-6936c7597f12",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "4.59",
+        "currency": "USD",
+        "evidence_id": "4724182495314606453",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Subaru Brz Walmart Exclusive Zamac"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "17874473115695449820",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Walmart Exclusive Zamac Series Subaru Brz Pandem"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "2552469020362163673",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2025 Walmart Zamac Subaru Brz X3"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "12037650111265137846",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Subaru BRZ Walmart Exclusive Zamac9"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "3240023967109990754",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Walmart 3 Zamac 48 Hw J-imports 3/5 Subaru Brz Zamac"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "7943532392886073873",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Subaru BRZ J-Import New 2025, Size: Large"
+      },
+      {
+        "amount": "6.39",
+        "currency": "USD",
+        "evidence_id": "10389558161917474781",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Subaru Brz Walmart Exclusive Zamac 3/5. 48/250"
+      },
+      {
+        "amount": "11.00",
+        "currency": "USD",
+        "evidence_id": "2485179826653688222",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Walmart Zamac 48/250 Hw J-imports 3/5 Subaru Brz"
+      },
+      {
+        "amount": "3.95",
+        "currency": "USD",
+        "evidence_id": "13987359981043134898",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Subaru Brz 3/5 Hw: J-imports Walmart 003 Zamac Series"
+      },
+      {
+        "amount": "1.99",
+        "currency": "USD",
+        "evidence_id": "11338553229974369476",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Subaru BRZ"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "7678956686768667027",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels, Subaru Brz, 3/5 Hw J-imports , 48/250. 003 Zamac"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "13425553818007468107",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels id Series 2 Subaru BRZ Coupe"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "11991858911715250554",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Zamac Subaru BRZ JDM"
+      },
+      {
+        "amount": "15.99",
+        "currency": "USD",
+        "evidence_id": "9991516115408226080",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Subaru BRZ Diecast Model Car"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "10910162943309782021",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2025 Factory Sealed Zamac Subaru Brz"
+      },
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "15083856493213687870",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Pandem Subaru BRZ Circuit Legends Car Culture Premium, White"
+      },
+      {
+        "amount": "45.00",
+        "currency": "USD",
+        "evidence_id": "603015699082778160",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels SUBARU BRZ HW J-IMPORTS Series"
+      },
+      {
+        "amount": "6.99",
+        "currency": "USD",
+        "evidence_id": "13976964602239644538",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels HW J- Imports Subaru BRZ Diecast Car"
+      },
+      {
+        "amount": "24.99",
+        "currency": "USD",
+        "evidence_id": "5671782886758309560",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Hw J-imports Subaru Brz 48/250 (zamac) Custom Paint &"
+      },
+      {
+        "amount": "3.00",
+        "currency": "USD",
+        "evidence_id": "11334040011459751398",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Subaru BRZ Diecast Car"
+      },
+      {
+        "amount": "23.99",
+        "currency": "USD",
+        "evidence_id": "13744938568480941936",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "(4) 2025 Hot Wheels Walmart 3 Zamac 48 Hw J-imports 3/5 Subaru Brz"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "12516366235132281025",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2025 Subaru BRZ ZAMAC Edition Walmart Exclusive #48/250 NEW - New Toys & Collectibles | Size: s"
+      },
+      {
+        "amount": "3.39",
+        "currency": "USD",
+        "evidence_id": "8568312100255767694",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2025 Mainline J-Imports Series 1:64 Scale Diecast Cars (International Card) - Subaru BRZ 3/5 48/250 JBB55"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "16655472703842965154",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "Nip 2025 Hot Wheels Subaru Brz Hw: J-imports 3/5 E-case Zamac"
+      },
+      {
+        "amount": "4.39",
+        "currency": "USD",
+        "evidence_id": "18274163078691631884",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Subaru Brz Zamac 003 48/250 \u2013 3/5 J-imports"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "10594400448210241286",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Subaru BRZ - Mainline (2025) 48/2502"
+      },
+      {
+        "amount": "2.54",
+        "currency": "USD",
+        "evidence_id": "1411458747107693823",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2025 Mainline HW J-Imports Series Cars (Short Card) - Subaru BRZ 3/5 48/250 HYW99"
+      },
+      {
+        "amount": "4.25",
+        "currency": "USD",
+        "evidence_id": "17578984813229454452",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 28,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels Walmart Exclusive Zamac Series 003 Subaru Brz"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "year_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "subaru",
+      "brz",
+      "walmart",
+      "exclusive",
+      "zamac"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Subaru BRZ",
+    "expected_pricing_keyword": "Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+    "expected_series": "Walmart Exclusive",
+    "expected_variant": "zamac, Walmart Exclusive",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-08614d91281709a7",
+        "confidence": 0.2413,
+        "display_name": "2025 Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-4cd842426ff9dffb",
+        "confidence": 0.1421,
+        "display_name": "Hot Wheels Zamac New | Mercari",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-57769f1e10354888",
+        "confidence": 0.1355,
+        "display_name": "Hot Wheels\u00ae Newsletter - Digital Car Catalog & Collection Management",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 28,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2025 Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+      "selected_pricing_keyword": "2025 hot wheels subaru brz walmart exclusive zamac",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 723,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 28,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2025 Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+      "selected_pricing_keyword": "2025 hot wheels subaru brz walmart exclusive zamac",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 28,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2025 Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+      "selected_pricing_keyword": "2025 hot wheels subaru brz walmart exclusive zamac",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 28,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2025 Hot Wheels Subaru BRZ Walmart Exclusive Zamac",
+      "selected_pricing_keyword": "2025 hot wheels subaru brz walmart exclusive zamac",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 8027,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-7e20ecfd-b69c-451d-97a9-6936c7597f12-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "f5dc197162a93cc3eb7aa78b20f822345ea669f42b1d17dbcdac4009eea4f13f",
+    "size_bytes": 76292
+  }
+}

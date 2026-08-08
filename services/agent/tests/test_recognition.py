@@ -409,6 +409,56 @@ class RecognitionTests(unittest.TestCase):
         self.assertNotIn("Contemporary Manufacture", result.candidates[0].display_name)
         self.assertNotIn("for sale", result.candidates[0].display_name)
 
+    def test_serper_adapter_prefers_specific_product_over_auction_cluster(
+        self,
+    ) -> None:
+        staging = FakeFrameStaging()
+        client = FakeSerperLensClient(
+            {
+                "organic": [
+                    {
+                        "title": (
+                            "Amazon.com: HOT WHEELS TREASURE HUNTS Gangster Grin "
+                            "6/12-50/240-R7439 2010 Mattel T-Hunt : Toys & Games"
+                        ),
+                        "thumbnailUrl": "https://untrusted.example/gangster.jpg",
+                    },
+                    {
+                        "title": (
+                            "NEW ON CARD GANGSTER GRIN HOTWHEELS CAR MATTEL "
+                            "2009 TREASURE HUNTS DIECAST NOC | eBay"
+                        )
+                    },
+                    {
+                        "title": (
+                            "Hot Wheels 2009 TREASURE HUNT SERIES GANGSTER GRIN "
+                            "#6 OF 12 | eBay"
+                        )
+                    },
+                    {
+                        "title": (
+                            "Las mejores ofertas en Hot Wheels Treasure Hunt Ford "
+                            "Coches Diecast contemporáneos de fabricación | eBay"
+                        )
+                    },
+                    {"title": "Diecast treasure hunt cars auction"},
+                    {"title": "Sold at Auction: HOT WHEELS TREASURE HUNT 4 CAR LOT"},
+                    {"title": "Hot Wheels 2010 Treasure Hunts - HWtreasure.com"},
+                ]
+            }
+        )
+
+        result = SerperGoogleLensAdapter(staging=staging, client=client).recognize(
+            JPEG_FRAME
+        )
+
+        self.assertTrue(result.candidates)
+        self.assertIn("Gangster Grin", result.candidates[0].display_name)
+        self.assertNotIn("auction", result.candidates[0].display_name.casefold())
+        self.assertNotIn(
+            "Las mejores ofertas", result.candidates[0].display_name
+        )
+
     def test_serper_adapter_cleans_and_downranks_social_video_titles(
         self,
     ) -> None:

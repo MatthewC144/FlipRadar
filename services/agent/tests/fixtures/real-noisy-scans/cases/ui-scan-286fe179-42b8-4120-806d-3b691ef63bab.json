@@ -1,0 +1,208 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-286fe179-42b8-4120-806d-3b691ef63bab",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "14371666627040714297",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Short Card 2000 Hw Switchback Orange No 5/42"
+      },
+      {
+        "amount": "19.49",
+        "currency": "USD",
+        "evidence_id": "16209797821249043958",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Short Card 2000 Hw Super Smooth Blue No 11/42"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant",
+    "year_mismatch",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2003",
+      "hot",
+      "wheels",
+      "17",
+      "first",
+      "editions",
+      "switchback",
+      "orange"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "SWITCHBACK",
+    "expected_pricing_keyword": "2003 Hot Wheels #17 First Editions  SWITCHBACK Orange",
+    "expected_series": "First Editions",
+    "expected_variant": "orange",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2003 Hot Wheels #17 First Editions  SWITCHBACK Orange",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-bcdea3c4683ad19a",
+        "confidence": 0.124,
+        "display_name": "Hot Wheels SHORT CARD 2000 HW SWITCHBACK ORANGE NO 5/42",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-cccacfb3c83869d4",
+        "confidence": 0.1189,
+        "display_name": "VINTAGE 2002 MATTEL HOT WHEELS 1ST EDITIONS SWITCHBACK (ORANGE) | Decades of Cool Toys",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-9c7931e4f4dcad67",
+        "confidence": 0.1639,
+        "display_name": "2003 Hot Wheels #017 Switchback First Edition 5/42 Orange 56357 new on card!!!!",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 2,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels SHORT CARD 2000 HW SWITCHBACK ORANGE NO 5/42",
+      "selected_pricing_keyword": "hot wheels short 2000 hw switchback orange no",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1161,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 2,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels SHORT CARD 2000 HW SWITCHBACK ORANGE NO 5/42",
+      "selected_pricing_keyword": "hot wheels short card 2000 hw switchback orange 5/42",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 2,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels SHORT CARD 2000 HW SWITCHBACK ORANGE NO 5/42",
+      "selected_pricing_keyword": "hot wheels short card 2000 hw switchback orange 5/42",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 2,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels SHORT CARD 2000 HW SWITCHBACK ORANGE NO 5/42",
+      "selected_pricing_keyword": "hot wheels short card 2000 hw switchback orange 5/42",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-286fe179-42b8-4120-806d-3b691ef63bab-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "11beaeaad92d47aded9ca46c6c84f8c8b3141a260fac16ed2b5f5ecd1e4e7922",
+    "size_bytes": 101793
+  }
+}

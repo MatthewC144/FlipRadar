@@ -21,6 +21,7 @@ from flipradar_contracts import (
     WorkflowDiagnostics,
 )
 
+from .ai_observability import ai_trace_context
 from .comp import CompProviderPort
 from .evidence_relevance import (
     EvidenceRelevanceResult,
@@ -843,17 +844,18 @@ def run_scan(
         "timings": [],
         "diagnostics": None,
     }
-    final = build_scan_graph(
-        recognition=recognition,
-        verifier=verifier,
-        verification_routing=verification_routing,
-        comps=comps,
-        valuation=valuation,
-        progress_sink=progress_sink,
-        provider_selection=provider_selection,
-        identity_normalizer=identity_normalizer,
-        evidence_verifier=evidence_verifier,
-    ).invoke(initial)
+    with ai_trace_context(scan_id=request.scan_id):
+        final = build_scan_graph(
+            recognition=recognition,
+            verifier=verifier,
+            verification_routing=verification_routing,
+            comps=comps,
+            valuation=valuation,
+            progress_sink=progress_sink,
+            provider_selection=provider_selection,
+            identity_normalizer=identity_normalizer,
+            evidence_verifier=evidence_verifier,
+        ).invoke(initial)
     return scan_result_from_graph_state(
         request=request,
         recognition_mode=recognition.recognition_mode,

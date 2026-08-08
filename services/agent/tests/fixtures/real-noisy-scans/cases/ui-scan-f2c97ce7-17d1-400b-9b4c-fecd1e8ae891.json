@@ -1,0 +1,255 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-f2c97ce7-17d1-400b-9b4c-fecd1e8ae891",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "1830995056894680445",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Car Culture Ford Bronco R '17 Ford F-150 Raptor"
+      },
+      {
+        "amount": "8.99",
+        "currency": "USD",
+        "evidence_id": "12882127814799895846",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Car Culture '17 Ford F-150 Raptor"
+      },
+      {
+        "amount": "3.00",
+        "currency": "USD",
+        "evidence_id": "16566530276829686564",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '17 Ford F-150 Raptor"
+      },
+      {
+        "amount": "44.99",
+        "currency": "USD",
+        "evidence_id": "15334379887991928666",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '17 Ford F-150 Raptor Collector Edition"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "4437056169072832742",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Desert Rally 17 Ford F-150 Raptor"
+      },
+      {
+        "amount": "4.85",
+        "currency": "USD",
+        "evidence_id": "3401061036859253174",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 17 Ford F-150 Raptor Blue #178 Mainline 2025 Case J Case K | New Toys1"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "year_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2024",
+      "hot",
+      "wheels",
+      "premium",
+      "car",
+      "culture",
+      "2",
+      "pack",
+      "ford",
+      "bronco",
+      "r",
+      "17",
+      "f",
+      "150",
+      "raptor"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Ford Bronco R & \u201917 Ford F-150 Raptor",
+    "expected_pricing_keyword": "2024 Hot Wheels Premium Car Culture 2-Pack Ford Bronco R & \u201917 Ford F-150 Raptor",
+    "expected_series": "2 pack",
+    "expected_variant": "2 pack",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2024 Hot Wheels Premium Car Culture 2-Pack Ford Bronco R & \u201917 Ford F-150 Raptor",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-ce1b6be206697c49",
+        "confidence": 0.5662,
+        "display_name": "Hot Wheels Premium 2-Pack (2024) Ford Bronco R & '17 Ford F-150 Raptor",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-d5b78c1619383bd3",
+        "confidence": 0.3081,
+        "display_name": "Ford Bronco R Gold Met & Black & 2017 F-150 Raptor Truck #17 Black w/Stripes \"Car Culture\" Set Die Cast Model Cars by Hot Wheels - Walmart.com",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-9754b69315793393",
+        "confidence": 0.0737,
+        "display_name": "1949/50 Ford Custom Street Rod Toy",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 6,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels Premium 2-Pack (2024) Ford Bronco R & '17 Ford F-150 Raptor",
+      "selected_pricing_keyword": "hot wheels premium pack ford bronco r 17 ford f 150 raptor",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 753,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 6,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels Premium 2-Pack (2024) Ford Bronco R & '17 Ford F-150 Raptor",
+      "selected_pricing_keyword": "hot wheels premium 2-pack 2024 ford bronco r '17 ford f-150 raptor",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 6,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels Premium 2-Pack (2024) Ford Bronco R & '17 Ford F-150 Raptor",
+      "selected_pricing_keyword": "hot wheels premium 2-pack 2024 ford bronco r '17 ford f-150 raptor",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 6,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels Premium 2-Pack (2024) Ford Bronco R & '17 Ford F-150 Raptor",
+      "selected_pricing_keyword": "hot wheels premium 2-pack 2024 ford bronco r '17 ford f-150 raptor",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 8035,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-f2c97ce7-17d1-400b-9b4c-fecd1e8ae891-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "24b28376dde863f7431335322a1276d2c33da24ffc9ce526a345443d93b21d08",
+    "size_bytes": 159225
+  }
+}

@@ -36,10 +36,12 @@ class AgentSettings:
     openai_verifier_timeout_seconds: float
     identity_provider: str
     openai_identity_model: str
-    openai_identity_timeout_seconds: float
+    openai_identity_timeout_seconds: float | None
     evidence_verifier_provider: str
     openai_evidence_model: str
     openai_evidence_timeout_seconds: float
+    scan_dataset_collection_enabled: bool
+    scan_dataset_collection_root: str
 
 
 def load_agent_settings() -> AgentSettings:
@@ -103,11 +105,9 @@ def load_agent_settings() -> AgentSettings:
             "FLIPRADAR_OPENAI_IDENTITY_MODEL",
             "gpt-5.6",
         ),
-        openai_identity_timeout_seconds=bounded_env_float(
+        openai_identity_timeout_seconds=optional_positive_env_float(
             "FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS",
             default=4.0,
-            minimum=1.0,
-            maximum=15.0,
         ),
         evidence_verifier_provider=env_str(
             "FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER",
@@ -122,6 +122,15 @@ def load_agent_settings() -> AgentSettings:
             default=4.0,
             minimum=1.0,
             maximum=15.0,
+        ),
+        scan_dataset_collection_enabled=env_bool(
+            "FLIPRADAR_ENABLE_SCAN_DATASET_COLLECTION",
+            default=False,
+        )
+        or False,
+        scan_dataset_collection_root=env_str(
+            "FLIPRADAR_SCAN_DATASET_ROOT",
+            "services/agent/tests/fixtures/real-noisy-scans",
         ),
     )
 
@@ -170,3 +179,17 @@ def positive_env_float(name: str, *, maximum: float) -> float | None:
         return None
     return min(value, maximum)
 
+
+def optional_positive_env_float(name: str, *, default: float) -> float | None:
+    raw = env_str(name).lower()
+    if not raw:
+        return default
+    if raw in {"0", "none", "no-limit", "unlimited", "off"}:
+        return None
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    if value <= 0:
+        return None
+    return value

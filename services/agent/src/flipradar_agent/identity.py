@@ -1,16 +1,28 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from functools import lru_cache
 from importlib import resources
 import json
 import re
+from time import monotonic
 from typing import Any
 from typing import Protocol
+from uuid import uuid4
 
 import httpx
 
 from flipradar_contracts import Candidate, PriceEvidence, PricingQueryPlan, ProductIdentity
+
+from .ai_observability import (
+    AICostCalculator,
+    AIInvocationTraceRecord,
+    AIInvocationTraceStore,
+    ModelPricingStore,
+    current_ai_trace_context,
+    estimate_cost_from_pricing_store,
+)
 
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 _WHITESPACE = re.compile(r"\s+")
@@ -33,15 +45,20 @@ _PAGE_CATEGORY_SUFFIX_NOISE = re.compile(
 )
 
 _NOISE_PHRASES = (
+    "auction item",
     "complete breed information",
     "collection updated",
     "contemporary manufacture",
+    "contempor neos de fabricaci n",
     "cars trucks vans",
     "cars trucks",
+    "cars auction",
     "diecast trucks",
     "diecast vehicles",
     "dog breed info",
     "images videos faqs",
+    "buy diecast cars online india",
+    "crazy 4 diecasts",
     "hd wallpaper",
     "toys games",
     "toys and games",
@@ -49,19 +66,29 @@ _NOISE_PHRASES = (
     "free shipping",
     "official site",
     "hot wheels wiki",
+    "las mejores ofertas",
+    "live auction",
+    "mejores ofertas",
+    "ofertas en",
     "fandom",
+    "sold at auction",
     "diecast car",
 )
 _NOISE_TOKENS = {
     "amazon",
+    "auction",
+    "auctions",
     "awesome",
     "blue",
     "card",
     "carded",
     "cars",
     "com",
+    "crazy",
     "diecast",
+    "diecasts",
     "ebay",
+    "en",
     "fandom",
     "for",
     "free",
@@ -73,6 +100,7 @@ _NOISE_TOKENS = {
     "listing",
     "listings",
     "lot",
+    "mejores",
     "manufacture",
     "manufacturing",
     "mercari",
@@ -80,10 +108,14 @@ _NOISE_TOKENS = {
     "moc",
     "new",
     "nip",
+    "ofertas",
+    "online",
+    "india",
     "sale",
     "s",
     "shipping",
     "shop",
+    "sold",
     "toy",
     "toys",
     "trucks",
@@ -97,10 +129,27 @@ _NOISE_TOKENS = {
     "wiki",
     "yellow",
 }
-_KEEP_BRAND_TOKENS = {"hot", "wheels", "matchbox", "johnny", "lightning"}
+_KEEP_BRAND_TOKENS = {
+    "auto",
+    "hot",
+    "johnny",
+    "lightning",
+    "m2",
+    "machines",
+    "matchbox",
+    "wheels",
+    "world",
+}
 _IDENTITY_VERSION = "hotwheels-identity-v1"
 _QUERY_VERSION = "hotwheels-query-v2"
 _CATALOG_VERSION = "hot-wheels-casting-catalog-v1"
+_SUPPORTED_DIECAST_BRANDS = {
+    "Auto World",
+    "Hot Wheels",
+    "Johnny Lightning",
+    "M2 Machines",
+    "Matchbox",
+}
 _MAKE_ONLY_TOKENS = {
     "bmw",
     "cadillac",
@@ -124,12 +173,51 @@ _MAKE_ONLY_TOKENS = {
 }
 _CATEGORY_TAXONOMY_PHRASES = (
     "contemporary manufacture",
+    "contempor neos de fabricaci n",
     "cars for sale",
+    "cars auction",
     "trucks for sale",
     "vehicles for sale",
     "cars trucks vans",
     "diecast trucks",
     "diecast vehicles",
+    "las mejores ofertas",
+    "mejores ofertas",
+    "ofertas en",
+)
+_CANDIDATE_FORM_RISK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "candidate_auction_page",
+        re.compile(
+            r"\b(?:auction\s+item|cars?\s+auction|live\s+auction|"
+            r"sold\s+at\s+auction)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "candidate_lot_or_set",
+        re.compile(
+            r"\b(?:assortment|bundle|car\s+lot|complete\s+set|"
+            r"set\s+(?:inc|includes?|of)|case\s+of|"
+            r"choose\s+your|pick\s+your)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "candidate_custom_or_modified",
+        re.compile(
+            r"\b(?:un[-\s]?spun|wheel\s+swap|wheels\s+swap|customized|"
+            r"custom\s+made|repaint(?:ed)?|restored)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "candidate_description_page",
+        re.compile(
+            r"^\s*(?:new[-\s]?in[-\s]?package|this\s+.+?\s+is\s+(?:a|an)\b)",
+            re.IGNORECASE,
+        ),
+    ),
 )
 _HIGH_IMPACT_VARIANTS = {
     "Super Treasure Hunt",
@@ -169,6 +257,40 @@ _COLOR_TOKENS = {
     "white",
     "yellow",
 }
+_SERIES_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("Car Culture", re.compile(r"\bcar\s+culture\b", re.IGNORECASE)),
+    ("Boulevard", re.compile(r"\bboulevard\b", re.IGNORECASE)),
+    ("Fast & Furious", re.compile(r"\bfast\s*(?:&|and)?\s*furious\b", re.IGNORECASE)),
+    ("Deutschland Design", re.compile(r"\bdeutschland\s+design\b", re.IGNORECASE)),
+    ("World Tour", re.compile(r"\bworld\s+tour\b", re.IGNORECASE)),
+    ("Power Trip", re.compile(r"\bpower\s+trip\b", re.IGNORECASE)),
+    ("90s Street Scene", re.compile(r"\b90s\s+street\s+scene\b", re.IGNORECASE)),
+    ("Factory Fresh", re.compile(r"\bfactory\s+fresh\b", re.IGNORECASE)),
+    ("First Editions", re.compile(r"\bfirst\s+editions?\b", re.IGNORECASE)),
+    ("HW Race Team", re.compile(r"\bhw\s+race\s+team\b", re.IGNORECASE)),
+    ("HW Turbo", re.compile(r"\bhw\s+turbo\b", re.IGNORECASE)),
+    ("HW Screen Time", re.compile(r"\bhw\s+screen\s+time\b", re.IGNORECASE)),
+    ("HW J-Imports", re.compile(r"\bhw\s+j\s*[- ]?\s*imports\b", re.IGNORECASE)),
+    ("HW Off-Road", re.compile(r"\bhw\s+off\s*[- ]?\s*road\b", re.IGNORECASE)),
+    ("HW Celebration Racers", re.compile(r"\bhw\s+celebration\s+racers\b", re.IGNORECASE)),
+    ("HW Workshop", re.compile(r"\bhw\s+workshop\b", re.IGNORECASE)),
+    ("Baja Blazers", re.compile(r"\bbaja\s+blazers\b", re.IGNORECASE)),
+    ("Hot Trucks", re.compile(r"\bhot\s+trucks\b", re.IGNORECASE)),
+    ("Heat Fleet", re.compile(r"\bheat\s+fleet\b", re.IGNORECASE)),
+    ("Then and Now", re.compile(r"\bthen\s+and\s+now\b", re.IGNORECASE)),
+    ("Silver Series", re.compile(r"\bsilver\s+series\b", re.IGNORECASE)),
+    ("Neon Speeders", re.compile(r"\bneon\s+speeders\b", re.IGNORECASE)),
+    ("Red Edition", re.compile(r"\bred\s+edition\b", re.IGNORECASE)),
+    ("Zamac", re.compile(r"\bzamac\b", re.IGNORECASE)),
+    ("The Hot Ones", re.compile(r"\bthe\s+hot\s+ones\b", re.IGNORECASE)),
+    ("Toyota Series", re.compile(r"\btoyota\s+series\b", re.IGNORECASE)),
+    ("Hot Wheels Classics", re.compile(r"\bhot\s+wheels\s+classics\b", re.IGNORECASE)),
+)
+_RETAILER_EXCLUSIVE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("Walmart Exclusive", re.compile(r"\bwalmart\s+exclusive\b", re.IGNORECASE)),
+    ("Target Exclusive", re.compile(r"\btarget\s+exclusive\b", re.IGNORECASE)),
+    ("Kmart Exclusive", re.compile(r"\bkmart\s+exclusive\b", re.IGNORECASE)),
+)
 _RARITY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("RLC", re.compile(r"\b(?:rlc|red\s+line\s+club)\b", re.IGNORECASE)),
     ("Chase", re.compile(r"\bchase\b", re.IGNORECASE)),
@@ -351,8 +473,8 @@ def build_product_identity(
     uncertain_fields: list[str] = []
 
     brand = _detect_brand(tokens)
-    field_confidence["brand"] = 0.98 if brand == "Hot Wheels" else 0.55
-    if brand != "Hot Wheels":
+    field_confidence["brand"] = 0.98 if brand in _SUPPORTED_DIECAST_BRANDS else 0.0
+    if brand not in _SUPPORTED_DIECAST_BRANDS:
         uncertain_fields.append("brand")
 
     release_year = _detect_release_year(tokens)
@@ -369,8 +491,14 @@ def build_product_identity(
         field_confidence["rarity_variant"] = 0.35
         uncertain_fields.append("rarity_variant")
     else:
-        field_confidence["rarity_variant"] = round(min(0.82, candidate_confidence), 4)
-        if field_confidence["rarity_variant"] < 0.75:
+        field_confidence["rarity_variant"] = _rarity_field_confidence(
+            rarity_variant=rarity_variant,
+            text=raw_text,
+            candidate_confidence=candidate_confidence,
+        )
+        if field_confidence["rarity_variant"] < _rarity_query_confidence_threshold(
+            rarity_variant
+        ):
             uncertain_fields.append("rarity_variant")
 
     color = _detect_color(tokens)
@@ -378,9 +506,22 @@ def build_product_identity(
         field_confidence["color"] = 0.0
         uncertain_fields.append("color")
     else:
-        field_confidence["color"] = round(min(0.68, candidate_confidence), 4)
+        field_confidence["color"] = _color_field_confidence(
+            color=color,
+            text=raw_text,
+            candidate_confidence=candidate_confidence,
+            rarity_variant=rarity_variant,
+        )
         if field_confidence["color"] < 0.65:
             uncertain_fields.append("color")
+
+    series = _detect_series(raw_text)
+    field_confidence["series"] = 0.82 if series else 0.0
+    if series is None:
+        uncertain_fields.append("series")
+
+    retailer_exclusive = _detect_retailer_exclusive(raw_text)
+    field_confidence["retailer_exclusive"] = 0.82 if retailer_exclusive else 0.0
 
     packaging = "Carded" if _looks_carded(raw_text) or candidate.condition == "carded" else None
     field_confidence["packaging"] = 0.76 if packaging else 0.0
@@ -414,15 +555,17 @@ def build_product_identity(
 
     identifiers = _detect_identifiers(raw_text)
     return ProductIdentity(
-        category="diecast" if brand in {"Hot Wheels", "Matchbox"} else "collectible",
+        category="diecast" if brand in _SUPPORTED_DIECAST_BRANDS else "collectible",
         brand=brand,
-        product_family="Hot Wheels" if brand == "Hot Wheels" else brand,
+        product_family=brand,
         casting=casting,
         model_name=casting,
         release_year=release_year,
+        series=series,
         color=color,
         rarity_variant=rarity_variant,
         packaging=packaging,
+        retailer_exclusive=retailer_exclusive,
         condition=candidate.condition,
         identifiers=identifiers,
         source_candidate_ids=[candidate.item_id],
@@ -438,31 +581,58 @@ def build_pricing_query_plan(identity: ProductIdentity) -> PricingQueryPlan:
 
     required_anchors = [identity.casting] if identity.casting else [identity.brand]
     optional_anchors: list[str] = []
-    if identity.color and _field_confidence(identity, "color") >= 0.65:
+    primary_optional_anchors: list[str] = []
+    base_identity_text = identity.casting or identity.model_name or ""
+    if identity.color:
         optional_anchors.append(identity.color)
+        if _color_is_primary_query_safe(identity):
+            _append_primary_anchor(
+                primary_optional_anchors,
+                identity.color,
+                base_identity_text=base_identity_text,
+            )
     if identity.release_year and str(identity.release_year) not in set(
-        _TOKEN.findall(_query_text(identity.casting or identity.model_name or ""))
+        _TOKEN.findall(_query_text(base_identity_text))
     ):
         optional_anchors.append(str(identity.release_year))
-    if (
-        identity.rarity_variant
-        and identity.rarity_variant not in {"Mainline"}
-        and _field_confidence(identity, "rarity_variant")
-        >= _rarity_query_confidence_threshold(identity.rarity_variant)
-    ):
+        primary_optional_anchors.append(str(identity.release_year))
+    if identity.rarity_variant and identity.rarity_variant not in {"Mainline"}:
         optional_anchors.append(identity.rarity_variant)
+        if (
+            _field_confidence(identity, "rarity_variant")
+            >= _rarity_query_confidence_threshold(identity.rarity_variant)
+        ):
+            _append_primary_anchor(
+                primary_optional_anchors,
+                identity.rarity_variant,
+                base_identity_text=base_identity_text,
+            )
     if identity.series:
         optional_anchors.append(identity.series)
+        _append_primary_anchor(
+            primary_optional_anchors,
+            identity.series,
+            base_identity_text=base_identity_text,
+        )
+    if identity.retailer_exclusive:
+        optional_anchors.append(identity.retailer_exclusive)
+        _append_primary_anchor(
+            primary_optional_anchors,
+            identity.retailer_exclusive,
+            base_identity_text=base_identity_text,
+        )
     if identity.identifiers:
-        optional_anchors.extend(
+        relevant_identifiers = [
             identifier
             for identifier in identity.identifiers[:2]
             if _identifier_is_pricing_relevant(identity=identity, identifier=identifier)
-        )
+        ]
+        optional_anchors.extend(relevant_identifiers)
+        primary_optional_anchors.extend(relevant_identifiers)
 
     brand_term = "" if identity.brand == "Unknown" else identity.brand
     primary_terms = _dedupe_terms(
-        [brand_term, identity.casting or identity.model_name or "", *optional_anchors]
+        [brand_term, identity.casting or identity.model_name or "", *primary_optional_anchors]
     )
     fallback_queries = _fallback_queries(identity=identity, optional_anchors=optional_anchors)
     return PricingQueryPlan(
@@ -539,6 +709,17 @@ def assess_pricing_identity(
                 possible_castings=possible_castings,
             )
 
+    if identity.brand not in _SUPPORTED_DIECAST_BRANDS:
+        reasons.append("unsupported_or_missing_diecast_brand")
+        return PricingIdentityGateResult(
+            status="insufficient_identity",
+            pricing_allowed=False,
+            error_code="INSUFFICIENT_IDENTITY",
+            message="Lens result lacks a supported diecast product brand.",
+            decision_reasons=tuple(reasons),
+            possible_castings=possible_castings,
+        )
+
     if _has_category_taxonomy(source_text) and catalog_match is None:
         reasons.append("category_taxonomy_candidate")
         return PricingIdentityGateResult(
@@ -546,6 +727,21 @@ def assess_pricing_identity(
             pricing_allowed=False,
             error_code="INSUFFICIENT_IDENTITY",
             message="Lens returned a category or marketplace taxonomy page, not a specific product.",
+            decision_reasons=tuple(reasons),
+            possible_castings=possible_castings,
+        )
+
+    candidate_form_risk = _candidate_form_risk(source_text)
+    if candidate_form_risk is not None:
+        reasons.append(candidate_form_risk)
+        return PricingIdentityGateResult(
+            status="insufficient_identity",
+            pricing_allowed=False,
+            error_code="INSUFFICIENT_IDENTITY",
+            message=(
+                "Lens result appears to be a listing set, modified item, or "
+                "description page rather than a single priceable product candidate."
+            ),
             decision_reasons=tuple(reasons),
             possible_castings=possible_castings,
         )
@@ -731,52 +927,127 @@ class OpenAIIdentityNormalizer:
         api_key: str,
         model: str = "gpt-5.6",
         client: httpx.Client | None = None,
-        timeout_seconds: float = 4.0,
+        timeout_seconds: float | None = 4.0,
+        trace_store: AIInvocationTraceStore | None = None,
+        pricing_store: ModelPricingStore | None = None,
+        cost_calculator: AICostCalculator | None = None,
+        prompt_id: str = "identity-normalizer",
+        prompt_version: str = "v1",
+        schema_version: str = "v1",
     ) -> None:
         self._api_key = api_key
         self._model = model
         self._client = client or httpx.Client(timeout=timeout_seconds)
         self._timeout_seconds = timeout_seconds
         self._fallback = DeterministicIdentityNormalizer()
+        self._trace_store = trace_store
+        self._pricing_store = pricing_store
+        self._cost_calculator = cost_calculator
+        self._prompt_id = prompt_id
+        self._prompt_version = prompt_version
+        self._schema_version = schema_version
 
     def normalize(self, candidate_name: str) -> IdentityNormalizationResult:
         deterministic = self._fallback.normalize(candidate_name)
-        response = self._client.post(
-            self.endpoint,
-            headers={
-                "Authorization": f"Bearer {self._api_key}",
-                "Content-Type": "application/json",
-            },
-            json=self._payload(candidate_name=candidate_name, deterministic=deterministic),
-            timeout=self._timeout_seconds,
-        )
-        response.raise_for_status()
-        data = _json_object_from_text(_extract_response_text(response.json()))
-        pricing_keyword = _bounded_identity_text(
-            data.get("pricing_keyword"),
-            fallback=deterministic.pricing_keyword,
-        )
-        normalized_identity = _bounded_identity_text(
-            data.get("normalized_identity"),
-            fallback=pricing_keyword,
-        )
-        confidence = _bounded_float(data.get("confidence"), default=deterministic.confidence)
-        warnings = _bounded_string_tuple(data.get("warnings"), limit=6, max_length=96)
-        signals = (
-            "model_backed_identity_normalization",
-            *deterministic.signals[:5],
-        )
-        return IdentityNormalizationResult(
-            provider_id=self.adapter_id,
-            original_name=candidate_name,
-            normalized_identity=normalized_identity,
-            pricing_keyword=pricing_keyword,
-            confidence=confidence,
-            cleaned_title=deterministic.cleaned_title,
-            casting_source=deterministic.casting_source,
-            signals=signals[:8],
-            warnings=warnings,
-        )
+        started_at = _now()
+        started = monotonic()
+        usage: _UsageTokens | None = None
+        try:
+            response = self._client.post(
+                self.endpoint,
+                headers={
+                    "Authorization": f"Bearer {self._api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=self._payload(
+                    candidate_name=candidate_name,
+                    deterministic=deterministic,
+                ),
+                timeout=self._timeout_seconds,
+            )
+            response.raise_for_status()
+            response_payload = response.json()
+            usage = _usage_tokens(response_payload)
+            data = _json_object_from_text(_extract_response_text(response_payload))
+            pricing_keyword = _bounded_identity_text(
+                data.get("pricing_keyword"),
+                fallback=deterministic.pricing_keyword,
+            )
+            normalized_identity = _bounded_identity_text(
+                data.get("normalized_identity"),
+                fallback=pricing_keyword,
+            )
+            confidence = _bounded_float(
+                data.get("confidence"),
+                default=deterministic.confidence,
+            )
+            warnings = _bounded_string_tuple(data.get("warnings"), limit=6, max_length=96)
+            signals = (
+                "model_backed_identity_normalization",
+                *deterministic.signals[:5],
+            )
+            result = IdentityNormalizationResult(
+                provider_id=self.adapter_id,
+                original_name=candidate_name,
+                normalized_identity=normalized_identity,
+                pricing_keyword=pricing_keyword,
+                confidence=confidence,
+                cleaned_title=deterministic.cleaned_title,
+                casting_source=deterministic.casting_source,
+                signals=signals[:8],
+                warnings=warnings,
+            )
+            self._record_trace(
+                started_at=started_at,
+                latency_ms=_elapsed_ms(started),
+                status="success",
+                output_parse_status="success",
+                usage=usage,
+                decision_changed=(
+                    result.normalized_identity != deterministic.normalized_identity
+                    or result.pricing_keyword != deterministic.pricing_keyword
+                ),
+                metadata={
+                    "candidate_name_length": len(candidate_name),
+                    "deterministic_confidence": deterministic.confidence,
+                    "model_confidence": result.confidence,
+                },
+            )
+            return result
+        except httpx.TimeoutException as error:
+            self._record_trace(
+                started_at=started_at,
+                latency_ms=_elapsed_ms(started),
+                status="timeout",
+                fallback_used=True,
+                usage=usage,
+                error_code="identity_provider_timeout",
+                error_message=str(error),
+            )
+            raise
+        except httpx.HTTPStatusError as error:
+            self._record_trace(
+                started_at=started_at,
+                latency_ms=_elapsed_ms(started),
+                status="provider_error",
+                fallback_used=True,
+                usage=usage,
+                error_code="identity_provider_error",
+                error_message=str(error),
+            )
+            raise
+        except (json.JSONDecodeError, ValueError, TypeError) as error:
+            self._record_trace(
+                started_at=started_at,
+                latency_ms=_elapsed_ms(started),
+                status="parse_error",
+                output_parse_status="parse_error",
+                fallback_used=True,
+                usage=usage,
+                error_code="identity_provider_parse_error",
+                error_message=str(error),
+            )
+            raise
 
     def _payload(
         self,
@@ -789,6 +1060,10 @@ class OpenAIIdentityNormalizer:
             "rules": [
                 "Return JSON only.",
                 "Preserve exact Hot Wheels casting/version/year/series anchors when present.",
+                "For supported diecast brands, preserve M2 Machines, Auto World, Matchbox, and Johnny Lightning brand anchors.",
+                "If the deterministic baseline is generic or too short, reconstruct the pricing query from the input title instead of copying it.",
+                "Do not collapse a vehicle to make-only queries like 'hot wheels datsun' or 'hot wheels bmw' when model/casting tokens are present.",
+                "Keep price-critical series or retailer tokens such as Boulevard, Car Culture, Silver Series, RLC, Walmart Exclusive, Target Exclusive, and Kmart Exclusive.",
                 "Remove marketplace suffixes, page labels, condition words, and generic listing words.",
                 "Do not invent details that are not present in the input.",
                 "Do not output prices or valuation advice.",
@@ -818,6 +1093,73 @@ class OpenAIIdentityNormalizer:
             ],
             "max_output_tokens": 220,
         }
+
+    def _record_trace(
+        self,
+        *,
+        started_at: str,
+        latency_ms: int,
+        status: str,
+        usage: _UsageTokens | None,
+        output_parse_status: str | None = None,
+        fallback_used: bool = False,
+        decision_changed: bool = False,
+        error_code: str | None = None,
+        error_message: str | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> None:
+        if self._trace_store is None:
+            return
+        context = current_ai_trace_context()
+        reason_codes = context.routing_reason_codes or ("identity_provider_configured",)
+        try:
+            self._trace_store.record(
+                AIInvocationTraceRecord(
+                    call_id=str(uuid4()),
+                    scan_id=context.scan_id,
+                    operation_id=context.operation_id,
+                    task_type="identity_normalization",
+                    provider="openai",
+                    effective_provider="openai",
+                    model=self._model,
+                    prompt_id=self._prompt_id,
+                    prompt_version=self._prompt_version,
+                    schema_version=self._schema_version,
+                    routing_decision_id=context.routing_decision_id,
+                    routing_reason_codes=reason_codes,
+                    started_at=started_at,
+                    completed_at=_now(),
+                    latency_ms=latency_ms,
+                    input_tokens=usage.input_tokens if usage is not None else None,
+                    output_tokens=usage.output_tokens if usage is not None else None,
+                    reasoning_tokens=(
+                        usage.reasoning_tokens if usage is not None else None
+                    ),
+                    total_tokens=usage.total_tokens if usage is not None else None,
+                    estimated_cost_usd=estimate_cost_from_pricing_store(
+                        pricing_store=self._pricing_store,
+                        cost_calculator=self._cost_calculator,
+                        provider="openai",
+                        model=self._model,
+                        input_tokens=usage.input_tokens if usage is not None else None,
+                        output_tokens=usage.output_tokens if usage is not None else None,
+                        reasoning_tokens=(
+                            usage.reasoning_tokens if usage is not None else None
+                        ),
+                    ),
+                    usage_status="available" if usage is not None else "unavailable",
+                    status=status,
+                    fallback_used=fallback_used,
+                    output_parse_status=output_parse_status,
+                    decision_changed=decision_changed,
+                    valuation_recalculated=False,
+                    error_code=error_code,
+                    error_message=error_message,
+                    metadata=metadata,
+                )
+            )
+        except Exception:
+            return
 
 
 def explain_pricing_risk(
@@ -1013,6 +1355,10 @@ def _normalization_confidence(
 def _detect_brand(tokens: list[str]) -> str:
     if "hot" in tokens and "wheels" in tokens:
         return "Hot Wheels"
+    if "m2" in tokens and "machines" in tokens:
+        return "M2 Machines"
+    if "auto" in tokens and "world" in tokens:
+        return "Auto World"
     if "matchbox" in tokens:
         return "Matchbox"
     if "johnny" in tokens and "lightning" in tokens:
@@ -1044,6 +1390,20 @@ def _detect_color(tokens: list[str]) -> str | None:
     return None
 
 
+def _detect_series(text: str) -> str | None:
+    for label, pattern in _SERIES_PATTERNS:
+        if pattern.search(text):
+            return label
+    return None
+
+
+def _detect_retailer_exclusive(text: str) -> str | None:
+    for label, pattern in _RETAILER_EXCLUSIVE_PATTERNS:
+        if pattern.search(text):
+            return label
+    return None
+
+
 def _looks_carded(text: str) -> bool:
     return bool(
         re.search(r"\b(?:carded|moc|nip|blister|on\s+card)\b", text, re.IGNORECASE)
@@ -1068,6 +1428,11 @@ def _derive_casting(
     source = _PAREN_CONTENT.sub(" ", casting_source)
     source = _BRACKET_CONTENT.sub(" ", source)
     source = source.casefold()
+    source = re.sub(
+        r"\bhot\s+wheels\s+boulevard\s+#?\s*\d{1,4}\s+",
+        "hot wheels ",
+        source,
+    )
     if re.search(r"\bt\s*[- ]?\s*hunt\b", source):
         source = re.sub(r"\b\d{1,3}\s*/\s*(\d{1,3})\b", r"\1", source)
     else:
@@ -1077,10 +1442,7 @@ def _derive_casting(
     tokens = _TOKEN.findall(source)
     tokens = _remove_two_digit_year_duplicates(tokens)
     drop = set()
-    if brand == "Hot Wheels":
-        drop.update({"hot", "wheels"})
-    elif brand == "Matchbox":
-        drop.add("matchbox")
+    drop.update(_brand_tokens(brand))
     if release_year is not None:
         drop.add(str(release_year))
     drop.update(
@@ -1103,6 +1465,7 @@ def _derive_casting(
             "fast",
             "furious",
             "htf",
+            "vhtf",
             "anniversary",
             "protector",
             "protected",
@@ -1114,14 +1477,41 @@ def _derive_casting(
         }
     )
     drop.update(_COLOR_TOKENS)
-    core = [
-        token
-        for token in tokens
-        if token not in drop and not (token.isdigit() and len(token) == 1)
-    ]
+    core: list[str] = []
+    for index, token in enumerate(tokens):
+        previous = tokens[index - 1] if index > 0 else ""
+        next_token = tokens[index + 1] if index + 1 < len(tokens) else ""
+        if token == "super" and next_token == "pursuit":
+            core.append(token)
+            continue
+        if token in drop:
+            continue
+        if token.isdigit() and len(token) == 1 and previous not in {"gruppo", "mk"}:
+            continue
+        core.append(token)
     if not core:
         return ""
-    return " ".join(core[:8]).title()
+    return _format_casting(" ".join(core[:10]))
+
+
+def _brand_tokens(brand: str) -> set[str]:
+    return set(_TOKEN.findall(_query_text(brand)))
+
+
+def _format_casting(value: str) -> str:
+    acronym_overrides = {
+        "brz": "BRZ",
+        "f": "F",
+        "hcj96": "HCJ96",
+        "kitt": "KITT",
+        "usa": "USA",
+        "vw": "VW",
+        "xl": "XL",
+    }
+    formatted: list[str] = []
+    for token in _TOKEN.findall(value):
+        formatted.append(acronym_overrides.get(token.casefold(), token.title()))
+    return " ".join(formatted)
 
 
 def _identifier_is_pricing_relevant(
@@ -1129,6 +1519,11 @@ def _identifier_is_pricing_relevant(
     identity: ProductIdentity,
     identifier: str,
 ) -> bool:
+    if (
+        identity.series == "Boulevard"
+        and re.fullmatch(r"#\d{1,4}", identifier.strip())
+    ):
+        return False
     if (
         identifier == "2/5"
         and "camaro offroad" in (identity.casting or "").casefold()
@@ -1147,14 +1542,112 @@ def _field_confidence(identity: ProductIdentity, field: str) -> float:
 
 
 def _rarity_query_confidence_threshold(rarity_variant: str) -> float:
+    if rarity_variant == "Super Treasure Hunt":
+        return 0.85
+    if rarity_variant == "Treasure Hunt":
+        return 0.7
     if rarity_variant == "Premium":
         return 0.6
     return 0.75
 
 
+def _rarity_field_confidence(
+    *,
+    rarity_variant: str,
+    text: str,
+    candidate_confidence: float,
+) -> float:
+    bounded_candidate_confidence = max(0.0, min(1.0, candidate_confidence))
+    normalized = _query_text(text)
+    confidence = min(0.82, bounded_candidate_confidence)
+    if rarity_variant == "Premium":
+        if re.search(r"\bpremium\b", normalized):
+            confidence = max(confidence, 0.68)
+        if re.search(
+            r"\b(?:car\s+culture|boulevard|world\s+tour|deutschland\s+design)\b",
+            normalized,
+        ):
+            confidence = max(confidence, 0.72)
+    elif rarity_variant == "Treasure Hunt":
+        if re.search(r"\btreasure\s+hunt\b", normalized):
+            confidence = max(confidence, 0.78)
+        elif re.search(r"\bt\s*hunt\b", normalized):
+            confidence = max(confidence, 0.66)
+    elif rarity_variant == "Super Treasure Hunt":
+        if re.search(r"\bsuper\s+treasure\s+hunt\b", normalized):
+            confidence = max(confidence, 0.78)
+            if bounded_candidate_confidence >= 0.75:
+                confidence = max(confidence, 0.86)
+        if re.search(r"\bsth\b", normalized):
+            confidence = max(confidence, 0.72)
+    elif rarity_variant in {"Chase", "RLC"} and re.search(
+        rf"\b{re.escape(rarity_variant.casefold())}\b",
+        normalized,
+    ):
+        confidence = max(confidence, 0.72)
+    return round(min(0.95, confidence), 4)
+
+
+def _color_field_confidence(
+    *,
+    color: str,
+    text: str,
+    candidate_confidence: float,
+    rarity_variant: str | None,
+) -> float:
+    bounded_candidate_confidence = max(0.0, min(1.0, candidate_confidence))
+    confidence = min(0.68, bounded_candidate_confidence)
+    if rarity_variant in {"Super Treasure Hunt", "Treasure Hunt", "Chase", "RLC"}:
+        return round(confidence, 4)
+    normalized = _query_text(text)
+    if re.search(rf"\b{re.escape(color.casefold())}\b", normalized):
+        confidence = max(confidence, 0.66)
+    return round(min(0.82, confidence), 4)
+
+
+def _color_is_primary_query_safe(identity: ProductIdentity) -> bool:
+    if not identity.color:
+        return False
+    if identity.series and _anchor_tokens_subset(identity.color, identity.series):
+        return False
+    if identity.rarity_variant in {"Super Treasure Hunt", "Treasure Hunt", "Chase", "RLC"}:
+        return False
+    if _field_confidence(identity, "color") >= 0.65:
+        return True
+    return bool(identity.series or identity.retailer_exclusive)
+
+
+def _append_primary_anchor(
+    primary_optional_anchors: list[str],
+    anchor: str | None,
+    *,
+    base_identity_text: str,
+) -> None:
+    if not anchor:
+        return
+    if _anchor_tokens_subset(anchor, base_identity_text):
+        return
+    primary_optional_anchors.append(anchor)
+
+
+def _anchor_tokens_subset(anchor: str, text: str) -> bool:
+    anchor_tokens = set(_TOKEN.findall(_query_text(anchor)))
+    if not anchor_tokens:
+        return True
+    text_tokens = set(_TOKEN.findall(_query_text(text)))
+    return anchor_tokens.issubset(text_tokens)
+
+
 def _has_category_taxonomy(text: str) -> bool:
     lowered = _query_text(text)
     return any(phrase in lowered for phrase in _CATEGORY_TAXONOMY_PHRASES)
+
+
+def _candidate_form_risk(text: str) -> str | None:
+    for reason, pattern in _CANDIDATE_FORM_RISK_PATTERNS:
+        if pattern.search(text):
+            return reason
+    return None
 
 
 def _contains_vehicle_make(text: str) -> bool:
@@ -1258,4 +1751,59 @@ def _fallback_queries(
 
 
 def _query_text(value: str) -> str:
-    return _WHITESPACE.sub(" ", value).strip().casefold()
+    return _WHITESPACE.sub(" ", value.replace("&", " ")).strip().casefold()
+
+
+@dataclass(frozen=True)
+class _UsageTokens:
+    input_tokens: int | None
+    output_tokens: int | None
+    reasoning_tokens: int | None
+    total_tokens: int | None
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def _elapsed_ms(started: float) -> int:
+    return max(0, int((monotonic() - started) * 1000))
+
+
+def _usage_tokens(payload: dict[str, Any]) -> _UsageTokens | None:
+    usage = payload.get("usage")
+    if not isinstance(usage, dict):
+        return None
+    input_tokens = _int_or_none(
+        usage.get("input_tokens", usage.get("prompt_tokens"))
+    )
+    output_tokens = _int_or_none(
+        usage.get("output_tokens", usage.get("completion_tokens"))
+    )
+    total_tokens = _int_or_none(usage.get("total_tokens"))
+    output_details = usage.get("output_tokens_details")
+    completion_details = usage.get("completion_tokens_details")
+    reasoning_tokens = None
+    if isinstance(output_details, dict):
+        reasoning_tokens = _int_or_none(output_details.get("reasoning_tokens"))
+    if reasoning_tokens is None and isinstance(completion_details, dict):
+        reasoning_tokens = _int_or_none(completion_details.get("reasoning_tokens"))
+    if all(value is None for value in (input_tokens, output_tokens, total_tokens)):
+        return None
+    return _UsageTokens(
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        reasoning_tokens=reasoning_tokens,
+        total_tokens=total_tokens,
+    )
+
+
+def _int_or_none(value: object) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    try:
+        return int(str(value))
+    except (TypeError, ValueError):
+        return None

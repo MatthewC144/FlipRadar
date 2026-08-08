@@ -1,0 +1,312 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-7679d0e8-c4e2-4fd5-920a-0ff03d9754d9",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "16413978864327104294",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "2013 Hot Wheels Treasure Hunt Hw City Fangster"
+      },
+      {
+        "amount": "2.50",
+        "currency": "USD",
+        "evidence_id": "10662013346129888252",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Rare 2013 Hot Wheels Fangster Car Treasure Hunt Th Hw City 53/250"
+      },
+      {
+        "amount": "1.19",
+        "currency": "USD",
+        "evidence_id": "12782600857851028764",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Treasure Hunt Th Hw City Fangster 53/250 Blue W3"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "1057682865433783432",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hw City Fangster Treasure Hunt"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "1501821171224093169",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2013 Treasure Hunt Ford Mustang Gt Concept Hw City"
+      },
+      {
+        "amount": "11.97",
+        "currency": "USD",
+        "evidence_id": "16529270948840819540",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "TREASURE HUNT - Bread Box (Hwps) (regular card) - Hot Wheels HW City - 2013 (41/250)"
+      },
+      {
+        "amount": "1.99",
+        "currency": "USD",
+        "evidence_id": "13718024753919895411",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hw City Blue Fangster (2013) Mattel Die-cast Toy Car 53/250"
+      },
+      {
+        "amount": "15.68",
+        "currency": "USD",
+        "evidence_id": "10327096404932170674",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "2013 Hot Wheels Hw City- Ford Mustang Gt Concept Blue Treasure Hunt"
+      },
+      {
+        "amount": "9.42",
+        "currency": "USD",
+        "evidence_id": "15741464258149868227",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "2013 Hot Wheels Treasure Hunt 14 Hw City-hw Rescue Ford Mustang Gt"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "6186963799537802136",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "2014 Hot Wheels Regular Treasure Hunt Hw City - Fangster B147"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "9363512427811096139",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fangster Blue Yellow \u2013 Hw City 53/250 Y1"
+      },
+      {
+        "amount": "14.23",
+        "currency": "USD",
+        "evidence_id": "13863733259440671484",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "TREASURE HUNT - Hot Wheels HW Racing 2013 (121/250) Circle Trucker"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "7465269582610695730",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2014 Hw City Fangster Treasure Hunt"
+      },
+      {
+        "amount": "39.99",
+        "currency": "USD",
+        "evidence_id": "17979286097611488544",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "2013 Hot Wheels Treasure Hunt Hw City Dodge Challenger Drift Car"
+      },
+      {
+        "amount": "3.49",
+        "currency": "USD",
+        "evidence_id": "5850220356981930887",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2014 Regular Treasure Hunt Hw City Blue & Yellow Fangster"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [],
+  "identity": {
+    "critical_tokens": [],
+    "expected_brand": null,
+    "expected_casting": null,
+    "expected_pricing_keyword": null,
+    "expected_series": null,
+    "expected_variant": null,
+    "expected_year": null
+  },
+  "label_confidence": "ambiguous",
+  "label_notes": "Pending human verification of exact vehicle identity, evidence labels, and failure taxonomy.",
+  "recognition": {
+    "expected_candidate": null,
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-990418488f8339ff",
+        "confidence": 0.1182,
+        "display_name": "RARE NEW 2013 Hot Wheels Fangster Car Treasure Hunt TH HW City 53/250",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-605adae128d9aff6",
+        "confidence": 0.1093,
+        "display_name": "Mattel Hot Wheels Treasure Hunt Cars Vehicles",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-5f1274bde0f87cec",
+        "confidence": 0.1004,
+        "display_name": "2014 Hot Wheels Treasure Hunt - FANGSTER - Hard to Find",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 15,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "RARE NEW 2013 Hot Wheels Fangster Car Treasure Hunt TH HW City 53/250",
+      "selected_pricing_keyword": "2013 hot wheels fangster car treasure hunt th hw city",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1304,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 15,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "RARE NEW 2013 Hot Wheels Fangster Car Treasure Hunt TH HW City 53/250",
+      "selected_pricing_keyword": "2013 hot wheels fangster treasure hunt hw city 53/250",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 1,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 15,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "RARE NEW 2013 Hot Wheels Fangster Car Treasure Hunt TH HW City 53/250",
+      "selected_pricing_keyword": "2013 hot wheels fangster treasure hunt hw city 53/250",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 15,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "RARE NEW 2013 Hot Wheels Fangster Car Treasure Hunt TH HW City 53/250",
+      "selected_pricing_keyword": "2013 hot wheels fangster treasure hunt hw city 53/250",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-7679d0e8-c4e2-4fd5-920a-0ff03d9754d9-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "75659e62aa7e1c8b61ac4785efea97d10f47ebfd6533972c3723676f76e2b741",
+    "size_bytes": 147993
+  }
+}

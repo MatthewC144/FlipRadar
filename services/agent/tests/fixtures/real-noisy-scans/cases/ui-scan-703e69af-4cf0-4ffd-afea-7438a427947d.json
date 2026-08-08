@@ -1,0 +1,340 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "3746098298992225454",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "1998 Hot Wheels Artistic License Alien # 729"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "6423437624783338400",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Vintage NEW NOS Hot Wheels #729 Alien Artistic License Series Diecast Car 1998"
+      },
+      {
+        "amount": "2.49",
+        "currency": "USD",
+        "evidence_id": "13189265443208233300",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "1998 Hot Wheels Artistic License 1/4 White Alien 1/64 Collector 729"
+      },
+      {
+        "amount": "1.99",
+        "currency": "USD",
+        "evidence_id": "10631415400727973077",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels White Alien Car 729 1998"
+      },
+      {
+        "amount": "7.00",
+        "currency": "USD",
+        "evidence_id": "16739922889722660717",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "1998 Hot Wheels 729 Artistic License Series 1/4 Alien White W/chrome 3"
+      },
+      {
+        "amount": "9.62",
+        "currency": "USD",
+        "evidence_id": "1392109814650934383",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "1998 Hot Wheels #729 Artistic License Series 1/4 ALIEN White w/Chrome 3 Spokes"
+      },
+      {
+        "amount": "9.42",
+        "currency": "USD",
+        "evidence_id": "18189543061974593142",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1996/1998 Alien Collector #390/#729"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "476245046738095099",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Alien 390 - 1996 Mainline B"
+      },
+      {
+        "amount": "7.70",
+        "currency": "USD",
+        "evidence_id": "18147171987522001873",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "1998 Hot Wheels Alien 1 Of 4 Artistic License 729 W/t 3 Spoke Chrome"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "16377861442189717345",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "1996 Space Series Alien 3/4 390 - Hot Wheels"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "16878637130862781916",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1996 Space Series Alien 3 Of 4 Collector 390"
+      },
+      {
+        "amount": "10.78",
+        "currency": "USD",
+        "evidence_id": "7684766711600510869",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1996 Space Series 390 Alien Blue & White Hw Logo On Top"
+      },
+      {
+        "amount": "10.78",
+        "currency": "USD",
+        "evidence_id": "18119661963599551920",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1996 Space Series 390 Alien Blue & White Hw Logo On Side"
+      },
+      {
+        "amount": "5.42",
+        "currency": "USD",
+        "evidence_id": "4171443821539674104",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1996 Space Series 3/4 Alien White 5sp Collector 390"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "16855626716113241507",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "1998 Hot Wheels Alien 729/white/hw Artistic License"
+      },
+      {
+        "amount": "4.12",
+        "currency": "USD",
+        "evidence_id": "3744770996668014777",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "1996 Hot Wheels 390 Space Series 3/4 Alien Blue/white W/chrome 5 Spoke"
+      },
+      {
+        "amount": "3.00",
+        "currency": "USD",
+        "evidence_id": "14053860808583579150",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "1996 Hot Wheels 390 Space Series 3 Alien Ctc Card"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant",
+    "year_mismatch",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "alien",
+      "space",
+      "series"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Alien",
+    "expected_pricing_keyword": "Hot Wheels Alien Space Series",
+    "expected_series": "mainline, Space Series",
+    "expected_variant": "Space Series",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels Alien Space Series",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-ce3da18b0c4a719e",
+        "confidence": 0.1259,
+        "display_name": "Hot Wheels 1996/1998 Alien Collector #390/#729 New On Card B138",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-a5c2d7196b81e017",
+        "confidence": 0.1668,
+        "display_name": "Hot Wheels Alien Space Series Collector #390 \"New Item Unopened\" Free Postage",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-8863ba634f941451",
+        "confidence": 0.1077,
+        "display_name": "1:64 Hot Wheels Space Series Rescue #3 Of 4 Cars Read Description",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels 1996/1998 Alien Collector #390/#729 New On Card B138",
+      "selected_pricing_keyword": "hot wheels 1996 1998 alien 390 729 on b138",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 898,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels 1996/1998 Alien Collector #390/#729 New On Card B138",
+      "selected_pricing_keyword": "hot wheels alien 1996 1998 collector 390 729",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels 1996/1998 Alien Collector #390/#729 New On Card B138",
+      "selected_pricing_keyword": "hot wheels alien 1996 1998 collector 390 729",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels 1996/1998 Alien Collector #390/#729 New On Card B138",
+      "selected_pricing_keyword": "hot wheels alien 1996 1998 collector 390 729",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "b38e9e8d5be0ff8e775afe93f1eecc285f591632630dbd6f4af42cd076d7ba39",
+    "size_bytes": 124253
+  }
+}

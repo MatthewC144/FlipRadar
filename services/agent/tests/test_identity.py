@@ -1,10 +1,19 @@
 from __future__ import annotations
 
-import unittest
 import json
+import tempfile
+import unittest
+from pathlib import Path
 
 import httpx
 
+from flipradar_agent.ai_observability import (
+    AICostCalculator,
+    AIInvocationTraceStore,
+    ModelPricingRecord,
+    ModelPricingStore,
+    ai_trace_context,
+)
 from flipradar_agent.identity import (
     DeterministicIdentityNormalizer,
     DeterministicRiskExplainer,
@@ -13,6 +22,7 @@ from flipradar_agent.identity import (
     build_pricing_query_plan,
     build_product_identity,
 )
+from flipradar_agent.storage import AgentStorage
 from flipradar_contracts import Candidate, Money, PriceEvidence
 
 
@@ -132,7 +142,7 @@ class DeterministicIdentityNormalizerTests(unittest.TestCase):
         self.assertEqual(identity.casting, "1967 Chevy Camaro Offroad")
         self.assertEqual(
             plan.primary_query,
-            "hot wheels 1967 chevy camaro offroad premium",
+            "hot wheels 1967 chevy camaro offroad premium fast furious",
         )
 
     def test_marketplace_prefix_does_not_hide_vehicle_casting(self) -> None:
@@ -199,6 +209,50 @@ class DeterministicIdentityNormalizerTests(unittest.TestCase):
         self.assertNotIn("treasure", plan.primary_query)
         self.assertNotIn("protector", plan.primary_query)
         self.assertNotIn("red", plan.primary_query)
+
+    def test_explicit_treasure_hunt_can_drive_pricing_query_despite_low_lens_confidence(
+        self,
+    ) -> None:
+        title = "2025 Hot Wheels Treasure Hunt NISSAN LEAF NISMO RC_02 EV | Lot Of 2 - NEW"
+
+        normalization = DeterministicIdentityNormalizer().normalize(title)
+        identity = build_product_identity(
+            candidate=Candidate(
+                item_id="lens-nissan-leaf-th",
+                display_name=title,
+                condition="carded",
+                confidence=0.29,
+            ),
+            normalization=normalization,
+        )
+        plan = build_pricing_query_plan(identity)
+
+        self.assertEqual(identity.rarity_variant, "Treasure Hunt")
+        self.assertGreaterEqual(identity.field_confidence["rarity_variant"], 0.7)
+        self.assertIn("treasure hunt", plan.primary_query)
+        self.assertNotIn("lot", plan.primary_query)
+
+    def test_premium_with_series_context_can_drive_pricing_query_despite_low_lens_confidence(
+        self,
+    ) -> None:
+        title = "Hot Wheels Premium Car Culture World Tour Alfa Romeo GTV6 3.0"
+
+        normalization = DeterministicIdentityNormalizer().normalize(title)
+        identity = build_product_identity(
+            candidate=Candidate(
+                item_id="lens-alfa-premium",
+                display_name=title,
+                condition="carded",
+                confidence=0.33,
+            ),
+            normalization=normalization,
+        )
+        plan = build_pricing_query_plan(identity)
+
+        self.assertEqual(identity.rarity_variant, "Premium")
+        self.assertGreaterEqual(identity.field_confidence["rarity_variant"], 0.6)
+        self.assertIn("premium", plan.primary_query)
+        self.assertIn("car culture", plan.primary_query)
 
     def test_category_page_terms_do_not_enter_unknown_brand_pricing_query(self) -> None:
         title = "Ford Mustang Shelby GT500 Ford Contemporary Manufacture Diecast Cars for sale"
@@ -293,6 +347,209 @@ class DeterministicIdentityNormalizerTests(unittest.TestCase):
         self.assertIn("variant_super_treasure_hunt_unverified", gate.decision_reasons)
         self.assertEqual(plan.primary_query, "hot wheels 71 mustang funny car 2025")
 
+    def test_unsupported_generic_lens_result_is_not_priced(self) -> None:
+        title = "1977 – MiniAuto"
+        candidate = Candidate(
+            item_id="lens-miniauto",
+            display_name=title,
+            condition="carded",
+            confidence=0.1779,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(title)
+        identity = build_product_identity(candidate=candidate, normalization=normalization)
+        plan = build_pricing_query_plan(identity)
+        gate = assess_pricing_identity(
+            candidate=candidate,
+            normalization=normalization,
+            identity=identity,
+            query_plan=plan,
+            candidates=[candidate],
+        )
+
+        self.assertEqual(identity.brand, "Unknown")
+        self.assertFalse(gate.pricing_allowed)
+        self.assertEqual(gate.status, "insufficient_identity")
+        self.assertIn("unsupported_or_missing_diecast_brand", gate.decision_reasons)
+
+    def test_auction_page_lens_result_is_not_priced(self) -> None:
+        title = "Sold at Auction: HOT WHEELS TREASURE HUNT 4 CAR LOT"
+        candidate = Candidate(
+            item_id="lens-auction-page",
+            display_name=title,
+            condition="carded",
+            confidence=0.2,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(title)
+        identity = build_product_identity(candidate=candidate, normalization=normalization)
+        plan = build_pricing_query_plan(identity)
+        gate = assess_pricing_identity(
+            candidate=candidate,
+            normalization=normalization,
+            identity=identity,
+            query_plan=plan,
+            candidates=[candidate],
+        )
+
+        self.assertFalse(gate.pricing_allowed)
+        self.assertEqual(gate.status, "insufficient_identity")
+        self.assertIn("candidate_auction_page", gate.decision_reasons)
+
+    def test_spanish_marketplace_category_lens_result_is_not_priced(self) -> None:
+        title = (
+            "Las mejores ofertas en Hot Wheels Treasure Hunt Ford Coches Diecast "
+            "contemporáneos de fabricación"
+        )
+        candidate = Candidate(
+            item_id="lens-spanish-category",
+            display_name=title,
+            condition="carded",
+            confidence=0.2,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(title)
+        identity = build_product_identity(candidate=candidate, normalization=normalization)
+        plan = build_pricing_query_plan(identity)
+        gate = assess_pricing_identity(
+            candidate=candidate,
+            normalization=normalization,
+            identity=identity,
+            query_plan=plan,
+            candidates=[candidate],
+        )
+
+        self.assertFalse(gate.pricing_allowed)
+        self.assertEqual(gate.status, "insufficient_identity")
+        self.assertIn("category_taxonomy_candidate", gate.decision_reasons)
+
+    def test_supported_non_hot_wheels_diecast_brands_can_be_priced(self) -> None:
+        for title, expected_brand, expected_query in (
+            (
+                "M2 Machines Coca-Cola 1959 Volkswagen Microbus Deluxe USA Model",
+                "M2 Machines",
+                "m2 machines coca cola 1959 volkswagen microbus deluxe usa",
+            ),
+            (
+                "Auto World Speedway 2020 Ford F-150 Lariat Red",
+                "Auto World",
+                "auto world speedway ford f 150 lariat red 2020",
+            ),
+        ):
+            with self.subTest(title=title):
+                candidate = Candidate(
+                    item_id="lens-supported-brand",
+                    display_name=title,
+                    condition="carded",
+                    confidence=0.68,
+                )
+                normalization = DeterministicIdentityNormalizer().normalize(title)
+                identity = build_product_identity(
+                    candidate=candidate,
+                    normalization=normalization,
+                )
+                plan = build_pricing_query_plan(identity)
+                gate = assess_pricing_identity(
+                    candidate=candidate,
+                    normalization=normalization,
+                    identity=identity,
+                    query_plan=plan,
+                    candidates=[candidate],
+                )
+
+                self.assertEqual(identity.brand, expected_brand)
+                self.assertEqual(plan.primary_query, expected_query)
+                self.assertTrue(gate.pricing_allowed)
+
+    def test_preserves_series_and_retailer_exclusive_pricing_anchors(self) -> None:
+        title = "2025 Hot Wheels Subaru BRZ Walmart Exclusive Zamac"
+        candidate = Candidate(
+            item_id="lens-subaru-brz-zamac",
+            display_name=title,
+            condition="carded",
+            confidence=0.62,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(title)
+        identity = build_product_identity(candidate=candidate, normalization=normalization)
+        plan = build_pricing_query_plan(identity)
+
+        self.assertEqual(identity.brand, "Hot Wheels")
+        self.assertEqual(identity.casting, "Subaru BRZ Walmart Exclusive Zamac")
+        self.assertEqual(identity.retailer_exclusive, "Walmart Exclusive")
+        self.assertIn("Walmart Exclusive", plan.optional_anchors)
+        self.assertNotIn("walmart exclusive walmart exclusive", plan.primary_query)
+
+    def test_promotes_series_and_low_risk_color_to_primary_query(self) -> None:
+        title = "2024 Hot Wheels 90s Street Scene Nissan 300ZX Twin Turbo Blue"
+        candidate = Candidate(
+            item_id="lens-300zx-street-scene",
+            display_name=title,
+            condition="carded",
+            confidence=0.58,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(title)
+        identity = build_product_identity(candidate=candidate, normalization=normalization)
+        plan = build_pricing_query_plan(identity)
+
+        self.assertEqual(identity.series, "90s Street Scene")
+        self.assertEqual(identity.color, "Blue")
+        self.assertIn("90s street scene", plan.primary_query)
+        self.assertIn("blue", plan.primary_query)
+        self.assertIn("90s Street Scene", plan.optional_anchors)
+        self.assertIn("Blue", plan.optional_anchors)
+
+    def test_explicit_low_risk_color_can_drive_pricing_query_despite_low_lens_confidence(
+        self,
+    ) -> None:
+        title = "Hot Wheels 2000 Chevy Nomad Orange #196 NIB"
+        candidate = Candidate(
+            item_id="lens-chevy-nomad-orange",
+            display_name=title,
+            condition="carded",
+            confidence=0.28,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(title)
+        identity = build_product_identity(candidate=candidate, normalization=normalization)
+        plan = build_pricing_query_plan(identity)
+
+        self.assertEqual(identity.color, "Orange")
+        self.assertGreaterEqual(identity.field_confidence["color"], 0.65)
+        self.assertIn("orange", plan.primary_query)
+        self.assertIn("#196", plan.primary_query)
+
+    def test_super_pursuit_mode_preserves_super_as_casting_context(self) -> None:
+        title = "Hot Wheels Knight Rider K.I.T.T. Super Pursuit Mode Black"
+        candidate = Candidate(
+            item_id="lens-kitt-super-pursuit",
+            display_name=title,
+            condition="carded",
+            confidence=0.31,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(title)
+        identity = build_product_identity(candidate=candidate, normalization=normalization)
+        plan = build_pricing_query_plan(identity)
+
+        self.assertIn("Super Pursuit Mode", identity.casting)
+        self.assertIn("super pursuit mode", plan.primary_query)
+        self.assertIn("black", plan.primary_query)
+
+    def test_low_confidence_high_risk_rarity_stays_out_of_primary_query(self) -> None:
+        title = "Hot Wheels 2025 Super Treasure Hunt '71 Mustang Funny Car Red STH w/ Protector"
+        candidate = Candidate(
+            item_id="lens-mustang-sth-risk",
+            display_name=title,
+            condition="carded",
+            confidence=0.61,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(title)
+        identity = build_product_identity(candidate=candidate, normalization=normalization)
+        plan = build_pricing_query_plan(identity)
+
+        self.assertEqual(identity.rarity_variant, "Super Treasure Hunt")
+        self.assertEqual(identity.color, "Red")
+        self.assertEqual(plan.primary_query, "hot wheels 71 mustang funny car 2025")
+        self.assertIn("Super Treasure Hunt", plan.optional_anchors)
+        self.assertIn("Red", plan.optional_anchors)
+        self.assertNotIn("treasure", plan.primary_query)
+        self.assertNotIn("red", plan.primary_query)
+
 
 class DeterministicRiskExplainerTests(unittest.TestCase):
     def test_explains_active_only_risk_without_changing_arithmetic(self) -> None:
@@ -370,6 +627,73 @@ class OpenAIIdentityNormalizerTests(unittest.TestCase):
         text = payload["input"][0]["content"][0]["text"]
         self.assertIn("deterministic_baseline", text)
         self.assertIn("Do not output prices or valuation advice", text)
+
+    def test_records_runtime_ai_invocation_trace_when_configured(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                json={
+                    "output_text": json.dumps(
+                        {
+                            "normalized_identity": "hot wheels honda civic type r",
+                            "pricing_keyword": "hot wheels honda civic type r silver",
+                            "confidence": 0.84,
+                            "warnings": [],
+                        }
+                    ),
+                    "usage": {
+                        "input_tokens": 1000,
+                        "output_tokens": 100,
+                        "total_tokens": 1100,
+                    },
+                },
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = AgentStorage(Path(tmp) / "agent.db")
+            storage.initialize()
+            pricing_store = ModelPricingStore(storage)
+            pricing_store.upsert(
+                ModelPricingRecord(
+                    provider="openai",
+                    model="test-identity-model",
+                    pricing_version="test-pricing",
+                    input_token_price_per_million_usd="2.50",
+                    output_token_price_per_million_usd="15.00",
+                    effective_at="2026-08-04T00:00:00Z",
+                )
+            )
+            normalizer = OpenAIIdentityNormalizer(
+                api_key="test-key",
+                model="test-identity-model",
+                client=httpx.Client(transport=httpx.MockTransport(handler)),
+                trace_store=AIInvocationTraceStore(storage),
+                pricing_store=pricing_store,
+                cost_calculator=AICostCalculator(),
+            )
+
+            with ai_trace_context(scan_id="scan-identity"):
+                normalizer.normalize(
+                    "Hot Wheels '99 Honda Civic Type R Silver Series Diecast Car New | eBay"
+                )
+
+            with storage.connect() as connection:
+                row = connection.execute(
+                    "SELECT * FROM ai_invocation_traces"
+                ).fetchone()
+
+        self.assertIsNotNone(row)
+        self.assertEqual(row["scan_id"], "scan-identity")
+        self.assertEqual(row["task_type"], "identity_normalization")
+        self.assertEqual(row["provider"], "openai")
+        self.assertEqual(row["model"], "test-identity-model")
+        self.assertEqual(row["prompt_id"], "identity-normalizer")
+        self.assertEqual(row["usage_status"], "available")
+        self.assertEqual(row["input_tokens"], 1000)
+        self.assertEqual(row["output_tokens"], 100)
+        self.assertEqual(row["estimated_cost_usd"], "0.004000")
+        self.assertEqual(row["status"], "success")
+        self.assertEqual(row["decision_changed"], 1)
 
 
 if __name__ == "__main__":

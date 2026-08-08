@@ -1,0 +1,502 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-09c195ee-d312-48ae-ba21-7dd3f6b1f12e",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "13.50",
+        "currency": "USD",
+        "evidence_id": "18063909304242563528",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Treasure Hunt Chrysler Pacifica 10/10 New/sealed Hw Metro"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "10506741648451520838",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Treasure Hunt Chrysler Pacifica 165/250 Hw Metro 10/10"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "4627158803817860642",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Chrysler Pacifica Treasure Hunt Hw Metro 10/10"
+      },
+      {
+        "amount": "10.98",
+        "currency": "USD",
+        "evidence_id": "5992527937022307578",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Chrysler Pacifica Mattel Red Toy Car 1/5"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "9076542964662317040",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2021 Treasure Hunt Chrysler Pacifica White Hw Metro 10/10"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "5410210249005049941",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Chrysler Pacifica (Treasure Hunt) 2021 - 165/2503"
+      },
+      {
+        "amount": "4.00",
+        "currency": "USD",
+        "evidence_id": "7666303420471365189",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels 165 Hw Metro Chrysler Pacifica Treasure Hunt"
+      },
+      {
+        "amount": "6.50",
+        "currency": "USD",
+        "evidence_id": "4944599779237935043",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Treasure Hunts Chrysler Pacifica Hw Metro 10/10"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "10062678997684533304",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Metro Treasure Hunt Michelin Hw Tire Shop Chrysler Pacifica D-115"
+      },
+      {
+        "amount": "11.25",
+        "currency": "USD",
+        "evidence_id": "16737327217097274623",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Treasure Hunt 165 Hw Metro 10/10 Chrysler Pacifica"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "17374797885779364425",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels J Case Chrysler Pacifica Treasure Hunt - Hw Metro"
+      },
+      {
+        "amount": "1.79",
+        "currency": "USD",
+        "evidence_id": "11358258175014841644",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Chrysler Pacifica"
+      },
+      {
+        "amount": "2.00",
+        "currency": "USD",
+        "evidence_id": "14087964670389075863",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Treasure Hunt White Chrysler Pacifica 10/10 Metro"
+      },
+      {
+        "amount": "6.49",
+        "currency": "USD",
+        "evidence_id": "18004383070893916031",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Hw Metro 10/10 Treasure Hunt Chrysler Pacifica 165/250"
+      },
+      {
+        "amount": "3.00",
+        "currency": "USD",
+        "evidence_id": "2199189810874881069",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Chrysler Pacifica Treasure Hunt1"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "8729504045662839328",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Chrysler Pacifica Treasure Hunt Diecast Car"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "16582445344084347362",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Hw Metro 10/10 Treasure Hunt Th Chrysler Pacifica"
+      },
+      {
+        "amount": "11.95",
+        "currency": "USD",
+        "evidence_id": "793016007178631452",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Chrysler Pacifica HW Metro Hot Wheels *Buy 4, get *"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "5812068316752531944",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels J Case Chrysler Pacifica Treasure Hunt HW Metro 10/10 165/250"
+      },
+      {
+        "amount": "9.95",
+        "currency": "USD",
+        "evidence_id": "7117970218212254089",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Chrysler Pacifica Hw Metro Treasure Hunt"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "8577744097364695154",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Chrysler Pacifica (Treasure Hunt)"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "7116561360703308470",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2021 Metro White Chrysler Pacifica Treasure Hunt 165 A12"
+      },
+      {
+        "amount": "6.59",
+        "currency": "USD",
+        "evidence_id": "1193957062522807647",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Chrysler Pacifica \"treasure Hunt\" 165 Hw '21 Metro 10/10"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "1619607283347999249",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2021 Treasure Hunt Chrysler Pacifica"
+      },
+      {
+        "amount": "1.79",
+        "currency": "USD",
+        "evidence_id": "2739965662400614562",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Chrysler Pacifica Mud Studs Series 1/5"
+      },
+      {
+        "amount": "8.78",
+        "currency": "USD",
+        "evidence_id": "5248658007701064028",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "Treasure Hunt Hot Wheels Chrysler Pacifica Hw Metro White Blue Orange"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "8680184359166661885",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2021 Treasure Hunt Chrysler Pacifica Hw Metro 10/10 Tire"
+      },
+      {
+        "amount": "7.42",
+        "currency": "USD",
+        "evidence_id": "17407575368089433098",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 28,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Chrysler Pacifica Treasure Hunt - HW"
+      },
+      {
+        "amount": "8.99",
+        "currency": "USD",
+        "evidence_id": "5294836005641377949",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 29,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Metro Treasure Hunt Michelin Hw Tire Shop Chrysler Pacifica"
+      },
+      {
+        "amount": "2.00",
+        "currency": "USD",
+        "evidence_id": "11326428520334233750",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 30,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Chrysler Pacifica Race Team Series Die-Cast Model"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "13413473970585244743",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 31,
+        "source": "serper_google_shopping",
+        "title": "2021 Hot Wheels Treasure Hunt Chrysler Pacifica"
+      },
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "6247125958955193088",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 32,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Treasure Hunt Chrysler Pacifica Short Card"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "8131203460704837714",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 33,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Metro White Chrysler Pacifica Treasure Hunt 165"
+      },
+      {
+        "amount": "8.00",
+        "currency": "USD",
+        "evidence_id": "13751038743190235008",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 34,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - 2021 Treasure Hunt - Chrysler Pacifica White 165/250 Hw"
+      },
+      {
+        "amount": "3.00",
+        "currency": "USD",
+        "evidence_id": "13108243683801001396",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 35,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - Chrysler Pacifica 165 - Treasure Hunt Metro 10/10 (white)"
+      },
+      {
+        "amount": "4.00",
+        "currency": "USD",
+        "evidence_id": "16647938704006408577",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 36,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 165/250 Chrysler Pacifica Hw Metro 10/10 Treasure Hunt"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [],
+  "identity": {
+    "critical_tokens": [],
+    "expected_brand": null,
+    "expected_casting": null,
+    "expected_pricing_keyword": null,
+    "expected_series": null,
+    "expected_variant": null,
+    "expected_year": null
+  },
+  "label_confidence": "ambiguous",
+  "label_notes": "Pending human verification of exact vehicle identity, evidence labels, and failure taxonomy.",
+  "recognition": {
+    "expected_candidate": null,
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-4d7296f0b22a66ef",
+        "confidence": 0.715,
+        "display_name": "2021 Hot Wheels - Chrysler Pacifica - HW Metro 10/10 Treasure Hunt - Short Card",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-2d6947c2fe147ddb",
+        "confidence": 0.1944,
+        "display_name": "Hot Wheels Treasure Hunt Lot Lamborghini Countach Police Car 65 Ford Galaxie",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-dbce110d79cf8b29",
+        "confidence": 0.1523,
+        "display_name": "Hot Wheels 1998 First Editions",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 36,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2021 Hot Wheels - Chrysler Pacifica - HW Metro 10/10 Treasure Hunt - Short Card",
+      "selected_pricing_keyword": "2021 hot wheels chrysler pacifica hw metro treasure hunt short",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 790,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 36,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2021 Hot Wheels - Chrysler Pacifica - HW Metro 10/10 Treasure Hunt - Short Card",
+      "selected_pricing_keyword": "2021 hot wheels chrysler pacifica hw metro 10/10 treasure hunt short card",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 1,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 36,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2021 Hot Wheels - Chrysler Pacifica - HW Metro 10/10 Treasure Hunt - Short Card",
+      "selected_pricing_keyword": "2021 hot wheels chrysler pacifica hw metro 10/10 treasure hunt short card",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 36,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2021 Hot Wheels - Chrysler Pacifica - HW Metro 10/10 Treasure Hunt - Short Card",
+      "selected_pricing_keyword": "2021 hot wheels chrysler pacifica hw metro 10/10 treasure hunt short card",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 6503,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-09c195ee-d312-48ae-ba21-7dd3f6b1f12e-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "968047df955993065705b2f9b0e2968bd70146c24ab80d05f3d104c045b0f84b",
+    "size_bytes": 147421
+  }
+}

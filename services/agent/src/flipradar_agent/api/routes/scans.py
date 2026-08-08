@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+import logging
 
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
 from pydantic import ValidationError
@@ -19,6 +20,7 @@ from flipradar_contracts import (
 from ...comp import CompProviderPort
 from ...jobs import ScanJobStore
 from ...recognition import RecognitionPort
+from ...scan_dataset_collection_runtime import ScanDatasetCollectorPort
 from ...scan_service import (
     ScanService,
     _progress_from_scan_result as service_progress_from_scan_result,
@@ -29,6 +31,7 @@ MAX_FRAME_BYTES = 5 * 1024 * 1024
 MAX_REQUEST_BYTES = MAX_FRAME_BYTES + 256 * 1024
 MAX_METADATA_BYTES = 4 * 1024
 ALLOWED_FRAME_TYPES = {"image/jpeg", "image/webp"}
+logger = logging.getLogger(__name__)
 
 
 def register_scan_routes(
@@ -39,6 +42,7 @@ def register_scan_routes(
     scan_service: ScanService,
     recognition: RecognitionPort,
     late_sold_provider: CompProviderPort | None,
+    dataset_collector: ScanDatasetCollectorPort | None = None,
 ) -> None:
     @app.post("/api/v1/scans/async", response_model=ScanAccepted)
     async def scan_async(
@@ -72,28 +76,44 @@ def register_scan_routes(
         scan_service.capture(request)
 
         def run_background_scan() -> None:
-            if request.mode == "auto":
-                result = _auto_mode_result(
+            scan_result: ScanResult | None = None
+            try:
+                if request.mode == "auto":
+                    result = _auto_mode_result(
+                        request,
+                        recognition_mode=recognition.recognition_mode,
+                        recognition_adapter=recognition.adapter_id,
+                    )
+                    scan_service.save_progress(
+                        service_progress_from_scan_result(result, sequence=1)
+                    )
+                    return
+                scan_result = scan_service.run_scan(
                     request,
-                    recognition_mode=recognition.recognition_mode,
-                    recognition_adapter=recognition.adapter_id,
+                    frame_bytes,
+                    fast_progress_for_late_sold=late_sold_provider is not None,
+                    fast_evidence_refinement=True,
                 )
-                scan_service.save_progress(
-                    service_progress_from_scan_result(result, sequence=1)
+                scan_service.refresh_ai_evidence_refinement(request)
+                scan_service.refresh_late_sold(
+                    request,
+                    frame_bytes,
+                    late_sold_provider=late_sold_provider,
                 )
-                return
-            scan_service.run_scan(
-                request,
-                frame_bytes,
-                fast_progress_for_late_sold=late_sold_provider is not None,
-                fast_evidence_refinement=True,
-            )
-            scan_service.refresh_ai_evidence_refinement(request)
-            scan_service.refresh_late_sold(
-                request,
-                frame_bytes,
-                late_sold_provider=late_sold_provider,
-            )
+            finally:
+                if request.mode == "manual" and dataset_collector is not None:
+                    try:
+                        dataset_collector.collect(
+                            request=request,
+                            frame_bytes=frame_bytes,
+                            frame_content_type=frame.content_type or "image/jpeg",
+                            seed_scan=scan_result,
+                        )
+                    except Exception:
+                        logger.exception(
+                            "UI-triggered scan dataset collection failed",
+                            extra={"scan_id": request.scan_id},
+                        )
 
         background_tasks.add_task(run_background_scan)
         return ScanAccepted(
@@ -217,4 +237,3 @@ def _auto_mode_result(
         recognition_mode=recognition_mode,
         recognition_adapter=recognition_adapter,
     )
-

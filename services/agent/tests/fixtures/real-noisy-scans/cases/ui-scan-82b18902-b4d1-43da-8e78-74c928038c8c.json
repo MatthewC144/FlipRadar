@@ -1,0 +1,138 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-82b18902-b4d1-43da-8e78-74c928038c8c",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "sold_zero_result",
+    "casting_token_loss",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "bmw",
+      "m3",
+      "gt2",
+      "neon",
+      "speeders"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "BMW M3 GT2",
+    "expected_pricing_keyword": "Hot Wheels BMW M3 GT2 Neon Speeders",
+    "expected_series": "Neon Speeders",
+    "expected_variant": "Neon Speeders",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels BMW M3 GT2 Neon Speeders",
+    "raw_candidates": []
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": []
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-82b18902-b4d1-43da-8e78-74c928038c8c-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "152daf5ed16b43bd4c7e8b60f7a67854f886f62b7484dd35f7de2cfc4b95fd69",
+    "size_bytes": 107770
+  }
+}

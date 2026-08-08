@@ -71,6 +71,12 @@ class SecurityGateTests(unittest.TestCase):
                 "FLIPRADAR_VERIFIER_DIRECT_CONFIRM_THRESHOLD",
                 "FLIPRADAR_OPENAI_VERIFIER_MODEL",
                 "FLIPRADAR_OPENAI_VERIFIER_TIMEOUT_SECONDS",
+                "FLIPRADAR_IDENTITY_PROVIDER",
+                "FLIPRADAR_OPENAI_IDENTITY_MODEL",
+                "FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS",
+                "FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER",
+                "FLIPRADAR_OPENAI_EVIDENCE_MODEL",
+                "FLIPRADAR_OPENAI_EVIDENCE_TIMEOUT_SECONDS",
                 "FLIPRADAR_APIFY_SOLD_TIMEOUT_SECONDS",
                 "FLIPRADAR_SOLD_PRICE_PROVIDER",
                 "FLIPRADAR_COMPARE_LEGACY_SOLD_PROVIDER",
@@ -96,6 +102,7 @@ class SecurityGateTests(unittest.TestCase):
     def test_product_source_network_urls_are_allowlisted(self) -> None:
         allowed_prefixes = (
             "http://127.0.0.1:8765/",
+            "http://schemas.openxmlformats.org/",
             "https://api.apify.com/",
             "https://api.ebay.com/",
             "https://api.openai.com/",

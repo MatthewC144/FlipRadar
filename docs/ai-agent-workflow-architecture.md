@@ -38,8 +38,8 @@ The important architectural choice is that AI improves product identity and evid
 
 | Environment variable | Purpose | Safe fallback |
 |---|---|---|
-| `FLIPRADAR_IDENTITY_PROVIDER=deterministic\|openai` | Selects the identity normalization provider. | Missing `OPENAI_API_KEY` or runtime failure falls back to deterministic normalization and records diagnostics. |
-| `FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=deterministic\|openai` | Selects the evidence relevance verifier provider. | Missing `OPENAI_API_KEY` or runtime failure falls back to deterministic evidence filtering and records diagnostics. |
+| `FLIPRADAR_IDENTITY_PROVIDER=deterministic\|identity_ai\|openai` | Selects the identity normalization provider. Current live-scan choice is `identity_ai`; `openai` remains a backwards-compatible alias. | Missing `OPENAI_API_KEY` or runtime failure falls back to deterministic normalization and records diagnostics. |
+| `FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=deterministic\|openai` | Selects the evidence relevance verifier provider. Keep deterministic for the current live-scan path; AI evidence checks are reserved for eval/experiments. | Missing `OPENAI_API_KEY` or runtime failure falls back to deterministic evidence filtering and records diagnostics. |
 | `FLIPRADAR_VERIFIER_PROVIDER=disabled\|...` | Controls the optional candidate verifier / repricing path. | Disabled or failing verifier does not block the baseline valuation path. |
 
 ## AI owns vs deterministic owns

@@ -53,9 +53,9 @@ AI-backed providers may improve recognition, identity, candidate selection, or e
 | `FLIPRADAR_ENABLE_MULTIMODAL_VERIFIER` | Enables candidate verifier routing | Enabled by default; does not authorize verifier to block the first estimate. |
 | `FLIPRADAR_VERIFIER_PROVIDER` | Candidate verifier provider | `deterministic` by default; `openai` falls back if key/config is missing. |
 | `FLIPRADAR_OPENAI_VERIFIER_TIMEOUT_SECONDS` | OpenAI candidate verifier timeout | Defaults to 8s, bounded 1-30s. |
-| `FLIPRADAR_IDENTITY_PROVIDER` | Identity normalizer provider | `deterministic` by default; OpenAI is optional and must fall back safely. |
+| `FLIPRADAR_IDENTITY_PROVIDER` | Identity normalizer provider | Current production-oriented choice is `identity_ai` / `openai`; missing key or runtime failure falls back safely. |
 | `FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS` | OpenAI identity timeout | Defaults to 4s, bounded 1-15s. |
-| `FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER` | Evidence verifier provider | `deterministic` by default; optional OpenAI must not perform valuation. |
+| `FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER` | Evidence verifier provider | Keep `deterministic` for the current live scan path; optional OpenAI evidence checks are reserved for eval/experiments. |
 | `FLIPRADAR_OPENAI_EVIDENCE_TIMEOUT_SECONDS` | OpenAI evidence verifier timeout | Defaults to 4s, bounded 1-15s. |
 
 Subject crop experiment dependency:

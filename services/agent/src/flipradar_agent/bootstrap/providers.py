@@ -2,6 +2,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..ai_observability import (
+    AICostCalculator,
+    AIInvocationTraceStore,
+    ModelPricingStore,
+    VerificationRoutingDecisionStore,
+)
 from ..apify import (
     ApifyAutomationLabSoldListingsAdapter,
     ApifyCredentials,
@@ -79,6 +85,14 @@ class ProviderRuntime:
     staging: InMemoryFrameStaging | None
 
 
+@dataclass(frozen=True)
+class _AIObservabilityRuntime:
+    trace_store: AIInvocationTraceStore | None
+    routing_store: VerificationRoutingDecisionStore | None
+    pricing_store: ModelPricingStore | None
+    cost_calculator: AICostCalculator | None
+
+
 def build_provider_runtime(
     *,
     settings: AgentSettings,
@@ -89,17 +103,21 @@ def build_provider_runtime(
     identity_normalizer_adapter: IdentityNormalizerPort | None = None,
     evidence_verifier_adapter: EvidenceRelevanceVerifierPort | None = None,
 ) -> ProviderRuntime:
+    ai_observability = _ai_observability_runtime(job_store)
     verifier, verifier_selection = _selected_candidate_verifier(
         settings=settings,
         injected=verifier_adapter,
+        ai_observability=ai_observability,
     )
     identity_normalizer, identity_selection = _selected_identity_normalizer(
         settings=settings,
         injected=identity_normalizer_adapter,
+        ai_observability=ai_observability,
     )
     evidence_verifier, evidence_verifier_selection = _selected_evidence_verifier(
         settings=settings,
         injected=evidence_verifier_adapter,
+        ai_observability=ai_observability,
     )
     recognition, staging = _selected_recognition(
         settings=settings,
@@ -141,9 +159,23 @@ def _selected_candidate_verifier(
     *,
     settings: AgentSettings,
     injected: CandidateVerificationPort | None,
+    ai_observability: _AIObservabilityRuntime | None = None,
 ) -> tuple[CandidateVerificationPort, dict[str, str | None]]:
     if injected is None:
-        return candidate_verifier_with_selection_from_environment(settings)
+        return candidate_verifier_with_selection_from_environment(
+            settings,
+            trace_store=(
+                ai_observability.trace_store if ai_observability is not None else None
+            ),
+            pricing_store=(
+                ai_observability.pricing_store if ai_observability is not None else None
+            ),
+            cost_calculator=(
+                ai_observability.cost_calculator
+                if ai_observability is not None
+                else None
+            ),
+        )
     return injected, {
         "requested_verifier_provider": "injected",
         "effective_verifier_provider": injected.adapter_id,
@@ -155,9 +187,23 @@ def _selected_identity_normalizer(
     *,
     settings: AgentSettings,
     injected: IdentityNormalizerPort | None,
+    ai_observability: _AIObservabilityRuntime | None = None,
 ) -> tuple[IdentityNormalizerPort, dict[str, str | None]]:
     if injected is None:
-        return identity_normalizer_with_selection_from_environment(settings)
+        return identity_normalizer_with_selection_from_environment(
+            settings,
+            trace_store=(
+                ai_observability.trace_store if ai_observability is not None else None
+            ),
+            pricing_store=(
+                ai_observability.pricing_store if ai_observability is not None else None
+            ),
+            cost_calculator=(
+                ai_observability.cost_calculator
+                if ai_observability is not None
+                else None
+            ),
+        )
     return injected, {
         "requested_identity_provider": "injected",
         "effective_identity_provider": injected.adapter_id,
@@ -169,9 +215,28 @@ def _selected_evidence_verifier(
     *,
     settings: AgentSettings,
     injected: EvidenceRelevanceVerifierPort | None,
+    ai_observability: _AIObservabilityRuntime | None = None,
 ) -> tuple[EvidenceRelevanceVerifierPort, dict[str, str | None]]:
     if injected is None:
-        return evidence_verifier_with_selection_from_environment(settings)
+        return evidence_verifier_with_selection_from_environment(
+            settings,
+            trace_store=(
+                ai_observability.trace_store if ai_observability is not None else None
+            ),
+            routing_store=(
+                ai_observability.routing_store
+                if ai_observability is not None
+                else None
+            ),
+            pricing_store=(
+                ai_observability.pricing_store if ai_observability is not None else None
+            ),
+            cost_calculator=(
+                ai_observability.cost_calculator
+                if ai_observability is not None
+                else None
+            ),
+        )
     return injected, {
         "requested_evidence_verifier_provider": "injected",
         "effective_evidence_verifier_provider": injected.adapter_id,
@@ -308,6 +373,10 @@ def candidate_verifier_from_environment() -> CandidateVerificationPort:
 
 def candidate_verifier_with_selection_from_environment(
     settings: AgentSettings | None = None,
+    *,
+    trace_store: AIInvocationTraceStore | None = None,
+    pricing_store: ModelPricingStore | None = None,
+    cost_calculator: AICostCalculator | None = None,
 ) -> tuple[CandidateVerificationPort, dict[str, str | None]]:
     settings = settings or load_agent_settings()
     provider = settings.verifier_provider
@@ -338,6 +407,9 @@ def candidate_verifier_with_selection_from_environment(
             api_key=settings.openai_api_key,
             model=settings.openai_verifier_model or "gpt-5.6",
             timeout_seconds=settings.openai_verifier_timeout_seconds,
+            trace_store=trace_store,
+            pricing_store=pricing_store,
+            cost_calculator=cost_calculator,
         )
         return verifier, {
             "requested_verifier_provider": requested,
@@ -354,6 +426,10 @@ def candidate_verifier_with_selection_from_environment(
 
 def identity_normalizer_with_selection_from_environment(
     settings: AgentSettings | None = None,
+    *,
+    trace_store: AIInvocationTraceStore | None = None,
+    pricing_store: ModelPricingStore | None = None,
+    cost_calculator: AICostCalculator | None = None,
 ) -> tuple[IdentityNormalizerPort, dict[str, str | None]]:
     settings = settings or load_agent_settings()
     provider = settings.identity_provider
@@ -365,7 +441,7 @@ def identity_normalizer_with_selection_from_environment(
             "effective_identity_provider": normalizer.adapter_id,
             "identity_provider_fallback_reason": None,
         }
-    if provider == "openai":
+    if provider in {"openai", "identity_ai", "identity-ai"}:
         if not settings.openai_api_key:
             normalizer = DeterministicIdentityNormalizer()
             return normalizer, {
@@ -377,6 +453,9 @@ def identity_normalizer_with_selection_from_environment(
             api_key=settings.openai_api_key,
             model=settings.openai_identity_model or "gpt-5.6",
             timeout_seconds=settings.openai_identity_timeout_seconds,
+            trace_store=trace_store,
+            pricing_store=pricing_store,
+            cost_calculator=cost_calculator,
         )
         return normalizer, {
             "requested_identity_provider": requested,
@@ -393,6 +472,11 @@ def identity_normalizer_with_selection_from_environment(
 
 def evidence_verifier_with_selection_from_environment(
     settings: AgentSettings | None = None,
+    *,
+    trace_store: AIInvocationTraceStore | None = None,
+    routing_store: VerificationRoutingDecisionStore | None = None,
+    pricing_store: ModelPricingStore | None = None,
+    cost_calculator: AICostCalculator | None = None,
 ) -> tuple[EvidenceRelevanceVerifierPort, dict[str, str | None]]:
     settings = settings or load_agent_settings()
     provider = settings.evidence_verifier_provider
@@ -416,10 +500,16 @@ def evidence_verifier_with_selection_from_environment(
             api_key=settings.openai_api_key,
             model=settings.openai_evidence_model or "gpt-5.6",
             timeout_seconds=settings.openai_evidence_timeout_seconds,
+            trace_store=trace_store,
+            pricing_store=pricing_store,
+            cost_calculator=cost_calculator,
         )
         verifier: EvidenceRelevanceVerifierPort
         if provider in {"conditional_openai", "conditional-openai"}:
-            verifier = ConditionalEvidenceRelevanceVerifier(delegate=openai_verifier)
+            verifier = ConditionalEvidenceRelevanceVerifier(
+                delegate=openai_verifier,
+                routing_store=routing_store,
+            )
         else:
             verifier = openai_verifier
         return verifier, {
@@ -433,6 +523,20 @@ def evidence_verifier_with_selection_from_environment(
         "effective_evidence_verifier_provider": verifier.adapter_id,
         "evidence_verifier_fallback_reason": f"Unsupported evidence verifier provider '{requested}'; deterministic evidence verifier was used.",
     }
+
+
+def _ai_observability_runtime(
+    job_store: ScanJobStore | None,
+) -> _AIObservabilityRuntime | None:
+    if job_store is None:
+        return None
+    storage = job_store.storage
+    return _AIObservabilityRuntime(
+        trace_store=AIInvocationTraceStore(storage),
+        routing_store=VerificationRoutingDecisionStore(storage),
+        pricing_store=ModelPricingStore(storage),
+        cost_calculator=AICostCalculator(),
+    )
 
 
 def _provider_selection(

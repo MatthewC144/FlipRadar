@@ -53,7 +53,18 @@ class AgentSettingsTests(unittest.TestCase):
         self.assertEqual(settings.verifier_direct_confirm_threshold, 0.0)
         self.assertEqual(settings.openai_verifier_timeout_seconds, 30.0)
 
+    def test_identity_timeout_can_be_disabled_for_dataset_collection(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS": "none",
+            },
+            clear=False,
+        ):
+            settings = load_agent_settings()
+
+        self.assertIsNone(settings.openai_identity_timeout_seconds)
+
 
 if __name__ == "__main__":
     unittest.main()
-

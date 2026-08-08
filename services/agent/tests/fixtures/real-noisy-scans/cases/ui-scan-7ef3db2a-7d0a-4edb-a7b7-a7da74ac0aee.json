@@ -1,0 +1,249 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-7ef3db2a-7d0a-4edb-a7b7-a7da74ac0aee",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "8.99",
+        "currency": "USD",
+        "evidence_id": "13442216149430697160",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1994 Mercedes-AMG C-Class DTM Touring Car"
+      },
+      {
+        "amount": "17.95",
+        "currency": "USD",
+        "evidence_id": "392305765850338018",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "HOT WHEELS CAR CULTURE 1994 AMG MERCEDES C-CLASS DTM TOURING CAR"
+      },
+      {
+        "amount": "16.00",
+        "currency": "USD",
+        "evidence_id": "6323333003026849038",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Car Culture 1994 AMG-Mercedes C-Class DTM Touring Car"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "17646281837292330412",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "2022 Hot Wheels Premium 1994 AMG-Mercedes C-Class DTM Touring Car"
+      },
+      {
+        "amount": "7.95",
+        "currency": "USD",
+        "evidence_id": "6174310496187016539",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium 1994 Amg-mercedes C-class Dtm Touring Car Silver"
+      },
+      {
+        "amount": "6.95",
+        "currency": "USD",
+        "evidence_id": "6903717985997433228",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Race Day 1994 Amg-mercedes C-class Dtm Touring Car"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "car",
+      "culture",
+      "deutschland",
+      "design",
+      "1994",
+      "amg",
+      "mercedes",
+      "c",
+      "class",
+      "dtm"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "1994 AMG-Mercedes C-Class DTM",
+    "expected_pricing_keyword": "Hot Wheels Car Culture Deutschland Design 1994 AMG-Mercedes C-Class DTM",
+    "expected_series": "Car Culture, Premium",
+    "expected_variant": "Deutschland Design",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels Car Culture Deutschland Design 1994 AMG-Mercedes C-Class DTM",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-268c9289cf4765c8",
+        "confidence": 0.7663,
+        "display_name": "Hot Wheels 1994 AMG Mercedes C Class DTM Touring Car Deutschland Design Diecast",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-deb5271af7177251",
+        "confidence": 0.1725,
+        "display_name": "Hotwheels Premium Car Culture 1:64 modelo de coche 1994 AMG-Mercedes Clase C DTM Touring Car Deutschland dise\u00f1o aleaci\u00f3n juguete coleccionable - AliExpress 26",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-d93043e17bf57a04",
+        "confidence": 0.0943,
+        "display_name": "ToyCollectorStore",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 6,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels 1994 AMG Mercedes C Class DTM Touring Car Deutschland Design Diecast",
+      "selected_pricing_keyword": "hot wheels 1994 amg mercedes c class dtm touring car deutschland design",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 769,
+        "verify_evidence_relevance": 15
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 6,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels 1994 AMG Mercedes C Class DTM Touring Car Deutschland Design Diecast",
+      "selected_pricing_keyword": "hot wheels 1994 amg mercedes c class dtm touring car deutschland design",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 3
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 6,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels 1994 AMG Mercedes C Class DTM Touring Car Deutschland Design Diecast",
+      "selected_pricing_keyword": "hot wheels 1994 amg mercedes c class dtm touring car deutschland design",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 6,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels 1994 AMG Mercedes C Class DTM Touring Car Deutschland Design Diecast",
+      "selected_pricing_keyword": "hot wheels 1994 amg mercedes c class dtm touring car deutschland design",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 8042,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-7ef3db2a-7d0a-4edb-a7b7-a7da74ac0aee-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "fa68176baf5110af6ea080c6b1447e50f73c94ef1bf756d996678fa2f7f2c7f2",
+    "size_bytes": 163410
+  }
+}

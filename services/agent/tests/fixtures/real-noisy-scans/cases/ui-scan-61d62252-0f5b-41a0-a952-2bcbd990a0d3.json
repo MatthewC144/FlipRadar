@@ -1,0 +1,484 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-61d62252-0f5b-41a0-a952-2bcbd990a0d3",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "8965077324001383407",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "2024 HOT WHEELS Ice Charger Fast & Furious"
+      },
+      {
+        "amount": "24.99",
+        "currency": "USD",
+        "evidence_id": "8247900105246142222",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Dodge Charger Ice Fast & Furious 8/10"
+      },
+      {
+        "amount": "10.39",
+        "currency": "USD",
+        "evidence_id": "12615843609979718298",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Ice Charger Fast & Furious 78/250 Hw Screen Time 6/10"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "9217078398798846985",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ice Charger - Mainline (2024) 78/25019"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "1327035964340315566",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ice Charger 78/250 - 2024 Mainline A"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "6167067031340100173",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | 2024 Hot Wheels - #78 Ice Charger Silver | Color: Silver | Size: Os | Thingstodust's Closet"
+      },
+      {
+        "amount": "10.78",
+        "currency": "USD",
+        "evidence_id": "595635454792998109",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 Hw Screen Time Series 78 Ice Charger Gray W/ Y5s Fast"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "4192526892616969137",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ice Charger HW Screen Time"
+      },
+      {
+        "amount": "4.00",
+        "currency": "USD",
+        "evidence_id": "2329119765441031358",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Ice Charger Fast & Furious 6 Hw Screen Time Car 1/64"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "16404332521141561099",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 Satin Gray Ice Charger 78, Hot Wheels Screen Time 6/10"
+      },
+      {
+        "amount": "23.91",
+        "currency": "USD",
+        "evidence_id": "13845779192297490772",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Dodge Ice Charger FAST and FURIOUS Diecast Die Cast toy toys rare vintage"
+      },
+      {
+        "amount": "8.49",
+        "currency": "USD",
+        "evidence_id": "4912944126298494876",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - 2024 Hw Screen Time 6/10 Ice Charger 78/250 (bbhtb34)"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "5364354410090892904",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 Mainline E Case Hw Screen Time Ice Charger Fast &"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "2082325427872866119",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Fate of the Furious HW Screen Time Ice Charger Diecast Car"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "11306197321409631934",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "2024 hot Wheels Screen Time 6/10 Ice Charger 78/250 Fast And"
+      },
+      {
+        "amount": "9.74",
+        "currency": "USD",
+        "evidence_id": "6699381836894846421",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Ice Charger Fast & Furious 78/250 Screen Time 6/10"
+      },
+      {
+        "amount": "7.00",
+        "currency": "USD",
+        "evidence_id": "7860639024244215245",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "Ice Charger 78 Fate Of The Furious 2024 Hot Wheels Case D"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "9660748516112320538",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Track Stars Auto Ice Charger grau 7 cm"
+      },
+      {
+        "amount": "3.16",
+        "currency": "USD",
+        "evidence_id": "15521248239226653988",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 Hw Screen Time 6/10 Gray Dodge Ice Charger Mopar"
+      },
+      {
+        "amount": "1.99",
+        "currency": "USD",
+        "evidence_id": "4163496543029021063",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Ice Charger The Fate Of The Furious 78/250 Gray"
+      },
+      {
+        "amount": "10.78",
+        "currency": "USD",
+        "evidence_id": "15098959387657007836",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Dodge Ice Charger Fast and Furious Metal Diecast Scale Model | Gift for Boyfriend | Car Guy Gift | Muscle Car Lover Gift"
+      },
+      {
+        "amount": "3.25",
+        "currency": "USD",
+        "evidence_id": "11554741566861446839",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Fast And Furious Ice Charger Screen Time"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "11815866720589149247",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Hw Screen Time Ice Charger Fast & Furious W/y5 Wheels"
+      },
+      {
+        "amount": "1.79",
+        "currency": "USD",
+        "evidence_id": "11769035183859663353",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Hw Screen Time 6/10 Ice Charger Fast And Furious"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "9608317645755578622",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Screen Time 6/10 Ice Charger - The Fate Of The Furious"
+      },
+      {
+        "amount": "4.00",
+        "currency": "USD",
+        "evidence_id": "5494471868281961412",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Ice Charger Fast & Furious"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "12211982472452263069",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "Fate of the Furious Ice Charger Hot Wheels in Package"
+      },
+      {
+        "amount": "8.00",
+        "currency": "USD",
+        "evidence_id": "17044368132921574299",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 28,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Ice Charger Gray Hw Screen Time The Fate Of The"
+      },
+      {
+        "amount": "10.99",
+        "currency": "USD",
+        "evidence_id": "1843900072830078379",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 29,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Fate Of The Furious Ice Charger Rt Hw Screen Time"
+      },
+      {
+        "amount": "0.99",
+        "currency": "USD",
+        "evidence_id": "8812049437287757926",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 30,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ice Charger Silver Fate Of The Furious Hw Screen Time 2024"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "6932544008294324465",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 31,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Ice Charger Hw Screen Time - Fate Of The Furious 1/64"
+      },
+      {
+        "amount": "3.50",
+        "currency": "USD",
+        "evidence_id": "10162894966881386612",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 32,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 Hw Screen Time 6/10 Dodge Ice Charger 78/250 (gray)"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "3546636140201847667",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 33,
+        "source": "serper_google_shopping",
+        "title": "2024 HOT WHEELS 78 Silver Ice Charger Fast Furious HW Screen Time 6/10"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [],
+  "identity": {
+    "critical_tokens": [],
+    "expected_brand": null,
+    "expected_casting": null,
+    "expected_pricing_keyword": null,
+    "expected_series": null,
+    "expected_variant": null,
+    "expected_year": null
+  },
+  "label_confidence": "ambiguous",
+  "label_notes": "Pending human verification of exact vehicle identity, evidence labels, and failure taxonomy.",
+  "recognition": {
+    "expected_candidate": null,
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-d867c151e0b5afa5",
+        "confidence": 0.2201,
+        "display_name": "2024 Hot Wheels Ice Charger Fast & Furious | Mercari",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-3f105413878d7d6f",
+        "confidence": 0.1567,
+        "display_name": "2017 Hot Wheels #266 HW Screen Time-The Fate of Furious 2/10 ICE CHARGER Gray",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-19debb9482842877",
+        "confidence": 0.1567,
+        "display_name": "Hot Wheels '57 Chevy 121/250 HW Art Cars 6/10 - Walmart.com",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 33,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2024 Hot Wheels Ice Charger Fast & Furious | Mercari",
+      "selected_pricing_keyword": "2024 hot wheels ice charger fast furious",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1216,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 33,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2024 Hot Wheels Ice Charger Fast & Furious | Mercari",
+      "selected_pricing_keyword": "2024 hot wheels ice charger fast & furious",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 3,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 33,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2024 Hot Wheels Ice Charger Fast & Furious | Mercari",
+      "selected_pricing_keyword": "2024 hot wheels ice charger fast & furious",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 40,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2017 Hot Wheels #266 HW Screen Time-The Fate of Furious 2/10 ICE CHARGER Gray",
+      "selected_pricing_keyword": "2017 hot wheels #266 hw screen time the fate of furious 2/10 ice charger gray",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_repriced_valuation": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "retrieve_repriced_comps": 1087,
+        "verify_candidate": 10729,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Verifier selected a different candidate; repricing with the verified candidate.",
+        "Estimate updated after verifier selected a different candidate.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-61d62252-0f5b-41a0-a952-2bcbd990a0d3-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "5eb4e39b07f5e58ae20db4ad926405a84619561a0df983662e232e5f51cdaa46",
+    "size_bytes": 145474
+  }
+}

@@ -1,0 +1,288 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "1599754227163693993",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "2023 Hot Wheels Target Exclusive Red Edition #4 Ford Escort RS2000 Black 145B"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "2074012708922190085",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2023 Hot Wheels Red Edition 1/12 Ford Escort Rs2000 Target Exclusive"
+      },
+      {
+        "amount": "10.95",
+        "currency": "USD",
+        "evidence_id": "13195299406990878336",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "2023 Hot Wheels 4/250 \"ford Escort Rs2000\" 1/12 Red Edition, Target"
+      },
+      {
+        "amount": "22.00",
+        "currency": "USD",
+        "evidence_id": "16392519187158825097",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ford Escort RS2000 Red Edition Target Exclusive - New Toys & Collectibles | Color: Gold"
+      },
+      {
+        "amount": "6.99",
+        "currency": "USD",
+        "evidence_id": "14616569995212916938",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2023 Target Red Edition Ford Escort Rs2000 Read"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "1643553470086537180",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ford Escort RS2000 4/250 Red Edition 2023 Mainline A"
+      },
+      {
+        "amount": "6.99",
+        "currency": "USD",
+        "evidence_id": "11745340507451202074",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2023 Target Red Edition Exclusive Ford Escort Rs2000"
+      },
+      {
+        "amount": "12.49",
+        "currency": "USD",
+        "evidence_id": "13530196593028513821",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "2023 Hot Wheels Ford Escort Rs2000 Red Edition 1/12 4/250 Target"
+      },
+      {
+        "amount": "9.95",
+        "currency": "USD",
+        "evidence_id": "1868719735621898318",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Red Edition Ford Escort Rs2000 & Retro Rs2000 Hw Diecast"
+      },
+      {
+        "amount": "19.95",
+        "currency": "USD",
+        "evidence_id": "4361526486639426021",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Target Exclusive Red Edition Ford Escort Rs2000 X Pack Mki"
+      },
+      {
+        "amount": "15.95",
+        "currency": "USD",
+        "evidence_id": "13515275758002929884",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "2023 Hot Wheels Target Exclusive Ford Escort Rs2000, Red Edition 1/12,"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant",
+    "year_mismatch",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "red",
+      "edition",
+      "ford",
+      "escort",
+      "rs2000"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Ford Escort RS2000",
+    "expected_pricing_keyword": "Hot Wheels Red Edition Ford Escort RS2000",
+    "expected_series": "mainline",
+    "expected_variant": "Red Edition",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels Red Edition Ford Escort RS2000",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-6ccfe5b411cdb80b",
+        "confidence": 0.5865,
+        "display_name": "Hot Wheels 2023 Target Red Edition Ford Escort RS2000 *read*",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-641f03cac0f19019",
+        "confidence": 0.1573,
+        "display_name": "Hot Wheels FORD ESCORT RS2000 RED Retro Racers",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-03566d2efcc1d1e4",
+        "confidence": 0.1073,
+        "display_name": "Hot Wheels New Models Ford",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 11,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels 2023 Target Red Edition Ford Escort RS2000 *read*",
+      "selected_pricing_keyword": "hot wheels 2023 target red edition ford escort rs2000 read",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1680,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 11,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels 2023 Target Red Edition Ford Escort RS2000 *read*",
+      "selected_pricing_keyword": "hot wheels 2023 target red edition ford escort rs2000",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 11,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels 2023 Target Red Edition Ford Escort RS2000 *read*",
+      "selected_pricing_keyword": "hot wheels 2023 target red edition ford escort rs2000",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 11,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels 2023 Target Red Edition Ford Escort RS2000 *read*",
+      "selected_pricing_keyword": "hot wheels 2023 target red edition ford escort rs2000",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "5152ce093230fb66cf8cfdb27585cc56dc3240b0d737a5ffb98c6ab9ebec75ee",
+    "size_bytes": 92015
+  }
+}

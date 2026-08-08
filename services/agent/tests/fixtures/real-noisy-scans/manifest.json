@@ -1,0 +1,282 @@
+{
+  "cases": [
+    {
+      "case_id": "hotwheels-smoke-001",
+      "path": "cases/hotwheels-smoke-001.json"
+    },
+    {
+      "case_id": "ui-scan-7b2ec10b-7b23-45be-91ad-e205b32feaeb",
+      "path": "cases/ui-scan-7b2ec10b-7b23-45be-91ad-e205b32feaeb.json"
+    },
+    {
+      "case_id": "ui-scan-611f7755-63b0-44b2-8792-1921ba567a50",
+      "path": "cases/ui-scan-611f7755-63b0-44b2-8792-1921ba567a50.json"
+    },
+    {
+      "case_id": "ui-scan-1431003e-e0dc-473e-a762-a1ba59151f01",
+      "path": "cases/ui-scan-1431003e-e0dc-473e-a762-a1ba59151f01.json"
+    },
+    {
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "path": "cases/ui-scan-d82cc222-caa5-4554-8141-63999ab392de.json"
+    },
+    {
+      "case_id": "ui-scan-c515cf2a-a3fe-45f5-9eb6-439b4cc1f4ce",
+      "path": "cases/ui-scan-c515cf2a-a3fe-45f5-9eb6-439b4cc1f4ce.json"
+    },
+    {
+      "case_id": "ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76",
+      "path": "cases/ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76.json"
+    },
+    {
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "path": "cases/ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d.json"
+    },
+    {
+      "case_id": "ui-scan-74fcf754-8777-4592-86cc-5d86c0e5e219",
+      "path": "cases/ui-scan-74fcf754-8777-4592-86cc-5d86c0e5e219.json"
+    },
+    {
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "path": "cases/ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41.json"
+    },
+    {
+      "case_id": "ui-scan-36959286-f71c-4879-9a13-c918d4be177e",
+      "path": "cases/ui-scan-36959286-f71c-4879-9a13-c918d4be177e.json"
+    },
+    {
+      "case_id": "ui-scan-ce94c79c-216a-4704-974f-46c19d5a273a",
+      "path": "cases/ui-scan-ce94c79c-216a-4704-974f-46c19d5a273a.json"
+    },
+    {
+      "case_id": "ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a",
+      "path": "cases/ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a.json"
+    },
+    {
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "path": "cases/ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed.json"
+    },
+    {
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "path": "cases/ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647.json"
+    },
+    {
+      "case_id": "ui-scan-ecfcacca-7507-4700-828c-4177e41c3719",
+      "path": "cases/ui-scan-ecfcacca-7507-4700-828c-4177e41c3719.json"
+    },
+    {
+      "case_id": "ui-scan-78980d42-fbc0-40ef-ba33-01283b2f2643",
+      "path": "cases/ui-scan-78980d42-fbc0-40ef-ba33-01283b2f2643.json"
+    },
+    {
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "path": "cases/ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6.json"
+    },
+    {
+      "case_id": "ui-scan-82b18902-b4d1-43da-8e78-74c928038c8c",
+      "path": "cases/ui-scan-82b18902-b4d1-43da-8e78-74c928038c8c.json"
+    },
+    {
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "path": "cases/ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be.json"
+    },
+    {
+      "case_id": "ui-scan-b2eb568c-75f1-4043-a381-47ff3becd275",
+      "path": "cases/ui-scan-b2eb568c-75f1-4043-a381-47ff3becd275.json"
+    },
+    {
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "path": "cases/ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0.json"
+    },
+    {
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "path": "cases/ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186.json"
+    },
+    {
+      "case_id": "ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993",
+      "path": "cases/ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993.json"
+    },
+    {
+      "case_id": "ui-scan-ddf97277-6bd6-4855-b415-3ee0dca21712",
+      "path": "cases/ui-scan-ddf97277-6bd6-4855-b415-3ee0dca21712.json"
+    },
+    {
+      "case_id": "ui-scan-1e00982c-797d-4c03-9150-84699497048f",
+      "path": "cases/ui-scan-1e00982c-797d-4c03-9150-84699497048f.json"
+    },
+    {
+      "case_id": "ui-scan-d9b54952-3f3a-42c9-bb34-23169d09b333",
+      "path": "cases/ui-scan-d9b54952-3f3a-42c9-bb34-23169d09b333.json"
+    },
+    {
+      "case_id": "ui-scan-b74f75ef-7a03-4e03-ac75-9d0d74c8b919",
+      "path": "cases/ui-scan-b74f75ef-7a03-4e03-ac75-9d0d74c8b919.json"
+    },
+    {
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "path": "cases/ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05.json"
+    },
+    {
+      "case_id": "ui-scan-286fe179-42b8-4120-806d-3b691ef63bab",
+      "path": "cases/ui-scan-286fe179-42b8-4120-806d-3b691ef63bab.json"
+    },
+    {
+      "case_id": "ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7",
+      "path": "cases/ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7.json"
+    },
+    {
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "path": "cases/ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078.json"
+    },
+    {
+      "case_id": "ui-scan-5b5d7152-42ea-42cf-bbaf-360395bc8da2",
+      "path": "cases/ui-scan-5b5d7152-42ea-42cf-bbaf-360395bc8da2.json"
+    },
+    {
+      "case_id": "ui-scan-89991151-a3cf-40a4-a6f7-73c6a60b95fa",
+      "path": "cases/ui-scan-89991151-a3cf-40a4-a6f7-73c6a60b95fa.json"
+    },
+    {
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "path": "cases/ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d.json"
+    },
+    {
+      "case_id": "ui-scan-effa5c4f-99e2-4f59-b980-78eaefebb84e",
+      "path": "cases/ui-scan-effa5c4f-99e2-4f59-b980-78eaefebb84e.json"
+    },
+    {
+      "case_id": "ui-scan-27e506f5-3603-4e8b-8b60-d1f43596e3b4",
+      "path": "cases/ui-scan-27e506f5-3603-4e8b-8b60-d1f43596e3b4.json"
+    },
+    {
+      "case_id": "ui-scan-7e20ecfd-b69c-451d-97a9-6936c7597f12",
+      "path": "cases/ui-scan-7e20ecfd-b69c-451d-97a9-6936c7597f12.json"
+    },
+    {
+      "case_id": "ui-scan-251763c1-7fca-4ca2-a02d-1aedf699f4e6",
+      "path": "cases/ui-scan-251763c1-7fca-4ca2-a02d-1aedf699f4e6.json"
+    },
+    {
+      "case_id": "ui-scan-d9599078-3553-4c43-8025-d9e3b09a8ef5",
+      "path": "cases/ui-scan-d9599078-3553-4c43-8025-d9e3b09a8ef5.json"
+    },
+    {
+      "case_id": "ui-scan-afecd2a8-c573-4ea1-8609-76a6771e1f29",
+      "path": "cases/ui-scan-afecd2a8-c573-4ea1-8609-76a6771e1f29.json"
+    },
+    {
+      "case_id": "ui-scan-392e8cb1-5db3-4471-8512-78cee25b2707",
+      "path": "cases/ui-scan-392e8cb1-5db3-4471-8512-78cee25b2707.json"
+    },
+    {
+      "case_id": "ui-scan-0446b222-7094-400e-91d1-8a24faa4af26",
+      "path": "cases/ui-scan-0446b222-7094-400e-91d1-8a24faa4af26.json"
+    },
+    {
+      "case_id": "ui-scan-8a492f32-a27a-4319-9d5c-76b47c781a48",
+      "path": "cases/ui-scan-8a492f32-a27a-4319-9d5c-76b47c781a48.json"
+    },
+    {
+      "case_id": "ui-scan-7ef3db2a-7d0a-4edb-a7b7-a7da74ac0aee",
+      "path": "cases/ui-scan-7ef3db2a-7d0a-4edb-a7b7-a7da74ac0aee.json"
+    },
+    {
+      "case_id": "ui-scan-59932eae-59f1-416f-a4c6-8afe9ab768e4",
+      "path": "cases/ui-scan-59932eae-59f1-416f-a4c6-8afe9ab768e4.json"
+    },
+    {
+      "case_id": "ui-scan-33e27f38-48f2-40ba-baf8-cbd5eb2a3f4f",
+      "path": "cases/ui-scan-33e27f38-48f2-40ba-baf8-cbd5eb2a3f4f.json"
+    },
+    {
+      "case_id": "ui-scan-d08ba3b1-547b-4140-99c1-dafb4d4fe2ba",
+      "path": "cases/ui-scan-d08ba3b1-547b-4140-99c1-dafb4d4fe2ba.json"
+    },
+    {
+      "case_id": "ui-scan-ea48a43b-8d0b-4101-b182-7262e095a14c",
+      "path": "cases/ui-scan-ea48a43b-8d0b-4101-b182-7262e095a14c.json"
+    },
+    {
+      "case_id": "ui-scan-f2c97ce7-17d1-400b-9b4c-fecd1e8ae891",
+      "path": "cases/ui-scan-f2c97ce7-17d1-400b-9b4c-fecd1e8ae891.json"
+    },
+    {
+      "case_id": "ui-scan-02913d6a-b421-41f1-9a6f-2aebbeaa8c78",
+      "path": "cases/ui-scan-02913d6a-b421-41f1-9a6f-2aebbeaa8c78.json"
+    },
+    {
+      "case_id": "ui-scan-734393fd-6b6a-4e78-8f40-fea03f233693",
+      "path": "cases/ui-scan-734393fd-6b6a-4e78-8f40-fea03f233693.json"
+    },
+    {
+      "case_id": "ui-scan-db987544-a868-48aa-a82f-0d5c2e16e5b0",
+      "path": "cases/ui-scan-db987544-a868-48aa-a82f-0d5c2e16e5b0.json"
+    },
+    {
+      "case_id": "ui-scan-21be5e58-1c6d-490e-872c-a5c93f438f35",
+      "path": "cases/ui-scan-21be5e58-1c6d-490e-872c-a5c93f438f35.json"
+    },
+    {
+      "case_id": "ui-scan-89c7805b-5226-494a-b7c1-767e6963fd70",
+      "path": "cases/ui-scan-89c7805b-5226-494a-b7c1-767e6963fd70.json"
+    },
+    {
+      "case_id": "ui-scan-75476ed3-4e71-4882-8a52-c74bde5bb92f",
+      "path": "cases/ui-scan-75476ed3-4e71-4882-8a52-c74bde5bb92f.json"
+    },
+    {
+      "case_id": "ui-scan-ee27c498-fb8c-4a07-ab35-f06e77d8bd3f",
+      "path": "cases/ui-scan-ee27c498-fb8c-4a07-ab35-f06e77d8bd3f.json"
+    },
+    {
+      "case_id": "ui-scan-03096ee6-dff5-4294-914b-0a60d3f78916",
+      "path": "cases/ui-scan-03096ee6-dff5-4294-914b-0a60d3f78916.json"
+    },
+    {
+      "case_id": "ui-scan-db2a9915-cf14-4c45-aaf3-93a6bbe8e28a",
+      "path": "cases/ui-scan-db2a9915-cf14-4c45-aaf3-93a6bbe8e28a.json"
+    },
+    {
+      "case_id": "ui-scan-94924827-a304-4b74-958d-5e9dff28a924",
+      "path": "cases/ui-scan-94924827-a304-4b74-958d-5e9dff28a924.json"
+    },
+    {
+      "case_id": "ui-scan-21d3cfb3-f593-4b09-af43-6724521f633d",
+      "path": "cases/ui-scan-21d3cfb3-f593-4b09-af43-6724521f633d.json"
+    },
+    {
+      "case_id": "ui-scan-61d62252-0f5b-41a0-a952-2bcbd990a0d3",
+      "path": "cases/ui-scan-61d62252-0f5b-41a0-a952-2bcbd990a0d3.json"
+    },
+    {
+      "case_id": "ui-scan-7679d0e8-c4e2-4fd5-920a-0ff03d9754d9",
+      "path": "cases/ui-scan-7679d0e8-c4e2-4fd5-920a-0ff03d9754d9.json"
+    },
+    {
+      "case_id": "ui-scan-09c195ee-d312-48ae-ba21-7dd3f6b1f12e",
+      "path": "cases/ui-scan-09c195ee-d312-48ae-ba21-7dd3f6b1f12e.json"
+    },
+    {
+      "case_id": "ui-scan-371a2853-fdf9-4417-9be4-31131adc7372",
+      "path": "cases/ui-scan-371a2853-fdf9-4417-9be4-31131adc7372.json"
+    }
+  ],
+  "dataset_id": "real-noisy-scans",
+  "dataset_version": "real-noisy-scans-v1",
+  "description": "Sanitized, human-labeled real noisy scan cases for deterministic-vs-AI comparison. Raw screenshots and provider payloads are intentionally excluded.",
+  "label_version": "human-labels-v1",
+  "labeling_rules": [
+    "Human review defines ground truth.",
+    "Current system output must not automatically become ground truth.",
+    "New collection drafts start as pending_human_label and must not be used as evaluation labels.",
+    "Uncertain exact variants must be labeled ambiguous.",
+    "Every active/sold evidence row must have an expected accept/reject decision.",
+    "Cases may reference local frame files for manual verification, but must not contain base64 image payloads, staged-frame URLs, provider payloads, API keys, authorization headers, cookies, or session tokens."
+  ],
+  "metric_implementation_version": "ai-comparison-metrics-v1",
+  "minimum_case_count": 50,
+  "minimum_failure_category_count": 12,
+  "schema_version": "real-noisy-scan-manifest-v1",
+  "status": "collection-in-progress",
+  "target_case_count": 100
+}

@@ -112,12 +112,12 @@ FLIPRADAR_IDENTITY_PROVIDER=deterministic
 Uses the local deterministic normalizer.
 
 ```bash
-FLIPRADAR_IDENTITY_PROVIDER=openai
+FLIPRADAR_IDENTITY_PROVIDER=identity_ai
 FLIPRADAR_OPENAI_IDENTITY_MODEL=gpt-5.6
 FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS=4
 ```
 
-Uses the OpenAI-compatible identity normalizer only when `OPENAI_API_KEY` is present. If the key is missing, the app safely falls back to deterministic normalization and diagnostics expose `identity_provider_fallback_reason`.
+Uses the OpenAI-compatible identity normalizer only when `OPENAI_API_KEY` is present. `openai` is also accepted as a backwards-compatible alias, but `identity_ai` is preferred in product configuration because it describes the layer being enabled. If the key is missing, the app safely falls back to deterministic normalization and diagnostics expose `identity_provider_fallback_reason`.
 
 ## Evidence verifier provider selection
 

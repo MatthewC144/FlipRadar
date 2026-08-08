@@ -3,12 +3,24 @@ from __future__ import annotations
 import base64
 import json
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from time import monotonic
 from typing import Any
 from typing import Protocol
+from uuid import uuid4
 
 import httpx
 
 from flipradar_contracts import Candidate, CandidateVerificationResult
+
+from .ai_observability import (
+    AICostCalculator,
+    AIInvocationTraceRecord,
+    AIInvocationTraceStore,
+    ModelPricingStore,
+    current_ai_trace_context,
+    estimate_cost_from_pricing_store,
+)
 
 
 class CandidateVerificationPort(Protocol):
@@ -139,11 +151,23 @@ class OpenAICandidateVerifier:
         model: str = "gpt-5.6",
         client: httpx.Client | None = None,
         timeout_seconds: float = 8.0,
+        trace_store: AIInvocationTraceStore | None = None,
+        pricing_store: ModelPricingStore | None = None,
+        cost_calculator: AICostCalculator | None = None,
+        prompt_id: str = "candidate-image-verifier",
+        prompt_version: str = "v1",
+        schema_version: str = "v1",
     ) -> None:
         self._api_key = api_key
         self._model = model
         self._client = client or httpx.Client(timeout=timeout_seconds)
         self._timeout_seconds = timeout_seconds
+        self._trace_store = trace_store
+        self._pricing_store = pricing_store
+        self._cost_calculator = cost_calculator
+        self._prompt_id = prompt_id
+        self._prompt_version = prompt_version
+        self._schema_version = schema_version
 
     def verify(
         self,
@@ -156,17 +180,85 @@ class OpenAICandidateVerifier:
                 frame=frame,
                 candidates=candidates,
             )
-        response = self._client.post(
-            self.endpoint,
-            headers={
-                "Authorization": f"Bearer {self._api_key}",
-                "Content-Type": "application/json",
-            },
-            json=self._payload(frame=frame, candidates=candidates[:3]),
-            timeout=self._timeout_seconds,
+        baseline = DeterministicCandidateVerifier().verify(
+            frame=frame,
+            candidates=candidates,
         )
-        response.raise_for_status()
-        return self._parse_response(response.json(), candidate_count=len(candidates[:3]))
+        limited_candidates = candidates[:3]
+        started_at = _now()
+        started = monotonic()
+        usage: _UsageTokens | None = None
+        try:
+            response = self._client.post(
+                self.endpoint,
+                headers={
+                    "Authorization": f"Bearer {self._api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=self._payload(frame=frame, candidates=limited_candidates),
+                timeout=self._timeout_seconds,
+            )
+            response.raise_for_status()
+            response_payload = response.json()
+            usage = _usage_tokens(response_payload)
+            result = self._parse_response(
+                response_payload,
+                candidate_count=len(limited_candidates),
+            )
+            self._record_trace(
+                started_at=started_at,
+                latency_ms=_elapsed_ms(started),
+                status="success",
+                output_parse_status="success",
+                usage=usage,
+                decision_changed=_verification_decision_changed(
+                    baseline=baseline,
+                    result=result,
+                ),
+                metadata=_candidate_trace_metadata(
+                    candidates=limited_candidates,
+                    result=result,
+                    baseline=baseline,
+                ),
+            )
+            return result
+        except httpx.TimeoutException as error:
+            self._record_trace(
+                started_at=started_at,
+                latency_ms=_elapsed_ms(started),
+                status="timeout",
+                fallback_used=True,
+                usage=usage,
+                error_code="candidate_verifier_timeout",
+                error_message=str(error),
+                metadata={"candidate_count": len(limited_candidates)},
+            )
+            raise
+        except httpx.HTTPStatusError as error:
+            self._record_trace(
+                started_at=started_at,
+                latency_ms=_elapsed_ms(started),
+                status="provider_error",
+                fallback_used=True,
+                usage=usage,
+                error_code="candidate_verifier_provider_error",
+                error_message=str(error),
+                metadata={"candidate_count": len(limited_candidates)},
+            )
+            raise
+        except (json.JSONDecodeError, ValueError, TypeError) as error:
+            self._record_trace(
+                started_at=started_at,
+                latency_ms=_elapsed_ms(started),
+                status="parse_error",
+                output_parse_status="parse_error",
+                fallback_used=True,
+                usage=usage,
+                error_code="candidate_verifier_parse_error",
+                error_message=str(error),
+                metadata={"candidate_count": len(limited_candidates)},
+            )
+            raise
 
     def _payload(self, *, frame: bytes, candidates: list[Candidate]) -> dict[str, Any]:
         prompt = {
@@ -251,6 +343,73 @@ class OpenAICandidateVerifier:
             missing_evidence=_bounded_string_list(data.get("missing_evidence")),
         )
 
+    def _record_trace(
+        self,
+        *,
+        started_at: str,
+        latency_ms: int,
+        status: str,
+        usage: _UsageTokens | None,
+        output_parse_status: str | None = None,
+        fallback_used: bool = False,
+        decision_changed: bool = False,
+        error_code: str | None = None,
+        error_message: str | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> None:
+        if self._trace_store is None:
+            return
+        context = current_ai_trace_context()
+        reason_codes = context.routing_reason_codes or ("candidate_image_verifier",)
+        try:
+            self._trace_store.record(
+                AIInvocationTraceRecord(
+                    call_id=str(uuid4()),
+                    scan_id=context.scan_id,
+                    operation_id=context.operation_id,
+                    task_type="candidate_image_verification",
+                    provider="openai",
+                    effective_provider="openai",
+                    model=self._model,
+                    prompt_id=self._prompt_id,
+                    prompt_version=self._prompt_version,
+                    schema_version=self._schema_version,
+                    routing_decision_id=context.routing_decision_id,
+                    routing_reason_codes=reason_codes,
+                    started_at=started_at,
+                    completed_at=_now(),
+                    latency_ms=latency_ms,
+                    input_tokens=usage.input_tokens if usage is not None else None,
+                    output_tokens=usage.output_tokens if usage is not None else None,
+                    reasoning_tokens=(
+                        usage.reasoning_tokens if usage is not None else None
+                    ),
+                    total_tokens=usage.total_tokens if usage is not None else None,
+                    estimated_cost_usd=estimate_cost_from_pricing_store(
+                        pricing_store=self._pricing_store,
+                        cost_calculator=self._cost_calculator,
+                        provider="openai",
+                        model=self._model,
+                        input_tokens=usage.input_tokens if usage is not None else None,
+                        output_tokens=usage.output_tokens if usage is not None else None,
+                        reasoning_tokens=(
+                            usage.reasoning_tokens if usage is not None else None
+                        ),
+                    ),
+                    usage_status="available" if usage is not None else "unavailable",
+                    status=status,
+                    fallback_used=fallback_used,
+                    output_parse_status=output_parse_status,
+                    decision_changed=decision_changed,
+                    valuation_recalculated=False,
+                    error_code=error_code,
+                    error_message=error_message,
+                    metadata=metadata,
+                )
+            )
+        except Exception:
+            return
+
 
 def reorder_candidates_by_verification(
     candidates: list[Candidate],
@@ -321,3 +480,92 @@ def _bounded_string_list(value: object) -> list[str]:
         if isinstance(item, str) and item.strip():
             items.append(item.strip()[:160])
     return items
+
+
+@dataclass(frozen=True)
+class _UsageTokens:
+    input_tokens: int | None
+    output_tokens: int | None
+    reasoning_tokens: int | None
+    total_tokens: int | None
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def _elapsed_ms(started: float) -> int:
+    return max(0, int((monotonic() - started) * 1000))
+
+
+def _usage_tokens(payload: dict[str, Any]) -> _UsageTokens | None:
+    usage = payload.get("usage")
+    if not isinstance(usage, dict):
+        return None
+    input_tokens = _int_or_none(
+        usage.get("input_tokens", usage.get("prompt_tokens"))
+    )
+    output_tokens = _int_or_none(
+        usage.get("output_tokens", usage.get("completion_tokens"))
+    )
+    total_tokens = _int_or_none(usage.get("total_tokens"))
+    output_details = usage.get("output_tokens_details")
+    completion_details = usage.get("completion_tokens_details")
+    reasoning_tokens = None
+    if isinstance(output_details, dict):
+        reasoning_tokens = _int_or_none(output_details.get("reasoning_tokens"))
+    if reasoning_tokens is None and isinstance(completion_details, dict):
+        reasoning_tokens = _int_or_none(completion_details.get("reasoning_tokens"))
+    if all(value is None for value in (input_tokens, output_tokens, total_tokens)):
+        return None
+    return _UsageTokens(
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        reasoning_tokens=reasoning_tokens,
+        total_tokens=total_tokens,
+    )
+
+
+def _int_or_none(value: object) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    try:
+        return int(str(value))
+    except (TypeError, ValueError):
+        return None
+
+
+def _verification_decision_changed(
+    *,
+    baseline: CandidateVerificationResult,
+    result: CandidateVerificationResult,
+) -> bool:
+    return (
+        result.status != baseline.status
+        or result.selected_candidate_index != baseline.selected_candidate_index
+        or result.pricing_allowed != baseline.pricing_allowed
+    )
+
+
+def _candidate_trace_metadata(
+    *,
+    candidates: list[Candidate],
+    result: CandidateVerificationResult,
+    baseline: CandidateVerificationResult,
+) -> dict[str, Any]:
+    return {
+        "candidate_count": len(candidates),
+        "candidate_ids": [candidate.item_id for candidate in candidates],
+        "candidate_title_lengths": [
+            len(candidate.display_name) for candidate in candidates
+        ],
+        "lens_confidences": [candidate.confidence for candidate in candidates],
+        "selected_candidate_index": result.selected_candidate_index,
+        "verification_status": result.status,
+        "verification_confidence": result.confidence,
+        "baseline_selected_candidate_index": baseline.selected_candidate_index,
+        "baseline_status": baseline.status,
+        "baseline_confidence": baseline.confidence,
+    }

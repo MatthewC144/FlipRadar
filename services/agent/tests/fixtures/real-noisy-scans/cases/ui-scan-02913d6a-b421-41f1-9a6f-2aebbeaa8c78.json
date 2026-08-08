@@ -1,0 +1,434 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-02913d6a-b421-41f1-9a6f-2aebbeaa8c78",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "25.00",
+        "currency": "USD",
+        "evidence_id": "7902072212565448576",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan Skyline Rs (kdr30) The Hot Ones Factory Error - No"
+      },
+      {
+        "amount": "12.49",
+        "currency": "USD",
+        "evidence_id": "15464576989988832973",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Hw The Hot Ones Nissan Skyline Rs (kdr30) Green Black"
+      },
+      {
+        "amount": "10.99",
+        "currency": "USD",
+        "evidence_id": "12113509251413655582",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 The Hot Ones Series 3/8 Nissan Skyline Rs (kdr30)"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "6276962296410914902",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - The Hot Ones - Nissan Skyline RS Turbo (KDR30)"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "11749241708122326117",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Target The Hot Ones Nissan Skyline Rs (kdr30) (green) 3/8"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "16530819008670859923",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "hot wheels the hot ones nissan skyline Rs kdr30"
+      },
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "15566996245853494512",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels \"the Hot Ones Nissan Skyline Rs (kdr30) [green] 3/8, 1:64"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "8181676708735205862",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "hot wheels the hot ones nissan skyline rs kdr30 3/81"
+      },
+      {
+        "amount": "18.99",
+        "currency": "USD",
+        "evidence_id": "17401778459930043911",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Hot Ones Nissan Skyline Rs Kdr30 (green) Custom Wheel"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "16226428334088098644",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Hot Ones: Nissan Skyline Rs (kdr30) - 3/8"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "14849729825212547069",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Hot Ones Nissan Skyline Rs (kdr30) - 1:64 Diecast Car"
+      },
+      {
+        "amount": "4.47",
+        "currency": "USD",
+        "evidence_id": "13995851379256781158",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Hot Ones Nissan Skyline RS KDR30"
+      },
+      {
+        "amount": "9.00",
+        "currency": "USD",
+        "evidence_id": "3386665990470999278",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Mattel Toys | Hot Wheels The Hot Ones Nissan Skyline Rs Turbo Kdr30 1:64 Scale Die-Cast Car Ma | Color: Green | Size: 1:64 | Resresale333's Closet"
+      },
+      {
+        "amount": "13.99",
+        "currency": "USD",
+        "evidence_id": "9634513930742729011",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Hot Ones Nissan Skyline Rs (kdr30) Green Diecast 1:64"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "8948008205264269351",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Nissan Skyline Rs (kdr30) The Hot Ones 3/8"
+      },
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "1807624543904814073",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Hot Ones Nissan Skyline Rs (kdr30) Green Car 1/64 Toy"
+      },
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "2838618515062998091",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan Skyline RS KDR30"
+      },
+      {
+        "amount": "5.25",
+        "currency": "USD",
+        "evidence_id": "12955597008569635047",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Hot Ones Nissan Skyline Rs (kdr30)"
+      },
+      {
+        "amount": "16.50",
+        "currency": "USD",
+        "evidence_id": "5601993979075706758",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "6 Hot Wheels 2025 Hw The Hot Ones 3/8 Nissan Skyline Rs (kdr30) The"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "1760823308089202186",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hot Wheels \"The Hot Ones\" Nissan Skyline Rs Kdr30 | Color: Green | Size: N/A | Oatmore's Closet"
+      },
+      {
+        "amount": "5.95",
+        "currency": "USD",
+        "evidence_id": "14938603466588618826",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels The Hot Ones 3 Nissan Skyline Rs Kdr30 Jdm Die Cast"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "1139484302176707811",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Hot Ones Nissan Skyline Rs (kdr30) 1:64 Green Diecast"
+      },
+      {
+        "amount": "9.45",
+        "currency": "USD",
+        "evidence_id": "11457466359023396774",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels The Hot Ones Nissan Skyline Rs Kdr30 Green Jby68"
+      },
+      {
+        "amount": "40.00",
+        "currency": "USD",
+        "evidence_id": "3294210269583024912",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels The Hot Ones Nissan Skyline Rs (kdr30) Green 1:64 Unopened"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "16458245318035381758",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nissan Skyline Rs (kdr30) 3/8 - 2026 The Hot Ones A"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "16904741246948642720",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "2025 Hot Wheels The Hot Ones Nissan Skyline Rs (kdr30) 3/8"
+      },
+      {
+        "amount": "11.00",
+        "currency": "USD",
+        "evidence_id": "10050788275589661245",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels The Hot Ones Nissan Skyline Rs (kdr30) Metallic Green"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "the",
+      "ones",
+      "nissan",
+      "skyline",
+      "rs"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Nissan Skyline RS",
+    "expected_pricing_keyword": "Hot Wheels the hot Ones Nissan Skyline RS",
+    "expected_series": "the hot Ones",
+    "expected_variant": "the hot Ones",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels the hot Ones Nissan Skyline RS",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-ecd1170f38173f1d",
+        "confidence": 0.4007,
+        "display_name": "Hot Wheels the hot Ones Nissan Skyline RS | Mercari",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-b62e4f0d55c9548d",
+        "confidence": 0.1169,
+        "display_name": "1984 Hot Wheels GHO Hot Ones Nissan Datsun | Mercari",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-2685fc8ce6ad9d2f",
+        "confidence": 0.1169,
+        "display_name": "Hot Wheels 84 MUSTANG SVO Yellow CHROME (WANGSTAR CUSTOM) Limited REAL RIDERS",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 27,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels the hot Ones Nissan Skyline RS | Mercari",
+      "selected_pricing_keyword": "hot wheels the hot ones nissan skyline rs",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 2004,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 27,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels the hot Ones Nissan Skyline RS | Mercari",
+      "selected_pricing_keyword": "hot wheels the hot ones nissan skyline rs",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 27,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels the hot Ones Nissan Skyline RS | Mercari",
+      "selected_pricing_keyword": "hot wheels the hot ones nissan skyline rs",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 27,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels the hot Ones Nissan Skyline RS | Mercari",
+      "selected_pricing_keyword": "hot wheels the hot ones nissan skyline rs",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 8045,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-02913d6a-b421-41f1-9a6f-2aebbeaa8c78-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "5fc25ce7b18a2e78e14c363396eebd8531b31554bff70eb5e9f7cd06aaa23124",
+    "size_bytes": 127051
+  }
+}

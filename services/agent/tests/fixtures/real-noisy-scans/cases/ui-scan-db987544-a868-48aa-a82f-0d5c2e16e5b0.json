@@ -1,0 +1,508 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-db987544-a868-48aa-a82f-0d5c2e16e5b0",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "6.97",
+        "currency": "USD",
+        "evidence_id": "11045677078386388369",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "M2 1954 Studebaker 3R Truck - Planters"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "3929436546805571079",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Planters 1954 Studebaker 3r Truck R105 23-54"
+      },
+      {
+        "amount": "16.66",
+        "currency": "USD",
+        "evidence_id": "3305708006392555272",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Planters - 1954 Studebaker 3R Truck by M2 Machines"
+      },
+      {
+        "amount": "6.99",
+        "currency": "USD",
+        "evidence_id": "5440126686899184816",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Drivers - 1954 Studebaker 3R Planters Peanuts Shop Truck"
+      },
+      {
+        "amount": "34.24",
+        "currency": "USD",
+        "evidence_id": "5682423051159470411",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines \"Planters Peanuts\" 1954 Studebaker Truck Die-Cast Toy Car Sealed Mint"
+      },
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "11914557174040000243",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 1954 Studebaker 3r Truck Planters 23-54 1:64 Scale"
+      },
+      {
+        "amount": "6.97",
+        "currency": "USD",
+        "evidence_id": "15338780303853350517",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Auto-Drivers Release 33 1:64 1954 Studebaker 3R Truck 15-12"
+      },
+      {
+        "amount": "10.12",
+        "currency": "USD",
+        "evidence_id": "14758501925315882454",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 1954 Studebaker 3r Truck R105 Planters Die Cast"
+      },
+      {
+        "amount": "14.20",
+        "currency": "USD",
+        "evidence_id": "17911180037456035711",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Planters 1954 Studebaker 3R Truck Diecast 1:64 Yellow. {RR}."
+      },
+      {
+        "amount": "12.95",
+        "currency": "USD",
+        "evidence_id": "14578849282021136429",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Auto-Drivers R56- 1954 Studebaker 3R Truck"
+      },
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "7089491253240281065",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines - Planters - 1954 Studebaker 3r Truck - R105 23-54"
+      },
+      {
+        "amount": "12.00",
+        "currency": "USD",
+        "evidence_id": "5949302882324284349",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 1954 Studebaker 3R Truck Planters Peanuts"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "13581705621949996800",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Drivers - Crane Cams 1954 Studebaker 3R Pickup Truck"
+      },
+      {
+        "amount": "16.00",
+        "currency": "USD",
+        "evidence_id": "13593702333544514940",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "1/6 M2 Machines Auto Drivers R105 1954 Planters Studebaker 3r Pickup"
+      },
+      {
+        "amount": "8.00",
+        "currency": "USD",
+        "evidence_id": "8239133517591907460",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Planters 1954 Studebaker 3r Truck"
+      },
+      {
+        "amount": "12.95",
+        "currency": "USD",
+        "evidence_id": "9841424732606196963",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Auto-Drivers 1:64 R105 1954 Studebaker 3R Truck"
+      },
+      {
+        "amount": "6.99",
+        "currency": "USD",
+        "evidence_id": "1962153625833649602",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Planters Peanuts 1954 Studebaker 3r Truck R105 23-54 C"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "17449625613629536394",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "M2 1954 Studebaker 3R Truck R07 18-011"
+      },
+      {
+        "amount": "14.95",
+        "currency": "USD",
+        "evidence_id": "10300581539676385791",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Bp 1954 Studebaker 3r Pickup Truck Black 10-26"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "9625490667216012096",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 1:64 Scale Auto Drivers 1954 Studebaker 3r Pickup Truck"
+      },
+      {
+        "amount": "28.00",
+        "currency": "USD",
+        "evidence_id": "875218098460713324",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "Nip M2 Machines 1954 Studebaker 3r Truck 1/64"
+      },
+      {
+        "amount": "15.19",
+        "currency": "USD",
+        "evidence_id": "5039800135167823140",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 1954 Studebaker 3R Truck R105 (Planters) - New Toys & Collectibles | Color: Yellow"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "14059035967848778674",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 1954 Studebaker 3r Truck"
+      },
+      {
+        "amount": "28.00",
+        "currency": "USD",
+        "evidence_id": "16027037931616897850",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Auto-drivers 1954 Studebaker 3r Truck R36 1:64"
+      },
+      {
+        "amount": "20.00",
+        "currency": "USD",
+        "evidence_id": "4506243173206728005",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "M2 Auto Trucks 1:64 1954 Studebaker 3R Truck Diecast Car Toys"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "16808454107308965014",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Auto-trucks 1954 Studebaker 3r 1/64 Scale Diecast Pick-up"
+      },
+      {
+        "amount": "10.99",
+        "currency": "USD",
+        "evidence_id": "10328139652166817435",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Limited Edition Auto-drivers 1954 Studebaker 3r Truck 1:64"
+      },
+      {
+        "amount": "7.89",
+        "currency": "USD",
+        "evidence_id": "2837374826067532606",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 28,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines M2 1954 Studebaker 3R Truck Planters Nuts 1:64 Scale - New Toys & Collectibles"
+      },
+      {
+        "amount": "28.95",
+        "currency": "USD",
+        "evidence_id": "11823279826161434394",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 29,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 1954 Studebaker 3r Auto Trucks - 31500 10-26 Nrfp 2010"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "4111061233514546466",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 30,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 1954 Studebaker 3r Truck Red R76 8,480pcs Auto-drivers"
+      },
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "13782850294665412716",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 31,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Auto Drivers R105 1954 Planters Studebaker 3R Pickup Truck"
+      },
+      {
+        "amount": "18.95",
+        "currency": "USD",
+        "evidence_id": "9898902661317862782",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 32,
+        "source": "serper_google_shopping",
+        "title": "2021 M2 Machines 1954 Studebaker 3r Truck R76 21-20 Diecast"
+      },
+      {
+        "amount": "19.95",
+        "currency": "USD",
+        "evidence_id": "8224904226410342198",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 33,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines 1954 Studebaker 3r Truck (c73004200)"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "18388129709592893259",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 34,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Auto Trucks 1954 Studebaker 3r Pickup 2010 10-26 R15"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "8434472395498434749",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 35,
+        "source": "serper_google_shopping",
+        "title": "M2 Machines Diecast 1954 Studebaker 3r Truck Limited Edition Of 8480"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "m2",
+      "machines",
+      "planters",
+      "1954",
+      "studebaker",
+      "3r",
+      "truck"
+    ],
+    "expected_brand": "M2",
+    "expected_casting": "1954 Studebaker 3R Truck",
+    "expected_pricing_keyword": "M2 Machines Planters 1954 Studebaker 3R Truck",
+    "expected_series": "Planters",
+    "expected_variant": "Planters",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "M2 Machines Planters 1954 Studebaker 3R Truck",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-368893981bbea0f2",
+        "confidence": 0.4562,
+        "display_name": "Planters - 1954 Studebaker 3R Truck by M2 Machines - Etsy Ireland",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-72bb68861c144545",
+        "confidence": 0.2591,
+        "display_name": "CHASE! 1932 Ford Roadster Planters #6 Peanut 1:64 Model by M2 Machines HS43",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-23bb2343547ff4d6",
+        "confidence": 0.1022,
+        "display_name": "Buy M2 Machines \"planters Peanuts\" 1954 Studebaker Truck Die-cast Toy Car Sealed Mint Online in India - Etsy",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 35,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Planters - 1954 Studebaker 3R Truck by M2 Machines - Etsy Ireland",
+      "selected_pricing_keyword": "planters 1954 studebaker 3r truck by m2 machines",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 899,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 35,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Planters - 1954 Studebaker 3R Truck by M2 Machines - Etsy Ireland",
+      "selected_pricing_keyword": "planters 1954 studebaker 3r truck by m2 machines",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 35,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Planters - 1954 Studebaker 3R Truck by M2 Machines - Etsy Ireland",
+      "selected_pricing_keyword": "planters 1954 studebaker 3r truck by m2 machines",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 35,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Planters - 1954 Studebaker 3R Truck by M2 Machines - Etsy Ireland",
+      "selected_pricing_keyword": "planters 1954 studebaker 3r truck by m2 machines",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 7858,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; the fast estimate remains available and should be manually checked."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-db987544-a868-48aa-a82f-0d5c2e16e5b0-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "7d63682000e3cd8d78e4f83a5473fc367a003045805de832b2548234dcb56700",
+    "size_bytes": 119233
+  }
+}

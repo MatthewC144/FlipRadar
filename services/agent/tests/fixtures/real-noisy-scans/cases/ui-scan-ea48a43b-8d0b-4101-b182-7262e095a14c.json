@@ -1,0 +1,411 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-ea48a43b-8d0b-4101-b182-7262e095a14c",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "2822383972887226199",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2019 Factory Fresh Range Rover Velar"
+      },
+      {
+        "amount": "6.19",
+        "currency": "USD",
+        "evidence_id": "1108757008249737251",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2019 Hot Wheels Range Rover Velar Factory Fresh 4/10 237/250"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "5624585400853077112",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Factory Fresh 4/10 Range Rover Velar 237/250 For 2019"
+      },
+      {
+        "amount": "3.25",
+        "currency": "USD",
+        "evidence_id": "11710053637640348651",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - Range Rover Velar: Factory Fresh #4/10 - #237/250 (2019) *Gray*"
+      },
+      {
+        "amount": "39.99",
+        "currency": "USD",
+        "evidence_id": "14946152011637744218",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Kroger Exclusive 2019 Factory Fresh Range Rover Velar White"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "6267920795970760261",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - Range Rover Velar 2019 - 4/10 - 237/250 - NEW"
+      },
+      {
+        "amount": "33.71",
+        "currency": "USD",
+        "evidence_id": "14719801186651705509",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Range Rover Velar - Factory Fresh (Primera edici\u00f3n)"
+      },
+      {
+        "amount": "25.99",
+        "currency": "USD",
+        "evidence_id": "3680205831048431084",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Range Rover Velar 237/250 - Silver - 2019 Mainline A"
+      },
+      {
+        "amount": "7.11",
+        "currency": "USD",
+        "evidence_id": "15666759861757237634",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "2019 Hot Wheels 237 Factory Fresh 4/10 Range Rover Velar Silver Chrome"
+      },
+      {
+        "amount": "13.00",
+        "currency": "USD",
+        "evidence_id": "8219640684348204496",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | 2019 Hot Wheels Range Rover Velar Hw Factory Fresh + Bone Shaker Hw Dream Garage | Color: Silver | Size: Na | Landgfinds's Closet"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "9944660097943143347",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "2019 Hot Wheels Factory Fresh Range Rover Velar Silver 1:64 Diecast 2"
+      },
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "18142200706917760918",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "2019 Hot Wheels Range Rover Velar, Silver Factory Fresh"
+      },
+      {
+        "amount": "8.99",
+        "currency": "USD",
+        "evidence_id": "15610467579754664967",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Range Rover Velar #237 * Silver * 2022 Hot Wheels * New Model"
+      },
+      {
+        "amount": "12.00",
+        "currency": "USD",
+        "evidence_id": "534722121654726535",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2019 Kroger Exclusive Range Rover Velar"
+      },
+      {
+        "amount": "6.99",
+        "currency": "USD",
+        "evidence_id": "18248788845869000843",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2019 Factory Fresh Series 4/10 Range Rover Velar Fyb37 1:64"
+      },
+      {
+        "amount": "33.71",
+        "currency": "USD",
+        "evidence_id": "10004853687277564780",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Range Rover Velar - Reci\u00e9n llegado de f\u00e1brica (Primera edici\u00f3n)"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "13598568361347521414",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "2019 Hot Wheels Range Rover Velar Black 1:64 Diecast 2 3/4\" Car"
+      },
+      {
+        "amount": "8.30",
+        "currency": "USD",
+        "evidence_id": "10897613937402803430",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - Factory Fresh - Range Rover Velar - 4/10 - Factory Sealed"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "12782453751357049328",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - Factory Fresh - Range Rover Velar - 4/10"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "2827926828384392697",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hot Wheels Range Rover Velar Toy Car - Gold | Color: Black/Gold | Size: Osbb | Vaaadl's Closet"
+      },
+      {
+        "amount": "14.95",
+        "currency": "USD",
+        "evidence_id": "10218434930591432780",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Range Rover Velar"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "4651006654666906160",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "Range Rover Velar #119 * Black * Hot Wheels 2019"
+      },
+      {
+        "amount": "39.95",
+        "currency": "USD",
+        "evidence_id": "9230272147138861093",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "Mattel Hot Wheels Range Rover Velar"
+      },
+      {
+        "amount": "23.99",
+        "currency": "USD",
+        "evidence_id": "16622992454639688701",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Range Rover Velar Short Card"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "ambiguous_variant",
+    "year_mismatch",
+    "series_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "range",
+      "rover",
+      "velar",
+      "hw",
+      "turbo"
+    ],
+    "expected_brand": "Hot Wheels",
+    "expected_casting": "Range Rover Velar",
+    "expected_pricing_keyword": "Hot Wheels Range Rover Velar HW Turbo",
+    "expected_series": "mainline",
+    "expected_variant": "HW Turbo",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels Range Rover Velar HW Turbo",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-960afd52205af1aa",
+        "confidence": 0.2736,
+        "display_name": "2019 Hot Wheels Range Rover Velar Factory Fresh 4/10 #237/250",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-1eb4bac540a818f1",
+        "confidence": 0.1672,
+        "display_name": "Hot Wheels Range Rover Velar",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-9d7160873834b195",
+        "confidence": 0.1672,
+        "display_name": "Hot Wheels Range Rover Velar",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 24,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2019 Hot Wheels Range Rover Velar Factory Fresh 4/10 #237/250",
+      "selected_pricing_keyword": "2019 hot wheels range rover velar factory fresh",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1842,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 24,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2019 Hot Wheels Range Rover Velar Factory Fresh 4/10 #237/250",
+      "selected_pricing_keyword": "2019 hot wheels range rover velar factory fresh 4/10 #237/250",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 24,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2019 Hot Wheels Range Rover Velar Factory Fresh 4/10 #237/250",
+      "selected_pricing_keyword": "2019 hot wheels range rover velar factory fresh 4/10 #237/250",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 24,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2019 Hot Wheels Range Rover Velar Factory Fresh 4/10 #237/250",
+      "selected_pricing_keyword": "2019 hot wheels range rover velar factory fresh 4/10 #237/250",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 8029,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-ea48a43b-8d0b-4101-b182-7262e095a14c-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "30e124d862b63e995933b5ba1037e27d347bce508d485fcbde8aea7edef040f9",
+    "size_bytes": 126820
+  }
+}

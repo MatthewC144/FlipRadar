@@ -1,10 +1,20 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import httpx
 
+from flipradar_agent.ai_observability import (
+    AICostCalculator,
+    AIInvocationTraceStore,
+    ModelPricingRecord,
+    ModelPricingStore,
+    ai_trace_context,
+)
+from flipradar_agent.storage import AgentStorage
 from flipradar_agent.verification import (
     DisabledCandidateVerifier,
     OpenAICandidateVerifier,
@@ -137,6 +147,102 @@ class OpenAICandidateVerifierTests(unittest.TestCase):
         self.assertEqual(result.status, "ambiguous")
         self.assertFalse(result.pricing_allowed)
         self.assertIsNone(result.selected_candidate_index)
+
+    def test_records_sanitized_ai_trace_for_candidate_image_verification(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = AgentStorage(Path(tmp) / "agent.db")
+            storage.initialize()
+            trace_store = AIInvocationTraceStore(storage)
+            pricing_store = ModelPricingStore(storage)
+            pricing_store.upsert(
+                ModelPricingRecord(
+                    provider="openai",
+                    model="test-vision-model",
+                    pricing_version="test",
+                    input_token_price_per_million_usd="1.00",
+                    output_token_price_per_million_usd="10.00",
+                    effective_at="2026-08-04T00:00:00Z",
+                )
+            )
+
+            def handler(_: httpx.Request) -> httpx.Response:
+                return httpx.Response(
+                    200,
+                    json={
+                        "usage": {
+                            "input_tokens": 1000,
+                            "output_tokens": 50,
+                            "total_tokens": 1050,
+                        },
+                        "output_text": json.dumps(
+                            {
+                                "status": "confirmed",
+                                "selected_candidate_index": 1,
+                                "confidence": 0.86,
+                                "pricing_allowed": True,
+                                "supporting_evidence": ["Visible card art matches candidate 2."],
+                                "conflicts": [],
+                                "missing_evidence": [],
+                            }
+                        ),
+                    },
+                )
+
+            verifier = OpenAICandidateVerifier(
+                api_key="test-key",
+                model="test-vision-model",
+                client=httpx.Client(transport=httpx.MockTransport(handler)),
+                trace_store=trace_store,
+                pricing_store=pricing_store,
+                cost_calculator=AICostCalculator(),
+            )
+
+            with ai_trace_context(scan_id="scan-vision-1"):
+                verifier.verify(
+                    frame=b"fake-jpeg",
+                    candidates=[
+                        Candidate(
+                            item_id="a",
+                            display_name="Hot Wheels Candidate A",
+                            condition="carded",
+                            confidence=0.44,
+                        ),
+                        Candidate(
+                            item_id="b",
+                            display_name="Hot Wheels Candidate B",
+                            condition="carded",
+                            confidence=0.42,
+                        ),
+                    ],
+                )
+
+            with storage.connect() as connection:
+                rows = connection.execute(
+                    """
+                    SELECT call_id
+                    FROM ai_invocation_traces
+                    WHERE task_type = 'candidate_image_verification'
+                    """
+                ).fetchall()
+            self.assertEqual(len(rows), 1)
+            trace = trace_store.get(rows[0]["call_id"])
+
+        self.assertIsNotNone(trace)
+        assert trace is not None
+        self.assertEqual(trace.scan_id, "scan-vision-1")
+        self.assertEqual(trace.provider, "openai")
+        self.assertEqual(trace.model, "test-vision-model")
+        self.assertEqual(trace.prompt_id, "candidate-image-verifier")
+        self.assertEqual(trace.status, "success")
+        self.assertEqual(trace.output_parse_status, "success")
+        self.assertEqual(trace.input_tokens, 1000)
+        self.assertEqual(trace.output_tokens, 50)
+        self.assertEqual(str(trace.estimated_cost_usd), "0.001500")
+        self.assertTrue(trace.decision_changed)
+        self.assertEqual(trace.metadata["candidate_ids"], ["a", "b"])
+        serialized_metadata = json.dumps(trace.metadata)
+        self.assertNotIn("fake-jpeg", serialized_metadata)
+        self.assertNotIn("base64", serialized_metadata)
 
 
 if __name__ == "__main__":

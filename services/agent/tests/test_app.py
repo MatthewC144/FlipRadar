@@ -241,6 +241,29 @@ class DiagnosticSoldCompAdapter(StableSoldCompAdapter):
         return evidence
 
 
+class RecordingDatasetCollector:
+    def __init__(self) -> None:
+        self.calls: list[dict[str, object]] = []
+
+    def collect(
+        self,
+        *,
+        request: ScanRequest,
+        frame_bytes: bytes,
+        frame_content_type: str,
+        seed_scan: ScanResult | ScanProgressResult | None = None,
+    ) -> object:
+        self.calls.append(
+            {
+                "request": request,
+                "frame_bytes": frame_bytes,
+                "frame_content_type": frame_content_type,
+                "seed_scan": seed_scan,
+            }
+        )
+        return object()
+
+
 class AppTests(unittest.TestCase):
     def setUp(self) -> None:
         self.client = TestClient(
@@ -322,6 +345,26 @@ class AppTests(unittest.TestCase):
 
         self.assertIsInstance(normalizer, OpenAIIdentityNormalizer)
         self.assertEqual(selection["requested_identity_provider"], "openai")
+        self.assertEqual(
+            selection["effective_identity_provider"],
+            "openai-identity-normalizer-v1",
+        )
+        self.assertIsNone(selection["identity_provider_fallback_reason"])
+
+    def test_identity_provider_environment_accepts_identity_ai_alias(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_IDENTITY_PROVIDER": "identity_ai",
+                "OPENAI_API_KEY": "test-key",
+                "FLIPRADAR_OPENAI_IDENTITY_MODEL": "test-model",
+            },
+            clear=False,
+        ):
+            normalizer, selection = _identity_normalizer_with_selection_from_environment()
+
+        self.assertIsInstance(normalizer, OpenAIIdentityNormalizer)
+        self.assertEqual(selection["requested_identity_provider"], "identity_ai")
         self.assertEqual(
             selection["effective_identity_provider"],
             "openai-identity-normalizer-v1",
@@ -2704,6 +2747,50 @@ class AppTests(unittest.TestCase):
         self.assertEqual(progress.state, "completed")
         self.assertEqual(progress.sequence, 3)
         self.assertEqual(progress.valuation.evidence_kind, "sold_transaction")
+
+    def test_async_scan_can_trigger_dev_only_dataset_collection(self) -> None:
+        collector = RecordingDatasetCollector()
+        client = TestClient(
+            create_app(
+                session_token=SESSION_TOKEN,
+                allowed_extension_origin=EXTENSION_ORIGIN,
+                allowed_host="testserver",
+                dataset_collector=collector,
+            ),
+            headers={
+                "origin": EXTENSION_ORIGIN,
+                "x-flipradar-session": SESSION_TOKEN,
+            },
+        )
+        frame_bytes = demo_bytes("demo-confirmed.fixture")
+
+        response = client.post(
+            "/api/v1/scans/async",
+            data={"metadata": metadata()},
+            files={
+                "frame": (
+                    "demo.fixture",
+                    frame_bytes,
+                    "image/jpeg",
+                )
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        accepted = ScanAccepted.model_validate(response.json())
+        progress_response = client.get(f"/api/v1/scans/{accepted.scan_id}")
+        progress = ScanProgressResult.model_validate(progress_response.json())
+        self.assertEqual(progress.state, "completed")
+        self.assertEqual(len(collector.calls), 1)
+        call = collector.calls[0]
+        self.assertEqual(call["request"].scan_id, accepted.scan_id)
+        self.assertEqual(call["frame_bytes"], frame_bytes)
+        self.assertEqual(call["frame_content_type"], "image/jpeg")
+        seed_scan = call["seed_scan"]
+        self.assertIsInstance(seed_scan, ScanResult)
+        assert isinstance(seed_scan, ScanResult)
+        self.assertEqual(seed_scan.scan_id, accepted.scan_id)
+        self.assertGreater(len(seed_scan.candidates), 0)
 
     def test_scan_progress_is_pairing_protected_and_404_for_missing_scan(self) -> None:
         missing = self.client.get(

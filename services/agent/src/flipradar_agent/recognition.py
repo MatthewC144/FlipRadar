@@ -34,6 +34,9 @@ _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 _TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
 _GENERIC_RESULT_TOKENS = {
     "amazon",
+    "at",
+    "auction",
+    "auctions",
     "boxed",
     "buy",
     "carded",
@@ -53,6 +56,7 @@ _GENERIC_RESULT_TOKENS = {
     "sale",
     "scale",
     "shop",
+    "sold",
     "toy",
     "trucks",
     "updated",
@@ -82,6 +86,8 @@ _PRODUCT_SIGNAL_TOKENS = {
 }
 _LOW_VALUE_RESULT_TOKENS = {
     "animal",
+    "auction",
+    "auctions",
     "breed",
     "complete",
     "dog",
@@ -93,6 +99,7 @@ _LOW_VALUE_RESULT_TOKENS = {
     "images",
     "info",
     "information",
+    "ofertas",
     "peakpx",
     "photo",
     "photos",
@@ -100,19 +107,28 @@ _LOW_VALUE_RESULT_TOKENS = {
     "wallpapers",
 }
 _LOW_VALUE_TITLE_PHRASES = (
+    "auction item",
     "breed information",
+    "car lot",
+    "cars auction",
     "cars for sale",
     "cars, trucks & vans",
     "cars trucks vans",
     "collection updated",
     "contemporary manufacture",
     "contemporary fabricación",
+    "contemporáneos de fabricación",
     "diecast trucks",
     "diecast vehicles",
     "dog breed",
     "hd wallpaper",
     "images videos faqs",
+    "las mejores ofertas",
+    "live auction",
+    "mejores ofertas",
+    "ofertas en",
     "shop with afterpay",
+    "sold at auction",
     "toy vehicles for sale",
     "trucks for sale",
     "vehicles for sale",
@@ -703,7 +719,7 @@ def _title_quality_score(title: str, source_domain: str | None = None) -> float:
     score += min(0.8, product_hits * 0.12)
     score -= min(0.8, low_value_hits * 0.18)
     if any(phrase in lowered for phrase in _LOW_VALUE_TITLE_PHRASES):
-        score -= 0.55
+        score -= 1.10
     if any(
         phrase in lowered
         for phrase in (
@@ -835,7 +851,7 @@ def _recognition_from_title_hits(
     ranked_clusters = sorted(
         clusters,
         key=lambda cluster: (
-            -sum(title_scores[index] for index in cluster),
+            -_cluster_ranking_score(title_scores, cluster),
             -len(cluster),
             _representative_title(titles, cluster).casefold(),
         ),
@@ -891,6 +907,24 @@ def _recognition_from_title_hits(
         artifact_id=artifact_id,
         artifact_sha256=None,
     )
+
+
+def _cluster_ranking_score(title_scores: list[float], cluster: list[int]) -> float:
+    """Rank clusters without letting repeated generic pages swamp one good title.
+
+    Lens often returns several category/auction pages that share generic tokens
+    like `treasure hunt` and `auction`. Summing every title score made those
+    clusters outrank a single specific product title. The ranking score keeps
+    consensus as a bounded bonus, but anchors the cluster on its best title.
+    """
+
+    if not cluster:
+        return 0.0
+    scores = [title_scores[index] for index in cluster]
+    best_score = max(scores)
+    average_score = sum(scores) / len(scores)
+    consensus_bonus = min(0.60, 0.08 * max(0, len(cluster) - 1))
+    return best_score + consensus_bonus + 0.05 * average_score
 
 
 class PicImageSearchGoogleLensAdapter:

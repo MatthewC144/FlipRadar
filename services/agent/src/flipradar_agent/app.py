@@ -28,6 +28,10 @@ from .identity import IdentityNormalizerPort
 from .jobs import ScanJobStore
 from .recognition import RecognitionPort
 from .scan_service import ScanService
+from .scan_dataset_collection_runtime import (
+    ScanDatasetCollectorPort,
+    scan_dataset_collector_from_settings,
+)
 from .subject_crop import SubjectCropService
 from .verification import CandidateVerificationPort
 
@@ -47,6 +51,7 @@ def create_app(
     evidence_verifier_adapter: EvidenceRelevanceVerifierPort | None = None,
     subject_crop_service: SubjectCropService | None = None,
     job_store: ScanJobStore | None = None,
+    dataset_collector: ScanDatasetCollectorPort | None = None,
 ) -> FastAPI:
     app = FastAPI(title="FlipRadar Agent", version="0.1.0")
     settings = load_agent_settings()
@@ -77,6 +82,9 @@ def create_app(
         valuation_policy=providers.valuation_policy,
         provider_selection=providers.provider_selection,
         subject_crop=subject_crop,
+    )
+    dataset_collector = dataset_collector or scan_dataset_collector_from_settings(
+        settings
     )
     recognition = providers.recognition
     late_sold_provider = providers.late_sold_provider
@@ -150,6 +158,7 @@ def create_app(
         scan_service=scan_service,
         recognition=recognition,
         late_sold_provider=late_sold_provider,
+        dataset_collector=dataset_collector,
     )
 
     return app

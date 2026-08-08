@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from time import monotonic
 
@@ -17,6 +18,12 @@ from flipradar_contracts import (
     WorkflowDiagnostics,
 )
 
+from .ai_observability import ai_trace_context
+from .background_operations import (
+    BackgroundOperationStore,
+    BackgroundWriteValidationResult,
+    background_operation_from_progress,
+)
 from .comp import CompProviderPort
 from .comp import canonical_comp_keyword
 from .evidence_relevance import (
@@ -79,6 +86,7 @@ class ScanService:
         valuation_policy: ValuationPolicy,
         provider_selection: dict[str, str | None],
         subject_crop: SubjectCropService | None = None,
+        background_operation_store: BackgroundOperationStore | None = None,
     ) -> None:
         self.progress_store = progress_store
         self.job_store = job_store
@@ -91,6 +99,11 @@ class ScanService:
         self.valuation_policy = valuation_policy
         self.provider_selection = provider_selection
         self.subject_crop = subject_crop or SubjectCropService.disabled()
+        self.background_operation_store = background_operation_store or (
+            BackgroundOperationStore(job_store.storage)
+            if job_store is not None
+            else None
+        )
 
     def create_job(self, request: ScanRequest, *, status: str) -> None:
         if self.job_store is None:
@@ -117,6 +130,7 @@ class ScanService:
         timings: list[StageTiming],
         extra: dict[str, object],
         sequence: int | None = None,
+        operation_id: str | None = None,
     ) -> ScanProgressResult:
         progress = build_background_progress_update(
             current,
@@ -128,6 +142,7 @@ class ScanService:
             extra=extra,
         )
         self.save_progress(progress)
+        self.complete_background_operation(operation_id)
         return progress
 
     def save_fast_progress(
@@ -158,6 +173,87 @@ class ScanService:
         )
         self.save_progress(captured)
         return captured
+
+    def begin_background_operation(
+        self,
+        *,
+        operation_id: str,
+        operation_type: str,
+        current: ScanProgressResult,
+        metadata: dict[str, object] | None = None,
+    ) -> str | None:
+        if self.background_operation_store is None:
+            return None
+        operation = background_operation_from_progress(
+            operation_id=operation_id,
+            operation_type=operation_type,
+            progress=current,
+            metadata=metadata,
+        )
+        if (
+            operation.identity_version_key is None
+            or operation.pricing_query_fingerprint is None
+        ):
+            return None
+        try:
+            self.background_operation_store.start(operation)
+        except Exception:
+            return None
+        return operation_id
+
+    def complete_background_operation(self, operation_id: str | None) -> None:
+        if operation_id is None or self.background_operation_store is None:
+            return
+        try:
+            self.background_operation_store.complete(operation_id)
+        except Exception:
+            return
+
+    def background_write_is_stale(
+        self,
+        *,
+        operation_id: str | None,
+        original: ScanProgressResult,
+    ) -> bool:
+        if operation_id is None or self.background_operation_store is None:
+            return self._has_stale_pricing_context(original.scan_id, original)
+        latest = self._latest_progress(original.scan_id)
+        try:
+            validation = self.background_operation_store.validate_before_write(
+                operation_id=operation_id,
+                current=latest,
+            )
+        except Exception:
+            return self._has_stale_pricing_context(original.scan_id, original)
+        if validation.accepted:
+            return False
+        self.reject_stale_background_operation(
+            operation_id,
+            validation=validation,
+        )
+        return True
+
+    def reject_stale_background_operation(
+        self,
+        operation_id: str | None,
+        *,
+        validation: BackgroundWriteValidationResult,
+    ) -> None:
+        if operation_id is None or self.background_operation_store is None:
+            return
+        try:
+            self.background_operation_store.reject_stale(
+                operation_id,
+                reason_code=validation.reason_code or "background_result_stale",
+            )
+        except Exception:
+            return
+
+    def _latest_progress(self, scan_id: str) -> ScanProgressResult | None:
+        latest = self.progress_store.get(scan_id)
+        if latest is None and self.job_store is not None:
+            latest = self.job_store.get_progress(scan_id)
+        return latest
 
     def run_scan(
         self,
@@ -242,6 +338,12 @@ class ScanService:
         if current is None or not current.evidence:
             return
 
+        operation_id = self.begin_background_operation(
+            operation_id=f"ai-evidence-refinement:{request.scan_id}:{current.sequence}",
+            operation_type="ai_evidence_refinement",
+            current=current,
+            metadata={"evidence_count": len(current.evidence)},
+        )
         normalized_identity = (
             current.pricing_query_plan.primary_query
             if current.pricing_query_plan is not None
@@ -249,17 +351,24 @@ class ScanService:
         )
         started = monotonic()
         try:
-            refined = self.evidence_verifier.verify(
-                normalized_identity=normalized_identity,
-                evidence=current.evidence,
-            )
+            with ai_trace_context(
+                scan_id=request.scan_id,
+                operation_id=operation_id,
+            ):
+                refined = self.evidence_verifier.verify(
+                    normalized_identity=normalized_identity,
+                    evidence=current.evidence,
+                )
             verify_timing = _stage_timing(
                 "verify_evidence_relevance",
                 started,
                 "success",
             )
         except Exception:
-            if self._has_stale_pricing_context(request.scan_id, current):
+            if self.background_write_is_stale(
+                operation_id=operation_id,
+                original=current,
+            ):
                 return
             outcome = ai_refinement_failed_outcome(
                 current_state=current.state,
@@ -278,10 +387,14 @@ class ScanService:
                     ),
                 ],
                 extra={"warnings": outcome.warnings},
+                operation_id=operation_id,
             )
             return
 
-        if self._has_stale_pricing_context(request.scan_id, current):
+        if self.background_write_is_stale(
+            operation_id=operation_id,
+            original=current,
+        ):
             return
 
         refined_selection = evidence_relevance_selection_from_result(
@@ -293,7 +406,10 @@ class ScanService:
         refined_evidence = refined_selection.evidence
         refined_decisions = refined_selection.evidence_decisions
         if _same_evidence_refs(refined_evidence, current.evidence):
-            if self._has_stale_pricing_context(request.scan_id, current):
+            if self.background_write_is_stale(
+                operation_id=operation_id,
+                original=current,
+            ):
                 return
             outcome = ai_refinement_retained_outcome(
                 current_state=current.state,
@@ -317,6 +433,7 @@ class ScanService:
                         provider_state=outcome.provider_state,
                     )
                 },
+                operation_id=operation_id,
             )
             return
 
@@ -327,7 +444,10 @@ class ScanService:
             contemplated_bid=request.contemplated_bid,
         )
         if valuation_attempt.error is not None:
-            if self._has_stale_pricing_context(request.scan_id, current):
+            if self.background_write_is_stale(
+                operation_id=operation_id,
+                original=current,
+            ):
                 return
             outcome = ai_refinement_valuation_failed_outcome(
                 current_state=current.state,
@@ -355,6 +475,7 @@ class ScanService:
                         risk_flag=outcome.risk_flag,
                     )
                 },
+                operation_id=operation_id,
             )
             return
         assert valuation_attempt.valuation is not None
@@ -363,7 +484,10 @@ class ScanService:
             existing_warnings=current.warnings,
             result=valuation_attempt.valuation,
         )
-        if self._has_stale_pricing_context(request.scan_id, current):
+        if self.background_write_is_stale(
+            operation_id=operation_id,
+            original=current,
+        ):
             return
         self.save_background_progress_update(
             current,
@@ -387,6 +511,7 @@ class ScanService:
                     risk_flag=outcome.risk_flag,
                 )
             },
+            operation_id=operation_id,
         )
 
     def refresh_late_sold(
@@ -402,6 +527,12 @@ class ScanService:
         if current is None or not current.candidates:
             return
 
+        operation_id = self.begin_background_operation(
+            operation_id=f"late-sold-refresh:{request.scan_id}:{current.sequence}",
+            operation_type="late_sold_refresh",
+            current=current,
+            metadata={"provider_id": late_sold_provider.adapter_id},
+        )
         started = monotonic()
         try:
             sold_evidence = retrieve_comp_evidence(
@@ -413,7 +544,10 @@ class ScanService:
                 query_plan=current.pricing_query_plan,
             )
         except Exception as error:
-            if self._has_stale_pricing_context(request.scan_id, current):
+            if self.background_write_is_stale(
+                operation_id=operation_id,
+                original=current,
+            ):
                 return
             timing = _stage_timing("retrieve_comps", started, "error")
             if current.valuation is not None:
@@ -436,6 +570,7 @@ class ScanService:
                             provider_state="degraded",
                         )
                     },
+                    operation_id=operation_id,
                 )
                 return
             if _has_active_evidence(current):
@@ -461,6 +596,7 @@ class ScanService:
                             provider_state="degraded",
                         )
                     },
+                    operation_id=operation_id,
                 )
                 return
             self.save_background_progress_update(
@@ -479,11 +615,15 @@ class ScanService:
                         provider_state="degraded",
                     )
                 },
+                operation_id=operation_id,
             )
             return
 
         retrieve_timing = _stage_timing("retrieve_comps", started, "success")
-        if self._has_stale_pricing_context(request.scan_id, current):
+        if self.background_write_is_stale(
+            operation_id=operation_id,
+            original=current,
+        ):
             return
         combined_evidence = _merge_evidence(current.evidence, sold_evidence)
         cache_warning = _late_sold_cache_warning(late_sold_provider)
@@ -517,6 +657,7 @@ class ScanService:
                             provider_state="retrieved",
                         )
                     },
+                    operation_id=operation_id,
                 )
                 return
             self.save_background_progress_update(
@@ -541,6 +682,7 @@ class ScanService:
                         provider_state="degraded",
                     )
                 },
+                operation_id=operation_id,
             )
             return
         assert valuation_attempt.valuation is not None
@@ -577,6 +719,7 @@ class ScanService:
                 parent_sequence=current.sequence,
             )
         )
+        self.complete_background_operation(operation_id)
 
     def _has_stale_pricing_context(
         self,
@@ -608,6 +751,15 @@ class ScanService:
             raise ValueError("Identity correction requires an existing candidate.")
 
         query_plan = build_pricing_query_plan(product_identity)
+        operation_id = self.begin_background_operation(
+            operation_id=(
+                f"identity-correction:{scan_id}:{current.sequence}:"
+                f"{_short_hash(query_plan.primary_query)}"
+            ),
+            operation_type="identity_correction",
+            current=current,
+            metadata={"target_query": query_plan.primary_query},
+        )
         retrieve_started = monotonic()
         try:
             evidence = retrieve_comp_evidence(
@@ -620,6 +772,11 @@ class ScanService:
             )
             retrieve_timing = _stage_timing("retrieve_comps", retrieve_started, "success")
         except Exception as error:
+            if self.background_write_is_stale(
+                operation_id=operation_id,
+                original=current,
+            ):
+                return self._latest_progress(scan_id) or current
             retrieve_timing = _stage_timing("retrieve_comps", retrieve_started, "error")
             outcome = identity_correction_repricing_failed_outcome(current.warnings)
             progress = self.save_background_progress_update(
@@ -643,6 +800,7 @@ class ScanService:
                         provider_state=outcome.provider_state,
                     ),
                 },
+                operation_id=operation_id,
             )
             return progress
 
@@ -672,6 +830,11 @@ class ScanService:
             contemplated_bid=contemplated_bid,
         )
         if valuation_attempt.error is None:
+            if self.background_write_is_stale(
+                operation_id=operation_id,
+                original=current,
+            ):
+                return self._latest_progress(scan_id) or current
             assert valuation_attempt.valuation is not None
             outcome = identity_correction_success_outcome(
                 existing_warnings=current.warnings,
@@ -705,9 +868,15 @@ class ScanService:
                         provider_state=outcome.provider_state,
                     ),
                 },
+                operation_id=operation_id,
             )
             return progress
         else:
+            if self.background_write_is_stale(
+                operation_id=operation_id,
+                original=current,
+            ):
+                return self._latest_progress(scan_id) or current
             outcome = identity_correction_valuation_failed_outcome(current.warnings)
             progress = self.save_background_progress_update(
                 current,
@@ -737,6 +906,7 @@ class ScanService:
                         provider_state=outcome.provider_state,
                     ),
                 },
+                operation_id=operation_id,
             )
             return progress
 
@@ -763,6 +933,10 @@ def _stable_model_signature(model: object | None) -> str | None:
     if hasattr(model, "model_dump"):
         return json.dumps(model.model_dump(mode="json"), sort_keys=True)
     return json.dumps(model, sort_keys=True)
+
+
+def _short_hash(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()[:12]
 
 
 def _captured_progress(
