@@ -1,7 +1,26 @@
 # FlipRadar Project Log
 
-> 最後更新：2026-08-06
+> 最後更新：2026-08-08
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
+
+## 2026-08-08 — Docs cleanup：documentation index and obsolete MVP doc removal
+
+- 新增 `docs/README.md` 作為文檔入口，將目前文檔整理為 Read first、Product/Architecture、Benchmarks/Checklists、Decisions、Runbooks/RFCs、Evidence。
+- 保留所有 AI、LangGraph、eval、provider、pricing-safety、architecture 相關文件，包含 `ai-agent-system-deep-dive.md`、AI hardening PRD、AI verifier guide、real noisy scan eval evidence。
+- 刪除本機 OS artifact：`docs/.DS_Store`、`docs/evidence/.DS_Store`、`docs/evidence/ai-evals/.DS_Store`。
+- 刪除早期 typo 命名且已被後續 production-oriented docs 取代的 `docs/decisions/fliper.md` 與 `docs/evidence/fliper-mvp.md`；早期歷史仍保留在 Git history 與 `PROJECT-LOG` 中。
+
+## 2026-08-08 — AI agent production hardening：architecture deep dive artifact
+
+- 根據 `docs/ai-agent-layer-production-hardening-prd.md` 補上面試導向的 AI system deep dive 文件：
+  - 新增 `docs/ai-agent-system-deep-dive.md`。
+  - 保留既有 51 筆 real noisy scan comparison baseline，不重新 merge 目前較新的未完整標注 dataset。
+  - 彙整目前 AI eval 結果、routing trade-off、`identity_ai` 被選為 live default 的原因。
+  - 明確區分已完成的 identity/query 層 benchmark，以及尚未完成的 evidence precision / recall / valuation contamination benchmark。
+- 產品/架構決策：
+  - AI 負責不確定性最高的 identity cleanup、evidence relevance、candidate verification。
+  - deterministic code 持續負責 pricing policy、valuation arithmetic、max bid、安全降級與 no-auto-bid 原則。
+  - live scan 目前維持 Identity AI only + deterministic Evidence/Candidate verifier；Evidence AI 與 Full multimodal 保留為 eval/experiment/manual-deep-verification 路徑。
 
 ## 2026-08-06 — AI agent production hardening：Identity AI selected for live identity cleanup
 
@@ -966,7 +985,7 @@
   - Chrome manifest 實際載入 built `content-script.js` / `service-worker.js`。
   - `EXTENSION_SKELETON_READY` 無任何引用。
 - 清理 ignored local artifacts：`.DS_Store` 與 Python `__pycache__/`。
-- 新增 [repo cleanliness audit](repo-cleanliness-audit.md)，記錄保留 / 可刪 / 文件債 / regression checks。
+- 新增 repo cleanliness audit（後續 docs cleanup 未保留獨立檔案；相關整理結果回寫至本檔與 `docs/README.md`），記錄保留 / 可刪 / 文件債 / regression checks。
 - 修正仍指向已刪除 `docs/FlipRadar_PRD_vNext.md` 的文件引用，改為標示 superseded 並指向 current reliability PRD。
 - `.ai-rules/product.md`、`.ai-rules/structure.md`、`.ai-rules/tech.md` 加入 2026-07-14 current-state overlay，避免後續 agent 誤用早期「尚無產品碼／eBay Browse-only」steering 基線。
 
@@ -1167,7 +1186,7 @@
 
 - 使用者明確將開發流程由 **Full Spec Mode** 切換為 **Lightweight Industrial MVP Mode（Lean Industrial）**。
 - 新增 [MVP brief](../specs/manual-scan-valuation-poc/mvp-brief.md)，以 M1–M10 作為精簡交付順序；原 requirements、design 與 33-task 清單保留作完整追溯與 post-MVP backlog。
-- 新增精簡 [MVP decision record](decisions/fliper.md) 與 [MVP evidence log](evidence/fliper-mvp.md)。
+- 新增精簡 MVP decision record 與 MVP evidence log（早期 `fliper` typo 命名文件已於 2026-08-08 docs cleanup 刪除；歷史內容見 Git history）。
 
 ### 為什麼
 
@@ -1189,7 +1208,7 @@
 
 1. 由 `task_executor` 依 `mvp-brief.md` 從 M1 開始。
 2. 實際命令與結果產生後，由 `qa` 判定 PASS/FAIL。
-3. `doc_curator` 只把可追溯結果寫入 `docs/evidence/fliper-mvp.md`。
+3. `doc_curator` 只把可追溯結果寫入當時的 MVP evidence log（早期 `docs/evidence/fliper-mvp.md` 已於 2026-08-08 docs cleanup 刪除；歷史內容見 Git history）。
 
 ## 2026-06-29 — Lean MVP M1
 
@@ -1208,7 +1227,7 @@
 - `pnpm typecheck`：**PASS**。
 - `pnpm test`：**PASS**；包含 contract drift 1、Vitest 1、Python unittest 1。
 - `uv build services/agent`：**PASS**；產生 wheel 與 sdist。
-- 詳見 [MVP evidence log](evidence/fliper-mvp.md)。
+- 詳見當時的 MVP evidence log（早期 `evidence/fliper-mvp.md` 已於 2026-08-08 docs cleanup 刪除；歷史內容見 Git history）。
 
 ### 留下的債
 
@@ -1242,7 +1261,7 @@
 - `pnpm build`：**PASS**。
 - `pnpm typecheck`：**PASS**。
 - `pnpm test`：**PASS**。
-- 詳見 [MVP evidence log](evidence/fliper-mvp.md)。
+- 詳見當時的 MVP evidence log（早期 `evidence/fliper-mvp.md` 已於 2026-08-08 docs cleanup 刪除；歷史內容見 Git history）。
 
 ### 留下的債
 
@@ -1276,7 +1295,7 @@
 - `pnpm typecheck`：**PASS**。
 - `pnpm test`：**PASS**。
 - Build artifact inspection：`dist` 含 manifest；content script/service worker self-contained且無 shared import。
-- 詳見 [MVP evidence log](evidence/fliper-mvp.md)。
+- 詳見當時的 MVP evidence log（早期 `evidence/fliper-mvp.md` 已於 2026-08-08 docs cleanup 刪除；歷史內容見 Git history）。
 
 ### 留下的債
 
@@ -1313,7 +1332,7 @@
 - `pnpm typecheck`：**PASS**。
 - `pnpm test`：**PASS**。
 - Wheel inspection：manifest與demo artifacts存在。
-- 詳見 [MVP evidence log](evidence/fliper-mvp.md)。
+- 詳見當時的 MVP evidence log（早期 `evidence/fliper-mvp.md` 已於 2026-08-08 docs cleanup 刪除；歷史內容見 Git history）。
 
 ### 留下的債
 
@@ -1349,7 +1368,7 @@
 - `pnpm build`：**PASS**。
 - `pnpm typecheck`：**PASS**。
 - `pnpm test`：**PASS**。
-- 詳見 [MVP evidence log](evidence/fliper-mvp.md)。
+- 詳見當時的 MVP evidence log（早期 `evidence/fliper-mvp.md` 已於 2026-08-08 docs cleanup 刪除；歷史內容見 Git history）。
 
 ### 留下的債
 

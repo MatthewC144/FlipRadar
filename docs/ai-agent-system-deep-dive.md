@@ -1,0 +1,478 @@
+# FlipRadar AI Agent System Deep Dive
+
+> Status: production-oriented portfolio artifact  
+> Last updated: 2026-08-08  
+> Scope: current AI-agent layer, existing frozen 51-case AI evaluation, routing trade-offs, and interview narrative  
+> Related docs: `docs/ai-agent-layer-production-hardening-prd.md`, `docs/ai-agent-verifier-guide.md`, `docs/ai-agent-workflow-architecture.md`, `docs/provider-budget-policy.md`, `docs/rfcs/scan-state-machine-and-trace.md`, `docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.md`
+
+## 1. Executive summary
+
+FlipRadar is a Chrome-first decision-support tool for live commerce scanning. It turns a captured video frame into a resale-pricing estimate by combining visual search, LangGraph orchestration, marketplace evidence retrieval, optional AI verification, and deterministic valuation.
+
+The important design decision is that AI is not the pricing engine.
+
+```text
+AI handles uncertainty:
+- noisy product identity
+- candidate ambiguity
+- comparable-evidence relevance
+
+Deterministic code handles safety:
+- pricing query policy
+- sold-first / active-proxy valuation rules
+- max-bid arithmetic
+- degraded-state behavior
+- never auto-bid / never auto-order
+```
+
+This makes the project an AI system rather than a simple API wrapper. The architecture is designed to answer:
+
+```text
+When should AI run?
+What does it improve?
+How much latency and cost does it add?
+How does the system degrade when AI or providers fail?
+Can every valuation be traced back to accepted evidence?
+```
+
+The current measured conclusion is:
+
+```text
+Use Identity AI as the live default identity-cleanup layer.
+Keep Evidence AI experimental.
+Keep full multimodal verification out of the default synchronous scan path.
+```
+
+That decision is based on the existing 51-case real-noisy-scan comparison report. The report shows that Identity AI improves search readiness and critical-token recall with much better latency trade-off than full multimodal verification.
+
+## 2. Problem decomposition
+
+FlipRadar's core problem is not just image recognition. A scan fails when any of these steps contaminates the final estimate:
+
+1. The captured frame does not show the item clearly.
+2. Visual search returns noisy or wrong titles.
+3. A noisy title becomes a bad pricing keyword.
+4. Marketplace retrieval returns lots, multipacks, wrong castings, wrong variants, or inflated active listings.
+5. Irrelevant evidence enters valuation.
+6. A slow sold provider blocks the user from seeing a fast estimate.
+7. A late background result overwrites a newer corrected identity.
+
+The AI-agent layer is therefore focused on reducing uncertainty before deterministic pricing runs.
+
+```mermaid
+flowchart TD
+  A["Frame uncertainty"] --> B["Recognition candidates"]
+  B --> C["Identity uncertainty"]
+  C --> D["Pricing query"]
+  D --> E["Marketplace evidence"]
+  E --> F["Evidence relevance uncertainty"]
+  F --> G["Deterministic valuation"]
+  G --> H["Decision-support UI"]
+
+  C -. "Identity AI improves title cleanup" .-> C1["Cleaner product identity"]
+  F -. "Evidence AI can filter noisy comps" .-> F1["Accepted / rejected evidence"]
+  B -. "Multimodal verifier can resolve candidate conflict" .-> B1["Candidate selection"]
+```
+
+## 3. System architecture
+
+The live scan path is orchestrated by LangGraph, but provider implementations are injected behind ports. This keeps the graph stable while allowing providers and AI strategies to change.
+
+```mermaid
+flowchart TD
+  EXT["Chrome Extension<br/>Manual Scan"] --> API["FastAPI boundary<br/>session + contract validation"]
+  API --> LG["LangGraph scan workflow"]
+
+  LG --> R["recognize_item<br/>Serper Lens / fixture"]
+  R --> N["normalize_identity<br/>deterministic or Identity AI"]
+  N --> Q["build_pricing_query_plan<br/>deterministic"]
+  Q --> A["retrieve active listings<br/>Serper Shopping"]
+  Q --> S["retrieve sold listings<br/>Apify eBay provider"]
+  A --> EV["verify_evidence_relevance<br/>deterministic or Evidence AI"]
+  S --> EV
+  EV --> V["calculate_valuation<br/>deterministic"]
+  V --> UI["Dashboard<br/>active proxy / sold-backed result + warnings"]
+  V --> BG["Background refinement<br/>late sold / optional AI"]
+  BG --> SAFE["stale-write validation<br/>identity version + query fingerprint"]
+  SAFE --> UI
+```
+
+### Layer boundary
+
+| Layer | Responsibility | AI allowed? | Safety boundary |
+|---|---|---:|---|
+| Extension | capture frame, show result/history/diagnostics | No provider secrets | Never receives API keys |
+| API | validate request, create scan job, expose progress | No business logic | Contract-safe error mapping |
+| LangGraph workflow | order scan stages and emit progress | Coordinates AI nodes | Does not hard-code provider payload details |
+| Provider adapters | call Serper, Apify, OpenAI, fixtures | Yes | Must translate into provider-neutral contracts |
+| Domain policy | identity/query/evidence/valuation policy | Consumes AI output | Owns deterministic valuation and suppression |
+| Observability | traces, timings, routing reasons, costs | Records AI impact | No secrets or base64 payloads in committed docs |
+
+## 4. AI versus deterministic responsibility boundary
+
+The system deliberately gives AI bounded tasks.
+
+### AI can do
+
+- Turn noisy visual-search titles into cleaner product identity.
+- Preserve important Hot Wheels tokens such as casting, year, series, color, premium/mainline, and rarity when supported by evidence.
+- Explain uncertainty and return structured warnings.
+- Review active/sold evidence relevance in experimental paths.
+- Optionally verify whether a screenshot matches one of the existing recognition candidates.
+
+### AI cannot do
+
+- Invent a price.
+- Calculate estimated net profit.
+- Calculate final max bid.
+- Treat active asking prices as sold market value.
+- Override rejected-evidence rules silently.
+- Auto-bid, auto-buy, or perform any transaction.
+
+This boundary is the strongest interview point: the model helps where rules are brittle, while deterministic code owns the money math.
+
+## 5. Current AI verifier layers
+
+FlipRadar has three separate AI-capable seams. They are intentionally independent.
+
+| Layer | Runtime switch | Input | Output | Current recommendation |
+|---|---|---|---|---|
+| Identity AI | `FLIPRADAR_IDENTITY_PROVIDER=identity_ai` | Recognition candidate titles | Normalized identity + pricing keyword | Enable for live scan |
+| Evidence AI | `FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=openai` or conditional mode | Active/sold listing rows | Accepted/rejected evidence decisions | Keep experimental |
+| Candidate / image verifier | `FLIPRADAR_VERIFIER_PROVIDER=openai` | Captured frame + top candidates | Confirmed candidate or ambiguous | Use selectively, not default |
+
+### Identity AI
+
+Identity AI addresses the highest-leverage failure: bad pricing keywords.
+
+Example noisy input:
+
+```text
+Amazon.com: Hot Wheels Premium - Fast & Furious - Furious 7 - 2/5 - 1967 Chevy Camaro Offroad...
+```
+
+Desired normalized output:
+
+```text
+hot wheels fast furious 1967 chevy camaro offroad premium
+```
+
+Without this cleanup, pricing providers can search for irrelevant wrapper terms such as marketplace names, shipping text, collection-update text, or page titles. That causes wrong active listing prices and wrong sold evidence.
+
+### Evidence AI
+
+Evidence AI reviews retrieved marketplace rows. Its job is to prevent valuation contamination.
+
+Example risk:
+
+```text
+Target item:
+Hot Wheels Bad To The Blade Treasure Hunt
+
+Bad evidence:
+HOT WHEELS NFTH SERIES PHYSICAL REDEMPTION BAD TO THE BLADE
+Bad to the Blade NFT Series 31
+```
+
+Those rows may share words with the target item, but they are not the same valuation class. Evidence AI can potentially help here, but current evaluation is not complete enough to make it the default live path.
+
+### Candidate / image verifier
+
+The multimodal verifier can inspect the captured image and choose among existing recognition candidates. It is not allowed to invent a new product outside the candidate set.
+
+This is powerful, but expensive and slow. It belongs behind selective routing:
+
+- high-value item;
+- top candidates conflict;
+- title evidence is weak;
+- user manually requests deeper verification;
+- dataset-collection mode.
+
+## 6. Routing and budget policy
+
+FlipRadar uses a "fast safe estimate first" product strategy.
+
+```text
+Fast path:
+capture → recognition → identity → active pricing → deterministic valuation
+
+Background / optional path:
+late sold retrieval → optional evidence verification → stale-write check → refinement
+```
+
+### Why not run every AI layer on every scan?
+
+Because live commerce has a hard UX constraint: the user needs an estimate while the item is still on screen.
+
+Full multimodal verification produced better identity metrics in the existing benchmark, but its P50/P95 latency is too high for the default path. Evidence AI may improve filtering but has not yet completed evidence-label evaluation. Identity AI gives the best near-term trade-off because it improves the query before both active and sold retrieval.
+
+### Current recommended live configuration
+
+```env
+FLIPRADAR_IDENTITY_PROVIDER=identity_ai
+FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=deterministic
+FLIPRADAR_VERIFIER_PROVIDER=deterministic
+```
+
+This means:
+
+- use AI for product-name / pricing-keyword cleanup;
+- keep evidence relevance deterministic until evidence labels prove AI lift;
+- keep image verification deterministic or manual until latency is acceptable;
+- keep valuation deterministic in all modes.
+
+## 7. Evaluation results
+
+The current AI readout uses the existing frozen real-noisy-scan comparison report:
+
+- Dataset: `real-noisy-scans` / `real-noisy-scans-v1`
+- Manifest SHA-256 used by the report: `b9e4a4e1d7329c2ca630df9d6c8519e20ce524b113a4d75471554a5eb998e8bf`
+- Evaluated identity cases: 51
+- Excluded cases: 4
+- Evidence metrics status: `pending_human_evidence_labels`
+
+The user explicitly requested to preserve the existing dataset/report baseline for this document. Therefore this deep dive reports the existing 51-case benchmark and does not merge it with newer unlabeled or partially labeled cases.
+
+### Four-mode identity/query benchmark
+
+| Variant | Exact keyword | Search-ready | Casting hit | Critical token recall | Query extra rate | Decision change | P50 ms | P95 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| deterministic | 5.9% | 23.5% | 76.5% | 72.1% | 27.1% | 0.0% | 1111 | 2051 |
+| identity_ai | 7.8% | 31.4% | 76.5% | 76.2% | 28.8% | 66.7% | 2 | 3 |
+| identity_conditional_evidence_ai | 7.8% | 31.4% | 76.5% | 76.2% | 28.8% | 66.7% | 1 | 4045 |
+| full_multimodal_verifier | 9.8% | 33.3% | 78.4% | 77.6% | 27.1% | 68.6% | 7858 | 12116 |
+
+Important interpretation:
+
+- Exact keyword is intentionally strict and often too harsh for marketplace search.
+- Search-ready is more relevant to pricing because it asks whether the query preserves critical terms without excessive noise.
+- Identity AI improves search-ready from 23.5% to 31.4%.
+- Identity AI improves critical-token recall from 72.1% to 76.2%.
+- Full multimodal improves further, but its latency cost is much higher.
+- Evidence metrics are not complete because active/sold evidence accept/reject labels are still pending.
+
+### Conditional routing benchmark
+
+| Policy | Route | Search-ready | Exact keyword | Token recall | Avg accumulated ms | P50 ms | P95 ms | Selected variants |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| deterministic_only | deterministic | 23.5% | 5.9% | 72.1% | 1201 | 1111 | 2051 | deterministic: 51 |
+| deterministic_then_identity_ai | deterministic → identity_ai | 31.4% | 9.8% | 76.2% | 1202 | 1113 | 2053 | deterministic: 12, identity_ai: 39 |
+| deterministic_then_identity_ai_then_full_multimodal | deterministic → identity_ai → full_multimodal_verifier | 33.3% | 11.8% | 77.6% | 4989 | 1849 | 13541 | deterministic: 12, identity_ai: 4, full_multimodal_verifier: 35 |
+
+This explains the current product choice:
+
+```text
+Identity AI captures most of the measurable improvement without paying the full multimodal latency cost.
+```
+
+## 8. Why `identity_ai` is the selected live strategy
+
+The live strategy is not "use the most accurate AI path." It is "maximize useful pricing quality under live-scan latency and cost constraints."
+
+### Reasons to select Identity AI
+
+1. It attacks the earliest high-leverage error.
+
+   If the pricing keyword is wrong, both active and sold providers are wrong. Improving identity before retrieval improves every downstream stage.
+
+2. It is text-only.
+
+   It does not need to send screenshots to OpenAI, which keeps cost, privacy exposure, and latency lower than multimodal verification.
+
+3. It improves search readiness.
+
+   The current 51-case eval shows search-ready improvement from 23.5% to 31.4%.
+
+4. It preserves deterministic valuation.
+
+   Even when AI cleans the identity, valuation still depends on accepted marketplace evidence and deterministic arithmetic.
+
+5. It fails safely.
+
+   Missing API key, timeout, malformed output, or provider error falls back to deterministic identity normalization.
+
+### Why Evidence AI is not the default yet
+
+Evidence AI is important, but it needs completed evidence labels before becoming the live default. Without human-reviewed accept/reject labels, the project cannot honestly claim evidence precision, recall, F1, or valuation-contamination reduction.
+
+Current position:
+
+```text
+Evidence AI remains an eval/experiment layer until evidence labels prove net lift.
+```
+
+### Why full multimodal is not the default yet
+
+Full multimodal verification improves some identity metrics, but the existing benchmark shows a much larger latency cost:
+
+- full multimodal P50: 7858ms;
+- full multimodal P95: 12116ms.
+
+That is too slow for every live scan. It is better suited for:
+
+- manual deep verification;
+- high-value or high-risk items;
+- dataset collection;
+- background refinement;
+- future provider/model comparison.
+
+## 9. Failure and degradation model
+
+The system is designed so optional AI failure does not erase safe output.
+
+| Failure | Expected behavior |
+|---|---|
+| Missing OpenAI key | Use deterministic fallback and record provider fallback |
+| Identity AI timeout | Use deterministic identity |
+| Identity AI malformed JSON | Record parse failure and use deterministic identity |
+| Evidence AI timeout | Retain deterministic evidence decisions |
+| Candidate verifier timeout | Retain fast estimate |
+| Active succeeds, sold is slow | Show active asking proxy with warning |
+| Sold succeeds, active fails | Use sold-backed valuation |
+| Active and sold both fail | Return degraded result without valuation |
+| Rejected evidence exists | Show diagnostics, but never use it for valuation |
+| Background result is stale | Discard it and record stale-write reason |
+
+The user-visible result must remain explicit:
+
+```text
+active listing = seller asking price proxy
+sold listing = stronger market evidence
+AI output = identity/evidence support, not final price authority
+```
+
+## 10. Background refinement and stale-write protection
+
+Late sold retrieval and optional AI refinement may finish after the UI already has a fast active-backed estimate. This creates a race: a result for an old identity must not overwrite a newer corrected identity.
+
+FlipRadar protects this with:
+
+- `scan_id`;
+- monotonic `sequence`;
+- `identity_version`;
+- `pricing_query_fingerprint`;
+- background `operation_id`;
+- idempotent duplicate-operation checks.
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant E as Extension
+  participant S as ScanService
+  participant A as Active Provider
+  participant L as Late Sold Provider
+  participant DB as Progress Store
+
+  U->>E: Click Scan
+  E->>S: POST /scans with frame
+  S->>DB: Save captured sequence 0
+  S->>A: Retrieve active evidence for identity A
+  A-->>S: Active evidence returns
+  S->>DB: Save fast estimate sequence 2, identity_version A1
+  S->>L: Start late sold lookup for query fingerprint QA
+  U->>E: Correct/select different identity B
+  E->>S: Apply correction
+  S->>DB: Save identity B, sequence 3, fingerprint QB
+  L-->>S: Late sold result for old query QA
+  S->>DB: Validate scan_id + identity_version + fingerprint
+  DB-->>S: Reject stale write
+  S-->>E: Preserve current identity B result
+```
+
+This is an important production-oriented detail: asynchronous AI and provider calls are allowed, but they cannot violate newer user intent.
+
+## 11. Observability and traceability
+
+The system is expected to expose or persist enough information to debug a scan:
+
+- scan ID;
+- sequence;
+- provider requested and effective provider;
+- routing decision and reason codes;
+- selected identity;
+- pricing keyword;
+- active/sold query;
+- raw, accepted, and rejected evidence counts;
+- rejection reasons;
+- stage timings;
+- AI model and prompt version;
+- fallback status;
+- whether AI changed the decision;
+- whether valuation was recalculated.
+
+The product should be able to answer:
+
+```text
+Which stage was slowest?
+Why was AI called or skipped?
+Did AI change identity?
+Did the final valuation use active or sold evidence?
+Was any stale background result rejected?
+```
+
+## 12. Current implementation versus future design
+
+### Current implementation
+
+- LangGraph scan workflow exists.
+- Provider abstraction exists for recognition, identity, evidence, active pricing, sold pricing, and candidate verification.
+- Identity AI is the selected live AI strategy.
+- Evidence AI and full multimodal verification exist as experimental/deeper verification paths.
+- Dataset comparison exists for identity/query quality across four variants.
+- Background stale-write protection exists and has focused tests.
+- Active-first / sold-late UX policy exists.
+
+### Remaining PRD hardening work
+
+- Complete evidence accept/reject labeling.
+- Add evidence precision, recall, F1, and valuation-contamination metrics to the comparison report.
+- Aggregate token/cost usage into the benchmark matrix.
+- Centralize all AI escalation behind one explicit `VerificationRoutingPolicyPort`.
+- Package at least one sanitized real Chrome-extension scan trace.
+- Keep expanding toward the 100-case dataset target.
+
+## 13. Interview narrative
+
+A strong 10-minute explanation can follow this structure.
+
+### 1. Start with the problem
+
+Live commerce scans are noisy. The hard problem is not simply recognizing a toy car; it is preventing noisy visual-search titles and irrelevant marketplace listings from contaminating valuation.
+
+### 2. Explain the architecture split
+
+FlipRadar uses LangGraph to orchestrate the scan workflow. AI is injected behind narrow ports for identity cleanup, evidence relevance, and optional candidate verification. Deterministic code owns pricing arithmetic, evidence-source labeling, max-bid calculation, and safe degradation.
+
+### 3. Explain the product trade-off
+
+The system has to return a useful result quickly. Sold listings are stronger evidence but slower. Active listings are faster but only asking-price proxies. The UI therefore shows an active-first estimate when appropriate and allows sold evidence to refine later.
+
+### 4. Explain the AI evaluation
+
+The project compares deterministic, Identity AI, Identity + Evidence AI, and full multimodal verifier on the same frozen 51-case real-noisy-scan benchmark. Identity AI improved search-ready from 23.5% to 31.4% and critical-token recall from 72.1% to 76.2%. Full multimodal improved more, but had much worse latency.
+
+### 5. Explain why Identity AI was selected
+
+Identity AI fixes the highest-leverage stage: the pricing keyword before marketplace retrieval. It is text-only, cheaper, easier to fall back from, and improves downstream active/sold query quality without letting AI control final valuation.
+
+### 6. Explain safety
+
+AI failures fall back to deterministic behavior. Rejected evidence never enters valuation. Active asking prices are labeled as proxy evidence. Background late-sold and AI refinement results must pass identity-version and query-fingerprint validation before writing progress.
+
+### 7. Be honest about what is not done
+
+Evidence AI is not yet default because evidence-row labels are incomplete. The next serious benchmark is evidence precision/recall/F1 and valuation contamination against human-reviewed active/sold rows.
+
+## 14. Resume-ready bullet
+
+Designed and evaluated a bounded LangGraph AI workflow for FlipRadar, using OpenAI selectively for product-identity normalization while keeping valuation deterministic and auditable. Built a four-mode real-noisy-scan benchmark comparing deterministic, Identity AI, Evidence AI, and multimodal verification across search readiness, token recall, latency, and routing trade-offs; selected Identity AI as the live strategy because it improved pricing-query quality with acceptable UX cost, while preserving deterministic fallbacks and stale-write protection for asynchronous provider refinement.
+
+## 15. Source evidence
+
+- AI hardening PRD: `docs/ai-agent-layer-production-hardening-prd.md`
+- AI verifier guide: `docs/ai-agent-verifier-guide.md`
+- Workflow architecture: `docs/ai-agent-workflow-architecture.md`
+- Provider budget policy: `docs/provider-budget-policy.md`
+- State machine and trace RFC: `docs/rfcs/scan-state-machine-and-trace.md`
+- Current AI comparison report: `docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.md`
+- Dataset manifest: `services/agent/tests/fixtures/real-noisy-scans/manifest.json`
