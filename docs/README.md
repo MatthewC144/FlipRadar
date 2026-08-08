@@ -39,6 +39,7 @@
 | [`decisions/manual-scan-valuation-poc.md`](decisions/manual-scan-valuation-poc.md) | Original manual-scan valuation PoC decision record. |
 | [`decisions/ADR-model-artifact.md`](decisions/ADR-model-artifact.md) | Model/reference artifact ADR. |
 | [`decisions/ai-verifier-abstraction.md`](decisions/ai-verifier-abstraction.md) | Decision record for verifier abstraction. |
+| [`decisions/evidence-ai-research-deferral.md`](decisions/evidence-ai-research-deferral.md) | Decision record explaining why Evidence AI is kept as a research seam while live scan uses deterministic evidence guardrails. |
 | [`decisions/active-first-sold-late-ui.md`](decisions/active-first-sold-late-ui.md) | Product decision for active-first/sold-late UX. |
 | [`decisions/progress-persistence-ownership.md`](decisions/progress-persistence-ownership.md) | Progress persistence ownership decision. |
 

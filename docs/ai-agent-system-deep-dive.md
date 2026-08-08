@@ -39,7 +39,7 @@ The current measured conclusion is:
 
 ```text
 Use Identity AI as the live default identity-cleanup layer.
-Keep Evidence AI experimental.
+Keep Evidence AI as a deferred research seam.
 Keep full multimodal verification out of the default synchronous scan path.
 ```
 
@@ -138,7 +138,7 @@ FlipRadar has three separate AI-capable seams. They are intentionally independen
 | Layer | Runtime switch | Input | Output | Current recommendation |
 |---|---|---|---|---|
 | Identity AI | `FLIPRADAR_IDENTITY_PROVIDER=identity_ai` | Recognition candidate titles | Normalized identity + pricing keyword | Enable for live scan |
-| Evidence AI | `FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=openai` or conditional mode | Active/sold listing rows | Accepted/rejected evidence decisions | Keep experimental |
+| Evidence AI | `FLIPRADAR_EVIDENCE_VERIFIER_PROVIDER=openai` or conditional mode | Active/sold listing rows | Accepted/rejected evidence decisions | Keep as deferred research/eval seam |
 | Candidate / image verifier | `FLIPRADAR_VERIFIER_PROVIDER=openai` | Captured frame + top candidates | Confirmed candidate or ambiguous | Use selectively, not default |
 
 ### Identity AI
@@ -174,7 +174,7 @@ HOT WHEELS NFTH SERIES PHYSICAL REDEMPTION BAD TO THE BLADE
 Bad to the Blade NFT Series 31
 ```
 
-Those rows may share words with the target item, but they are not the same valuation class. Evidence AI can potentially help here, but current evaluation is not complete enough to make it the default live path.
+Those rows may share words with the target item, but they are not the same valuation class. Evidence AI can potentially help here, but it is no longer treated as a near-term mainline feature because the labeling burden is high and generic semantic reasoning may still be unreliable on repeated castings, rare variants, customs, and seller-title noise.
 
 ### Candidate / image verifier
 
@@ -204,7 +204,7 @@ late sold retrieval → optional evidence verification → stale-write check →
 
 Because live commerce has a hard UX constraint: the user needs an estimate while the item is still on screen.
 
-Full multimodal verification produced better identity metrics in the existing benchmark, but its P50/P95 latency is too high for the default path. Evidence AI may improve filtering but has not yet completed evidence-label evaluation. Identity AI gives the best near-term trade-off because it improves the query before both active and sold retrieval.
+Full multimodal verification produced better identity metrics in the existing benchmark, but its P50/P95 latency is too high for the default path. Evidence AI may improve filtering in the future, but it is label-heavy and not reliable enough to justify becoming the next mainline task. Identity AI gives the best near-term trade-off because it improves the query before both active and sold retrieval.
 
 ### Current recommended live configuration
 
@@ -217,7 +217,7 @@ FLIPRADAR_VERIFIER_PROVIDER=deterministic
 This means:
 
 - use AI for product-name / pricing-keyword cleanup;
-- keep evidence relevance deterministic until evidence labels prove AI lift;
+- keep evidence relevance deterministic while Evidence AI remains a research seam;
 - keep image verification deterministic or manual until latency is acceptable;
 - keep valuation deterministic in all modes.
 
@@ -291,14 +291,18 @@ The live strategy is not "use the most accurate AI path." It is "maximize useful
 
    Missing API key, timeout, malformed output, or provider error falls back to deterministic identity normalization.
 
-### Why Evidence AI is not the default yet
+### Why Evidence AI is deferred
 
-Evidence AI is important, but it needs completed evidence labels before becoming the live default. Without human-reviewed accept/reject labels, the project cannot honestly claim evidence precision, recall, F1, or valuation-contamination reduction.
+Evidence AI is intentionally deferred as a research seam. It needs completed evidence labels before becoming a credible live feature, and the hardest cases are exactly where Hot Wheels pricing is most ambiguous: repeated castings, multiple series, STH/TH/RLC/chase variants, customs, color variants, card variants, loose versus carded items, and seller-title noise.
+
+For common items, deterministic evidence filtering is usually good enough once Identity AI produces a decent pricing keyword. For the difficult long-tail cases, Evidence AI may still be unstable without a much larger labeled benchmark.
 
 Current position:
 
 ```text
-Evidence AI remains an eval/experiment layer until evidence labels prove net lift.
+Evidence AI remains an abstraction and future benchmark candidate.
+It is not the next production-oriented build milestone.
+Continue collecting cases to 100–120 before a broad manual-labeling pass.
 ```
 
 ### Why full multimodal is not the default yet
@@ -417,7 +421,7 @@ Was any stale background result rejected?
 - LangGraph scan workflow exists.
 - Provider abstraction exists for recognition, identity, evidence, active pricing, sold pricing, and candidate verification.
 - Identity AI is the selected live AI strategy.
-- Evidence AI and full multimodal verification exist as experimental/deeper verification paths.
+- Evidence AI and full multimodal verification exist as research/deeper verification paths.
 - Dataset comparison exists for identity/query quality across four variants.
 - Background stale-write protection exists and has focused tests.
 - Active-first / sold-late UX policy exists.
@@ -459,13 +463,13 @@ Identity AI fixes the highest-leverage stage: the pricing keyword before marketp
 
 AI failures fall back to deterministic behavior. Rejected evidence never enters valuation. Active asking prices are labeled as proxy evidence. Background late-sold and AI refinement results must pass identity-version and query-fingerprint validation before writing progress.
 
-### 7. Be honest about what is not done
+### 7. Be honest about what is deferred
 
-Evidence AI is not yet default because evidence-row labels are incomplete. The next serious benchmark is evidence precision/recall/F1 and valuation contamination against human-reviewed active/sold rows.
+Evidence AI is not the live default because evidence-row labeling is expensive and generic model reasoning may still fail on repeated diecast variants. The near-term plan is to keep collecting layered scan cases to 100–120 and revisit a focused evidence benchmark later.
 
 ## 14. Resume-ready bullet
 
-Designed and evaluated a bounded LangGraph AI workflow for FlipRadar, using OpenAI selectively for product-identity normalization while keeping valuation deterministic and auditable. Built a four-mode real-noisy-scan benchmark comparing deterministic, Identity AI, Evidence AI, and multimodal verification across search readiness, token recall, latency, and routing trade-offs; selected Identity AI as the live strategy because it improved pricing-query quality with acceptable UX cost, while preserving deterministic fallbacks and stale-write protection for asynchronous provider refinement.
+Designed and evaluated a bounded LangGraph AI workflow for FlipRadar, using OpenAI selectively for product-identity normalization while keeping valuation deterministic and auditable. Built a four-mode real-noisy-scan benchmark comparing deterministic, Identity AI, Evidence AI, and multimodal verification across search readiness, token recall, latency, and routing trade-offs; selected Identity AI as the live strategy and explicitly deferred Evidence AI because its long-tail variant-labeling cost and runtime uncertainty outweighed near-term product value.
 
 ## 15. Source evidence
 

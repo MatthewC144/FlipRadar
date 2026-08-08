@@ -2,7 +2,7 @@
 
 Status: collection-in-progress
 
-This directory is the sanitized dataset target for the AI-agent production hardening work.
+This directory is the sanitized dataset target for the AI-agent production hardening work. The current collection window is 100–120 scan cases; broad human labeling should happen after enough diverse cases exist.
 
 Rules:
 
@@ -12,6 +12,7 @@ Rules:
 - Ambiguous exact variants should use `label_confidence: "ambiguous"` and must not be forced into exact-match accuracy.
 - Raw debug material belongs in ignored locations such as `debug-captures/`; convert it into sanitized cases before adding it here.
 - New scan drafts should start as `review_status: "pending_human_label"` and must not be used as ground truth until manually verified.
+- Evidence AI is not the current live-scan objective. Keep collecting layered variant snapshots, but defer broad evidence-row labeling until the dataset reaches the 100–120 case collection window or a focused benchmark slice is explicitly selected.
 
 Validation:
 
@@ -28,7 +29,7 @@ PYTHONPATH=services/agent/src:packages/contracts/generated/python \
   --enforce-minimum
 ```
 
-The strict gate is expected to fail until at least 50 real, labeled cases cover at least 12 failure categories.
+The strict gate is expected to fail until at least 50 real, labeled cases cover at least 12 failure categories. The broader portfolio dataset target is 100–120 collected cases before another large manual-labeling pass.
 
 Draft collection:
 

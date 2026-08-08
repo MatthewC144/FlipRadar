@@ -11,7 +11,7 @@ from typing import Any
 SCHEMA_VERSION = "real-noisy-scan-v1"
 MANIFEST_SCHEMA_VERSION = "real-noisy-scan-manifest-v1"
 MIN_CASE_COUNT = 50
-TARGET_CASE_COUNT = 100
+TARGET_CASE_COUNT = 120
 MIN_FAILURE_CATEGORY_COUNT = 12
 METRIC_IMPLEMENTATION_VERSION = "ai-comparison-metrics-v1"
 

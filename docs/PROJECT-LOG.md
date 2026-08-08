@@ -3,6 +3,22 @@
 > 最後更新：2026-08-08
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
 
+## 2026-08-08 — AI strategy：Evidence AI deferred, dataset collection target expanded
+
+- 根據使用者產品判斷，Evidence AI 不再作為近期主線功能推進：
+  - 常見車款在 Identity AI 產生合理 pricing keyword 後，多數 active listing 已可由 deterministic guardrails 處理。
+  - 熱門/重複製造/多系列 Hot Wheels casting 的錯誤多集中在長尾 variant：STH/TH/RLC、premium/mainline、年份、顏色、card、custom/error/loose/set 等。
+  - Evidence AI 在這些長尾問題上標注成本高、延遲/成本高，且不一定比 deterministic guardrails 穩定。
+- 新增 `docs/decisions/evidence-ai-research-deferral.md`：
+  - 保留 Evidence AI abstraction 與測試 seam。
+  - live scan 繼續使用 deterministic evidence relevance。
+  - 近期主線改為 Identity AI + deterministic guardrails + UX risk disclosure。
+- dataset 策略調整：
+  - `target_case_count` 從 100 調整為 120，產品語意為 100–120 case collection window。
+  - 後續繼續記錄 layered AI scan cases；新資料維持 `pending_human_label`。
+  - broad evidence-row labeling 延後，等 dataset 達 100–120 且有足夠 hard negatives 後再做人工標注與 focused benchmark。
+- 更新 `ai-agent-system-deep-dive.md`、`ai-agent-verifier-guide.md`、`evidence-labeling-priority-plan.md`、`.env.example`、real noisy scan dataset README/manifest，讓文件與 runtime default 一致。
+
 ## 2026-08-08 — Docs cleanup：documentation index and obsolete MVP doc removal
 
 - 新增 `docs/README.md` 作為文檔入口，將目前文檔整理為 Read first、Product/Architecture、Benchmarks/Checklists、Decisions、Runbooks/RFCs、Evidence。
@@ -23,6 +39,7 @@
   - `ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41`：'62 Corvette Gasser，STH/RLC/high-price contamination。
   - `ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76`：Birthday Burner Treasure Hunt，TH + extreme outlier contamination。
 - 邊界：不使用 deterministic verifier、provider output 或 AI output 自動填 ground truth；`human_expected_accepted` 仍由人工標注決定。
+- 後續 2026-08-08 AI strategy 決策已將此 plan 降級為 future focused benchmark plan；目前不把 93-row P0 labeling 當作近期 blocker。
 
 ## 2026-08-08 — AI agent production hardening：architecture deep dive artifact
 

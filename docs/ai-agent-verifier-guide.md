@@ -158,6 +158,12 @@ Purpose:
 
 Evidence AI reviews retrieved active/sold evidence and decides which rows are relevant enough to feed into valuation.
 
+Current product decision:
+
+Evidence AI is kept as a research/eval seam, not a near-term live-scan objective. The live product uses deterministic evidence relevance because common scans are usually handled once Identity AI produces a usable pricing keyword, while the difficult cases are long-tail variant problems that require more labels than the current project should spend immediately.
+
+This means Evidence AI remains valuable architecturally, but it is not a blocker for the next production-oriented milestone.
+
 Example evidence rows:
 
 ```text
@@ -180,8 +186,8 @@ Provider modes:
 | Mode | Behavior | Recommended use |
 |---|---|---|
 | `deterministic` | Local rules only. | Current live-scan default, fast baseline, CI, demos without API key. |
-| `openai` | Every evidence batch goes through OpenAI when evidence exists. | Deep quality tests, not ideal for fastest UX. |
-| `conditional_openai` | Deterministic verification runs first; OpenAI is called only when risk flags justify deeper reasoning. | Optional eval/experiment mode; not the current live default. |
+| `openai` | Every evidence batch goes through OpenAI when evidence exists. | Research only; expensive for live scans and not yet proven by labels. |
+| `conditional_openai` | Deterministic verification runs first; OpenAI is called only when risk flags justify deeper reasoning. | Future focused benchmark or manual deep review; not the current live default. |
 
 What it may do:
 
@@ -199,7 +205,15 @@ What it must not do:
 
 Primary value:
 
-This layer protects valuation quality when provider results are noisy or high-priced.
+This layer is a future quality lever for noisy or high-priced evidence, but the current product path should first strengthen deterministic guardrails and continue collecting more diverse cases.
+
+The current summary is:
+
+```text
+Identity AI is production path.
+Evidence AI is research path.
+Valuation stays deterministic.
+```
 
 ### 5.3 Image / candidate verifier
 
@@ -351,7 +365,7 @@ FLIPRADAR_VERIFIER_PROVIDER=deterministic
 Why:
 
 - Identity AI attacks the highest-leverage problem: bad search keywords.
-- Evidence AI is intentionally not the live default right now: the layer is useful for eval/experiments, but current behavior is less stable than Identity AI for the synchronous scan path.
+- Evidence AI is intentionally not the live default right now: the layer is useful as a research/eval seam, but the labeling burden, latency, and long-tail variant ambiguity make it a poor near-term production default.
 - Full multimodal candidate verification remains too slow for every scan and should stay reserved for manual retry, high-risk review, or dataset collection.
 - Candidate/image verifier stays deterministic by default to avoid making every scan slower and more expensive.
 
@@ -384,7 +398,7 @@ Latency impact:
 | Layer | Default timeout | Product guidance |
 |---|---:|---|
 | Identity AI | 4s | Can be synchronous if it falls back safely. |
-| Evidence AI | 4s | Prefer conditional or background refinement. |
+| Evidence AI | 4s | Research/eval only for now; do not put on the default live path. |
 | Image verifier | 8s | Avoid running on every scan; use selectively. |
 
 The product should favor:
@@ -492,18 +506,22 @@ Recommended next slices:
    - Store input/output/total tokens in debug logs.
    - Add per-scan estimated OpenAI cost.
 
-2. Add selective candidate verifier routing.
+2. Continue real noisy scan dataset collection to 100–120 cases.
+   - Keep new cases as `pending_human_label`.
+   - Use future labeling passes only after enough diverse hard negatives exist.
+
+3. Add selective candidate verifier routing.
    - Trigger image verifier only for high-risk or high-value cases.
    - Avoid sending every frame to OpenAI.
 
-3. Add provider-quality eval rows from real noisy scans.
+4. Add provider-quality eval rows from real noisy scans.
    - Convert past bad Lens/active/sold examples into regression fixtures.
 
-4. Add model comparison harness.
+5. Add model comparison harness.
    - Compare deterministic vs Terra vs Luna vs future local model.
    - Measure accuracy, latency, and cost together.
 
-5. Add dashboard disclosure for AI involvement.
+6. Add dashboard disclosure for AI involvement.
    - Show whether Identity AI, Evidence AI, or Candidate AI ran.
    - Show fallback reason and manual verification warnings.
 
@@ -513,7 +531,7 @@ The recommended near-term position is:
 
 ```text
 Enable Identity AI.
-Enable conditional Evidence AI.
+Keep Evidence AI as a research/eval seam.
 Keep image/candidate verifier deterministic by default.
 Measure before widening AI usage.
 Keep valuation deterministic.

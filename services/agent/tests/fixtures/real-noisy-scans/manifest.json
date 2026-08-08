@@ -278,5 +278,5 @@
   "minimum_failure_category_count": 12,
   "schema_version": "real-noisy-scan-manifest-v1",
   "status": "collection-in-progress",
-  "target_case_count": 100
+  "target_case_count": 120
 }

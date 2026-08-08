@@ -179,7 +179,7 @@ Every AI invocation must expose or persist:
 
 ### 4.4 Dataset quality
 
-The project must contain at least 50 real noisy scan regression cases, with a target of 100.
+The project must contain at least 50 real noisy scan regression cases, with a current collection target of 100–120 cases before the next broad manual-labeling pass.
 
 Each case must include:
 
@@ -580,7 +580,7 @@ Minimum:
 Target:
 
 ```text
-100 cases
+100–120 cases
 ```
 
 ### Required failure taxonomy
