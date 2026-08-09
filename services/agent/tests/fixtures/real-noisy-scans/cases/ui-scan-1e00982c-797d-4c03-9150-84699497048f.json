@@ -122,8 +122,6 @@
   "identity": {
     "critical_tokens": [
       "2025",
-      "hot",
-      "wheels",
       "silver",
       "series",
       "toyota",
@@ -141,7 +139,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "2025 Hot Wheels Silver Series Toyota Off-Road Truck Toyota Series 5/5 JCB75",
     "raw_candidates": [

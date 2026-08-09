@@ -75,6 +75,25 @@ class DeterministicIdentityNormalizerTests(unittest.TestCase):
         self.assertIn("hot wheels mini truck 697", result.pricing_keyword)
         self.assertIn("98 low n cool", result.pricing_keyword)
 
+    def test_fast_transit_series_does_not_drop_fast_from_pricing_query(self) -> None:
+        candidate = Candidate(
+            item_id="lens-fast-transit",
+            display_name="Hot Wheels High Green HW Fast Transit Number 5 New and Unopened",
+            condition="carded",
+            confidence=0.12,
+        )
+        normalization = DeterministicIdentityNormalizer().normalize(
+            candidate.display_name
+        )
+        identity = build_product_identity(candidate=candidate, normalization=normalization)
+        plan = build_pricing_query_plan(identity)
+
+        self.assertEqual(identity.series, "Fast Transit")
+        self.assertEqual(identity.casting, "High HW Fast Transit And")
+        self.assertEqual(identity.color, "Green")
+        self.assertIn("fast transit", plan.primary_query)
+        self.assertIn("green", plan.primary_query)
+
     def test_falls_back_to_raw_when_title_has_no_tokens(self) -> None:
         result = DeterministicIdentityNormalizer().normalize("\x00\n")
 

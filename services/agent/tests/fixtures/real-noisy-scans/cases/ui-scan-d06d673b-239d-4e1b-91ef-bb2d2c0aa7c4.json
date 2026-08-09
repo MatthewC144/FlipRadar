@@ -1,0 +1,352 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-d06d673b-239d-4e1b-91ef-bb2d2c0aa7c4",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "25.57",
+        "currency": "USD",
+        "evidence_id": "11612367159748326013",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '16 Bugatti Chiron - HW Ex\u00f3ticos"
+      },
+      {
+        "amount": "25.58",
+        "currency": "USD",
+        "evidence_id": "17863016649256772699",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '16 Bugatti Chiron - Factory Fresh"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "16993771142250714253",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Exotics '16 Bugatti Chiron"
+      },
+      {
+        "amount": "13.79",
+        "currency": "USD",
+        "evidence_id": "3394317305346456308",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Exotics \u201816 Bugatti Chiron"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "2555663278191948552",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2021 Car Culture Exotic Envy '16 Bugatti Chiron"
+      },
+      {
+        "amount": "11.19",
+        "currency": "USD",
+        "evidence_id": "3243387779087796013",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels \u201816 Bugatti Chiron HW Exotics Die-Cast Blue Vehicle"
+      },
+      {
+        "amount": "19.52",
+        "currency": "USD",
+        "evidence_id": "16009714252970553280",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '16 Bugatti Chiron - HW Ex\u00f3ticos (Primera Edici\u00f3n)"
+      },
+      {
+        "amount": "23.79",
+        "currency": "USD",
+        "evidence_id": "7875956650766894639",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Exotics 7/10 '16 Bugatti Chiron 236/250, Blue"
+      },
+      {
+        "amount": "42.31",
+        "currency": "USD",
+        "evidence_id": "15394294647236155233",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Aston Martin V8, '16 Bugatti Chiron Twin Pack Diecast Model Cars"
+      },
+      {
+        "amount": "7.00",
+        "currency": "USD",
+        "evidence_id": "12442555960188533267",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '16 Bugatti Chiron 89/250 Black"
+      },
+      {
+        "amount": "24.00",
+        "currency": "USD",
+        "evidence_id": "14272135377563410175",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels iD Limited Run Collectible '16 Bugatti Chiron 1:64 Vehicle"
+      },
+      {
+        "amount": "17.42",
+        "currency": "USD",
+        "evidence_id": "17942449112208065342",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '16 Bugatti Chiron - Nuevo de F\u00e1brica"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "11634993893487609998",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "'16 Bugatti Chiron Hot Wheels Boulevard Premium"
+      },
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "1238577913908921394",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Custom '16 Bugatti Chiron Hot Wheels with Real Riders"
+      },
+      {
+        "amount": "29.95",
+        "currency": "USD",
+        "evidence_id": "10042118619446135416",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Quarter Mile Rides \u201816 Dark Blue Bugatti Chiron Hyper"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "18160181222918134570",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - '16 Bugatti Chiron: Factory Fresh #7/10 - #89/250 (2020) *Black*"
+      },
+      {
+        "amount": "17.99",
+        "currency": "USD",
+        "evidence_id": "7422978349457967555",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "HOT WHEELS PREMIUM BOULEVARD '16 BUGATTI CHIRON"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "ambiguous_variant"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2017",
+      "hot",
+      "wheels",
+      "hw",
+      "exotics",
+      "'16",
+      "bugatti",
+      "chiron",
+      "dark",
+      "blue",
+      "7",
+      "10"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "16 Bugatti Chiron",
+    "expected_pricing_keyword": "2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10",
+    "expected_series": "mainline",
+    "expected_variant": "HW exotics",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-793ba8a6e94f6268",
+        "confidence": 0.4159,
+        "display_name": "2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10\ufffc",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-68bc6a661312ae18",
+        "confidence": 0.1774,
+        "display_name": "Hot Wheels Mainline HW Exotics '16 Bugatti | Mercari",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-e16354657a5cca62",
+        "confidence": 0.172,
+        "display_name": "Hot Wheels '16 Bugatti Chiron - HW Ex\u00f3ticos - Etsy Norway",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10\ufffc",
+      "selected_pricing_keyword": "2017 hot wheels hw exotics 16 bugatti chiron dark",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 798,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10\ufffc",
+      "selected_pricing_keyword": "2017 hot wheels hw exotics '16 bugatti chiron dark blue 7/10",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 1,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 3
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10\ufffc",
+      "selected_pricing_keyword": "2017 hot wheels hw exotics '16 bugatti chiron dark blue 7/10",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10\ufffc",
+      "selected_pricing_keyword": "2017 hot wheels hw exotics '16 bugatti chiron dark blue 7/10",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 6881,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-d06d673b-239d-4e1b-91ef-bb2d2c0aa7c4-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "77613d633e434c8496c71e82866f88eeecdf996c5fe94f97b70e9476db0845cb",
+    "size_bytes": 94890
+  }
+}

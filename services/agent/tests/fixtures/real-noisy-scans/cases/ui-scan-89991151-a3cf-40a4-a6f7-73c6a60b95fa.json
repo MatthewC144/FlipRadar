@@ -81,15 +81,14 @@
     "sold": []
   },
   "failure_categories": [
+    "wrong_casting",
     "casting_token_loss",
     "year_mismatch",
-    "wrong_casting",
-    "lot_or_multipack",
-    "all_candidates_wrong"
+    "all_candidates_wrong",
+    "lot_or_multipack"
   ],
   "identity": {
     "critical_tokens": [
-      "m2",
       "machine",
       "target",
       "exclusive",
@@ -107,7 +106,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "M2 Machine Target Exclusive 1956 Ford F-100 Truck",
     "raw_candidates": [

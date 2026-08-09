@@ -47,7 +47,7 @@ AI-backed providers may improve recognition, identity, candidate selection, or e
 | `FLIPRADAR_ENABLE_HOTWHEELS_FANDOM_VERIFIER` | Enables Fandom cleanup | Enabled by default; failures should not block pricing. |
 | `FLIPRADAR_HOTWHEELS_FANDOM_TIMEOUT_SECONDS` | Fandom cleanup timeout | Defaults to 1.5s. |
 | `FLIPRADAR_ACTIVE_PRICE_PROVIDER` | Selects active asking provider | Recommended current value is `serper-shopping`; active evidence is proxy-only. |
-| `FLIPRADAR_SOLD_PRICE_PROVIDER` | Selects sold provider | Current API-mode providers are Apify adapters. Sold is preferred but may be late. |
+| `FLIPRADAR_SOLD_PRICE_PROVIDER` | Selects sold provider | Current API-mode providers are Apify adapters. Use `disabled` / `off` / `none` to skip late sold refresh during active-only dataset collection. Sold is preferred but may be late. |
 | `FLIPRADAR_APIFY_ASYNC_RUNS` | Uses async Apify run tracking | Keeps sold refresh compatible with active-first UI when enabled. |
 | `FLIPRADAR_APIFY_SOLD_TIMEOUT_SECONDS` | Sold provider wait budget | Defaults to 45s with active provider and 8s without; bounded to 120s. |
 | `FLIPRADAR_ENABLE_MULTIMODAL_VERIFIER` | Enables candidate verifier routing | Enabled by default; does not authorize verifier to block the first estimate. |

@@ -44,20 +44,43 @@
     "expected_decisions": [],
     "sold": []
   },
-  "failure_categories": [],
+  "failure_categories": [
+    "sth_th_contamination",
+    "series_mismatch",
+    "marketplace_wrapper_pollution",
+    "top1_wrong_top3_correct",
+    "wrong_casting",
+    "casting_token_loss",
+    "year_mismatch",
+    "color_variant_mismatch"
+  ],
   "identity": {
-    "critical_tokens": [],
-    "expected_brand": null,
-    "expected_casting": null,
-    "expected_pricing_keyword": null,
-    "expected_series": null,
-    "expected_variant": null,
+    "critical_tokens": [
+      "2013",
+      "hot",
+      "wheels",
+      "treasure",
+      "hunt",
+      "17",
+      "hw",
+      "city",
+      "rescue",
+      "10",
+      "camaro",
+      "ss",
+      "black"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "10 CAMARO SS",
+    "expected_pricing_keyword": "2013 Hot Wheels Treasure Hunt #17 HW City-HW Rescue \u201810 CAMARO SS Black",
+    "expected_series": "HW City",
+    "expected_variant": "Treasure Hunt",
     "expected_year": null
   },
-  "label_confidence": "ambiguous",
-  "label_notes": "Pending human verification of exact vehicle identity, evidence labels, and failure taxonomy.",
+  "label_confidence": "confirmed",
+  "label_notes": "Candidate 3 is corresct but did not use it. Use a wronk keyword instead Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
-    "expected_candidate": null,
+    "expected_candidate": "2013 Hot Wheels Treasure Hunt #17 HW City-HW Rescue \u201810 CAMARO SS Black",
     "raw_candidates": [
       {
         "candidate_id": "serper-lens-28e2f78e02b933d8",

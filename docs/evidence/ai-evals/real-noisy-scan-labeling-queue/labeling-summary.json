@@ -1,10 +1,11 @@
 {
-  "case_count": 55,
+  "case_count": 105,
   "csv_path": "docs/evidence/ai-evals/real-noisy-scan-labeling-queue/labeling-queue.csv",
-  "manifest_sha256": "b9e4a4e1d7329c2ca630df9d6c8519e20ce524b113a4d75471554a5eb998e8bf",
+  "manifest_sha256": "cc8afd8bbb20c903d866ce272d7598d1eced8708eca0b8c8cf54c8e7298f6488",
   "markdown_path": "docs/evidence/ai-evals/real-noisy-scan-labeling-queue/labeling-queue.md",
-  "pending_case_count": 55,
+  "pending_case_count": 101,
   "schema_version": "real-noisy-scan-labeling-export-v1",
-  "strict_error_count": 166,
-  "strict_ready": false
+  "strict_error_count": 202,
+  "strict_ready": false,
+  "xlsx_path": "docs/evidence/ai-evals/real-noisy-scan-labeling-queue/labeling-queue.xlsx"
 }

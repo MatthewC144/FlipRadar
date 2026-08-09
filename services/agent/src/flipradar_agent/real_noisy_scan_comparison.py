@@ -631,7 +631,7 @@ def _write_review_buckets_csv(
         "failure_categories",
     ]
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         for bucket, rows in review_buckets.items():
             for row in rows:
@@ -672,7 +672,7 @@ def _write_failure_category_triage_csv(
         "top_case_ids",
     ]
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         for category, row in failure_category_triage.items():
             deterministic = row["variant_metrics"]["deterministic"]

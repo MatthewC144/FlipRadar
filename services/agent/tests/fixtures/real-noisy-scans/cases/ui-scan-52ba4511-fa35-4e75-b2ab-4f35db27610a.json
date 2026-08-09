@@ -104,8 +104,6 @@
   "identity": {
     "critical_tokens": [
       "2020",
-      "hot",
-      "wheels",
       "disney",
       "the",
       "muppets",
@@ -121,7 +119,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "2020 Hot Wheels The Muppets Animal Ground FX",
     "raw_candidates": [

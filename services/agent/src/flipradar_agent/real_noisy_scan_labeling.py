@@ -49,6 +49,35 @@ VARIANT_ORDER = (
     "identity_conditional_evidence_ai",
     "full_multimodal_verifier",
 )
+LABELING_QUEUE_HEADERS = [
+    "case_id",
+    "frame_path",
+    "review_status",
+    "label_confidence",
+    "failure_categories",
+    "candidate_1",
+    "candidate_1_confidence",
+    "candidate_2",
+    "candidate_2_confidence",
+    "candidate_3",
+    "candidate_3_confidence",
+    "active_evidence_count",
+    "sold_evidence_count",
+    "deterministic_keyword",
+    "identity_ai_keyword",
+    "identity_conditional_evidence_ai_keyword",
+    "full_multimodal_verifier_keyword",
+    "full_multimodal_selected_candidate",
+    "human_expected_candidate",
+    "human_expected_brand",
+    "human_expected_casting",
+    "human_expected_series",
+    "human_expected_variant",
+    "human_expected_pricing_keyword",
+    "human_failure_categories",
+    "human_label_confidence",
+    "human_notes",
+]
 EVIDENCE_QUEUE_HEADERS = [
     "case_id",
     "frame_path",
@@ -82,6 +111,7 @@ class LabelingQueueExportResult:
     output_dir: Path
     csv_path: Path
     markdown_path: Path
+    xlsx_path: Path
     summary_path: Path
     case_count: int
     pending_case_count: int
@@ -141,9 +171,17 @@ def export_labeling_queue(
 
     csv_path = output_dir / "labeling-queue.csv"
     markdown_path = output_dir / "labeling-queue.md"
+    xlsx_path = output_dir / "labeling-queue.xlsx"
     summary_path = output_dir / "labeling-summary.json"
 
-    _write_csv(csv_path, cases=cases, dataset_root=dataset_root)
+    rows = _labeling_rows(cases, dataset_root=dataset_root)
+    _write_csv(csv_path, rows=rows)
+    _write_simple_xlsx(
+        xlsx_path,
+        sheet_name="identity-labeling",
+        headers=LABELING_QUEUE_HEADERS,
+        rows=[[row.get(header, "") for header in LABELING_QUEUE_HEADERS] for row in rows],
+    )
     _write_markdown(
         markdown_path,
         cases=cases,
@@ -163,6 +201,7 @@ def export_labeling_queue(
         "strict_error_count": len(report["strict_errors"]),
         "csv_path": str(csv_path),
         "markdown_path": str(markdown_path),
+        "xlsx_path": str(xlsx_path),
     }
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
 
@@ -170,6 +209,7 @@ def export_labeling_queue(
         output_dir=output_dir,
         csv_path=csv_path,
         markdown_path=markdown_path,
+        xlsx_path=xlsx_path,
         summary_path=summary_path,
         case_count=len(cases),
         pending_case_count=pending_case_count,
@@ -448,7 +488,11 @@ def _evidence_labeling_rows(
 
 def _write_evidence_csv(csv_path: Path, rows: list[dict[str, Any]]) -> None:
     with csv_path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=EVIDENCE_QUEUE_HEADERS)
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=EVIDENCE_QUEUE_HEADERS,
+            lineterminator="\n",
+        )
         writer.writeheader()
         for row in rows:
             writer.writerow(row)
@@ -518,80 +562,73 @@ def _write_evidence_markdown(
     markdown_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 
-def _write_csv(csv_path: Path, *, cases: list[dict[str, Any]], dataset_root: Path) -> None:
-    fieldnames = [
-        "case_id",
-        "frame_path",
-        "review_status",
-        "label_confidence",
-        "failure_categories",
-        "candidate_1",
-        "candidate_1_confidence",
-        "candidate_2",
-        "candidate_2_confidence",
-        "candidate_3",
-        "candidate_3_confidence",
-        "active_evidence_count",
-        "sold_evidence_count",
-        "deterministic_keyword",
-        "identity_ai_keyword",
-        "identity_conditional_evidence_ai_keyword",
-        "full_multimodal_verifier_keyword",
-        "full_multimodal_selected_candidate",
-        "human_expected_candidate",
-        "human_expected_brand",
-        "human_expected_casting",
-        "human_expected_series",
-        "human_expected_variant",
-        "human_expected_pricing_keyword",
-        "human_failure_categories",
-        "human_label_confidence",
-        "human_notes",
-    ]
+def _write_csv(csv_path: Path, *, rows: list[dict[str, Any]]) -> None:
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=LABELING_QUEUE_HEADERS,
+            lineterminator="\n",
+        )
         writer.writeheader()
-        for case in cases:
-            candidates = case.get("recognition", {}).get("raw_candidates", [])
-            variants = _variants_by_id(case)
-            frame_path = _frame_path(case, dataset_root)
-            row = {
-                "case_id": case["case_id"],
-                "frame_path": str(frame_path),
-                "review_status": case.get("review_status", ""),
-                "label_confidence": case.get("label_confidence", ""),
-                "failure_categories": ", ".join(case.get("failure_categories", [])),
-                "active_evidence_count": len(case.get("evidence", {}).get("active", [])),
-                "sold_evidence_count": len(case.get("evidence", {}).get("sold", [])),
-                "deterministic_keyword": _variant_keyword(variants, "deterministic"),
-                "identity_ai_keyword": _variant_keyword(variants, "identity_ai"),
-                "identity_conditional_evidence_ai_keyword": _variant_keyword(
-                    variants,
-                    "identity_conditional_evidence_ai",
-                ),
-                "full_multimodal_verifier_keyword": _variant_keyword(
-                    variants,
-                    "full_multimodal_verifier",
-                ),
-                "full_multimodal_selected_candidate": variants.get(
-                    "full_multimodal_verifier",
-                    {},
-                ).get("selected_candidate_name"),
-                "human_expected_candidate": "",
-                "human_expected_brand": "",
-                "human_expected_casting": "",
-                "human_expected_series": "",
-                "human_expected_variant": "",
-                "human_expected_pricing_keyword": "",
-                "human_failure_categories": "",
-                "human_label_confidence": "",
-                "human_notes": "",
-            }
-            for index in range(3):
-                candidate = candidates[index] if index < len(candidates) else {}
-                row[f"candidate_{index + 1}"] = candidate.get("display_name", "")
-                row[f"candidate_{index + 1}_confidence"] = candidate.get("confidence", "")
+        for row in rows:
             writer.writerow(row)
+
+
+def _labeling_rows(
+    cases: list[dict[str, Any]],
+    *,
+    dataset_root: Path,
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for case in cases:
+        candidates = case.get("recognition", {}).get("raw_candidates", [])
+        variants = _variants_by_id(case)
+        frame_path = _frame_path(case, dataset_root)
+        identity = case.get("identity", {})
+        recognition = case.get("recognition", {})
+        row = {
+            "case_id": case["case_id"],
+            "frame_path": str(frame_path),
+            "review_status": case.get("review_status", ""),
+            "label_confidence": case.get("label_confidence", ""),
+            "failure_categories": ", ".join(case.get("failure_categories", [])),
+            "active_evidence_count": len(case.get("evidence", {}).get("active", [])),
+            "sold_evidence_count": len(case.get("evidence", {}).get("sold", [])),
+            "deterministic_keyword": _variant_keyword(variants, "deterministic"),
+            "identity_ai_keyword": _variant_keyword(variants, "identity_ai"),
+            "identity_conditional_evidence_ai_keyword": _variant_keyword(
+                variants,
+                "identity_conditional_evidence_ai",
+            ),
+            "full_multimodal_verifier_keyword": _variant_keyword(
+                variants,
+                "full_multimodal_verifier",
+            ),
+            "full_multimodal_selected_candidate": variants.get(
+                "full_multimodal_verifier",
+                {},
+            ).get("selected_candidate_name"),
+            "human_expected_candidate": recognition.get("expected_candidate") or "",
+            "human_expected_brand": identity.get("expected_brand") or "",
+            "human_expected_casting": identity.get("expected_casting") or "",
+            "human_expected_series": identity.get("expected_series") or "",
+            "human_expected_variant": identity.get("expected_variant") or "",
+            "human_expected_pricing_keyword": identity.get("expected_pricing_keyword")
+            or "",
+            "human_failure_categories": ", ".join(case.get("failure_categories", [])),
+            "human_label_confidence": (
+                case.get("label_confidence")
+                if case.get("label_confidence") == "confirmed"
+                else ""
+            ),
+            "human_notes": case.get("label_notes", ""),
+        }
+        for index in range(3):
+            candidate = candidates[index] if index < len(candidates) else {}
+            row[f"candidate_{index + 1}"] = candidate.get("display_name", "")
+            row[f"candidate_{index + 1}_confidence"] = candidate.get("confidence", "")
+        rows.append(row)
+    return rows
 
 
 def _write_markdown(
@@ -1430,6 +1467,7 @@ def main() -> None:
                 "csv_path": str(result.csv_path),
                 "markdown_path": str(result.markdown_path),
                 "summary_path": str(result.summary_path),
+                "xlsx_path": str(result.xlsx_path),
             },
             indent=2,
             sort_keys=True,

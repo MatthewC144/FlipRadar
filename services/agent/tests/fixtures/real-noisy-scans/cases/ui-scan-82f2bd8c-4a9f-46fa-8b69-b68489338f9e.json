@@ -1,0 +1,271 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-82f2bd8c-4a9f-46fa-8b69-b68489338f9e",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "10930453763098977277",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2012 Mustang Boss 302 Laguna Seca Black Models"
+      },
+      {
+        "amount": "21.95",
+        "currency": "USD",
+        "evidence_id": "12195739229777063769",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2012 Hot Wheels New Models 2012 Mustang Boss 302 Laguna SECA Silver & Black"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "2936849577664927351",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2012 Models 2012 Mustang Boss 302 Laguna Seca Black And Red"
+      },
+      {
+        "amount": "12.00",
+        "currency": "USD",
+        "evidence_id": "10410409795091515086",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2012 Models 2012 Mustang Boss 302 Laguna Seca 1:64 Scale"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "11818824740010174425",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "HOT WHEELS 2012 MODELS 2012 MUSTANG BOSS 302 LAGUNA SECA 1:64"
+      },
+      {
+        "amount": "14.95",
+        "currency": "USD",
+        "evidence_id": "365059157355483182",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2012 Mustang Boss 302 Laguna Seca 2012 Models - V5570 Nrfp"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "5159037397890353793",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels, 2012 Models, 2012 Mustang Boss 302 Laguna Seca"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "11253634739464669216",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2012 Models Ford Mustang Boss 302 Laguna Seca 1:64 Unopened"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "ambiguous_variant"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "2012",
+      "new",
+      "models",
+      "mustang",
+      "boss",
+      "302",
+      "laguna",
+      "seca",
+      "black",
+      "and",
+      "red"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "2012 Mustang Boss 302 Laguna Seca",
+    "expected_pricing_keyword": "Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red",
+    "expected_series": "mainline",
+    "expected_variant": "2012 New Model, Black and Red",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-55c0725f5c384d10",
+        "confidence": 0.3956,
+        "display_name": "Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-75bb82c063193d54",
+        "confidence": 0.185,
+        "display_name": "12 Ford Mustang Boss 302 Laguna Seca | Hobbyist Forums",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-60ce0ed93892fcf2",
+        "confidence": 0.1652,
+        "display_name": "Hot Wheels 2012 Mustang Boss 302 Laguna Seca 8/247, color negro : Juguetes y Juegos",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 8,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red",
+      "selected_pricing_keyword": "hot wheels 2012 models 2012 mustang boss 302 laguna seca black and red",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1594,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 8,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red",
+      "selected_pricing_keyword": "hot wheels 2012 new models 2012 mustang boss 302 laguna seca black red",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 1,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 3
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 8,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red",
+      "selected_pricing_keyword": "hot wheels 2012 new models 2012 mustang boss 302 laguna seca black red",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 8,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red",
+      "selected_pricing_keyword": "hot wheels 2012 new models 2012 mustang boss 302 laguna seca black red",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 6542,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-82f2bd8c-4a9f-46fa-8b69-b68489338f9e-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "c2bcd174af177e1ed9e2283519d8df5534bfa3940eb3720f603010cde0488d8d",
+    "size_bytes": 105381
+  }
+}

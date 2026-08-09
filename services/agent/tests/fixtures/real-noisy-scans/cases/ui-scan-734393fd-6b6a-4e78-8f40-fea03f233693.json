@@ -225,15 +225,14 @@
     "sold": []
   },
   "failure_categories": [
+    "series_mismatch",
+    "wrong_casting",
     "casting_token_loss",
     "year_mismatch",
-    "wrong_casting",
-    "all_candidates_wrong",
-    "series_mismatch"
+    "all_candidates_wrong"
   ],
   "identity": {
     "critical_tokens": [
-      "m2",
       "machines",
       "coca",
       "cola",
@@ -245,8 +244,7 @@
       "share",
       "a",
       "coke",
-      "with",
-      "mom"
+      "with"
     ],
     "expected_brand": "M2",
     "expected_casting": "1959 VW Microbus Deluxe USA",
@@ -256,7 +254,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "M2 Machines Coca Cola 1959 VW Microbus Deluxe USA Share A Coke With Mom",
     "raw_candidates": [

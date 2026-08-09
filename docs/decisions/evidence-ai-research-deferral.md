@@ -29,8 +29,8 @@ The project will:
 1. Keep the Evidence AI abstraction and tests as a research/experiment seam.
 2. Keep live scan evidence verification deterministic by default.
 3. Prefer deterministic high-risk guardrails and UX risk disclosure for known contamination patterns.
-4. Continue collecting AI dataset cases until the dataset reaches roughly 100–120 scan cases.
-5. Defer broad evidence-row human labeling until enough data exists to justify a focused benchmark.
+4. Continue collecting AI dataset cases toward roughly 120 raw scan cases before the next broad identity-labeling pass.
+5. Defer broad evidence-row human labeling until enough hard-negative evidence rows exist to justify a focused benchmark.
 
 Current recommended live configuration remains:
 
@@ -70,7 +70,8 @@ Do not use AI where labels, latency, and uncertainty make it a poor default.
 ### Dataset strategy
 
 - Continue collecting layered AI scan data.
-- Target collection window: 100–120 total scan cases.
+- Current dataset state: 105 raw scan cases, 101 human-labeled identity cases, and 4 excluded early cases.
+- Next target: roughly 120 total raw scan cases before the next broad identity-labeling pass.
 - New cases should remain `pending_human_label` until manually verified.
 - Ground truth must still be human-owned; system output must not auto-fill labels.
 - Human labeling should happen after the dataset has enough diversity, instead of forcing a large labeling pass too early.
@@ -79,7 +80,7 @@ Do not use AI where labels, latency, and uncertainty make it a poor default.
 
 Evidence AI can be revisited when:
 
-- the dataset reaches 100–120 cases;
+- the dataset reaches roughly 120 raw cases and includes enough hard-negative marketplace evidence rows;
 - enough hard negatives exist for repeated casting / variant contamination;
 - the team can label a focused subset with clear expected accept/reject decisions;
 - deterministic guardrails have reached an obvious plateau.

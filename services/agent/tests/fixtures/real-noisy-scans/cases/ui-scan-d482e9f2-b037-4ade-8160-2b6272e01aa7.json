@@ -1,0 +1,522 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-d482e9f2-b037-4ade-8160-2b6272e01aa7",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "18.99",
+        "currency": "USD",
+        "evidence_id": "9157159143190281698",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Ferrari Sf90 Stradale 41 (black) Super Custom Wheel"
+      },
+      {
+        "amount": "12.94",
+        "currency": "USD",
+        "evidence_id": "16331170166112121151",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari Sf90 Stradale Diecast Car"
+      },
+      {
+        "amount": "2.84",
+        "currency": "USD",
+        "evidence_id": "8061641263075287561",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari SF90 Stradale Ferrari Series 1/5"
+      },
+      {
+        "amount": "2.05",
+        "currency": "USD",
+        "evidence_id": "16490533999524001448",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari SF90 Stradale Diecast Toy Vehicle"
+      },
+      {
+        "amount": "54.95",
+        "currency": "USD",
+        "evidence_id": "13195743194721067544",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Ferrari SF90 Stradale"
+      },
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "5679336371500155605",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari SF90 Stradale Black #41 Mainline 2026"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "6372912731580586139",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari Sf90 Stradale Black 41 Mainline 2026 H Case"
+      },
+      {
+        "amount": "14.00",
+        "currency": "USD",
+        "evidence_id": "16627715960465139",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hot Wheels Ferrari Sf90 Stradale Blue Ferrari Series 1 5 Diecast | Color: Blue | Size: Osb | Tktgoods4u's Closet"
+      },
+      {
+        "amount": "10.99",
+        "currency": "USD",
+        "evidence_id": "12708213118041578686",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Case B Mainline Ferrari Sf90 Stradale Blue (in-stock)"
+      },
+      {
+        "amount": "4.00",
+        "currency": "USD",
+        "evidence_id": "17276905189433289465",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari Sf90 Stradale Black 41 Mainline 2026 Case H"
+      },
+      {
+        "amount": "24.99",
+        "currency": "USD",
+        "evidence_id": "491948895030385017",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Ferrari Sf90 Stradale Black Hw Ferrari 1/5"
+      },
+      {
+        "amount": "14.90",
+        "currency": "USD",
+        "evidence_id": "15031204094705400638",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Case B Mainline Ferrari Sf90 Stradale Blue Long Card"
+      },
+      {
+        "amount": "5.60",
+        "currency": "USD",
+        "evidence_id": "2641929149266028242",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Blue Ferrari Sf90 Stradale Ferrari"
+      },
+      {
+        "amount": "25.90",
+        "currency": "USD",
+        "evidence_id": "466455053204829950",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari SF90 Stradale Black #41 Mainline 2026 Case"
+      },
+      {
+        "amount": "15.48",
+        "currency": "USD",
+        "evidence_id": "4686138600027656390",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari SF90 Stradale 2025 Factory Fresh Diecast Car \u2013 Silver \u2013 Mattel Sealed"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "2480574726491692738",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari SF90 Stradale Black #41 Mainline 2026 Case H Card"
+      },
+      {
+        "amount": "29.00",
+        "currency": "USD",
+        "evidence_id": "11103209254781870924",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Ferrari Sf90 Stradale Hot Wheels Car | Color: Black/Red | Size: Osb | Jgonlinesellers's Closet"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "10776913357714491921",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari Sf90 Stradale Black Red 41 Mainline 2026"
+      },
+      {
+        "amount": "34.99",
+        "currency": "USD",
+        "evidence_id": "3961054086629125765",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "2026 Ferrari Sf90 Stradale Short Card Black Hot Wheels Redline Rare"
+      },
+      {
+        "amount": "7.00",
+        "currency": "USD",
+        "evidence_id": "15667733415896518049",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "Adidas Toys | Adidas Blue Hot Wheels Ferrari Sf90 Stradale Toy Car | Color: Blue | Size: Toy | Wpmaryz's Closet"
+      },
+      {
+        "amount": "2.49",
+        "currency": "USD",
+        "evidence_id": "6801904442423155192",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Ferrari 1/5 Blue Ferrari Sf90 Stradale"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "17200919538012897967",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "HOT WHEELS 2026 FERRARI SF90 STRADALE"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "16557475082499887639",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari SF90 Stradale Black #41 2026"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "1382285605302714079",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hot Wheels Ferrari Sf90 Stradale New | Color: Blue | Size: Osbb | Tinkerbell2004's Closet"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "11009704401514903832",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Black Ferrari Sf90 Stradale 41/250 2026"
+      },
+      {
+        "amount": "4.45",
+        "currency": "USD",
+        "evidence_id": "7135274334894494302",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Mainline Ferrari Series Ferrari Sf90 Stradale Blue 41"
+      },
+      {
+        "amount": "6.36",
+        "currency": "USD",
+        "evidence_id": "1998962016271691652",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Hw Ferrari 1/5 Blue Ferrari Sf90 Stradale"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "12448611364952607727",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 28,
+        "source": "serper_google_shopping",
+        "title": "Mattel Toys | Mattel Hot Wheels Ferrari Sf90 Stradale - Black | Color: Gray | Size: Osb | Ab100things's Closet"
+      },
+      {
+        "amount": "4.20",
+        "currency": "USD",
+        "evidence_id": "9084436061707503608",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 29,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Mainline Ferrari Sf90 Stradale Blue 41/250 (in-stock)"
+      },
+      {
+        "amount": "13.99",
+        "currency": "USD",
+        "evidence_id": "10391445511157277415",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 30,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Ferrari Sf90 Stradale Black With Red On Rims 2026"
+      },
+      {
+        "amount": "1.00",
+        "currency": "USD",
+        "evidence_id": "5076751493737980901",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 31,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Blue Ferrari Sf90 Stradale 41/250, 1/5"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "11273726370367418660",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 32,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hot Wheels Ferrari Sf90 Stradale Midnight Blue 41/250 Mattel New Ships In Box | Color: Blue/Yellow | Size: One Size Fits All |"
+      },
+      {
+        "amount": "5.90",
+        "currency": "USD",
+        "evidence_id": "7218544828899494218",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 33,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Mainline Ferrari Sf90 Stradale 1:64 Die-cast \u2013 41/250"
+      },
+      {
+        "amount": "4.49",
+        "currency": "USD",
+        "evidence_id": "307718797758099551",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 34,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels Ferrari Sf90 Stradale Black Car 1/64 Toy Vehicle"
+      },
+      {
+        "amount": "13.99",
+        "currency": "USD",
+        "evidence_id": "14695633410230851329",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 35,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Case B Mainline Ferrari Sf90 Stradale Blue"
+      },
+      {
+        "amount": "12.00",
+        "currency": "USD",
+        "evidence_id": "16298128733190826185",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 36,
+        "source": "serper_google_shopping",
+        "title": "Mattel Other | Hot Wheels Ferrari Sf90 Stradale Hw Ferrari 1/5 | Color: Blue | Size: Os | Pm-44825871's Closet"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "mainline_premium_mismatch",
+    "ambiguous_variant"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2026",
+      "hot",
+      "wheels",
+      "ferrari",
+      "sf90",
+      "stradale",
+      "blue"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "Ferrari SF90 Stradale",
+    "expected_pricing_keyword": "2026 Hot Wheels Ferrari SF90 Stradale - Blue",
+    "expected_series": "mainline",
+    "expected_variant": "Blue",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2026 Hot Wheels Ferrari SF90 Stradale - Blue",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-75f1ba2d87cab1ae",
+        "confidence": 0.452,
+        "display_name": "2026 Hot wheels Mainline # Ferrari SF90 Stradale Blue Carded",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-59b1698e94c21f04",
+        "confidence": 0.184,
+        "display_name": "Hot Wheels Ferrari SF90 Stradale Blue 1:64 Diecast Car Sealed HW Ferrari Collector Model - Etsy",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-0b209c12dfa1918a",
+        "confidence": 0.134,
+        "display_name": "Hotwheels Ferrari Hot Wheels New | Mercari",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 36,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2026 Hot wheels Mainline # Ferrari SF90 Stradale Blue Carded",
+      "selected_pricing_keyword": "2026 hot wheels ferrari sf90 stradale",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 997,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 36,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2026 Hot wheels Mainline # Ferrari SF90 Stradale Blue Carded",
+      "selected_pricing_keyword": "2026 hot wheels mainline ferrari sf90 stradale",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 1,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 3
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 36,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2026 Hot wheels Mainline # Ferrari SF90 Stradale Blue Carded",
+      "selected_pricing_keyword": "2026 hot wheels mainline ferrari sf90 stradale",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 13,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels Ferrari SF90 Stradale Blue 1:64 Diecast Car Sealed HW Ferrari Collector Model - Etsy",
+      "selected_pricing_keyword": "hot wheels ferrari sf90 stradale blue",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_repriced_valuation": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "retrieve_repriced_comps": 1300,
+        "verify_candidate": 11777,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Verifier selected a different candidate; repricing with the verified candidate.",
+        "Estimate updated after verifier selected a different candidate.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-d482e9f2-b037-4ade-8160-2b6272e01aa7-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "01a3de2e78f311102262d64faf12b38b1b268888c7875e70f5499d05753818ac",
+    "size_bytes": 89482
+  }
+}

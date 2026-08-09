@@ -8,18 +8,16 @@
     "sold": []
   },
   "failure_categories": [
-    "sold_zero_result",
     "mainline_premium_mismatch",
-    "ambiguous_variant",
+    "sold_zero_result",
     "year_mismatch",
-    "lot_or_multipack",
     "all_candidates_wrong",
-    "color_variant_mismatch"
+    "ambiguous_variant",
+    "color_variant_mismatch",
+    "lot_or_multipack"
   ],
   "identity": {
     "critical_tokens": [
-      "hot",
-      "wheels",
       "'83",
       "chevy",
       "silverado",
@@ -34,7 +32,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "83 Chevy is a banger model, and there are two kinds of blue for this model, so its hard to get the right casting. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "83 Chevy is a banger model, and there are two kinds of blue for this model, so its hard to get the right casting. Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "Hot Wheels  '83 Chevy Silverado baby blue",
     "raw_candidates": [

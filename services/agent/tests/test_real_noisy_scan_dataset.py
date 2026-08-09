@@ -11,6 +11,7 @@ from flipradar_agent.real_noisy_scan_dataset import (
     validate_dataset,
 )
 from flipradar_agent.real_noisy_scan_labeling import (
+    _read_xlsx_rows,
     export_evidence_labeling_queue,
     export_labeling_queue,
     infer_failure_categories_from_identity_diff,
@@ -233,14 +234,54 @@ class RealNoisyScanDatasetTests(unittest.TestCase):
             csv_text = result.csv_path.read_text(encoding="utf-8")
             markdown_text = result.markdown_path.read_text(encoding="utf-8")
             summary = json.loads(result.summary_path.read_text(encoding="utf-8"))
+            xlsx_exists = result.xlsx_path.exists()
 
         self.assertEqual(result.case_count, 1)
         self.assertEqual(summary["pending_case_count"], 1)
+        self.assertEqual(summary["xlsx_path"], str(result.xlsx_path))
+        self.assertTrue(xlsx_exists)
         self.assertIn("human_expected_candidate", csv_text)
         self.assertIn("hotwheels-001", csv_text)
         self.assertIn("Hot Wheels Ferrari F40 Red", markdown_text)
         self.assertIn("Human label template", markdown_text)
         self.assertNotIn("human_expected_candidate,Hot Wheels", csv_text)
+
+    def test_exports_identity_labeling_xlsx_with_existing_human_labels(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "cases").mkdir()
+            case = _valid_case(case_id="hotwheels-001")
+            case["review_status"] = "pending_human_label"
+            case["label_notes"] = "Human identity label synced."
+            case["recognition"]["expected_candidate"] = "Hot Wheels Ferrari F40 Red"
+            case["identity"]["expected_brand"] = "Hot Wheels"
+            case["identity"]["expected_casting"] = "Ferrari F40"
+            case["identity"]["expected_variant"] = "Red"
+            case["identity"]["expected_pricing_keyword"] = "hot wheels ferrari f40 red"
+            (root / "cases" / "hotwheels-001-frame.jpg").write_bytes(b"fake-jpeg")
+            (root / "cases" / "hotwheels-001.json").write_text(
+                json.dumps(case),
+                encoding="utf-8",
+            )
+            (root / "manifest.json").write_text(
+                json.dumps(_manifest(cases=["cases/hotwheels-001.json"])),
+                encoding="utf-8",
+            )
+
+            result = export_labeling_queue(
+                manifest_path=root / "manifest.json",
+                output_dir=root / "labeling",
+            )
+            rows = _read_xlsx_rows(result.xlsx_path)
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["human_expected_candidate"], "Hot Wheels Ferrari F40 Red")
+        self.assertEqual(rows[0]["human_expected_brand"], "Hot Wheels")
+        self.assertEqual(rows[0]["human_expected_casting"], "Ferrari F40")
+        self.assertEqual(
+            rows[0]["human_expected_pricing_keyword"],
+            "hot wheels ferrari f40 red",
+        )
 
     def test_exports_evidence_labeling_queue_without_acceptance_inference(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

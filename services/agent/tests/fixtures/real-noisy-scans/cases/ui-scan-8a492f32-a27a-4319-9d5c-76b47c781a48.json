@@ -234,14 +234,12 @@
     "sold": []
   },
   "failure_categories": [
+    "series_mismatch",
     "mainline_premium_mismatch",
-    "ambiguous_variant",
-    "series_mismatch"
+    "ambiguous_variant"
   ],
   "identity": {
     "critical_tokens": [
-      "hot",
-      "wheels",
       "premium",
       "18",
       "dodge",
@@ -259,7 +257,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "Hot Wheels Premium \u201818 Dodge Challenger SRT Demon  Power Trip",
     "raw_candidates": [

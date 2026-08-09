@@ -1,0 +1,189 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-12a91fa3-06d3-4657-a0b4-e25d1d150285",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "sold_zero_result",
+    "year_mismatch",
+    "ambiguous_variant",
+    "color_variant_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "honda",
+      "civic",
+      "si",
+      "blue"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "Honda Civic Si",
+    "expected_pricing_keyword": "Hot Wheels Honda Civic Si Blue",
+    "expected_series": "mainline",
+    "expected_variant": "Blue",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels Honda Civic Si Blue",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-c6970a79dbc696dd",
+        "confidence": 0.1708,
+        "display_name": "Honda Civic Si - Hot Wheels 2021 63/250 (E8-a4) | Aukro",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-12fc225be7d3111a",
+        "confidence": 0.1208,
+        "display_name": "HOT WHEELS 1993 Honda Civic Coupe EX EJ11 1/5 Fast Furious 1:64 Modellauto JDM EUR 17,95 - PicClick DE",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-26a5789ab3c1ea69",
+        "confidence": 0.1708,
+        "display_name": "Hot Wheels Honda Civic Si Blue Factory Fresh Number 63 New and Unopened",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Honda Civic Si - Hot Wheels 2021 63/250 (E8-a4) | Aukro",
+      "selected_pricing_keyword": "hot wheels 2021",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1013,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Honda Civic Si - Hot Wheels 2021 63/250 (E8-a4) | Aukro",
+      "selected_pricing_keyword": "hot wheels honda civic si 2021 63/250",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 1,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 4
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Honda Civic Si - Hot Wheels 2021 63/250 (E8-a4) | Aukro",
+      "selected_pricing_keyword": "hot wheels honda civic si 2021 63/250",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "INSUFFICIENT_SOLD_REFERENCES",
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Honda Civic Si - Hot Wheels 2021 63/250 (E8-a4) | Aukro",
+      "selected_pricing_keyword": "hot wheels honda civic si 2021 63/250",
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-12a91fa3-06d3-4657-a0b4-e25d1d150285-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "270146351bfd38cc5d30eefedabb3a2fc2b097b2215a6e648efcf05854abac89",
+    "size_bytes": 103309
+  }
+}

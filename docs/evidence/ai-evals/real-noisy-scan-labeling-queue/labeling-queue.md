@@ -1,8 +1,8 @@
 # Real Noisy Scan Labeling Queue
 
 - Manifest: `services/agent/tests/fixtures/real-noisy-scans/manifest.json`
-- Case count: 55
-- Pending human label: 55
+- Case count: 105
+- Pending human label: 101
 - Strict ready: false
 
 Ground truth must be filled by human review. Do not copy system output into expected fields without checking the frame.
@@ -19,7 +19,7 @@ Suggested label fields per case:
 
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/hotwheels-smoke-001-frame.jpg)
 
-- Review status: `pending_human_label`
+- Review status: `excluded`
 - Label confidence: `ambiguous`
 - Active evidence rows: 0
 - Sold evidence rows: 0
@@ -68,7 +68,7 @@ label_notes:
 
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-7b2ec10b-7b23-45be-91ad-e205b32feaeb-frame.jpg)
 
-- Review status: `pending_human_label`
+- Review status: `excluded`
 - Label confidence: `ambiguous`
 - Active evidence rows: 0
 - Sold evidence rows: 0
@@ -117,7 +117,7 @@ label_notes:
 
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-611f7755-63b0-44b2-8792-1921ba567a50-frame.jpg)
 
-- Review status: `pending_human_label`
+- Review status: `excluded`
 - Label confidence: `ambiguous`
 - Active evidence rows: 0
 - Sold evidence rows: 0
@@ -166,7 +166,7 @@ label_notes:
 
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-1431003e-e0dc-473e-a762-a1ba59151f01-frame.jpg)
 
-- Review status: `pending_human_label`
+- Review status: `excluded`
 - Label confidence: `ambiguous`
 - Active evidence rows: 0
 - Sold evidence rows: 0
@@ -216,7 +216,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-d82cc222-caa5-4554-8141-63999ab392de-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 33
 - Sold evidence rows: 0
 
@@ -274,7 +274,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-c515cf2a-a3fe-45f5-9eb6-439b4cc1f4ce-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 0
 - Sold evidence rows: 0
 
@@ -325,7 +325,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 30
 - Sold evidence rows: 0
 
@@ -383,7 +383,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 17
 - Sold evidence rows: 0
 
@@ -441,7 +441,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-74fcf754-8777-4592-86cc-5d86c0e5e219-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 9
 - Sold evidence rows: 0
 
@@ -499,7 +499,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 30
 - Sold evidence rows: 0
 
@@ -557,7 +557,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-36959286-f71c-4879-9a13-c918d4be177e-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 16
 - Sold evidence rows: 0
 
@@ -615,7 +615,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-ce94c79c-216a-4704-974f-46c19d5a273a-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 0
 - Sold evidence rows: 0
 
@@ -666,7 +666,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 10
 - Sold evidence rows: 0
 
@@ -724,7 +724,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 29
 - Sold evidence rows: 0
 
@@ -782,7 +782,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 25
 - Sold evidence rows: 0
 
@@ -840,7 +840,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-ecfcacca-7507-4700-828c-4177e41c3719-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 7
 - Sold evidence rows: 0
 
@@ -897,7 +897,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-78980d42-fbc0-40ef-ba33-01283b2f2643-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 26
 - Sold evidence rows: 0
 
@@ -955,7 +955,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 26
 - Sold evidence rows: 0
 
@@ -1013,7 +1013,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-82b18902-b4d1-43da-8e78-74c928038c8c-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 0
 - Sold evidence rows: 0
 
@@ -1062,7 +1062,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 26
 - Sold evidence rows: 0
 
@@ -1120,7 +1120,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-b2eb568c-75f1-4043-a381-47ff3becd275-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 3
 - Sold evidence rows: 0
 
@@ -1173,7 +1173,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 38
 - Sold evidence rows: 0
 
@@ -1231,7 +1231,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 11
 - Sold evidence rows: 0
 
@@ -1289,7 +1289,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 27
 - Sold evidence rows: 0
 
@@ -1347,7 +1347,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-ddf97277-6bd6-4855-b415-3ee0dca21712-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 6
 - Sold evidence rows: 0
 
@@ -1403,7 +1403,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-1e00982c-797d-4c03-9150-84699497048f-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 12
 - Sold evidence rows: 0
 
@@ -1461,7 +1461,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-d9b54952-3f3a-42c9-bb34-23169d09b333-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 10
 - Sold evidence rows: 0
 
@@ -1519,7 +1519,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-b74f75ef-7a03-4e03-ac75-9d0d74c8b919-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 1
 - Sold evidence rows: 0
 
@@ -1570,7 +1570,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 27
 - Sold evidence rows: 0
 
@@ -1628,7 +1628,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-286fe179-42b8-4120-806d-3b691ef63bab-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 2
 - Sold evidence rows: 0
 
@@ -1680,7 +1680,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 7
 - Sold evidence rows: 0
 
@@ -1737,7 +1737,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 25
 - Sold evidence rows: 0
 
@@ -1795,7 +1795,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-5b5d7152-42ea-42cf-bbaf-360395bc8da2-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 0
 - Sold evidence rows: 0
 
@@ -1846,7 +1846,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-89991151-a3cf-40a4-a6f7-73c6a60b95fa-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 8
 - Sold evidence rows: 0
 
@@ -1904,7 +1904,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 22
 - Sold evidence rows: 0
 
@@ -1962,7 +1962,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-effa5c4f-99e2-4f59-b980-78eaefebb84e-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 0
 - Sold evidence rows: 0
 
@@ -2013,7 +2013,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-27e506f5-3603-4e8b-8b60-d1f43596e3b4-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 0
 - Sold evidence rows: 0
 
@@ -2064,7 +2064,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-7e20ecfd-b69c-451d-97a9-6936c7597f12-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 28
 - Sold evidence rows: 0
 
@@ -2122,7 +2122,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-251763c1-7fca-4ca2-a02d-1aedf699f4e6-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 0
 - Sold evidence rows: 0
 
@@ -2173,7 +2173,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-d9599078-3553-4c43-8025-d9e3b09a8ef5-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 0
 - Sold evidence rows: 0
 
@@ -2224,7 +2224,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-afecd2a8-c573-4ea1-8609-76a6771e1f29-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 0
 - Sold evidence rows: 0
 
@@ -2275,7 +2275,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-392e8cb1-5db3-4471-8512-78cee25b2707-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 2
 - Sold evidence rows: 0
 
@@ -2327,7 +2327,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-0446b222-7094-400e-91d1-8a24faa4af26-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 2
 - Sold evidence rows: 0
 
@@ -2379,7 +2379,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-8a492f32-a27a-4319-9d5c-76b47c781a48-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 25
 - Sold evidence rows: 0
 
@@ -2436,7 +2436,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-7ef3db2a-7d0a-4edb-a7b7-a7da74ac0aee-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 6
 - Sold evidence rows: 0
 
@@ -2492,7 +2492,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-59932eae-59f1-416f-a4c6-8afe9ab768e4-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 29
 - Sold evidence rows: 0
 
@@ -2550,7 +2550,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-33e27f38-48f2-40ba-baf8-cbd5eb2a3f4f-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 27
 - Sold evidence rows: 0
 
@@ -2608,7 +2608,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-d08ba3b1-547b-4140-99c1-dafb4d4fe2ba-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 29
 - Sold evidence rows: 0
 
@@ -2666,7 +2666,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-ea48a43b-8d0b-4101-b182-7262e095a14c-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 24
 - Sold evidence rows: 0
 
@@ -2724,7 +2724,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-f2c97ce7-17d1-400b-9b4c-fecd1e8ae891-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 6
 - Sold evidence rows: 0
 
@@ -2780,7 +2780,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-02913d6a-b421-41f1-9a6f-2aebbeaa8c78-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 27
 - Sold evidence rows: 0
 
@@ -2838,7 +2838,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-734393fd-6b6a-4e78-8f40-fea03f233693-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 24
 - Sold evidence rows: 0
 
@@ -2896,7 +2896,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-db987544-a868-48aa-a82f-0d5c2e16e5b0-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 35
 - Sold evidence rows: 0
 
@@ -2954,7 +2954,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-21be5e58-1c6d-490e-872c-a5c93f438f35-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 32
 - Sold evidence rows: 0
 
@@ -3012,7 +3012,7 @@ label_notes:
 ![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-89c7805b-5226-494a-b7c1-767e6963fd70-frame.jpg)
 
 - Review status: `pending_human_label`
-- Label confidence: `ambiguous`
+- Label confidence: `confirmed`
 - Active evidence rows: 33
 - Sold evidence rows: 0
 
@@ -3045,6 +3045,2788 @@ label_notes:
 | 6 | `9112881604839308167` | $38.10 | Vintage 2015 White Custom '01 Acura Integra GSR Hot Wheels Car |
 | 7 | `18076053875923601326` | $9.00 | Hot Wheels Speed Blur Custom '01 Acura Integra GSR Diecast Car |
 | 8 | `18322985964915349359` | $3.48 | Hot Wheels Nightburnerz Custom '01 Acura Integra GSR Die-Cast Car |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-75476ed3-4e71-4882-8a52-c74bde5bb92f
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-75476ed3-4e71-4882-8a52-c74bde5bb92f-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 10
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 17.54% | Hot Wheels Fast and Furious 1967 Chevrolet Camaro Gbw87 |
+| 2 | 13.63% | Hot wheels model araba on sahibinden.com - 1320100641 |
+| 3 | 13.03% | HOT WHEELS Fast & Furious 1/4 Mile Muscle Wave 3 Set \| Shopee Malaysia |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded | Hot Wheels Fast and Furious 1967 Chevrolet Camaro Gbw87 | `hot wheels fast and furious 1967 chevrolet camaro gbw87` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 970, "verify_evidence_relevance": 1}` |
+| identity_ai | degraded | Hot Wheels Fast and Furious 1967 Chevrolet Camaro Gbw87 | `hot wheels fast and furious 1967 chevrolet camaro gbw87` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | degraded | Hot Wheels Fast and Furious 1967 Chevrolet Camaro Gbw87 | `hot wheels fast and furious 1967 chevrolet camaro gbw87` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | degraded | Hot Wheels Fast and Furious 1967 Chevrolet Camaro Gbw87 | `hot wheels fast and furious 1967 chevrolet camaro gbw87` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `10311878159767823256` | $9.99 | Hot Wheels Premium Fast & Furious 1967 Chevy Camaro Offroad |
+| 2 | `17154820923508699773` | $27.99 | Mattel - Hot Wheels - 2004 Classics Series 1 - 1967 Camaro Red 14/25 *NON-MINT* |
+| 3 | `1459362260287970462` | $24.33 | Hot Wheels 1967 Chevrolet Camaro-Yellow With Blue Wheels-2003 Wastelanders-Long Card -Hard to Find Collector Miniature Model 1/64 |
+| 4 | `3683621924674166939` | $15.00 | Hot Wheels Classic Series 1: 1967 Chevy Camaro Die Cast Car |
+| 5 | `1119449690311251801` | $9.99 | Hot Wheels Classics Series Black 1967 Camaro Convertible 7 Of 30 In |
+| 6 | `3235052196859154058` | $99.99 | 1967 Hot Wheels Redline Custom Camaro Antifreeze Black Top Green |
+| 7 | `407729750413645820` | $80.00 | Hot Wheels 1967 Chevrolet Camaro Gold/black Diecast 1:64 Car Opening |
+| 8 | `15936730049131088072` | $18.00 | Hot Wheels 1967 Camaro Convertible - Hot Wheels Classics (2006) 7/30 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-ee27c498-fb8c-4a07-ab35-f06e77d8bd3f
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-ee27c498-fb8c-4a07-ab35-f06e77d8bd3f-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 20
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 59.21% | Hot Wheels Premium 1969 Ford Mustang Boss 302 Fast & Furious 25 Years 3/5 |
+| 2 | 17.18% | Hot Wheels 1/4 Mile Muscle '69 Mustang Boss 302 5/5, White [Fast & Furious] : Toys & Games - Amazon.com |
+| 3 | 17.18% | Hot Wheels Fast & Furious 69 Ford Mustang Boss 302 CUSTOM wheel Tire Real Riders |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels Premium 1969 Ford Mustang Boss 302 Fast & Furious 25 Years 3/5 | `hot wheels premium 1969 ford mustang boss 302 fast furious 25 years` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 973, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | Hot Wheels Premium 1969 Ford Mustang Boss 302 Fast & Furious 25 Years 3/5 | `hot wheels premium 1969 ford mustang boss 302 fast & furious 25 years 3/5` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels Premium 1969 Ford Mustang Boss 302 Fast & Furious 25 Years 3/5 | `hot wheels premium 1969 ford mustang boss 302 fast & furious 25 years 3/5` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 4027}` |
+| full_multimodal_verifier | complete | Hot Wheels Premium 1969 Ford Mustang Boss 302 Fast & Furious 25 Years 3/5 | `hot wheels premium 1969 ford mustang boss 302 fast & furious 25 years 3/5` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 8028, "verify_evidence_relevance": 4114}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `16773521165711788668` | $7.50 | Hot Wheels Boulevard '69 Ford Mustang Boss 302 Diecast Car |
+| 2 | `5558583426610575331` | $8.99 | Hot Wheels Premium 25th Anniversary ‘69 Ford Mustang Boss 302 |
+| 3 | `17107648870761268355` | $5.99 | Hot Wheels Pantone '69 Ford Mustang Boss 302 Diecast Car |
+| 4 | `2199372073599394073` | $9.99 | Hot Wheels Detroit Muscle '69 Ford Mustang Boss 302 Diecast Car |
+| 5 | `2571165268753993180` | $35.00 | Mattel Hot Wheels Legends Tour '69 Ford Mustang Boss 302 2026 New real riders sealed |
+| 6 | `6389234842258465192` | $11.89 | Hw Premium Fast & Furious 1969 Ford Mustang Boss 302 Diecast 25 Year |
+| 7 | `6208460911704575466` | $9.89 | Hot Wheels Then And Now 10/10 Green & Blue '69 Ford Mustang Boss 302 Car 244/250 |
+| 8 | `11755550515564916665` | $26.00 | Hot Wheels '69 Ford Mustang Boss 302 - Mainline (2015) 195/250 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-03096ee6-dff5-4294-914b-0a60d3f78916
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-03096ee6-dff5-4294-914b-0a60d3f78916-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 9
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 37.96% | Hot Wheels Fast & Furious 1/4 Mile Muscle 1970 Chevrolet Chevelle SS |
+| 2 | 11.68% | Hot Wheels Fast Furious Chevelle SS on sahibinden.com - 1316776298 |
+| 3 | 16.68% | Hot Wheels '69 Mercury Cougar Eliminator |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels Fast & Furious 1/4 Mile Muscle 1970 Chevrolet Chevelle SS | `hot wheels fast furious mile muscle 1970 chevrolet chevelle ss` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 2323, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | Hot Wheels Fast & Furious 1/4 Mile Muscle 1970 Chevrolet Chevelle SS | `hot wheels fast & furious 1/4 mile muscle 1970 chevrolet chevelle ss` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels Fast & Furious 1/4 Mile Muscle 1970 Chevrolet Chevelle SS | `hot wheels fast & furious 1/4 mile muscle 1970 chevrolet chevelle ss` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels Fast & Furious 1/4 Mile Muscle 1970 Chevrolet Chevelle SS | `hot wheels fast & furious 1/4 mile muscle 1970 chevrolet chevelle ss` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 7502, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `3095147235698412565` | $20.00 | Hot Wheels Premium Fast & Furious 1970 Chevrolet Chevelle SS |
+| 2 | `18383554395466929500` | $20.00 | Hot Wheels 2017 Fast and Furious 1/4 Mile Muscle - 1970 Chevrolet Chevelle SS1 |
+| 3 | `5737207469729059102` | $5.00 | Hot Wheels 1970 Chevrolet Chevelle SS |
+| 4 | `13982916259207758922` | $9.82 | Hot Wheels 1970 Chevrolet Chevelle Ss Red Black Stripes Diecast Car |
+| 5 | `11353809064409127383` | $4.04 | Hot Wheels Chevrolet Chevelle SS Express 1970 Diecast Car1 |
+| 6 | `16242458298491895117` | $11.99 | Hot Wheels 70 1970 Chevy Chevelle Ss Motor City Muscle Chevrolet Car |
+| 7 | `844389652252963155` | $16.99 | Hot Wheels 1970 Chevrolet Chevelle SS Fast & Furious 25th Anniversary Premium |
+| 8 | `5210236315318747074` | $9.99 | Hot Wheels Premium Fast Furious 25th Anniversary 1970 Chevrolet Chevelle SS - New Toys & Collectibles |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-db2a9915-cf14-4c45-aaf3-93a6bbe8e28a
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-db2a9915-cf14-4c45-aaf3-93a6bbe8e28a-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+|  |  | No candidate |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_conditional_evidence_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| full_multimodal_verifier | degraded |  | `` | `{"recognize_item": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-94924827-a304-4b74-958d-5e9dff28a924
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-94924827-a304-4b74-958d-5e9dff28a924-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 4
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 17.38% | Hot Wheels '70 Mustang Boss 429 Special Limited Edition Street Machines #4/4 MOMC - Etsy |
+| 2 | 17.38% | Hotwheels Super Treasure Hunt Hot Wheels - HW Pursuit (Black) [Treasure Hunt Hot Wheels Sth Super Treasure Hunt |
+| 3 | 15.47% | Hot Wheels HW Showroom - 2013 '10 Camaro SS Black - Treasure Hunt - VVHTF MOSC |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels '70 Mustang Boss 429 Special Limited Edition Street Machines #4/4 MOMC - Etsy | `hot wheels 70 mustang boss 429 special limited edition street machines momc etsy` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 888, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | Hot Wheels '70 Mustang Boss 429 Special Limited Edition Street Machines #4/4 MOMC - Etsy | `hot wheels '70 mustang boss 429 special limited edition street machines #4/4` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels '70 Mustang Boss 429 Special Limited Edition Street Machines #4/4 MOMC - Etsy | `hot wheels '70 mustang boss 429 special limited edition street machines #4/4` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels '70 Mustang Boss 429 Special Limited Edition Street Machines #4/4 MOMC - Etsy | `hot wheels '70 mustang boss 429 special limited edition street machines #4/4` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 8038, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `2210912418909335485` | $50.00 | Hot Wheels Hotwheels American Classics #2931 1970 Mustang Boss 429 in Red Metallic 1:43 |
+| 2 | `14192542008715172481` | $14.98 | Hot Wheels Collectible 1970 Ford Mustang Boss 429 |
+| 3 | `18220624070302596492` | $14.99 | 1:64 Hot Wheels Limited Edition 1970 70 Ford Mustang Boss 429 Orange |
+| 4 | `15107575636403308593` | $54.98 | Hot Wheels American Classics 3/6 1970 Ford Mustang Boss 429 Red V19- |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-21d3cfb3-f593-4b09-af43-6724521f633d
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-21d3cfb3-f593-4b09-af43-6724521f633d-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 31
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 16.29% | Diecast treasure hunt cars auction |
+| 2 | 12.67% | Las mejores ofertas en Hot Wheels Treasure Hunt Ford Coches Diecast contemporáneos de fabricación |
+| 3 | 17.02% | HOT WHEELS TREASURE HUNTS Gangster Grin 6/12-50/240-R7439 2010 Mattel T-Hunt |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Diecast treasure hunt cars auction | `treasure hunt auction` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1040, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | Diecast treasure hunt cars auction | `treasure hunt` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| identity_conditional_evidence_ai | complete | Diecast treasure hunt cars auction | `treasure hunt` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 4020}` |
+| full_multimodal_verifier | complete | HOT WHEELS TREASURE HUNTS Gangster Grin 6/12-50/240-R7439 2010 Mattel T-Hunt | `hot wheels treasure hunts gangster grin r7439 2010 mattel t hunt` | `{"build_pricing_query_plan": 0, "calculate_repriced_valuation": 1, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "retrieve_repriced_comps": 1353, "verify_candidate": 10464, "verify_evidence_relevance": 4041}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `14880213597054656701` | $35.00 | Live Auction Local Pickup |
+| 2 | `3488601572600359226` | $139.00 | Auction Pro |
+| 3 | `15566834624405808610` | $15.23 | Real Estate Auction Contract \| Real Estate Contract Form 2 part |
+| 4 | `16680735479933955081` | $49.99 | Auction Services |
+| 5 | `8814845188889160552` | $23000.00 | Live Auction Item #11 |
+| 6 | `11313772919134425631` | $3000.00 | Live Auction Item #1 |
+| 7 | `9529601022763075427` | $200.00 | Poster Auction XV |
+| 8 | `12403899709156645819` | $8000.00 | Live Auction Item #7 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-61d62252-0f5b-41a0-a952-2bcbd990a0d3
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-61d62252-0f5b-41a0-a952-2bcbd990a0d3-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 33
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 22.01% | 2024 Hot Wheels Ice Charger Fast & Furious \| Mercari |
+| 2 | 15.67% | 2017 Hot Wheels #266 HW Screen Time-The Fate of Furious 2/10 ICE CHARGER Gray |
+| 3 | 15.67% | Hot Wheels '57 Chevy 121/250 HW Art Cars 6/10 - Walmart.com |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2024 Hot Wheels Ice Charger Fast & Furious \| Mercari | `2024 hot wheels ice charger fast furious` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1216, "verify_evidence_relevance": 0}` |
+| identity_ai | complete | 2024 Hot Wheels Ice Charger Fast & Furious \| Mercari | `2024 hot wheels ice charger fast & furious` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 3, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| identity_conditional_evidence_ai | complete | 2024 Hot Wheels Ice Charger Fast & Furious \| Mercari | `2024 hot wheels ice charger fast & furious` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+| full_multimodal_verifier | complete | 2017 Hot Wheels #266 HW Screen Time-The Fate of Furious 2/10 ICE CHARGER Gray | `2017 hot wheels #266 hw screen time the fate of furious 2/10 ice charger gray` | `{"build_pricing_query_plan": 0, "calculate_repriced_valuation": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "retrieve_repriced_comps": 1087, "verify_candidate": 10729, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `8965077324001383407` | $3.99 | 2024 HOT WHEELS Ice Charger Fast & Furious |
+| 2 | `8247900105246142222` | $24.99 | Hot Wheels Dodge Charger Ice Fast & Furious 8/10 |
+| 3 | `12615843609979718298` | $10.39 | 2024 Hot Wheels Ice Charger Fast & Furious 78/250 Hw Screen Time 6/10 |
+| 4 | `9217078398798846985` | $6.00 | Hot Wheels Ice Charger - Mainline (2024) 78/25019 |
+| 5 | `1327035964340315566` | $5.99 | Hot Wheels Ice Charger 78/250 - 2024 Mainline A |
+| 6 | `6167067031340100173` | $6.00 | Hot Wheels Toys \| 2024 Hot Wheels - #78 Ice Charger Silver \| Color: Silver \| Size: Os \| Thingstodust's Closet |
+| 7 | `595635454792998109` | $10.78 | Hot Wheels 2024 Hw Screen Time Series 78 Ice Charger Gray W/ Y5s Fast |
+| 8 | `4192526892616969137` | $4.99 | Hot Wheels Ice Charger HW Screen Time |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-7679d0e8-c4e2-4fd5-920a-0ff03d9754d9
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-7679d0e8-c4e2-4fd5-920a-0ff03d9754d9-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 15
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 11.82% | RARE NEW 2013 Hot Wheels Fangster Car Treasure Hunt TH HW City 53/250 |
+| 2 | 10.93% | Mattel Hot Wheels Treasure Hunt Cars Vehicles |
+| 3 | 10.04% | 2014 Hot Wheels Treasure Hunt - FANGSTER - Hard to Find |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded | RARE NEW 2013 Hot Wheels Fangster Car Treasure Hunt TH HW City 53/250 | `2013 hot wheels fangster car treasure hunt th hw city` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1304, "verify_evidence_relevance": 1}` |
+| identity_ai | degraded | RARE NEW 2013 Hot Wheels Fangster Car Treasure Hunt TH HW City 53/250 | `2013 hot wheels fangster treasure hunt hw city 53/250` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | degraded | RARE NEW 2013 Hot Wheels Fangster Car Treasure Hunt TH HW City 53/250 | `2013 hot wheels fangster treasure hunt hw city 53/250` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | degraded | RARE NEW 2013 Hot Wheels Fangster Car Treasure Hunt TH HW City 53/250 | `2013 hot wheels fangster treasure hunt hw city 53/250` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `16413978864327104294` | $14.99 | 2013 Hot Wheels Treasure Hunt Hw City Fangster |
+| 2 | `10662013346129888252` | $2.50 | Rare 2013 Hot Wheels Fangster Car Treasure Hunt Th Hw City 53/250 |
+| 3 | `12782600857851028764` | $1.19 | Hot Wheels Treasure Hunt Th Hw City Fangster 53/250 Blue W3 |
+| 4 | `1057682865433783432` | $9.99 | Hot Wheels Hw City Fangster Treasure Hunt |
+| 5 | `1501821171224093169` | $5.00 | Hot Wheels 2013 Treasure Hunt Ford Mustang Gt Concept Hw City |
+| 6 | `16529270948840819540` | $11.97 | TREASURE HUNT - Bread Box (Hwps) (regular card) - Hot Wheels HW City - 2013 (41/250) |
+| 7 | `13718024753919895411` | $1.99 | Hot Wheels Hw City Blue Fangster (2013) Mattel Die-cast Toy Car 53/250 |
+| 8 | `10327096404932170674` | $15.68 | 2013 Hot Wheels Hw City- Ford Mustang Gt Concept Blue Treasure Hunt |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-09c195ee-d312-48ae-ba21-7dd3f6b1f12e
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-09c195ee-d312-48ae-ba21-7dd3f6b1f12e-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 36
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 71.50% | 2021 Hot Wheels - Chrysler Pacifica - HW Metro 10/10 Treasure Hunt - Short Card |
+| 2 | 19.44% | Hot Wheels Treasure Hunt Lot Lamborghini Countach Police Car 65 Ford Galaxie |
+| 3 | 15.23% | Hot Wheels 1998 First Editions |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2021 Hot Wheels - Chrysler Pacifica - HW Metro 10/10 Treasure Hunt - Short Card | `2021 hot wheels chrysler pacifica hw metro treasure hunt short` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 790, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | 2021 Hot Wheels - Chrysler Pacifica - HW Metro 10/10 Treasure Hunt - Short Card | `2021 hot wheels chrysler pacifica hw metro 10/10 treasure hunt short card` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | 2021 Hot Wheels - Chrysler Pacifica - HW Metro 10/10 Treasure Hunt - Short Card | `2021 hot wheels chrysler pacifica hw metro 10/10 treasure hunt short card` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | 2021 Hot Wheels - Chrysler Pacifica - HW Metro 10/10 Treasure Hunt - Short Card | `2021 hot wheels chrysler pacifica hw metro 10/10 treasure hunt short card` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 6503, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `18063909304242563528` | $13.50 | Hot Wheels Treasure Hunt Chrysler Pacifica 10/10 New/sealed Hw Metro |
+| 2 | `10506741648451520838` | $2.99 | 2021 Hot Wheels Treasure Hunt Chrysler Pacifica 165/250 Hw Metro 10/10 |
+| 3 | `4627158803817860642` | $3.99 | 2021 Hot Wheels Chrysler Pacifica Treasure Hunt Hw Metro 10/10 |
+| 4 | `5992527937022307578` | $10.98 | Hot Wheels Chrysler Pacifica Mattel Red Toy Car 1/5 |
+| 5 | `9076542964662317040` | $5.99 | Hot Wheels 2021 Treasure Hunt Chrysler Pacifica White Hw Metro 10/10 |
+| 6 | `5410210249005049941` | $6.00 | Hot Wheels Chrysler Pacifica (Treasure Hunt) 2021 - 165/2503 |
+| 7 | `7666303420471365189` | $4.00 | 2021 Hot Wheels 165 Hw Metro Chrysler Pacifica Treasure Hunt |
+| 8 | `4944599779237935043` | $6.50 | 2021 Hot Wheels Treasure Hunts Chrysler Pacifica Hw Metro 10/10 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-371a2853-fdf9-4417-9be4-31131adc7372
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-371a2853-fdf9-4417-9be4-31131adc7372-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 19
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 58.49% | 2013 Hot Wheels Bad To The Blade Treasure Hunt 124/250 |
+| 2 | 16.32% | Hot Wheels Racing Diecast Cars, Trucks & 1:64 Scale Vans |
+| 3 | 12.78% | Hot Wheels west coast crusher 2024 New \| Mercari |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2013 Hot Wheels Bad To The Blade Treasure Hunt 124/250 | `2013 hot wheels bad to the blade treasure hunt` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 989, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | 2013 Hot Wheels Bad To The Blade Treasure Hunt 124/250 | `2013 hot wheels bad to the blade treasure hunt 124/250` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | 2013 Hot Wheels Bad To The Blade Treasure Hunt 124/250 | `2013 hot wheels bad to the blade treasure hunt 124/250` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 4090}` |
+| full_multimodal_verifier | complete | 2013 Hot Wheels Bad To The Blade Treasure Hunt 124/250 | `2013 hot wheels bad to the blade treasure hunt 124/250` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 4538, "verify_evidence_relevance": 4024}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `5288356991375376062` | $15.88 | Hot Wheels Treasure Hunt Bad to The Blade Chase |
+| 2 | `10878457584169992106` | $15.88 | Hot Wheels Bad To The Blade 124/250 Treasure Hunt 2013 Mainline A |
+| 3 | `18222715553554260837` | $18.98 | Hot Wheels - Racing - 124 Bad To The Blade (2013) Treasure Hunt |
+| 4 | `17209811010210738422` | $3.99 | Bad To The Blade #124 * Treasure Hunt * 2013 Hot Wheels |
+| 5 | `17607590969620729986` | $20.00 | Hot Wheels Bad To The Blade 124/250 - Treasure Hunt - 2013 |
+| 6 | `17853118066655821525` | $9.00 | 2013 Hot Wheels Treasure Hunt Bad To The Blade 124/250 |
+| 7 | `4958972778182585124` | $21.99 | Hot Wheels Let's Race Activate! Bad to the Blade Vehicle |
+| 8 | `10250504878599474267` | $10.50 | Hot Wheels Treasure Hunt 2013 Bad To The Blade |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-a5a2dd0e-759e-435e-8efb-193f6221c30c
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-a5a2dd0e-759e-435e-8efb-193f6221c30c-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+|  |  | No candidate |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_conditional_evidence_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| full_multimodal_verifier | degraded |  | `` | `{"recognize_item": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-071ea364-1334-41a3-a441-1dcd045ffdf3
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-071ea364-1334-41a3-a441-1dcd045ffdf3-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 30.34% | Racing Champions 1:64 1973 Plymouth Cuda NHRA Funny Car Don Prudhomme Yellow Di... |
+| 2 | 16.57% | Racing Champions 1:64 Scale Diecast Racing Cars 1972 Vehicle Year |
+| 3 | 11.67% | Racing Champions Mint 1972 & 1973 Plymouth NHRA Funny Car Set Of 2 New 2025 |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded | Racing Champions 1:64 1973 Plymouth Cuda NHRA Funny Car Don Prudhomme Yellow Di... | `racing champions 64 1973 plymouth cuda nhra funny` | `{"build_pricing_query_plan": 0, "normalize_identity": 0, "recognize_item": 0}` |
+| identity_ai | degraded | Racing Champions 1:64 1973 Plymouth Cuda NHRA Funny Car Don Prudhomme Yellow Di... | `racing champions 1:64 1973 plymouth cuda nhra funny car don prudhomme yellow` | `{"build_pricing_query_plan": 0, "normalize_identity": 9019, "recognize_item": 0}` |
+| identity_conditional_evidence_ai | degraded | Racing Champions 1:64 1973 Plymouth Cuda NHRA Funny Car Don Prudhomme Yellow Di... | `racing champions 1:64 1973 plymouth cuda nhra funny car don prudhomme yellow` | `{"build_pricing_query_plan": 0, "normalize_identity": 5424, "recognize_item": 0}` |
+| full_multimodal_verifier | degraded | Racing Champions 1:64 1973 Plymouth Cuda NHRA Funny Car Don Prudhomme Yellow Di... | `racing champions 1:64 1973 plymouth cuda nhra funny car don prudhomme yellow` | `{"build_pricing_query_plan": 0, "normalize_identity": 4149, "recognize_item": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-8fd894d8-9b68-4991-b1ea-9e38c2110faf
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-8fd894d8-9b68-4991-b1ea-9e38c2110faf-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 9
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 21.71% | Hot Wheels '85 Honda CR-X HW '24 Peanuts Silver Series 2/5 Flat Blue VHTF! |
+| 2 | 21.71% | Hot Wheels 1985 HONDA CR-X Peanuts Snoopy 2025 Silver Series CRX |
+| 3 | 16.84% | Hot Wheels 2025 Entertainment - Peanuts 75 Years '60s Fiat 500D Modificado Price Guide |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels '85 Honda CR-X HW '24 Peanuts Silver Series 2/5 Flat Blue VHTF! | `hot wheels 85 honda cr x hw 24 peanuts silver flat vhtf` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 772, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | Hot Wheels '85 Honda CR-X HW '24 Peanuts Silver Series 2/5 Flat Blue VHTF! | `hot wheels '85 honda cr-x hw '24 peanuts silver series 2/5 flat blue` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels '85 Honda CR-X HW '24 Peanuts Silver Series 2/5 Flat Blue VHTF! | `hot wheels '85 honda cr-x hw '24 peanuts silver series 2/5 flat blue` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels '85 Honda CR-X HW '24 Peanuts Silver Series 2/5 Flat Blue VHTF! | `hot wheels '85 honda cr-x hw '24 peanuts silver series 2/5 flat blue` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 6208, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `6773494901458743529` | $3.67 | Hot Wheels Peanuts Silver Series 1985 Honda CR-X Diecast Car |
+| 2 | `1743517339681238856` | $10.99 | Hot Wheels ‘85 Honda Cr-x Hw ‘24 Peanuts Silver Series 2/5 Flat Blue |
+| 3 | `16669461277271097797` | $12.99 | Hot Wheels 1985 Honda Cr-x Peanuts Snoopy 2025 Silver Series Crx |
+| 4 | `6344690726267165868` | $15.00 | Mattel Other \| Hot Wheels Silver Series ***Peanuts*** 1985 Honda Cr-X 2/5 \| Color: Blue/Yellow \| Size: Os \| Pm-44825871's Closet |
+| 5 | `10976430596527701895` | $16.99 | 2025 Hot Wheels Peanuts 75 Years Silver Series 1985 Honda Cr-x |
+| 6 | `2868133953709399601` | $12.00 | Hot Wheels 1985 Honda Cr-x Peanuts Snoopy 2025 Silver Series Walmart |
+| 7 | `14317865192899504996` | $11.95 | 2025 Hot Wheels Peanuts Silver Series 1985 Honda CR-X 2/5 MIP |
+| 8 | `2409009804421555897` | $9.00 | Mattel Hot Wheels Silver Series ***PEANUTS*** 1985 HONDA CR-X 2/5 - New Toys & Collectibles |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-cd62c6f3-c85c-456b-b780-908614d1b29e
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-cd62c6f3-c85c-456b-b780-908614d1b29e-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 28
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 46.79% | 2004 Hot Wheels Crooze Bedtime First Editions Series 52 OF 100 # 052 |
+| 2 | 10.95% | Bedtime \| Hot Wheels Wiki \| Fandom |
+| 3 | 15.45% | HOT WHEELS CROOZE LOT/6 ALL 2004 - 1ST EDITIONS |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2004 Hot Wheels Crooze Bedtime First Editions Series 52 OF 100 # 052 | `2004 hot wheels crooze bedtime first editions 52 of 100 052` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 813, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | 2004 Hot Wheels Crooze Bedtime First Editions Series 52 OF 100 # 052 | `2004 hot wheels crooze bedtime first editions 52 of 100 #052` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | 2004 Hot Wheels Crooze Bedtime First Editions Series 52 OF 100 # 052 | `2004 hot wheels crooze bedtime first editions 52 of 100 #052` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | 2004 Hot Wheels Crooze Bedtime First Editions Series 52 OF 100 # 052 | `2004 hot wheels crooze bedtime first editions 52 of 100 #052` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 6843, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `17516571988791678270` | $4.59 | 2004 Hot Wheels Crooze Bedtime First Editions Series 52 Of 100 052 |
+| 2 | `5297840765040703242` | $9.89 | Hot Wheels 2004 First Editions Crooze Bedtime Toy Car |
+| 3 | `5676639924771937878` | $10.80 | 2004 Hot Wheels Crooze Bedtime First Editions Series 52 OF 100 # 052 |
+| 4 | `4128686573273465914` | $14.99 | Hot Wheels 2004 First Editions 52/100 Crooze Bedtime 2004 052 White |
+| 5 | `4121890289233747724` | $8.99 | Hot Wheels 2004 052 First Editions 52 Of 100 Crooze Bedtime Short Card |
+| 6 | `13124794974524373292` | $4.99 | Kmart Exclusive 2004 First Editions Hot Wheels Crooze Bedtime 052/100 |
+| 7 | `12801696442846513148` | $3.74 | Hot Wheels 2004 First Editions Crooze Bedtime #52/100 \| Diecast 1:64 |
+| 8 | `579539242913267290` | $3.00 | Hot Wheels 2004 First Editions Crooze Bedtime 052 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-a693ea4b-b1a3-42a7-bc1d-c972bc49aa64
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-a693ea4b-b1a3-42a7-bc1d-c972bc49aa64-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 31
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 23.04% | Buy Hot Wheels Custom '18 Ford Mustang GT - Mustang 60th Online in India - Etsy |
+| 2 | 23.04% | HOT WHEELS 2025 CUSTOM '18 FORD MUSTANG GT BLUE 211/250 HYY94 MUSTANG 60 |
+| 3 | 23.04% | Rare Hot Wheels Ford Mustang GT Diecast 1/64 Scale Model \| American Muscle Car \| Car Guy Gift \| Husband Gift \| Mustang Lovers Gift for Him - Etsy |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Buy Hot Wheels Custom '18 Ford Mustang GT - Mustang 60th Online in India - Etsy | `hot wheels custom 18 ford mustang gt mustang 60th in etsy` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 3019, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | Buy Hot Wheels Custom '18 Ford Mustang GT - Mustang 60th Online in India - Etsy | `hot wheels custom '18 ford mustang gt mustang 60th` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | Buy Hot Wheels Custom '18 Ford Mustang GT - Mustang 60th Online in India - Etsy | `hot wheels custom '18 ford mustang gt mustang 60th` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| full_multimodal_verifier | complete | HOT WHEELS 2025 CUSTOM '18 FORD MUSTANG GT BLUE 211/250 HYY94 MUSTANG 60 | `hot wheels 2025 custom '18 ford mustang gt blue 211/250 hyy94 mustang 60` | `{"build_pricing_query_plan": 0, "calculate_repriced_valuation": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "retrieve_repriced_comps": 842, "verify_candidate": 8201, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `14438083055064363812` | $3.00 | Hot Wheels Custom '18 Ford Mustang Gt Mustang 60th 2023 1:64 Blue |
+| 2 | `15349519375334518330` | $16.44 | Hot Wheels Custom '18 Ford Mustang GT - Mustang 60th |
+| 3 | `2967374710471831276` | $11.65 | Hot Wheels Custom ‘18 Ford Mustang Gt Blue Mustang 60th Series |
+| 4 | `7422712646309538890` | $17.09 | Hot Wheels Spoiler Alert Custom '18 Ford Mustang GT Diecast Car |
+| 5 | `13789842955918150384` | $25.00 | Hot Wheels Custom '18 Ford Mustang Gt Blue Mustang 60 5/5 Tampo Error |
+| 6 | `2050009337252613483` | $6.00 | Hot Wheels 2025 Hw Mustang 60th 5/5 Blue Custom '18 Ford Mustang Gt |
+| 7 | `3953895963537239331` | $6.00 | 2025 Hot Wheels Custom ‘18 Ford Mustang Gt Blue 211/250 Mustang 60th |
+| 8 | `1823945086461166354` | $4.99 | Joey Logano Hot Wheels Custom '18 Ford Mustang GT \| Limited Edition (NOT SOLD IN STORES) |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-9b62ca20-8c31-4842-8585-ff88fba64f11
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-9b62ca20-8c31-4842-8585-ff88fba64f11-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 15
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 10.93% | 2001 Hot Wheels 1935 Cadillac Gold WSP 115 VHTF |
+| 2 | 10.93% | 2001 Hot Wheels Collector #115 1935 CADILLAC Gold w/Lace Spokes - SHIPS ASAP!!! |
+| 3 | 10.93% | Hot Wheels 1935 Cadillac - 2001 #115 - New In Box \| eBay.de |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2001 Hot Wheels 1935 Cadillac Gold WSP 115 VHTF | `2001 hot wheels 1935 cadillac gold wsp 115 vhtf` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 931, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | 2001 Hot Wheels 1935 Cadillac Gold WSP 115 VHTF | `2001 hot wheels 1935 cadillac gold wsp 115` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | 2001 Hot Wheels 1935 Cadillac Gold WSP 115 VHTF | `2001 hot wheels 1935 cadillac gold wsp 115` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | 2001 Hot Wheels 1935 Cadillac Gold WSP 115 VHTF | `2001 hot wheels 1935 cadillac gold wsp 115` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 5225, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `17306185802198094708` | $13.43 | 2001 Hot Wheels 1935 Cadillac Gold Wsp 115 |
+| 2 | `11915288031843622438` | $8.00 | 2001 Hot Wheels 1935 CADILLAC #115 Gold Car |
+| 3 | `15576110518159778508` | $2.49 | 2001 Hot Wheels 1935 Cadillac [collector 115] Gold |
+| 4 | `18105728379276248158` | $7.00 | Hot Wheels 1935 Cadillac Gold Black Collector No 115 2001 Diecast Car 508451 |
+| 5 | `9676865148898444112` | $9.99 | Hot Wheels 1935 Cadillac, 115 2001 Collector Color Gold |
+| 6 | `13046670700817198923` | $4.95 | 2001 Hot Wheels Collector #115 1935 CADILLAC Gold |
+| 7 | `7282290477585607881` | $2.99 | HOT WHEELS 1935 CADILLAC GOLD 2001 #115 |
+| 8 | `11149658778479548287` | $3.68 | Hot Wheels 1935 Cadillac Gold 2001 Mainline Collector No 115 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-08095949-7c8f-44d3-8ca9-58cf691f3f91
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-08095949-7c8f-44d3-8ca9-58cf691f3f91-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+|  |  | No candidate |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_conditional_evidence_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| full_multimodal_verifier | degraded |  | `` | `{"recognize_item": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-ffc2b15f-3bb8-4138-822e-3312467a2def
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-ffc2b15f-3bb8-4138-822e-3312467a2def-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 15
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 50.69% | HOT WHEELS '90 HONDA CIVIC EF LIME GREEN HW 70S VS 80S JDM VTEC |
+| 2 | 16.78% | 2025 Hot Wheels Green Honda Civic EG + Honda \| Mercari |
+| 3 | 11.78% | Gift Set - 4 Hot Wheels Honda Civic JDM Car Diecast 1/64 Scale Models \| Gift for Boyfriend \| Car Collector Git\| Coworker Gift \| Husband Gift - Etsy Israel |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | HOT WHEELS '90 HONDA CIVIC EF LIME GREEN HW 70S VS 80S JDM VTEC | `hot wheels 90 honda civic ef lime green hw 70s vs 80s jdm vtec` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1215, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | HOT WHEELS '90 HONDA CIVIC EF LIME GREEN HW 70S VS 80S JDM VTEC | `hot wheels '90 honda civic ef lime green hw 70s vs 80s jdm vtec` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| identity_conditional_evidence_ai | complete | HOT WHEELS '90 HONDA CIVIC EF LIME GREEN HW 70S VS 80S JDM VTEC | `hot wheels '90 honda civic ef lime green hw 70s vs 80s jdm vtec` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | HOT WHEELS '90 HONDA CIVIC EF LIME GREEN HW 70S VS 80S JDM VTEC | `hot wheels '90 honda civic ef lime green hw 70s vs 80s jdm vtec` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 4697, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `1147462070795541267` | $2.00 | Hot Wheels '90 Honda Civic EF HW: '70s VS. '90s |
+| 2 | `15320469388197549144` | $24.95 | Hot Wheels Jdm Lime Green Retro 70’s Vs 90’s ‘90 Honda Civic Ef |
+| 3 | `8687656073516614994` | $8.08 | Hot Wheels '90 Honda Civic Ef Hyx90 Hw: '70s Vs. '90s Green 1/10 |
+| 4 | `16942361428853745605` | $20.00 | Hot Wheels Set 90 Honda Civic Ef Vtec Blue&lime Green Hw 70’s Vs 90’s |
+| 5 | `6692892359892803939` | $2.00 | Hot Wheels - '90 Honda Civic Ef - Green - Hw: ‘70s Vs. ‘90s 1/10 - 28/ |
+| 6 | `17021758609644264770` | $2.99 | 2025 Hot Wheels '90 Honda Civic Ef Green Hw: '70s Vs. '90s 1/10 Hyx90 |
+| 7 | `11766218948713268103` | $13.96 | Hot Wheels 90' Honda Civic EF V-Tech Die-Cast Toy Car SEALED 1:64 Scale |
+| 8 | `10307000110369341611` | $3.00 | Hot Wheels '90 Honda Civic EF 1/10 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-b8a54766-d125-4895-a9fb-379f30b9dab3
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-b8a54766-d125-4895-a9fb-379f30b9dab3-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 29
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 41.64% | HOT WHEELS 2024 '90 ACURA NSX, WHITE, SHORT CARD. |
+| 2 | 29.42% | 1990 ACURA NSX HOT WHEELS THE 90'S 2/10 - RARE! 2024 |
+| 3 | 17.21% | Hot Wheels '90 ACURA NSX HTF02 Treasure Hunt 2024 Collectible Rare Model Perfect Condition - Etsy |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | HOT WHEELS 2024 '90 ACURA NSX, WHITE, SHORT CARD. | `hot wheels 2024 90 acura nsx short` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1570, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | HOT WHEELS 2024 '90 ACURA NSX, WHITE, SHORT CARD. | `hot wheels 2024 '90 acura nsx white short card` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+| identity_conditional_evidence_ai | complete | HOT WHEELS 2024 '90 ACURA NSX, WHITE, SHORT CARD. | `hot wheels 2024 '90 acura nsx white short card` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+| full_multimodal_verifier | complete | HOT WHEELS 2024 '90 ACURA NSX, WHITE, SHORT CARD. | `hot wheels 2024 '90 acura nsx white short card` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 6826, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `2656277800069102739` | $4.99 | SUPER RARE 2024 HOT WHEELS THE 90'S #175 '90 ACURA NSX SHORT CARD |
+| 2 | `4332730332496400366` | $25.99 | 2024 Hot Wheels 90 Acura NSX (Shortcard) Yellow HW The'90s Series |
+| 3 | `1199582838412194449` | $6.49 | Hot Wheels 2024 Short Card Hw The 90s 90 Acura Nsx Yellow 2/10 |
+| 4 | `11254862973869383044` | $10.99 | Hot Wheels HW The 90's 2/10 Yellow '90 Acura NSX Toy Car 175/250 |
+| 5 | `6137753412468079627` | $58.00 | 2024 Hot Wheels 90 Acura NSX (Shortcard) Yellow 2/10 HW The'90s Series Free |
+| 6 | `12570969416762837033` | $2.99 | Hot Wheels '90 Acura NSX 175/250 HW The '90s 2/10 |
+| 7 | `17349839549573059608` | $50.99 | 90 Acura Nsx 175 Yellow 2/10 The 90's 2024 Hot Wheels Short Card |
+| 8 | `7911798765672438446` | $10.98 | Hot Wheels '90 Acura NSX 163/250 - Red - 2020 Mainline |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-d482e9f2-b037-4ade-8160-2b6272e01aa7
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-d482e9f2-b037-4ade-8160-2b6272e01aa7-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 36
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 45.20% | 2026 Hot wheels Mainline # Ferrari SF90 Stradale Blue Carded |
+| 2 | 18.40% | Hot Wheels Ferrari SF90 Stradale Blue 1:64 Diecast Car Sealed HW Ferrari Collector Model - Etsy |
+| 3 | 13.40% | Hotwheels Ferrari Hot Wheels New \| Mercari |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2026 Hot wheels Mainline # Ferrari SF90 Stradale Blue Carded | `2026 hot wheels ferrari sf90 stradale` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 997, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | 2026 Hot wheels Mainline # Ferrari SF90 Stradale Blue Carded | `2026 hot wheels mainline ferrari sf90 stradale` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | 2026 Hot wheels Mainline # Ferrari SF90 Stradale Blue Carded | `2026 hot wheels mainline ferrari sf90 stradale` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels Ferrari SF90 Stradale Blue 1:64 Diecast Car Sealed HW Ferrari Collector Model - Etsy | `hot wheels ferrari sf90 stradale blue` | `{"build_pricing_query_plan": 0, "calculate_repriced_valuation": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "retrieve_repriced_comps": 1300, "verify_candidate": 11777, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `9157159143190281698` | $18.99 | 2026 Hot Wheels Ferrari Sf90 Stradale 41 (black) Super Custom Wheel |
+| 2 | `16331170166112121151` | $12.94 | Hot Wheels Ferrari Sf90 Stradale Diecast Car |
+| 3 | `8061641263075287561` | $2.84 | Hot Wheels Ferrari SF90 Stradale Ferrari Series 1/5 |
+| 4 | `16490533999524001448` | $2.05 | Hot Wheels Ferrari SF90 Stradale Diecast Toy Vehicle |
+| 5 | `13195743194721067544` | $54.95 | Hot Wheels 2026 Ferrari SF90 Stradale |
+| 6 | `5679336371500155605` | $7.99 | Hot Wheels Ferrari SF90 Stradale Black #41 Mainline 2026 |
+| 7 | `6372912731580586139` | $9.99 | Hot Wheels Ferrari Sf90 Stradale Black 41 Mainline 2026 H Case |
+| 8 | `16627715960465139` | $14.00 | Hot Wheels Toys \| Hot Wheels Ferrari Sf90 Stradale Blue Ferrari Series 1 5 Diecast \| Color: Blue \| Size: Osb \| Tktgoods4u's Closet |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-8b4e2fd0-07cd-48af-988b-6ad012a974ea
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-8b4e2fd0-07cd-48af-988b-6ad012a974ea-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 32
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 53.05% | 2023 Hot Wheels 1970 Pontiac Firebird Kroger Exclusive Mainline HW Modified |
+| 2 | 13.33% | Pontiac and Nissan Hot Wheels cars |
+| 3 | 17.29% | HW Modified Mini Collection 2023 |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2023 Hot Wheels 1970 Pontiac Firebird Kroger Exclusive Mainline HW Modified | `2023 hot wheels 1970 pontiac firebird kroger exclusive hw modified` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 870, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | 2023 Hot Wheels 1970 Pontiac Firebird Kroger Exclusive Mainline HW Modified | `2023 hot wheels 1970 pontiac firebird kroger exclusive mainline hw modified` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | 2023 Hot Wheels 1970 Pontiac Firebird Kroger Exclusive Mainline HW Modified | `2023 hot wheels 1970 pontiac firebird kroger exclusive mainline hw modified` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | 2023 Hot Wheels 1970 Pontiac Firebird Kroger Exclusive Mainline HW Modified | `2023 hot wheels 1970 pontiac firebird kroger exclusive mainline hw modified` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 6073, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `13152305885118638622` | $19.99 | Hot Wheels 2023 Hw Modified 1970 Pontiac Firebird Orange Kroger |
+| 2 | `16312016065993969409` | $15.00 | Hot Wheels 1970 Pontiac Firebird. 2023 Hw Modified, Kroger |
+| 3 | `17833675560218296510` | $13.99 | 2023 Hot Wheels Hw Modified 2/5 Orange 1970 Pontiac Firebird Kroger |
+| 4 | `11296968291007867244` | $100.00 | Hot Wheels HW Modified 2/5 1970 Pontiac Firebird 18/250 Kroger Exclusive Orange Tampo Error |
+| 5 | `270293231393198878` | $8.99 | 2023 Hot Wheels Hw Modified 1970 Pontiac Firebird Orange Kroger |
+| 6 | `14487355429929524564` | $9.35 | 1970 Pontiac Firebird (purple colour) - Hot Wheels HW Modified - 2023 (2/5) (18/250) |
+| 7 | `619621157241243203` | $8.99 | 1970 Pontiac Firebird / Hw Modified / Hot Wheels 2023 |
+| 8 | `2827913718659509783` | $3.00 | Hot Wheels 1970 Pontiac Firebird Modified Series |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-8430fd87-5194-43be-a189-ce396dc92858
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-8430fd87-5194-43be-a189-ce396dc92858-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 35
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 43.86% | 2020 Hot Wheels Lamborghini Sesto Elemento HW Exotics: |
+| 2 | 12.95% | Hot Wheels Lamborghini Sesto Elemento 1: 64 : Amazon.com.tr: Oyuncak |
+| 3 | 11.40% | Lamborghini Sesto Elemento * 1:64 Scale Diecast Model Diorama * F2215 |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2020 Hot Wheels Lamborghini Sesto Elemento HW Exotics: | `2020 hot wheels lamborghini sesto elemento hw exotics` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 879, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | 2020 Hot Wheels Lamborghini Sesto Elemento HW Exotics: | `2020 hot wheels lamborghini sesto elemento hw exotics` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | 2020 Hot Wheels Lamborghini Sesto Elemento HW Exotics: | `2020 hot wheels lamborghini sesto elemento hw exotics` | `{"build_pricing_query_plan": 0, "calculate_valuation": 1, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 4023}` |
+| full_multimodal_verifier | complete | 2020 Hot Wheels Lamborghini Sesto Elemento HW Exotics: | `2020 hot wheels lamborghini sesto elemento hw exotics` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 5034, "verify_evidence_relevance": 4026}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `10400270054909201220` | $15.99 | Hot Wheels Lamborghini Sesto Elemento 204/250 White |
+| 2 | `847973181884123723` | $11.49 | Hot Wheels Lamborghini Sesto Elemento ZAMAC |
+| 3 | `9879946882828126873` | $7.00 | 2020 Hotwheels Lamborghini Sesto Elemento Hw Exotics Series 10/10 Card |
+| 4 | `8714349751440221480` | $21.50 | Hot Wheels Lamborghini Sesto Elemento |
+| 5 | `7658307354609136318` | $91.00 | Hot Wheels Lamborghini Sesto Elemento HW Exotics 10/10 2020 |
+| 6 | `10789796529913495593` | $24.99 | Hot Wheels Die Cast HW Exotics Lamborghini Sesto Elemento Car #204 |
+| 7 | `10382552725667035196` | $487.00 | Hot Wheels Super Treasure Hunt 2020 Lamborghini Sesto Elemento |
+| 8 | `14577367598129796666` | $24.99 | Hot Wheels Lamborghini Sesto Elemento HW Exotics Series White Colour |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-c2485278-8936-47f6-91da-684b4f6b0e7a
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-c2485278-8936-47f6-91da-684b4f6b0e7a-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+|  |  | No candidate |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_conditional_evidence_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| full_multimodal_verifier | degraded |  | `` | `{"recognize_item": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-96f1cb34-907e-49ca-a0d2-28b0dca6ab54
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-96f1cb34-907e-49ca-a0d2-28b0dca6ab54-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 26
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 95.00% | HOT WHEELS HW 2019 Speed Graphics '55 Chevy Bel Air Gasser short card NIB |
+| 2 | 9.11% | Hot Wheels im Maßstab 1:10 - Auto- & Verkehrsmodelle online kaufen \| eBay.de |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | HOT WHEELS HW 2019 Speed Graphics '55 Chevy Bel Air Gasser short card NIB | `hot wheels hw 2019 speed graphics 55 chevy bel air gasser short nib` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1965, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | HOT WHEELS HW 2019 Speed Graphics '55 Chevy Bel Air Gasser short card NIB | `hot wheels 2019 speed graphics '55 chevy bel air gasser short card` | `{"build_pricing_query_plan": 0, "calculate_valuation": 1, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | HOT WHEELS HW 2019 Speed Graphics '55 Chevy Bel Air Gasser short card NIB | `hot wheels 2019 speed graphics '55 chevy bel air gasser short card` | `{"build_pricing_query_plan": 0, "calculate_valuation": 1, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 4022}` |
+| full_multimodal_verifier | complete | HOT WHEELS HW 2019 Speed Graphics '55 Chevy Bel Air Gasser short card NIB | `hot wheels 2019 speed graphics '55 chevy bel air gasser short card` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 4253, "verify_evidence_relevance": 4026}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `12361210641197213728` | $20.40 | Hot Wheels Speed Graphics '55 Chevy Bel Air Gasser Toy Car |
+| 2 | `10975634095329986146` | $11.99 | Hot Wheels 2019 Speed Graphics '55 Chevy Bel Air Gasser 1/10 Holley |
+| 3 | `18186583480319699018` | $5.99 | 2019 Hot Wheels Speed Graphics Series '55 Chevy Bel Air Gasser |
+| 4 | `1727103262769819707` | $11.99 | Hot Wheels Pearl & Chrome '55 Chevy Bel Air Gasser Toy Truck |
+| 5 | `7411468158971180012` | $5.99 | 2019 Hot Wheels '55 Chevy Bel Air Gasser Holley Livery Hw Speed |
+| 6 | `5833474285326990021` | $30.99 | Hot Wheels 2019 55 Chevy Bel Air Gasser Red Holley Hw Speed Graphics |
+| 7 | `4144838279508007238` | $8.50 | Hot Wheels 2019 Speed Graphics '55 CHEVY BEL AIR GASSER 1/10 Holley |
+| 8 | `13133843810396185535` | $11.69 | Hot Wheels 2019 '55 Chevy Bel Air Gasser Red Holley Hw Speed Graphics |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-12a91fa3-06d3-4657-a0b4-e25d1d150285
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-12a91fa3-06d3-4657-a0b4-e25d1d150285-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 17.08% | Honda Civic Si - Hot Wheels 2021 63/250 (E8-a4) \| Aukro |
+| 2 | 12.08% | HOT WHEELS 1993 Honda Civic Coupe EX EJ11 1/5 Fast Furious 1:64 Modellauto JDM EUR 17,95 - PicClick DE |
+| 3 | 17.08% | Hot Wheels Honda Civic Si Blue Factory Fresh Number 63 New and Unopened |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded | Honda Civic Si - Hot Wheels 2021 63/250 (E8-a4) \| Aukro | `hot wheels 2021` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1013, "verify_evidence_relevance": 1}` |
+| identity_ai | degraded | Honda Civic Si - Hot Wheels 2021 63/250 (E8-a4) \| Aukro | `hot wheels honda civic si 2021 63/250` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 4}` |
+| identity_conditional_evidence_ai | degraded | Honda Civic Si - Hot Wheels 2021 63/250 (E8-a4) \| Aukro | `hot wheels honda civic si 2021 63/250` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| full_multimodal_verifier | degraded | Honda Civic Si - Hot Wheels 2021 63/250 (E8-a4) \| Aukro | `hot wheels honda civic si 2021 63/250` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-82f2bd8c-4a9f-46fa-8b69-b68489338f9e
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-82f2bd8c-4a9f-46fa-8b69-b68489338f9e-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 8
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 39.56% | Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red |
+| 2 | 18.50% | 12 Ford Mustang Boss 302 Laguna Seca \| Hobbyist Forums |
+| 3 | 16.52% | Hot Wheels 2012 Mustang Boss 302 Laguna Seca 8/247, color negro : Juguetes y Juegos |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red | `hot wheels 2012 models 2012 mustang boss 302 laguna seca black and red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1594, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red | `hot wheels 2012 new models 2012 mustang boss 302 laguna seca black red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red | `hot wheels 2012 new models 2012 mustang boss 302 laguna seca black red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels 2012 New Models 2012 Mustang Boss 302 Laguna Seca Black and Red | `hot wheels 2012 new models 2012 mustang boss 302 laguna seca black red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 6542, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `10930453763098977277` | $15.00 | Hot Wheels 2012 Mustang Boss 302 Laguna Seca Black Models |
+| 2 | `12195739229777063769` | $21.95 | 2012 Hot Wheels New Models 2012 Mustang Boss 302 Laguna SECA Silver & Black |
+| 3 | `2936849577664927351` | $10.00 | Hot Wheels 2012 Models 2012 Mustang Boss 302 Laguna Seca Black And Red |
+| 4 | `10410409795091515086` | $12.00 | Hot Wheels 2012 Models 2012 Mustang Boss 302 Laguna Seca 1:64 Scale |
+| 5 | `11818824740010174425` | $2.99 | HOT WHEELS 2012 MODELS 2012 MUSTANG BOSS 302 LAGUNA SECA 1:64 |
+| 6 | `365059157355483182` | $14.95 | Hot Wheels 2012 Mustang Boss 302 Laguna Seca 2012 Models - V5570 Nrfp |
+| 7 | `5159037397890353793` | $9.99 | Hot Wheels, 2012 Models, 2012 Mustang Boss 302 Laguna Seca |
+| 8 | `11253634739464669216` | $11.99 | Hot Wheels 2012 Models Ford Mustang Boss 302 Laguna Seca 1:64 Unopened |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-e34c1feb-68e7-4240-8293-6cba1bb810c2
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-e34c1feb-68e7-4240-8293-6cba1bb810c2-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+|  |  | No candidate |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_conditional_evidence_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| full_multimodal_verifier | degraded |  | `` | `{"recognize_item": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-f8a72c00-77b8-4d61-9f7d-9a2de6646064
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-f8a72c00-77b8-4d61-9f7d-9a2de6646064-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 34
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 29.53% | HOT WHEELS 70' DODGE HEMI CHALLENGER HW RACING '12 in CARD |
+| 2 | 17.26% | Dodge Hemi Challenger 2012 GTO HW Racing Hot Wheels 1/64 Escala 1/64 auto fundido a presión no 174 : Arte Coleccionable y Bellas Artes |
+| 3 | 17.26% | Hot Wheels - 1970 Dodge Hemi Challenger - Global Diecast Direct |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | HOT WHEELS 70' DODGE HEMI CHALLENGER HW RACING '12 in CARD | `hot wheels 70 dodge hemi challenger hw racing 12 in` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 996, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | HOT WHEELS 70' DODGE HEMI CHALLENGER HW RACING '12 in CARD | `hot wheels '70 dodge hemi challenger hw racing '12` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | HOT WHEELS 70' DODGE HEMI CHALLENGER HW RACING '12 in CARD | `hot wheels '70 dodge hemi challenger hw racing '12` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | HOT WHEELS 70' DODGE HEMI CHALLENGER HW RACING '12 in CARD | `hot wheels '70 dodge hemi challenger hw racing '12` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 3962, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `1755600567853774843` | $16.99 | Hot Wheels HW Racing '12 4/10 Black '70 Dodge Hemi Challenger Toy Car 174/247 |
+| 2 | `8482813919468518687` | $9.71 | Hot Wheels Hw Racing '12 '70 Blue Dodge Hemi Challenger Diecast |
+| 3 | `6931112284280167308` | $16.99 | Hot Wheels Racing '12 174/247 '70 Dodge Hemi Challenger Car Figure |
+| 4 | `3521938808260108019` | $5.00 | Hot Wheels ‘70 Dodge Hemi Challenger 174 Hw Racing ‘12 4/10 |
+| 5 | `17628732179164763444` | $3.99 | Hot Wheels Hw Racing 12 ‘70 Dodge Hemi Challenger 2012 Mattel |
+| 6 | `8106556551497059533` | $12.99 | Hot Wheels '70 Dodge Hemi Challenger |
+| 7 | `10421248329113939938` | $4.75 | Hot Wheels - Hw Racing '12 - '70 Dodge Hemi Challenger - White |
+| 8 | `6975449418768123665` | $8.00 | Hot Wheels '70 Dodge Hemi Challenger Hw Racing '12 4/10 2011 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-1a5ee824-ba7c-469d-9b23-b1b685087805
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-1a5ee824-ba7c-469d-9b23-b1b685087805-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+|  |  | No candidate |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_conditional_evidence_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| full_multimodal_verifier | degraded |  | `` | `{"recognize_item": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-78141b7c-64d9-4cbc-824e-3ce1db8d2aaa
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-78141b7c-64d9-4cbc-824e-3ce1db8d2aaa-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 17
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 80.98% | NEW 2024 Hot Wheels Fast & Furious Brian O'Conner TOYOTA SUPRA Silver Series |
+| 2 | 14.95% | Hot Wheels Fast & Furious 5-Pack 2023 |
+| 3 | 7.65% | Wheelersndealers2020 |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | NEW 2024 Hot Wheels Fast & Furious Brian O'Conner TOYOTA SUPRA Silver Series | `2024 hot wheels fast furious brian o conner toyota supra silver` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 985, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | NEW 2024 Hot Wheels Fast & Furious Brian O'Conner TOYOTA SUPRA Silver Series | `2024 hot wheels fast & furious brian o'conner toyota supra silver series` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | NEW 2024 Hot Wheels Fast & Furious Brian O'Conner TOYOTA SUPRA Silver Series | `2024 hot wheels fast & furious brian o'conner toyota supra silver series` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| full_multimodal_verifier | complete | NEW 2024 Hot Wheels Fast & Furious Brian O'Conner TOYOTA SUPRA Silver Series | `2024 hot wheels fast & furious brian o'conner toyota supra silver series` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 5890, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `12664011590343003613` | $14.99 | Hot Wheels Silver Series Fast & Furious Toyota Supra |
+| 2 | `6075738330164557764` | $25.00 | Hot Wheels Silver Series Fast & Furious Brian O'conner Toyota Supra |
+| 3 | `3852246793542470896` | $18.80 | Fast & Furious Brian O'Conner Toyota Supra 1:64 Diecast 2024 |
+| 4 | `7772582605634286797` | $16.99 | Hot Wheels Silver Series Fast And Furious Brian O'conner Toyota Supra |
+| 5 | `3373344654092332642` | $19.99 | Hot Wheels Silver Series Fast & Furious Brian O’conner Toyota Supra |
+| 6 | `4087009723831370126` | $19.90 | Hot Wheels 2024 Fast & Furious Silver Series Toyota Supra Free |
+| 7 | `191559909430461887` | $14.99 | Hot Wheels Silver Series Fast & Furious Toyota Supra Brian O’conner In |
+| 8 | `4400094856842969083` | $14.99 | Hot Wheels Silver Series Fast And Furious Toyota Supra |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-3864e6f9-dec1-44b1-824b-4cc463390a88
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-3864e6f9-dec1-44b1-824b-4cc463390a88-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 27
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 18.80% | 1/64 HOT WHEELS REAL RIDERS FAST & FURIOUS OFF ROAD HUMMER H1 PICKUP 5/5 |
+| 2 | 18.80% | Fast & Furious: HW Decades of Fast Series 2024 |
+| 3 | 13.22% | Hot Wheels Fast & Furious OffRoad Hummer H1, Toys & Collectibles, Figurines & Models, Vehicle & Diecast Models on Carousell |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 1/64 HOT WHEELS REAL RIDERS FAST & FURIOUS OFF ROAD HUMMER H1 PICKUP 5/5 | `hot wheels real riders fast furious off road hummer h1 pickup` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1010, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | 1/64 HOT WHEELS REAL RIDERS FAST & FURIOUS OFF ROAD HUMMER H1 PICKUP 5/5 | `hot wheels real riders fast & furious off road hummer h1 pickup 5/5` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | 1/64 HOT WHEELS REAL RIDERS FAST & FURIOUS OFF ROAD HUMMER H1 PICKUP 5/5 | `hot wheels real riders fast & furious off road hummer h1 pickup 5/5` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| full_multimodal_verifier | complete | 1/64 HOT WHEELS REAL RIDERS FAST & FURIOUS OFF ROAD HUMMER H1 PICKUP 5/5 | `hot wheels real riders fast & furious off road hummer h1 pickup 5/5` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 7106, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `6716222792057132419` | $14.00 | Hot Wheels Premium Fast & Furious Hummer H1 Furious Off-road Real |
+| 2 | `5233424190981109489` | $8.00 | Hot Wheels Fast & Furious Hummer H1 Die Cast Model |
+| 3 | `14321400259524823351` | $14.95 | HOT WHEELS Fast & Furious Hummer H1 tan real riders |
+| 4 | `9729506043321270287` | $18.38 | Hot Wheels Fast & Furious Hummer H1 |
+| 5 | `14318483453346919181` | $18.00 | 2018 Hot Wheels Fast & Furious Off Road Hummer H1 |
+| 6 | `17983365036810938666` | $7.99 | Hot Wheels Hummer H1 Pickup Truck Diecast Model Car |
+| 7 | `1435190384017351969` | $11.88 | Hot Wheels Premium Car Culture 2024 Terra Trek Hummer H1 |
+| 8 | `11245078759859213234` | $17.99 | Hot Wheels Fast and Furious Premium Hummer H1 Furious Off-Road Series 5/5 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-d90db4c0-1d74-4573-aaaa-490dd36a914b
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-d90db4c0-1d74-4573-aaaa-490dd36a914b-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 25
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 79.56% | Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla |
+| 2 | 15.65% | 2022 Hot wheels Toyota AE86 Sprinter Trueno, New Red Color, HW Hatchbacks 17/250 |
+| 3 | 14.37% | Hot Wheels Toyota AE-86 Corolla |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla | `hot wheels 2015 hw workshop toyota ae 86 corolla` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1053, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla | `hot wheels 2015 hw workshop toyota ae-86 corolla` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla | `hot wheels 2015 hw workshop toyota ae-86 corolla` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| full_multimodal_verifier | complete | Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla | `hot wheels 2015 hw workshop toyota ae-86 corolla` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 8080, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `7350697165211101818` | $45.23 | Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla Die-Cast Vehicle |
+| 2 | `4273384797069443316` | $15.00 | Hot Wheels 2015 Hw Workshop Toyota Ae-86 Corolla Die-cast Vehicle. |
+| 3 | `6044401663205144358` | $14.99 | Hot Wheels HW Workshop 2013 Toyota Ae-86 Corolla Car |
+| 4 | `16885773281218631932` | $9.00 | 2015 Hot Wheels Toyota Ae-86 Corolla Hw Workshop Drift Race Greddy |
+| 5 | `9676116521267546804` | $12.95 | Hot Wheels Toyota Ae-86 Corolla Red G-reddy Racing 239/250 Hw Workshop |
+| 6 | `8560675549075344341` | $15.00 | Hot Wheels Hw Workshop Toyota Ae-86 Corolla |
+| 7 | `17143550595108400822` | $19.99 | Year 2013 Hot Wheels HW Workshop Series 1:64 Scale Die Cast Car Set - Silver Sport Compact TOYOTA AE-86 COROLLA |
+| 8 | `13482187179373629494` | $8.98 | 2014 Hot Wheels Workshop 222 Toyota Ae-86 Corolla (silver) G3 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-bc2df878-0aa8-476e-ad86-a5c8670eb189
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-bc2df878-0aa8-476e-ad86-a5c8670eb189-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 56.87% | HOT WHEELS 2022 HW J-IMPORTS 1/10 - MAZDA RX7 BLUE |
+| 2 | 10.37% | Hot Wheels 2022 Mazda RX7 Blue 97/250 (Short Card) HCV76 : Amazon.co.uk |
+| 3 | 10.37% | HOT WHEELS MAZDA RX7 #337 (Error) |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded | HOT WHEELS 2022 HW J-IMPORTS 1/10 - MAZDA RX7 BLUE | `hot wheels 2022 hw j imports mazda rx7` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1163, "verify_evidence_relevance": 2}` |
+| identity_ai | degraded | HOT WHEELS 2022 HW J-IMPORTS 1/10 - MAZDA RX7 BLUE | `hot wheels 2022 hw j-imports 1/10 mazda rx7 blue` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | degraded | HOT WHEELS 2022 HW J-IMPORTS 1/10 - MAZDA RX7 BLUE | `hot wheels 2022 hw j-imports 1/10 mazda rx7 blue` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | degraded | HOT WHEELS 2022 HW J-IMPORTS 1/10 - MAZDA RX7 BLUE | `hot wheels 2022 hw j-imports 1/10 mazda rx7 blue` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-310c1867-3a80-4e0a-bd0d-e3f6bdb55837
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-310c1867-3a80-4e0a-bd0d-e3f6bdb55837-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+|  |  | No candidate |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_conditional_evidence_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| full_multimodal_verifier | degraded |  | `` | `{"recognize_item": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-a1e8085d-5473-4c03-8317-34aa9d1ac917
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-a1e8085d-5473-4c03-8317-34aa9d1ac917-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 24
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 27.65% | Hot Wheels Tesla Model S Plaid - dark red |
+| 2 | 11.33% | 2015 Hot Wheels HW Workstop Tesla Model S red |
+| 3 | 16.33% | 2017 Hot Wheels Tesla Model X Factory Fresh Long Card 196/365 #9/10 |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels Tesla Model S Plaid - dark red | `hot wheels tesla model plaid dark red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1120, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | Hot Wheels Tesla Model S Plaid - dark red | `hot wheels tesla model s plaid dark red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels Tesla Model S Plaid - dark red | `hot wheels tesla model s plaid dark red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels Tesla Model S Plaid - dark red | `hot wheels tesla model s plaid dark red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 1777, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `17571049866399413068` | $9.99 | Hot Wheels Tesla Model S Plaid HW EV 1/10 HYW86 Short Card Die Cast Model 1 |
+| 2 | `12839605080408070345` | $6.00 | Hot Wheels Hw Ev - Tesla Model S Plaid 9/250 - Dark Red |
+| 3 | `14700726333158150575` | $15.99 | Hot Wheels Tesla Model S Plaid, HW EV 1/10 [red] |
+| 4 | `17185213221794377018` | $4.00 | Hot Wheels Tesla Model S Plaid 1:64 Diecast Car HW EV Red Series1 |
+| 5 | `14035853154792394060` | $4.50 | Hot Wheels Tesla Model S Plaid Maroon Hw Ev 9/250 |
+| 6 | `10162002978486662184` | $12.99 | Hot Wheels Tesla Model S Plaid Red Car |
+| 7 | `6346022824784353324` | $2.99 | Hot Wheels Tesla Model S Plaid Burgundy |
+| 8 | `4228057086423034658` | $9.99 | Hot Wheels Tesla Model S Plaid Red Car 1/64 HW EV #9 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-cf9cd809-6318-4f28-a9cc-63e1e35e691c
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-cf9cd809-6318-4f28-a9cc-63e1e35e691c-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 7
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 16.92% | 2022 Hot Wheels Exclusive Dodge Van, Japan Race Series |
+| 2 | 16.92% | 2022 HOT WHEELS RLC FACTORY SET METRO SERIES DODGE VAN X2 COLORS |
+| 3 | 16.92% | 2022 Hot Wheels ~ Best Buy Exclusive ~ Blue Dodge Van |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2022 Hot Wheels Exclusive Dodge Van, Japan Race Series | `2022 hot wheels exclusive dodge japan race` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1193, "verify_evidence_relevance": 0}` |
+| identity_ai | complete | 2022 Hot Wheels Exclusive Dodge Van, Japan Race Series | `2022 hot wheels exclusive dodge van japan race series` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 4}` |
+| identity_conditional_evidence_ai | complete | 2022 Hot Wheels Exclusive Dodge Van, Japan Race Series | `2022 hot wheels exclusive dodge van japan race series` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | 2022 Hot Wheels Exclusive Dodge Van, Japan Race Series | `2022 hot wheels exclusive dodge van japan race series` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 8002, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `14550458639488052042` | $9.99 | 2022 Hot Wheels Exclusive Dodge Van, Japan Race Series |
+| 2 | `9419465198070114069` | $5.28 | 2022 Hot Wheels Dodge Van Hw 55 Race Team 2/5 |
+| 3 | `15788932845610524493` | $32.99 | Hot Wheels 2022 Super Treasure Hunt Dodge Van Hw Kart Co. Ryu's Rides |
+| 4 | `2684523437610852912` | $4.99 | 2022 Hot Wheels Best Buy Exclusive Dodge Van |
+| 5 | `5959440111944460398` | $5.59 | Hot Wheels - 2022 - Hw Kart Co. Service And Parts- Blue Dodge Van Ryus |
+| 6 | `10546003251189545688` | $3.99 | 2022 Hot Wheels 55/250 Dodge Van Hw Kart Co. & Go Kart Ryu's Rides Hw |
+| 7 | `18349950803148909134` | $20.00 | 2022 Hot Wheels Best Buy Exclusives Porsche,honda,mclaren,dodge Van - |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-07cca827-b0af-47d0-a76b-aedcb54cc366
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-07cca827-b0af-47d0-a76b-aedcb54cc366-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+|  |  | No candidate |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_conditional_evidence_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| full_multimodal_verifier | degraded |  | `` | `{"recognize_item": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-216a6769-7380-40b3-970e-c23d9716426e
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-216a6769-7380-40b3-970e-c23d9716426e-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 34
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 48.42% | Hot Wheels 08 Tesla Roadster Greetings From Space 2019 \| Desertcart INDIA |
+| 2 | 15.86% | Buy Hot Wheels 2008 Tesla Roadster-red With Black Wheels-short Card -hard to Find Collector Miniature Model 1/64 Online in India - Etsy |
+| 3 | 10.86% | Hot Wheels Tesla 5 Car Bundle Set \| Desertcart Cameroon |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels 08 Tesla Roadster Greetings From Space 2019 \| Desertcart INDIA | `hot wheels 08 tesla roadster greetings from space 2019` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1377, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | Hot Wheels 08 Tesla Roadster Greetings From Space 2019 \| Desertcart INDIA | `hot wheels 08 tesla roadster greetings from space 2019` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels 08 Tesla Roadster Greetings From Space 2019 \| Desertcart INDIA | `hot wheels 08 tesla roadster greetings from space 2019` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels 08 Tesla Roadster Greetings From Space 2019 \| Desertcart INDIA | `hot wheels 08 tesla roadster greetings from space 2019` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 3398, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `11887961465844718069` | $14.99 | 2019 Hot Wheels Greeting From Space '08 Tesla Roadster Very Rare |
+| 2 | `9117984444651024522` | $14.99 | Hot Wheels '08 Tesla Roadster - Tesla Greetings from Space - Special Edition |
+| 3 | `4484251592051027023` | $20.51 | 2019 Hot Wheels Chase Greetings From Space '08 Tesla Roadster Maroon |
+| 4 | `6023207350799753367` | $15.00 | Hot Wheels '08 Tesla Roadster (Tesla Greetings from Space) Special Edition (2019) |
+| 5 | `17063728672889108310` | $24.99 | Hot Wheels Greetings From Space '08 Tesla Roadster, Maroon |
+| 6 | `9296165821853271869` | $14.99 | Hot Wheels 08 Tesla Roadster - Greetings From Space 2019 Promo Model |
+| 7 | `865349139329535354` | $9.95 | Hot Wheels 2019 Greeting From Space '08 Tesla Roadster |
+| 8 | `2061044435672739509` | $6.99 | Hot Wheels Greetings From Space '08 Tesla Roadster Diecast Car [1st Car to Orbit the Sun!] |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-f961e824-59c3-482e-8230-3709f42a573b
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-f961e824-59c3-482e-8230-3709f42a573b-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 25
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 19.06% | 2019 Hot Wheels Dodge Challenger Drift Car #179/250 Nightburnerz 6/10 Dark Red |
+| 2 | 19.06% | Hot Wheels Dodge Challenger Drift Car |
+| 3 | 14.06% | Hot Wheels Dodge Challenger Concept-silver With Gold Wheels-2009 Faster Than Ever-long Card-hard to Find Collector Miniature Model 1/64 - Etsy |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2019 Hot Wheels Dodge Challenger Drift Car #179/250 Nightburnerz 6/10 Dark Red | `2019 hot wheels dodge challenger drift car nightburnerz dark red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 999, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | 2019 Hot Wheels Dodge Challenger Drift Car #179/250 Nightburnerz 6/10 Dark Red | `2019 hot wheels dodge challenger drift car 179/250 nightburnerz 6/10 dark red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | 2019 Hot Wheels Dodge Challenger Drift Car #179/250 Nightburnerz 6/10 Dark Red | `2019 hot wheels dodge challenger drift car 179/250 nightburnerz 6/10 dark red` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels Dodge Challenger Drift Car | `hot wheels dodge challenger drift car` | `{"build_pricing_query_plan": 0, "calculate_repriced_valuation": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "retrieve_repriced_comps": 914, "verify_candidate": 7293, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `8160522113214390213` | $3.00 | 2019 Hot Wheels Nightburnerz Dodge Challenger Drift Car Dark Red |
+| 2 | `13150999731857698886` | $3.00 | Hot Wheels Nightburnerz Dodge Challenger Drift Car |
+| 3 | `16027972612701892901` | $9.99 | Hot Wheels Nightburnerz 6/10 Dodge Challenger Drift Car Red 179/250 |
+| 4 | `3505975806088467014` | $4.49 | 2019 Hot Wheels 179 Nightburnerz 6/10 Dodge Challenger Drift Car .dark |
+| 5 | `635768088680920342` | $2.95 | Hot Wheels Dodge Challenger Drift Car 179/250 Nightburnerz |
+| 6 | `18277751133362742379` | $5.11 | Hot Wheels Dodge Challenger Drift Car 179 |
+| 7 | `11101074843675789875` | $6.00 | Hot Wheels Dodge Challenger Drift Car Nightburnerz |
+| 8 | `11205752570303648247` | $9.99 | Red Hot Wheels Night Burnerz Dodge Challenger Drift Car |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-c35fb3c1-6ada-4fbd-a72d-c002f1a2e81e
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-c35fb3c1-6ada-4fbd-a72d-c002f1a2e81e-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 25
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 74.52% | Hot Wheels 2021 - Theme / Cult Street Racers # 1/5 - '08 Ford Focus - – KMJ Diecast II |
+| 2 | 9.88% | Hot Wheels Selección automática temática de corredores de culto, vehículos a escala 1:64 con detalles auténticos y decoraciones realistas para coleccionistas y |
+| 3 | 14.05% | Hot Wheels Cult Racers Series 2021 |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels 2021 - Theme / Cult Street Racers # 1/5 - '08 Ford Focus - – KMJ Diecast II | `hot wheels 2021 theme cult street racers 08 ford focus kmj ii` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1494, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | Hot Wheels 2021 - Theme / Cult Street Racers # 1/5 - '08 Ford Focus - – KMJ Diecast II | `hot wheels 2021 cult street racers 1/5 '08 ford focus` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels 2021 - Theme / Cult Street Racers # 1/5 - '08 Ford Focus - – KMJ Diecast II | `hot wheels 2021 cult street racers 1/5 '08 ford focus` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels 2021 - Theme / Cult Street Racers # 1/5 - '08 Ford Focus - – KMJ Diecast II | `hot wheels 2021 cult street racers 1/5 '08 ford focus` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 3817, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `6157580919829332104` | $2.75 | Hot Wheels Cult Racers '08 Ford Focus |
+| 2 | `4693473578411526698` | $10.44 | 2021 Hot Wheels '08 Ford Focus 1/5 Red walmart Exclusive Cult Racers |
+| 3 | `17097235011191994816` | $3.75 | Hot Wheels 1:64 2021 Cult Racers '08 Ford Focus Red 1/5 Walmart |
+| 4 | `10654921634922081762` | $55.88 | Hot Wheels 2008 New Models 08 Ford Focus 31/40 31/196 Metalflake Orange Carded |
+| 5 | `1296896703274166609` | $2.38 | Hot Wheels ‘08 Ford Focus Cult Racers 1/5 |
+| 6 | `12322891388701621315` | $5.69 | Hot Wheels '08 Ford Focus Hw ‘21 Street Racers 1/5 Red |
+| 7 | `5828242940779030236` | $4.99 | Hot Wheels '08 Ford Focus Red 1 2021 Street Racers 1/5 |
+| 8 | `3670891009768206475` | $10.00 | Hot Wheels ‘08 Ford Focus 1/5 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-45031cd9-3720-4354-86fa-81a7f544e01c
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-45031cd9-3720-4354-86fa-81a7f544e01c-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+|  |  | No candidate |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| identity_conditional_evidence_ai | degraded |  | `` | `{"recognize_item": 0}` |
+| full_multimodal_verifier | degraded |  | `` | `{"recognize_item": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-e8f3d866-f804-481c-b9db-562328252906
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-e8f3d866-f804-481c-b9db-562328252906-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 9
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 25.93% | HOT WHEELS 2017 RETRO ENTERTAINMENT Fast & Furious Nissan Skyline GT-R R34 |
+| 2 | 15.47% | Hot Wheels Nissan Skyline GT-R BNR34 RLC |
+| 3 | 15.47% | Hot Wheels Nissan Skyline GT-R BNR34 2026 Case K \| More Than Diecast |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | HOT WHEELS 2017 RETRO ENTERTAINMENT Fast & Furious Nissan Skyline GT-R R34 | `hot wheels 2017 retro entertainment fast furious nissan skyline gt r r34` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 841, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | HOT WHEELS 2017 RETRO ENTERTAINMENT Fast & Furious Nissan Skyline GT-R R34 | `hot wheels 2017 retro entertainment fast & furious nissan skyline gt-r r34` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 2, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 5}` |
+| identity_conditional_evidence_ai | complete | HOT WHEELS 2017 RETRO ENTERTAINMENT Fast & Furious Nissan Skyline GT-R R34 | `hot wheels 2017 retro entertainment fast & furious nissan skyline gt-r r34` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 4021}` |
+| full_multimodal_verifier | complete | HOT WHEELS 2017 RETRO ENTERTAINMENT Fast & Furious Nissan Skyline GT-R R34 | `hot wheels 2017 retro entertainment fast & furious nissan skyline gt-r r34` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 7095, "verify_evidence_relevance": 4024}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `5781256020351117064` | $48.96 | Hot Wheels Fast and Furious Brian O'Conner Car Nissan Skyline GT-R BNR34 |
+| 2 | `3371409951859911911` | $99.00 | 2017 Hot Wheels Fast & Furious Fast Imports Nissan Skyline Gt-r Bnr34 |
+| 3 | `8998201366157476982` | $135.00 | 2017 Hot Wheels Premium Fast & Furious Fast Imports NISSAN SKYLINE GT-R BNR34 #1 |
+| 4 | `15685216547119369373` | $6.88 | Hot Wheels Premium Gran Turismo 7 Nissan Skyline GT-R BNR34 |
+| 5 | `13497401769966600251` | $74.99 | Hot Wheels RLC Nissan Skyline Gt-r (bnr34) Exclusive Selections, Red |
+| 6 | `10985394177644816581` | $59.99 | Hot Wheels Fast & Furious Nissan Skyline GT-R (BNR34) w/ Protective Case |
+| 7 | `11681489496408822925` | $40.00 | Hot Wheels Fast & Furious Nissan Skyline Gt-r (bnr34) Blue 1:64 |
+| 8 | `4793769415415802229` | $49.00 | Hot Wheels RLC Nissan Skyline GT-R BNR34 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-f6fcb910-2922-4502-8f59-413218d07600
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-f6fcb910-2922-4502-8f59-413218d07600-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 39
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 56.34% | Hot Wheels 2023 HW Roadsters 6/10 Gold McLaren Elva |
+| 2 | 15.09% | Hot Wheels - McLaren Elva - Global Diecast Direct |
+| 3 | 15.09% | Mclaren Elva HW Roadsters 6/10 (82/250) - Mainline Hot Wheels car - Price & Rarity |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels 2023 HW Roadsters 6/10 Gold McLaren Elva | `hot wheels 2023 hw roadsters gold mclaren elva` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1650, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | Hot Wheels 2023 HW Roadsters 6/10 Gold McLaren Elva | `hot wheels 2023 hw roadsters 6/10 gold mclaren elva` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels 2023 HW Roadsters 6/10 Gold McLaren Elva | `hot wheels 2023 hw roadsters 6/10 gold mclaren elva` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels 2023 HW Roadsters 6/10 Gold McLaren Elva | `hot wheels 2023 hw roadsters 6/10 gold mclaren elva` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 4433, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `1890518116573044845` | $4.97 | McLaren Elva Gold / HW Roadsters / Hot Wheels 2023 NEW Diecast Metal |
+| 2 | `10097311863751876283` | $2.25 | Hot Wheels 2023 Hw Roadsters, Mclaren Elva (gold) |
+| 3 | `7812905800009922230` | $4.95 | Hot Wheels 2023 #82 - McLaren Elva Gold - HW Roadsters 6/10 - Long Card |
+| 4 | `11480374444727003464` | $2.85 | 2023 Hot Wheels 82 Hw Roadsters Mclaren Elva Gold |
+| 5 | `17639608452898873253` | $9.99 | 2023 Hot Wheels McLaren Elva #82 HW ROADSTERS 6/10 GOLD |
+| 6 | `8005747064639748159` | $8.95 | Hot Wheels McLaren Elva Gold #82 - 2023 HW Roadsters |
+| 7 | `18329578973437153870` | $2.99 | 2023 Hot Wheels Hw Roadsters 6/10 Mclaren Elva 82/250 Gold |
+| 8 | `6825732192842920759` | $1.25 | 2023 Hot Wheels 82 Mclaren Elva Hw Roadsters 6/10 Gold |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-48c03ca0-bf7c-4511-8e58-6ab11b8c4674
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-48c03ca0-bf7c-4511-8e58-6ab11b8c4674-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 0
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 13.63% | Rumah Hot Wheels Tegal Jual Hot Wheels Harga mulai dari 18rbuan JDM Nissan Toyota Honda Mazda Datsun BMW Mercedes cuman 35rbuan Lokasi : Jl. Raya ll Pagongan, S |
+| 2 | 44.96% | 2025 Majorette Collector Series- " 2005 Bugatti Veyron 16.4 Super Sport Wave 3" |
+| 3 | 13.10% | Hot Wheels Diecast Model 1:6 Bugatti Araba - 1287153342 |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | degraded | Rumah Hot Wheels Tegal Jual Hot Wheels Harga mulai dari 18rbuan JDM Nissan Toyota Honda Mazda Datsun BMW Mercedes cuman 35rbuan Lokasi : Jl. Raya ll Pagongan, S | `hot wheels tegal jual hot wheels harga mulai dari 18rbuan jdm nissan toyota honda` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1049, "verify_evidence_relevance": 0}` |
+| identity_ai | degraded | Rumah Hot Wheels Tegal Jual Hot Wheels Harga mulai dari 18rbuan JDM Nissan Toyota Honda Mazda Datsun BMW Mercedes cuman 35rbuan Lokasi : Jl. Raya ll Pagongan, S | `hot wheels jdm nissan toyota honda mazda datsun bmw mercedes` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| identity_conditional_evidence_ai | degraded | Rumah Hot Wheels Tegal Jual Hot Wheels Harga mulai dari 18rbuan JDM Nissan Toyota Honda Mazda Datsun BMW Mercedes cuman 35rbuan Lokasi : Jl. Raya ll Pagongan, S | `hot wheels jdm nissan toyota honda mazda datsun bmw mercedes` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+| full_multimodal_verifier | degraded | Rumah Hot Wheels Tegal Jual Hot Wheels Harga mulai dari 18rbuan JDM Nissan Toyota Honda Mazda Datsun BMW Mercedes cuman 35rbuan Lokasi : Jl. Raya ll Pagongan, S | `hot wheels jdm nissan toyota honda mazda datsun bmw mercedes` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+|  |  |  | No active evidence |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-d06d673b-239d-4e1b-91ef-bb2d2c0aa7c4
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-d06d673b-239d-4e1b-91ef-bb2d2c0aa7c4-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 17
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 41.59% | 2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10￼ |
+| 2 | 17.74% | Hot Wheels Mainline HW Exotics '16 Bugatti \| Mercari |
+| 3 | 17.20% | Hot Wheels '16 Bugatti Chiron - HW Exóticos - Etsy Norway |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | 2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10￼ | `2017 hot wheels hw exotics 16 bugatti chiron dark` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 798, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | 2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10￼ | `2017 hot wheels hw exotics '16 bugatti chiron dark blue 7/10` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | 2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10￼ | `2017 hot wheels hw exotics '16 bugatti chiron dark blue 7/10` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| full_multimodal_verifier | complete | 2017 hot wheels HW exotics '16 Bugatti Chiron dark blue 7/10￼ | `2017 hot wheels hw exotics '16 bugatti chiron dark blue 7/10` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 6881, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `11612367159748326013` | $25.57 | Hot Wheels '16 Bugatti Chiron - HW Exóticos |
+| 2 | `17863016649256772699` | $25.58 | Hot Wheels '16 Bugatti Chiron - Factory Fresh |
+| 3 | `16993771142250714253` | $6.00 | Hot Wheels Exotics '16 Bugatti Chiron |
+| 4 | `3394317305346456308` | $13.79 | Hot Wheels Exotics ‘16 Bugatti Chiron |
+| 5 | `2555663278191948552` | $11.99 | Hot Wheels 2021 Car Culture Exotic Envy '16 Bugatti Chiron |
+| 6 | `3243387779087796013` | $11.19 | Hot Wheels ‘16 Bugatti Chiron HW Exotics Die-Cast Blue Vehicle |
+| 7 | `16009714252970553280` | $19.52 | Hot Wheels '16 Bugatti Chiron - HW Exóticos (Primera Edición) |
+| 8 | `7875956650766894639` | $23.79 | Hot Wheels Exotics 7/10 '16 Bugatti Chiron 236/250, Blue |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-3414f93c-4289-4521-a77e-0249ba15dce6
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-3414f93c-4289-4521-a77e-0249ba15dce6-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 26
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 60.73% | Hardnoze Chevy Monte Carlo 1974 2004 First Editions Hot Wheels |
+| 2 | 11.15% | HW HOT WHEELS 04 FIRST EDITION FE #39 HARDNOZE MONTE CARLO HOTWHEELS CHEVY VHTF |
+| 3 | 10.19% | Hot Wheels Triad 1:64 Gold Diecast Car 2004 \| Mercari |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hardnoze Chevy Monte Carlo 1974 2004 First Editions Hot Wheels | `hot wheels` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1580, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | Hardnoze Chevy Monte Carlo 1974 2004 First Editions Hot Wheels | `hot wheels hardnoze chevy monte carlo 1974 2004 first editions` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| identity_conditional_evidence_ai | complete | Hardnoze Chevy Monte Carlo 1974 2004 First Editions Hot Wheels | `hot wheels hardnoze chevy monte carlo 1974 2004 first editions` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| full_multimodal_verifier | complete | Hardnoze Chevy Monte Carlo 1974 2004 First Editions Hot Wheels | `hot wheels hardnoze chevy monte carlo 1974 2004 first editions` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 8030, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `177103541591454593` | $4.99 | Hot Wheels 2004 First Editions 39 Hardnoze Chevy Monte Carlo 1974 Gold |
+| 2 | `9211507910414034651` | $7.00 | Hot Wheels 2004 First Editions Hardnoze Chevy Monte Carlo 1974 39/100 |
+| 3 | `13878854271255279913` | $4.99 | Hot Wheels 2004 First Editions #39 Hardnoze Chevy Monte Carlo 1974 Gold W/ 5SPs - New Toys & Collectibles |
+| 4 | `4646138149343272538` | $2.99 | Hot Wheels 2004 First Editions 39/100 Hardnoze Chevy Monte Carlo 1974 |
+| 5 | `6215543559446554668` | $4.99 | Hot Wheels Hardnoze Chevy Monte Carlo 1974 2004 First Editions 39/100 |
+| 6 | `800757538414766108` | $1.95 | Hot Wheels 2004 First Editions Hardnoze 1974 Chevy Monte Carlo 39/100 |
+| 7 | `16086697661315617579` | $7.99 | 2004 Hot Wheels First Editions 39 Hardnoze 1974 Chevy Monte Carlo Gold |
+| 8 | `1504699679240017934` | $9.95 | Hot Wheels Hardnoze Chevy Monte Carlo 1974 Gold 2004 First Editions |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-ec9990a1-8781-4716-86f3-e441fa07c603
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-ec9990a1-8781-4716-86f3-e441fa07c603-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 30
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 70.85% | HOT WHEELS Hotwheels 2026-85 Honda Turbo City Ii - Price, Reviews |
+| 2 | 8.42% | Some nice Hot Wheels finds in The Range this weekend, usually a good place to find untouched newer cases out on the pegs 🔥📦 Have you found any new diecasts for |
+| 3 | 7.28% | Target has R8s!! BLOR 4.99 김간한(프프지지방부터합아터 METAL PARTS &EXCLUSIVE CAR мусе 397 中本:製用 MORANATSE BUILD&CUSTOMIZE CAND 4 カ MATTEL BRICK হে SHOP. BESES C Officially |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | HOT WHEELS Hotwheels 2026-85 Honda Turbo City Ii - Price, Reviews | `hot wheels hotwheels 2026 85 honda turbo city ii price reviews` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1539, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | HOT WHEELS Hotwheels 2026-85 Honda Turbo City Ii - Price, Reviews | `hot wheels 2026 85 honda turbo city ii` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| identity_conditional_evidence_ai | complete | HOT WHEELS Hotwheels 2026-85 Honda Turbo City Ii - Price, Reviews | `hot wheels 2026 85 honda turbo city ii` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+| full_multimodal_verifier | complete | HOT WHEELS Hotwheels 2026-85 Honda Turbo City Ii - Price, Reviews | `hot wheels 2026 85 honda turbo city ii` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 2378, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `15802510640007418674` | $1.99 | Hot Wheels '85 Honda City Turbo II Compact Kings Series |
+| 2 | `8639558663563921402` | $12.99 | Hot Wheels '85 Honda City Turbo II Compact Kings New 2026, Black |
+| 3 | `2085674915945004166` | $2.20 | Hot Wheels Basic Cars '85 Honda City Turbo II Toy |
+| 4 | `7749793077771972449` | $8.73 | Hot Wheels Nightburnerz '85 Honda City Turbo II Toy Car |
+| 5 | `18273473315478897445` | $4.99 | Hot Wheels Basic Cars 85 Honda City Turbo II Toy |
+| 6 | `5854966870165331060` | $2.50 | Hot Wheels 85 Honda City Turbo II HW Speed Graphics DieCast Car 10/10 68 New |
+| 7 | `6731796347310468519` | $7.00 | Hot Wheels 2026 Mainline Compact Kings '85 Honda City Turbo Ii Black |
+| 8 | `361360875684946173` | $5.99 | Hot Wheels - 2022 HW Turbo 2/10 '85 Honda City Turbo II 13/250 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-86817101-e350-4786-9c1f-1bf804835881
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-86817101-e350-4786-9c1f-1bf804835881-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 17
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 39.61% | Hot Wheels 2019 Chevrolet Silverado Trail Boss Lt Toy Car - Light Brown for (3undefined14undefined) Online India, Buy at FirstCry.com - 24031181 |
+| 2 | 16.54% | Hot Wheels '19 Chevy Silverado Trail Boss LT |
+| 3 | 16.54% | Hot Wheels '55 Chevy Bel Air Gasser De Colección \| Cuotas sin interés |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels 2019 Chevrolet Silverado Trail Boss Lt Toy Car - Light Brown for (3undefined14undefined) Online India, Buy at FirstCry.com - 24031181 | `hot wheels 2019 chevrolet silverado trail boss lt car light brown buy at firstcry` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 1040, "verify_evidence_relevance": 2}` |
+| identity_ai | complete | Hot Wheels 2019 Chevrolet Silverado Trail Boss Lt Toy Car - Light Brown for (3undefined14undefined) Online India, Buy at FirstCry.com - 24031181 | `hot wheels 2019 chevrolet silverado trail boss lt light brown` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels 2019 Chevrolet Silverado Trail Boss Lt Toy Car - Light Brown for (3undefined14undefined) Online India, Buy at FirstCry.com - 24031181 | `hot wheels 2019 chevrolet silverado trail boss lt light brown` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | complete | Hot Wheels 2019 Chevrolet Silverado Trail Boss Lt Toy Car - Light Brown for (3undefined14undefined) Online India, Buy at FirstCry.com - 24031181 | `hot wheels 2019 chevrolet silverado trail boss lt light brown` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 6463, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `1253263454883639184` | $9.99 | '19 Chevy Silverado Trail Boss LT #83 * Kmart Only GREY * 2019 Hot Wheels |
+| 2 | `3145512734031192108` | $11.83 | Hot Wheels '19 Chevy Silverado Trail Boss LT-HW Dirt |
+| 3 | `1796933390794418755` | $7.95 | HOT WHEELS '19 Chevy Silverado Trail Boss LT HW Pickup Truck |
+| 4 | `15077288003649441420` | $12.00 | Hot Wheels 19 Chevy Silverado Trail Boss Lt |
+| 5 | `16542777321115457201` | $19.52 | Hot Wheels '19 Chevy Silverado Trail Boss LT - Baja Blazers |
+| 6 | `6217130957881381784` | $12.99 | 2021 Hot Wheels '19 Chevy Silverado Trail Boss Lt 7/10 |
+| 7 | `2600508494044358725` | $4.00 | Hot Wheels - '19 Chevy Silverado Trail Boss LT: HW Dirt #8/10 - #152/250 (2025) |
+| 8 | `16566736899396472422` | $35.00 | Hot Wheels Hw Wheels Hot Trucks '19 Chevy Silverado Trail Boss Lt - |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-81e74836-de00-4ff4-a859-1b52d2781622
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-81e74836-de00-4ff4-a859-1b52d2781622-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 6
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 11.67% | Hot Wheels High Green HW Fast Transit Number 5 New and Unopened |
+| 2 | 12.70% | Hotwheels Bis - Jual Hotwheels Bis Terbaru Indonesia \| Hotwheels Original Mattel \| Mobil Diecast Langka \| Hotwheels Bus Sekolah \| Mainan Anak Skala 1:64 \| www.l |
+| 3 | 17.19% | HW Fast Transit Mini Collection 2024 |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels High Green HW Fast Transit Number 5 New and Unopened | `hot wheels high green hw fast transit number and unopened` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 823, "verify_evidence_relevance": 2}` |
+| identity_ai | degraded | Hotwheels Bis - Jual Hotwheels Bis Terbaru Indonesia \| Hotwheels Original Mattel \| Mobil Diecast Langka \| Hotwheels Bus Sekolah \| Mainan Anak Skala 1:64 \| www.l | `hot wheels bus sekolah` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 787, "verify_evidence_relevance": 1}` |
+| identity_conditional_evidence_ai | degraded | Hotwheels Bis - Jual Hotwheels Bis Terbaru Indonesia \| Hotwheels Original Mattel \| Mobil Diecast Langka \| Hotwheels Bus Sekolah \| Mainan Anak Skala 1:64 \| www.l | `hot wheels bus sekolah` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 1}` |
+| full_multimodal_verifier | degraded | Hotwheels Bis - Jual Hotwheels Bis Terbaru Indonesia \| Hotwheels Original Mattel \| Mobil Diecast Langka \| Hotwheels Bus Sekolah \| Mainan Anak Skala 1:64 \| www.l | `hot wheels bus sekolah` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `1424673683448763753` | $5.00 | Hot Wheels High #5/250 (Green) HW Fast Transit 1/5 |
+| 2 | `2100722164525623825` | $2.50 | Hot Wheels Hot Wheels High 5 "hw Fast Transit" Green Bus |
+| 3 | `5083803124405903913` | $8.25 | HOT WHEELS HIGH GREEN 5/250 HTB42 HW FAST TRANSIT IMAI DESIGN |
+| 4 | `7106266262815959447` | $2.58 | Hot Wheels High, Hw Fast Transit, Racing Academy, Diecast, 1:64, Green |
+| 5 | `13025696472525519827` | $1.79 | 2024 Hot Wheels High 5/250 Hw Fast Transit 1/5 Green Htb42 |
+| 6 | `3789847680415257013` | $3.99 | Hot Wheels Hot Wheels High Green 5/250 HW Fast Transit 1/5 |
+
+### Human label template
+
+```yaml
+review_status: labeled | excluded
+label_confidence: confirmed | probable | ambiguous
+recognition.expected_candidate:
+identity.expected_brand:
+identity.expected_year:
+identity.expected_casting:
+identity.expected_series:
+identity.expected_variant:
+identity.expected_pricing_keyword:
+identity.critical_tokens: []
+failure_categories: []
+valuation.eligible:
+valuation.expected_evidence_kind: active_listing_proxy | sold_transaction | null
+label_notes:
+```
+
+## ui-scan-091acccd-fa26-4166-9045-276d18d9d2c1
+
+![frame](services/agent/tests/fixtures/real-noisy-scans/cases/ui-scan-091acccd-fa26-4166-9045-276d18d9d2c1-frame.jpg)
+
+- Review status: `pending_human_label`
+- Label confidence: `confirmed`
+- Active evidence rows: 25
+- Sold evidence rows: 0
+
+### Recognition candidates
+
+| Rank | Confidence | Candidate |
+|---:|---:|---|
+| 1 | 95.00% | Hot Wheels '72 Ford Ranchero HW Art Cars 9/10 2023 |
+| 2 | 5.97% | zigtre on |
+
+### Variant snapshots
+
+| Variant | Status | Selected candidate | Pricing keyword | Timings ms |
+|---|---|---|---|---|
+| deterministic | complete | Hot Wheels '72 Ford Ranchero HW Art Cars 9/10 2023 | `hot wheels 72 ford ranchero hw art 2023` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 974, "verify_evidence_relevance": 1}` |
+| identity_ai | complete | Hot Wheels '72 Ford Ranchero HW Art Cars 9/10 2023 | `hot wheels '72 ford ranchero hw art cars 9/10 2023` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 1, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 3}` |
+| identity_conditional_evidence_ai | complete | Hot Wheels '72 Ford Ranchero HW Art Cars 9/10 2023 | `hot wheels '72 ford ranchero hw art cars 9/10 2023` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_evidence_relevance": 2}` |
+| full_multimodal_verifier | complete | Hot Wheels '72 Ford Ranchero HW Art Cars 9/10 2023 | `hot wheels '72 ford ranchero hw art cars 9/10 2023` | `{"build_pricing_query_plan": 0, "calculate_valuation": 0, "normalize_identity": 0, "recognize_item": 0, "retrieve_comps": 0, "verify_candidate": 6246, "verify_evidence_relevance": 0}` |
+
+### Active evidence sample
+
+| Rank | Evidence ID | Price | Title |
+|---:|---|---:|---|
+| 1 | `11081745771389132266` | $4.28 | Hot Wheels 2023 '72 Ford Ranchero Hw Art Cars 9/10 142/250 Red |
+| 2 | `16984598621571434367` | $2.63 | Hot Wheels 2023 Hw Art Cars 9/10 - ' 72 Ford Ranchero Red |
+| 3 | `15835704899874870393` | $15.00 | Hot Wheels '72 Ford Ranchero in Red from HW Art Cars Series |
+| 4 | `15465852150611808217` | $10.00 | 2023 Hot Wheels '72 Ford Ranchero Red 142 Hw Art Cars 9/10 |
+| 5 | `17069955345803516653` | $11.99 | Hot Wheels '72 Ford Ranchero HW Art Cars |
+| 6 | `15607290395620320129` | $2.30 | Hot Wheels Blue Card 2023 Hw Art Cars 147 72 Ford Ranchero Hkh53 |
+| 7 | `5399758836978545042` | $4.50 | 2023 Hot Wheels HW Art Cars '72 Ford Ranchero Diecast Toy Car New |
+| 8 | `512594968388018303` | $8.00 | 2023 HOT WHEELS #142 - ‘72 Ford Ranchero HW Art Cars #9 |
 
 ### Human label template
 

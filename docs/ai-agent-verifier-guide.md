@@ -506,7 +506,8 @@ Recommended next slices:
    - Store input/output/total tokens in debug logs.
    - Add per-scan estimated OpenAI cost.
 
-2. Continue real noisy scan dataset collection to 100–120 cases.
+2. Continue real noisy scan dataset collection toward roughly 120 raw cases.
+   - Current state: 105 raw cases, 101 human-labeled identity cases, 4 excluded early cases.
    - Keep new cases as `pending_human_label`.
    - Use future labeling passes only after enough diverse hard negatives exist.
 

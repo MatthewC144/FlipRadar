@@ -27,16 +27,14 @@
     "sold": []
   },
   "failure_categories": [
-    "casting_token_loss",
+    "series_mismatch",
     "top1_wrong_top3_correct",
     "wrong_casting",
-    "lot_or_multipack",
-    "series_mismatch"
+    "casting_token_loss",
+    "lot_or_multipack"
   ],
   "identity": {
     "critical_tokens": [
-      "hot",
-      "wheels",
       "car",
       "culture",
       "mercedes",
@@ -54,7 +52,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "Hot Wheels Car Culture Mercedes-Benz Sprinter Deutschland Design Premium",
     "raw_candidates": [

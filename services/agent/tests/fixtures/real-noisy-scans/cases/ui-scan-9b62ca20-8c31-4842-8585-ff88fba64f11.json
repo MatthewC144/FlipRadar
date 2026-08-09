@@ -1,0 +1,328 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-9b62ca20-8c31-4842-8585-ff88fba64f11",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "13.43",
+        "currency": "USD",
+        "evidence_id": "17306185802198094708",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "2001 Hot Wheels 1935 Cadillac Gold Wsp 115"
+      },
+      {
+        "amount": "8.00",
+        "currency": "USD",
+        "evidence_id": "11915288031843622438",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2001 Hot Wheels 1935 CADILLAC #115 Gold Car"
+      },
+      {
+        "amount": "2.49",
+        "currency": "USD",
+        "evidence_id": "15576110518159778508",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "2001 Hot Wheels 1935 Cadillac [collector 115] Gold"
+      },
+      {
+        "amount": "7.00",
+        "currency": "USD",
+        "evidence_id": "18105728379276248158",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1935 Cadillac Gold Black Collector No 115 2001 Diecast Car 508451"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "9676865148898444112",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1935 Cadillac, 115 2001 Collector Color Gold"
+      },
+      {
+        "amount": "4.95",
+        "currency": "USD",
+        "evidence_id": "13046670700817198923",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "2001 Hot Wheels Collector #115 1935 CADILLAC Gold"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "7282290477585607881",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "HOT WHEELS 1935 CADILLAC GOLD 2001 #115"
+      },
+      {
+        "amount": "3.68",
+        "currency": "USD",
+        "evidence_id": "11149658778479548287",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1935 Cadillac Gold 2001 Mainline Collector No 115"
+      },
+      {
+        "amount": "2.49",
+        "currency": "USD",
+        "evidence_id": "1089075545496380689",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1935 Cadillac 2001 Collector No. 115 Gold"
+      },
+      {
+        "amount": "7.00",
+        "currency": "USD",
+        "evidence_id": "4238574312238323842",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1935 Cadillac Gold Black Collector No 115 2001 Diecast Car"
+      },
+      {
+        "amount": "3.50",
+        "currency": "USD",
+        "evidence_id": "1130257955960928046",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2001 1935 Cadillac Collector No 115 Gold & Black W/ Lace"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "3029023167377666562",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2001 1935 Cadillac Collector 115 Roadster Convertible Gold"
+      },
+      {
+        "amount": "3.50",
+        "currency": "USD",
+        "evidence_id": "9382690228226427460",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "2001 Hot Wheels Mainline/collector 115 1935 Cadillac Gold Drk Red"
+      },
+      {
+        "amount": "5.95",
+        "currency": "USD",
+        "evidence_id": "17017818590875726585",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels \" 1935 Cadillac Gold\" 2001 #115 - New Toys & Collectibles | Color: Gold"
+      },
+      {
+        "amount": "5.10",
+        "currency": "USD",
+        "evidence_id": "17856026698154668655",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 1935 Cadillac Gold 2001 #115 New In Package NOC - New Toys & Collectibles"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "ambiguous_variant"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2001",
+      "hot",
+      "wheels",
+      "1935",
+      "cadillac",
+      "gold"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "1935 Cadillac",
+    "expected_pricing_keyword": "2001 Hot Wheels 1935 Cadillac Gold",
+    "expected_series": "mainline",
+    "expected_variant": "Gold",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2001 Hot Wheels 1935 Cadillac Gold",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-6a2a5a845a31d404",
+        "confidence": 0.1093,
+        "display_name": "2001 Hot Wheels 1935 Cadillac Gold WSP 115 VHTF",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-a09fbc777788c1fa",
+        "confidence": 0.1093,
+        "display_name": "2001 Hot Wheels Collector #115 1935 CADILLAC Gold w/Lace Spokes - SHIPS ASAP!!!",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-dd2837b3e2dc93aa",
+        "confidence": 0.1093,
+        "display_name": "Hot Wheels 1935 Cadillac - 2001 #115 - New In Box | eBay.de",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 15,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "2001 Hot Wheels 1935 Cadillac Gold WSP 115 VHTF",
+      "selected_pricing_keyword": "2001 hot wheels 1935 cadillac gold wsp 115 vhtf",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 931,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "2001 Hot Wheels 1935 Cadillac Gold WSP 115 VHTF",
+      "selected_pricing_keyword": "2001 hot wheels 1935 cadillac gold wsp 115",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "2001 Hot Wheels 1935 Cadillac Gold WSP 115 VHTF",
+      "selected_pricing_keyword": "2001 hot wheels 1935 cadillac gold wsp 115",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 17,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "2001 Hot Wheels 1935 Cadillac Gold WSP 115 VHTF",
+      "selected_pricing_keyword": "2001 hot wheels 1935 cadillac gold wsp 115",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 5225,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; the fast estimate remains available and should be manually checked."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-9b62ca20-8c31-4842-8585-ff88fba64f11-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "46e45c63505cd85a4a338fcacff081e47a6814f730be6dccf65c6abfe8f7717d",
+    "size_bytes": 91877
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-e8f3d866-f804-481c-b9db-562328252906",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "48.96",
+        "currency": "USD",
+        "evidence_id": "5781256020351117064",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast and Furious Brian O'Conner Car Nissan Skyline GT-R BNR34"
+      },
+      {
+        "amount": "99.00",
+        "currency": "USD",
+        "evidence_id": "3371409951859911911",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2017 Hot Wheels Fast & Furious Fast Imports Nissan Skyline Gt-r Bnr34"
+      },
+      {
+        "amount": "135.00",
+        "currency": "USD",
+        "evidence_id": "8998201366157476982",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "2017 Hot Wheels Premium Fast & Furious Fast Imports NISSAN SKYLINE GT-R BNR34 #1"
+      },
+      {
+        "amount": "6.88",
+        "currency": "USD",
+        "evidence_id": "15685216547119369373",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Gran Turismo 7 Nissan Skyline GT-R BNR34"
+      },
+      {
+        "amount": "74.99",
+        "currency": "USD",
+        "evidence_id": "13497401769966600251",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels RLC Nissan Skyline Gt-r (bnr34) Exclusive Selections, Red"
+      },
+      {
+        "amount": "59.99",
+        "currency": "USD",
+        "evidence_id": "10985394177644816581",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast & Furious Nissan Skyline GT-R (BNR34) w/ Protective Case"
+      },
+      {
+        "amount": "40.00",
+        "currency": "USD",
+        "evidence_id": "11681489496408822925",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast & Furious Nissan Skyline Gt-r (bnr34) Blue 1:64"
+      },
+      {
+        "amount": "49.00",
+        "currency": "USD",
+        "evidence_id": "4793769415415802229",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels RLC Nissan Skyline GT-R BNR34"
+      },
+      {
+        "amount": "56.01",
+        "currency": "USD",
+        "evidence_id": "17823335350083631194",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast & Furious Nissan Skyline Gt-r R34 Bnr34 Silver Blue -"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "mainline_premium_mismatch",
+    "year_mismatch",
+    "all_candidates_wrong"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "premium",
+      "fast",
+      "furious",
+      "superstars",
+      "1",
+      "5",
+      "nissan",
+      "skyline",
+      "gtr",
+      "r34"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "Nissan Skyline GTR (R34)",
+    "expected_pricing_keyword": "Hot Wheels Premium Fast & Furious Fast Superstars 1/5 Nissan Skyline GTR (R34)",
+    "expected_series": "Premium",
+    "expected_variant": "Fast & Furious , Superstars",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels Premium Fast & Furious Fast Superstars 1/5 Nissan Skyline GTR (R34)",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-d800077daf86ed4b",
+        "confidence": 0.2593,
+        "display_name": "HOT WHEELS 2017 RETRO ENTERTAINMENT Fast & Furious Nissan Skyline GT-R R34",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-6b478ddc5142db81",
+        "confidence": 0.1547,
+        "display_name": "Hot Wheels Nissan Skyline GT-R BNR34 RLC",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-3b413f36d305232a",
+        "confidence": 0.1547,
+        "display_name": "Hot Wheels Nissan Skyline GT-R BNR34 2026 Case K | More Than Diecast",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 9,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "HOT WHEELS 2017 RETRO ENTERTAINMENT Fast & Furious Nissan Skyline GT-R R34",
+      "selected_pricing_keyword": "hot wheels 2017 retro entertainment fast furious nissan skyline gt r r34",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 841,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 9,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "HOT WHEELS 2017 RETRO ENTERTAINMENT Fast & Furious Nissan Skyline GT-R R34",
+      "selected_pricing_keyword": "hot wheels 2017 retro entertainment fast & furious nissan skyline gt-r r34",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 2,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 5
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 40,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "HOT WHEELS 2017 RETRO ENTERTAINMENT Fast & Furious Nissan Skyline GT-R R34",
+      "selected_pricing_keyword": "hot wheels 2017 retro entertainment fast & furious nissan skyline gt-r r34",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 4021
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Evidence relevance verifier failed; provider evidence was passed through for deterministic valuation.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 40,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "HOT WHEELS 2017 RETRO ENTERTAINMENT Fast & Furious Nissan Skyline GT-R R34",
+      "selected_pricing_keyword": "hot wheels 2017 retro entertainment fast & furious nissan skyline gt-r r34",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 7095,
+        "verify_evidence_relevance": 4024
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Evidence relevance verifier failed; provider evidence was passed through for deterministic valuation.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-e8f3d866-f804-481c-b9db-562328252906-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "19b3e506c5d216b99e041baea83ac38ef3a4d8694d5aed42ac754630ed3324c4",
+    "size_bytes": 112057
+  }
+}

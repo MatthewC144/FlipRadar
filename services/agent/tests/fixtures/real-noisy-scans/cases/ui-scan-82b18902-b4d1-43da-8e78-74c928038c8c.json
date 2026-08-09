@@ -8,14 +8,12 @@
     "sold": []
   },
   "failure_categories": [
-    "sold_zero_result",
+    "series_mismatch",
     "casting_token_loss",
-    "series_mismatch"
+    "sold_zero_result"
   ],
   "identity": {
     "critical_tokens": [
-      "hot",
-      "wheels",
       "bmw",
       "m3",
       "gt2",
@@ -30,7 +28,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "Hot Wheels BMW M3 GT2 Neon Speeders",
     "raw_candidates": []

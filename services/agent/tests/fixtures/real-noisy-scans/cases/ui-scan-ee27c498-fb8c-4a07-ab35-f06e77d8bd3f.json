@@ -188,20 +188,37 @@
     "expected_decisions": [],
     "sold": []
   },
-  "failure_categories": [],
+  "failure_categories": [
+    "ambiguous_variant"
+  ],
   "identity": {
-    "critical_tokens": [],
-    "expected_brand": null,
-    "expected_casting": null,
-    "expected_pricing_keyword": null,
-    "expected_series": null,
-    "expected_variant": null,
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "premium",
+      "1969",
+      "ford",
+      "mustang",
+      "boss",
+      "302",
+      "fast",
+      "furious",
+      "25",
+      "years",
+      "3",
+      "5"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "1969 Ford Mustang Boss 302",
+    "expected_pricing_keyword": "Hot Wheels Premium 1969 Ford Mustang Boss 302 Fast & Furious 25 Years 3/5",
+    "expected_series": "Premium",
+    "expected_variant": "Premium, Fast and Furious",
     "expected_year": null
   },
-  "label_confidence": "ambiguous",
-  "label_notes": "Pending human verification of exact vehicle identity, evidence labels, and failure taxonomy.",
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
-    "expected_candidate": null,
+    "expected_candidate": "Hot Wheels Premium 1969 Ford Mustang Boss 302 Fast & Furious 25 Years 3/5",
     "raw_candidates": [
       {
         "candidate_id": "serper-lens-023340f2072d14c1",

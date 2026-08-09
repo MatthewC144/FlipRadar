@@ -321,7 +321,7 @@ def _write_csv(csv_path: Path, rows: list[dict[str, Any]]) -> None:
         "replayed_pricing_search_ready",
     ]
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         for row in rows:
             normalized = dict(row)

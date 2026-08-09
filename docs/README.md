@@ -1,13 +1,13 @@
 # FlipRadar Documentation Index
 
-> Last updated: 2026-08-08  
+> Last updated: 2026-08-09
 > Purpose: keep project documentation interview-ready and easy to navigate.
 
 ## Read first
 
 | Document | Purpose |
 |---|---|
-| [`ai-agent-system-deep-dive.md`](ai-agent-system-deep-dive.md) | Interview-ready AI architecture narrative: LangGraph workflow, AI vs deterministic boundary, eval results, routing trade-offs, and why `identity_ai` is the current live strategy. |
+| [`ai-agent-system-deep-dive.md`](ai-agent-system-deep-dive.md) | Interview-ready AI architecture narrative: LangGraph workflow, AI vs deterministic boundary, 101-case eval results, routing trade-offs, and why `identity_ai` is the current live strategy. |
 | [`ai-agent-layer-production-hardening-prd.md`](ai-agent-layer-production-hardening-prd.md) | Production hardening PRD for the AI-agent layer: measurable evals, routing, observability, stale-write safety, and portfolio evidence. |
 | [`ai-agent-verifier-guide.md`](ai-agent-verifier-guide.md) | Practical guide to Identity AI, Evidence AI, and candidate/image verifier behavior and configuration. |
 | [`ai-agent-workflow-architecture.md`](ai-agent-workflow-architecture.md) | Current LangGraph workflow map and provider seam overview. |

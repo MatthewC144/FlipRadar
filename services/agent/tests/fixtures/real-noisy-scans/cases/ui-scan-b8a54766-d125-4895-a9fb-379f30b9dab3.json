@@ -1,0 +1,455 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-b8a54766-d125-4895-a9fb-379f30b9dab3",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "2656277800069102739",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "SUPER RARE 2024 HOT WHEELS THE 90'S #175 '90 ACURA NSX SHORT CARD"
+      },
+      {
+        "amount": "25.99",
+        "currency": "USD",
+        "evidence_id": "4332730332496400366",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels 90 Acura NSX (Shortcard) Yellow HW The'90s Series"
+      },
+      {
+        "amount": "6.49",
+        "currency": "USD",
+        "evidence_id": "1199582838412194449",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 Short Card Hw The 90s 90 Acura Nsx Yellow 2/10"
+      },
+      {
+        "amount": "10.99",
+        "currency": "USD",
+        "evidence_id": "11254862973869383044",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels HW The 90's 2/10 Yellow '90 Acura NSX Toy Car 175/250"
+      },
+      {
+        "amount": "58.00",
+        "currency": "USD",
+        "evidence_id": "6137753412468079627",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels 90 Acura NSX (Shortcard) Yellow 2/10 HW The'90s Series Free"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "12570969416762837033",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '90 Acura NSX 175/250 HW The '90s 2/10"
+      },
+      {
+        "amount": "50.99",
+        "currency": "USD",
+        "evidence_id": "17349839549573059608",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "90 Acura Nsx 175 Yellow 2/10 The 90's 2024 Hot Wheels Short Card"
+      },
+      {
+        "amount": "10.98",
+        "currency": "USD",
+        "evidence_id": "7911798765672438446",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '90 Acura NSX 163/250 - Red - 2020 Mainline"
+      },
+      {
+        "amount": "23.89",
+        "currency": "USD",
+        "evidence_id": "4963826695171520074",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 HW The '90s Series #175 '90 Acura NSX"
+      },
+      {
+        "amount": "29.90",
+        "currency": "USD",
+        "evidence_id": "1439818970124027416",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 90 Acura NSX (Shortcard"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "9599781990049239743",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '90 Acura NSX Zamac 2024 Factory Sealed"
+      },
+      {
+        "amount": "2.50",
+        "currency": "USD",
+        "evidence_id": "2319511138816106095",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 90 Acura Nsx White 2024 Q-case Short Card"
+      },
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "14969231711196764368",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Then And Now 3/10 Blue '90 Acura NSX Toy Car 103/250"
+      },
+      {
+        "amount": "19.99",
+        "currency": "USD",
+        "evidence_id": "16625596449864509556",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "90 Acura NSX #175 Yellow 2/10 The 90's 2024 Hot Wheels short card Fast"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "9795578614954112063",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "'90 Acura NSX #4 * Silver * 2018 Hot Wheels"
+      },
+      {
+        "amount": "3.52",
+        "currency": "USD",
+        "evidence_id": "8455828671327950655",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 90 Acura NSX White The 90s Series 1/10"
+      },
+      {
+        "amount": "6.49",
+        "currency": "USD",
+        "evidence_id": "7142812137523949774",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 Short Card Hw The 90s 90 Acura Nsx White 2/10"
+      },
+      {
+        "amount": "13.79",
+        "currency": "USD",
+        "evidence_id": "13176886753136630800",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels HW Exotics '90 Acura NSX Toy Car"
+      },
+      {
+        "amount": "97.00",
+        "currency": "USD",
+        "evidence_id": "17121125723527334846",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '90 Acura Nsx Super Treasure Hunt 2024"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "17094807546416410460",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "2024 HOT WHEELS - ZAMAC '90 ACURA NSX. Condition is New."
+      },
+      {
+        "amount": "60.00",
+        "currency": "USD",
+        "evidence_id": "12443946599271840023",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 90 Acura NSX (Shortcard) Yellow HW The'90s Series"
+      },
+      {
+        "amount": "9.00",
+        "currency": "USD",
+        "evidence_id": "4435862300555540305",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Red 90 Acura NSX Diecast Car"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "16067900908260929602",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels '90 Acura Nsx White 175/250 Hw The 90's 2/10"
+      },
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "17017728562303070455",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels \u201890 Acura Nsx White 175/250 Hw: The 90's 2/10"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "903946620639940761",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels \u201890 Acura NSX WHITE 175/250 HW: THE 90'S 2/10 NEW FAST"
+      },
+      {
+        "amount": "7.00",
+        "currency": "USD",
+        "evidence_id": "2854129317808209269",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 90 Acura Nsx (2024 Series)"
+      },
+      {
+        "amount": "99.00",
+        "currency": "USD",
+        "evidence_id": "8689661179497273178",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels \u201890 - 2024 Acura Nsx 175/250 Hw The 90s 2/10"
+      },
+      {
+        "amount": "2.75",
+        "currency": "USD",
+        "evidence_id": "11822037607681552930",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 28,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hw:the 90s 90 Acura Nsx Short Card"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "13195473448562181663",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 29,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2024 Hw The 90's Series 2/10 '90 Acura Nsx"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "year_mismatch",
+    "ambiguous_variant"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "'90",
+      "acura",
+      "nsx",
+      "white"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "'90 ACURA NSX",
+    "expected_pricing_keyword": "HOT WHEELS '90 ACURA NSX, WHITE",
+    "expected_series": "mainline",
+    "expected_variant": "WHITE",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "its not a short card Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "HOT WHEELS '90 ACURA NSX, WHITE",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-1d3385141497ef9d",
+        "confidence": 0.4164,
+        "display_name": "HOT WHEELS 2024 '90 ACURA NSX, WHITE, SHORT CARD.",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-6cc6a268ac300f79",
+        "confidence": 0.2942,
+        "display_name": "1990 ACURA NSX HOT WHEELS THE 90'S 2/10 - RARE! 2024",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-1b23539338802daa",
+        "confidence": 0.1721,
+        "display_name": "Hot Wheels '90 ACURA NSX HTF02 Treasure Hunt 2024 Collectible Rare Model Perfect Condition - Etsy",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 29,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "HOT WHEELS 2024 '90 ACURA NSX, WHITE, SHORT CARD.",
+      "selected_pricing_keyword": "hot wheels 2024 90 acura nsx short",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1570,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 29,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "HOT WHEELS 2024 '90 ACURA NSX, WHITE, SHORT CARD.",
+      "selected_pricing_keyword": "hot wheels 2024 '90 acura nsx white short card",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 29,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "HOT WHEELS 2024 '90 ACURA NSX, WHITE, SHORT CARD.",
+      "selected_pricing_keyword": "hot wheels 2024 '90 acura nsx white short card",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 29,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "HOT WHEELS 2024 '90 ACURA NSX, WHITE, SHORT CARD.",
+      "selected_pricing_keyword": "hot wheels 2024 '90 acura nsx white short card",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 6826,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-b8a54766-d125-4895-a9fb-379f30b9dab3-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "5567330a3109197f2b07066916f8e6143ab62bbe2df8ddc98d21cce5c77cd872",
+    "size_bytes": 79381
+  }
+}

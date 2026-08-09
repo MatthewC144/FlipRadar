@@ -179,20 +179,33 @@
     "expected_decisions": [],
     "sold": []
   },
-  "failure_categories": [],
+  "failure_categories": [
+    "series_mismatch",
+    "ambiguous_variant"
+  ],
   "identity": {
-    "critical_tokens": [],
-    "expected_brand": null,
-    "expected_casting": null,
-    "expected_pricing_keyword": null,
-    "expected_series": null,
-    "expected_variant": null,
+    "critical_tokens": [
+      "2013",
+      "hot",
+      "wheels",
+      "bad",
+      "to",
+      "the",
+      "blade",
+      "treasure",
+      "hunt"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "Bad To The Blade",
+    "expected_pricing_keyword": "2013 Hot Wheels Bad To The Blade Treasure Hunt",
+    "expected_series": "HW Racing",
+    "expected_variant": "Treasure Hunts",
     "expected_year": null
   },
-  "label_confidence": "ambiguous",
-  "label_notes": "Pending human verification of exact vehicle identity, evidence labels, and failure taxonomy.",
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
-    "expected_candidate": null,
+    "expected_candidate": "2013 Hot Wheels Bad To The Blade Treasure Hunt",
     "raw_candidates": [
       {
         "candidate_id": "serper-lens-e551e21310a2d833",

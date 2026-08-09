@@ -276,6 +276,7 @@ _SERIES_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("HW Workshop", re.compile(r"\bhw\s+workshop\b", re.IGNORECASE)),
     ("Baja Blazers", re.compile(r"\bbaja\s+blazers\b", re.IGNORECASE)),
     ("Hot Trucks", re.compile(r"\bhot\s+trucks\b", re.IGNORECASE)),
+    ("Fast Transit", re.compile(r"\bfast\s+transit\b", re.IGNORECASE)),
     ("Heat Fleet", re.compile(r"\bheat\s+fleet\b", re.IGNORECASE)),
     ("Then and Now", re.compile(r"\bthen\s+and\s+now\b", re.IGNORECASE)),
     ("Silver Series", re.compile(r"\bsilver\s+series\b", re.IGNORECASE)),
@@ -1458,12 +1459,14 @@ def _derive_casting(
             "moc",
             "nip",
             "diecast",
+            "cast",
             "model",
+            "new",
+            "number",
             "collector",
             "series",
             "scale",
-            "fast",
-            "furious",
+            "unopened",
             "htf",
             "vhtf",
             "anniversary",
@@ -1474,6 +1477,7 @@ def _derive_casting(
             "stripes",
             "w",
             "with",
+            "vehicle",
         }
     )
     drop.update(_COLOR_TOKENS)
@@ -1481,6 +1485,10 @@ def _derive_casting(
     for index, token in enumerate(tokens):
         previous = tokens[index - 1] if index > 0 else ""
         next_token = tokens[index + 1] if index + 1 < len(tokens) else ""
+        if token == "fast" and next_token == "furious":
+            continue
+        if token == "furious" and previous == "fast":
+            continue
         if token == "super" and next_token == "pursuit":
             core.append(token)
             continue
@@ -1503,6 +1511,7 @@ def _format_casting(value: str) -> str:
         "brz": "BRZ",
         "f": "F",
         "hcj96": "HCJ96",
+        "hw": "HW",
         "kitt": "KITT",
         "usa": "USA",
         "vw": "VW",

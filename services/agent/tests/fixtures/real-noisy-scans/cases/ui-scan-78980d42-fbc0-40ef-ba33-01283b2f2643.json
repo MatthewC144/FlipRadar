@@ -243,15 +243,13 @@
     "sold": []
   },
   "failure_categories": [
+    "series_mismatch",
     "ambiguous_variant",
-    "lot_or_multipack",
-    "series_mismatch"
+    "lot_or_multipack"
   ],
   "identity": {
     "critical_tokens": [
       "2025",
-      "hot",
-      "wheels",
       "treasure",
       "hunt",
       "nissan",
@@ -267,7 +265,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "2025 Hot Wheels Treasure Hunt NISSAN LEAF NISMO RC",
     "raw_candidates": [

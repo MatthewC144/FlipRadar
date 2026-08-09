@@ -83,7 +83,32 @@ class ProviderBootstrapTests(unittest.TestCase):
         )
         self.assertEqual(runtime.provider_selection["requested_comp_provider"], "injected")
 
+    def test_live_active_provider_can_disable_late_sold_provider(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "FLIPRADAR_RECOGNITION_PROVIDER": "serper-lens",
+                "FLIPRADAR_ACTIVE_PRICE_PROVIDER": "serper-shopping",
+                "FLIPRADAR_SOLD_PRICE_PROVIDER": "disabled",
+            },
+            clear=False,
+        ):
+            runtime = build_provider_runtime(
+                settings=load_agent_settings(),
+                job_store=None,
+                recognition_adapter=FakeRecognition(),
+            )
+
+        self.assertEqual(
+            runtime.comps.adapter_id,
+            "serper-google-shopping-active-v1",
+        )
+        self.assertIsNone(runtime.late_sold_provider)
+        self.assertEqual(
+            runtime.provider_selection["requested_comp_provider"],
+            "serper-shopping",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
-

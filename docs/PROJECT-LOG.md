@@ -1,7 +1,20 @@
 # FlipRadar Project Log
 
-> 最後更新：2026-08-08
+> 最後更新：2026-08-09
 > 對應 commit：見 Git history；本檔保留早期未初始化 Git 時期的原始紀錄。
+
+## 2026-08-08 — Dataset collection runtime：disable late sold while collecting AI scan cases
+
+- 使用者確認目前仍要繼續 collect dataset，因此保留 `FLIPRADAR_ENABLE_SCAN_DATASET_COLLECTION=1`。
+- 觀察最近 scan timings 後，確認 live scan 變慢主因是 dataset collection 會額外記錄四個 variant，其中 `full_multimodal_verifier` 常見 5–16 秒；Active pricing 本身多數約 0.8–3 秒。
+- 決策：資料收集期間先關閉 live late-sold / Apify sold listing refresh，避免 Apify background sold lane 造成 scan job 長時間 pending 或干擾連續收集體感。
+- 決策補充：dataset collection 仍需要讓 provider 有足夠時間完整回傳，但不應無限卡住，因此本機 collection runtime 將 Serper Lens 與 OpenAI Identity AI timeout 都改為 40 秒。
+- 實作：
+  - provider selector 支援 `FLIPRADAR_SOLD_PRICE_PROVIDER=disabled|off|none`，此時 active provider 仍可使用，但 `late_sold_provider=None`。
+  - 本機 `.env` 改為 `FLIPRADAR_SOLD_PRICE_PROVIDER=disabled`，dataset collection 與 `identity_ai` 仍保持啟用。
+  - 本機 `.env` 設定 `FLIPRADAR_SERPER_LENS_TIMEOUT_SECONDS=40`、`FLIPRADAR_OPENAI_IDENTITY_TIMEOUT_SECONDS=40`，避免單筆 scan 無限停在 Scanning。
+  - `.env.example`、`docs/provider-budget-policy.md`、`docs/runbooks/local-agent-pairing.md` 補上 sold-disabled 語意。
+- 邊界：這是 dataset collection mode 的 runtime 開關；正式產品若要 sold market value，仍可切回 Apify sold provider。
 
 ## 2026-08-08 — AI strategy：Evidence AI deferred, dataset collection target expanded
 
@@ -3168,3 +3181,55 @@
 - 新增 borderline distinctive identity token gate：只在 identity match 低於 0.85 且沒有其他 rejection reason 時，要求 listing title 保留 query 中非泛用 casting token；避免 `Chevy Camaro`、`Bread Box`、`Chicane`、`Bad To The Bone` 只因共享 `2013 / Hot Wheels / Treasure Hunt` 而進入 Bad To The Blade 的 active evidence pool。
 - 真實 Bad To The Blade payload 重播：兩份 raw 40 筆 active payload 都收斂為 accepted 13 / rejected 27；accepted range 約 `$3.99–$24.00` / `$3.99–$20.00`，median 均為 `$10.00`，NFT/NFTH/Set(15)/跨車型高價 row 已排除。
 - 驗證：focused evidence relevance unittest PASS（15 tests）；evidence relevance eval gate PASS（precision/recall/F1=1.0，reason exact match=1.0）；完整 backend unittest discover PASS（386 tests）。
+
+## 2026-08-08 — AI dataset：sync first-pass human identity labels into current manifest
+
+- 使用者確認先前已人工標注約 50 筆，要求同步；重新讀取 `docs/evidence/ai-evals/real-noisy-scan-labeling-queue/labeling-queue.xlsx` 後確認有 51 筆 `human_expected_*` identity / pricing keyword label。
+- 將 51 筆 human identity label 回寫到目前 `services/agent/tests/fixtures/real-noisy-scans/cases/*.json`：更新 `recognition.expected_candidate`、`identity.expected_brand/casting/series/variant/pricing_keyword`、`identity.critical_tokens`、`label_confidence=confirmed` 與 `label_notes`。
+- 決策：仍保留 `review_status=pending_human_label`，因 workbook 尚未包含逐筆 active/sold evidence accept/reject；這代表 identity label 已 confirmed，但 evidence labeling gate 尚未完成，避免把未標注的價格 evidence 誤當 ground truth。
+- 目前 manifest/cases 總數為 105，label confidence 分佈為 confirmed 51 / ambiguous 54，excluded 4；距離 120 筆 dataset target 尚差 15 筆 raw scan。
+- 驗證：dataset validator PASS（strict_ready=false 為預期，原因是 evidence labels 尚未完成）；focused real noisy scan dataset tests PASS（15 tests）。
+
+## 2026-08-08 — AI dataset：refresh identity labeling workbook for new cases
+
+- 使用者指出既有 `labeling-queue.xlsx` 只有舊的 51 筆，無法標注新收集資料；本輪調整 identity labeling exporter，讓 `export_labeling_queue()` 也輸出 `.xlsx`，並從 case JSON 預填已同步的 human identity labels。
+- 重新匯出 `docs/evidence/ai-evals/real-noisy-scan-labeling-queue/labeling-queue.xlsx`：目前 105 rows，其中 51 rows 已預填 `human_expected_pricing_keyword`，54 rows 尚未填；另產出 `labeling-queue-new-unlabeled.xlsx`，只包含非 excluded 且尚未填 human pricing keyword 的 50 筆新待標注 cases。
+- 決策：完整 workbook 保留歷史與新資料，new-unlabeled workbook 作為使用者下一輪人工標注入口；仍不匯出 evidence accept/reject 表，避免擴大標注工作量。
+- 驗證：focused real noisy scan dataset tests PASS（16 tests）；identity labeling exporter PASS（105 cases）；new-unlabeled workbook readback PASS（50 rows）；`git diff --check` PASS。
+
+## 2026-08-08 — AI dataset：merge second human-label batch and rerun 101-case eval
+
+- 使用者完成 `labeling-queue-new-unlabeled.xlsx` 的 50 筆 human identity labels；本輪將該 workbook 合併回 `real-noisy-scans/cases/*.json`，與既有 51 筆舊 labels 合併成 101 筆 confirmed identity labels。
+- 重新推斷 deterministic-vs-human failure categories：101 included cases、4 excluded cases；failure category coverage 目前 14 類，符合 identity error analysis 的廣度需求，但 evidence accept/reject labels 仍未標注。
+- 重新匯出完整 `labeling-queue.xlsx`：105 rows、101 rows 已填 `human_expected_pricing_keyword`、4 rows excluded；`label_confidence_counts` 為 confirmed 101 / ambiguous 4。
+- 重新跑 `real_noisy_scan_comparison`：evaluated identity case count 101。Deterministic exact keyword 5.9% / casting hit 73.3% / critical token recall 66.0% / search-ready 19.8%；Identity AI exact keyword 10.9% / casting hit 72.3% / critical token recall 70.5% / search-ready 31.7%；Full multimodal exact keyword 12.9% / casting hit 74.3% / critical token recall 72.7% / search-ready 33.7%，但 p50/p95 latency 約 6.5s / 12.1s。
+- 決策維持：live runtime 仍偏向 Identity AI，因它在 search-ready 與 token recall 明顯優於 deterministic，且比 full multimodal 快很多；full multimodal 保留作離線分析/高風險 case 研究，不作預設 live path。
+- 驗證：dataset validator PASS（strict_ready=false 為預期，因 evidence labels 尚未完成）；focused real noisy scan dataset tests PASS（16 tests）；comparison exporter PASS；`git diff --check` PASS。
+
+## 2026-08-09 — AI eval docs：refresh deep-dive from 51-case to 101-case benchmark
+
+- 使用者要求進一步更新先前 eval；本輪將 `docs/ai-agent-system-deep-dive.md` 從舊的 frozen 51-case 敘述更新為目前合併後的 101-case human-labeled benchmark。
+- 同步目前 `comparison-report.json` 數據：evaluated identity cases 101、excluded 4、manifest SHA `cc8afd8bbb20c903d866ce272d7598d1eced8708eca0b8c8cf54c8e7298f6488`、evidence metrics 仍為 `pending_human_evidence_labels`。
+- 更新四模式結果摘要：Deterministic search-ready 19.8% / token recall 66.0%；Identity AI search-ready 31.7% / token recall 70.5%；Full multimodal search-ready 33.7% / token recall 72.7%，但 p50/p95 latency 約 6.5s / 12.1s。
+- 更新 routing tradeoff：`deterministic_then_identity_ai` 在 101 cases 上達到 search-ready 32.7%、exact keyword 13.9%、token recall 70.7%，平均累積延遲 1179ms；full multimodal routing 雖升至 search-ready 34.7%，但平均累積延遲 4613ms / p95 13168ms。
+- 補充 failure-shape readout：主要錯誤集中於 `series_mismatch`、`ambiguous_variant`、`year_mismatch`、`color_variant_mismatch`、`casting_token_loss` 與 `sold_zero_result`；結論是下一輪應優先改善候選取得與 variant-aware query construction，而不是擴大 Evidence AI。
+- 決策維持：live strategy 仍選 Identity AI；Evidence AI 保留為 research seam；full multimodal verifier 保留作離線分析、高風險 case 或未來模型比較。
+
+## 2026-08-09 — AI eval docs：synchronize PRD, guide, decision docs, and docs index
+
+- 使用者補充要求 doc 中相關文件都要更新；本輪全域搜尋非 generated docs/specs 中的舊 51-case / 100–120 目標 / 舊 metrics 表述，並同步至目前 101-case eval 口徑。
+- 更新 `docs/ai-agent-layer-production-hardening-prd.md`：將「AI value 尚未 measured end to end」改為「identity/query 已有 101-case eval；Evidence AI precision/recall 尚未完成」，並把 dataset 狀態改為 105 raw / 101 human-labeled / 4 excluded / 下一目標約 120 raw cases。
+- 更新 `docs/decisions/evidence-ai-research-deferral.md`：Evidence AI 仍 deferred，但 dataset strategy 改為從目前 105 raw cases 繼續 toward ~120，而不是尚未達 100–120。
+- 更新 `docs/ai-agent-verifier-guide.md` 與 `docs/README.md`：同步 roadmap / docs index，標示 current 101-case eval 與下一輪 collection target。
+- 保留 `PROJECT-LOG.md` 中過去 51-case entries 作為歷史紀錄，不回寫舊事件；新結論集中在 2026-08-09 entries。
+
+## 2026-08-09 — Candidate selection replay：patch Fast Transit query-anchor regression
+
+- 接續 101-case eval 結論，執行下一步 query/candidate acquisition 小切片：先用 `candidate_selection_replay` 重跑目前 deterministic identity-selection over stored Lens candidates，不呼叫 Serper/OpenAI/Apify/eBay。
+- Replay baseline 顯示現行 deterministic candidate selection 已比舊 snapshot 明顯改善：evaluated 91 cases、previous pricing-search-ready 22.0% → replayed 34.1%、previous exact keyword 6.6% → replayed 9.9%、avg token recall 73.2% → 81.1%、improved 24、regression risk 1。
+- 發現唯一 regression risk：`Fast Transit` case 中 `_derive_casting()` 先前把 `fast` 一律視為 noise，導致正式 series/casting token 被弱化。
+- 嘗試過較大改動：全域將 detected series phrase 從 casting source 移除，再由 query plan 以 series anchor 加回；但 replay 立刻顯示 search-ready 從 34.1% 掉到 25.3%、regression risk 升至 10，因此否決該方案。
+- 最終採用窄修正：新增 `Fast Transit` series pattern；`fast/furious` 只在相鄰 `Fast Furious` phrase 中作為 series wrapper 處理，不再無條件移除 `fast`；保留 `HW` 高信號 token 並在 casting formatter 中輸出為 acronym。
+- 更新 `docs/evidence/ai-evals/real-noisy-scan-comparison/candidate-selection-replay.*`：最終 replay 維持 pricing-search-ready 34.1%、exact 9.9%、regression risk 1、top candidate blocked 5、selection changed 59。
+- 更新 `specs/ai-agent-production-hardening-foundation/tasks.md`：將舊 duplicate future harness task 改為已完成的 12p，反映 101-case replay refresh 與 Fast Transit regression test。
+- 驗證：focused identity tests PASS（30 tests）；candidate-selection replay PASS；後續仍需跑 broader backend/dataset tests。

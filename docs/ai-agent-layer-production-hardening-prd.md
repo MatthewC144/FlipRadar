@@ -62,19 +62,18 @@ to contaminate the result?
 
 ### 2.2 Current gaps
 
-#### AI value is not yet measured end to end
+#### AI value is now measured for identity/query quality, but not yet for evidence relevance
 
-The repository already supports or plans deterministic normalization, OpenAI-backed identity normalization, conditional evidence verification, and multimodal candidate verification. However, it does not yet provide one immutable benchmark that compares all variants using the exact same test cases and metric implementation.
+The repository now supports deterministic normalization, OpenAI-backed identity normalization, conditional evidence verification, and multimodal candidate verification. The current benchmark compares those variants on the same human-labeled real-noisy-scan identity dataset.
 
-The system therefore cannot yet answer, with evidence:
+The current 101-case identity/query eval can answer:
 
-- whether Identity AI improves identity accuracy;
-- whether Evidence AI improves precision or recall;
-- whether AI introduces hallucinated identities;
-- how many AI calls are no-ops;
-- how much P50/P95 latency each configuration adds;
-- how much each scan costs;
-- whether multimodal verification materially prevents valuation contamination.
+- whether Identity AI improves pricing-search readiness and critical-token recall;
+- how often AI changes identity/query output;
+- how much P50/P95 latency each recorded configuration adds in replayed/layered collection;
+- whether full multimodal verification improves identity metrics enough to justify its latency.
+
+The system still cannot honestly claim Evidence AI precision/recall because active/sold evidence accept/reject labels remain pending.
 
 #### AI escalation is not yet represented as one explicit policy
 
@@ -83,7 +82,7 @@ Conditional AI behavior may currently be triggered by risk flags or node-specifi
 ```text
 Why did this scan call AI?
 Why was AI skipped on another scan?
-Why was Evidence AI selected instead of multimodal verification?
+Why was Identity AI selected for live identity cleanup while Evidence AI and full multimodal stayed out of the default synchronous path?
 ```
 
 #### Fixed fixtures do not represent unseen marketplace noise
@@ -179,7 +178,7 @@ Every AI invocation must expose or persist:
 
 ### 4.4 Dataset quality
 
-The project must contain at least 50 real noisy scan regression cases, with a current collection target of 100–120 cases before the next broad manual-labeling pass.
+The project has passed the original 50-case minimum and currently contains 105 raw real noisy scan cases, including 101 human-labeled identity cases and 4 excluded early cases. The next collection target is roughly 120 total raw scan cases before the next broad identity-labeling pass.
 
 Each case must include:
 
@@ -577,10 +576,18 @@ Minimum:
 50 cases
 ```
 
-Target:
+Current:
 
 ```text
-100–120 cases
+105 raw cases
+101 human-labeled identity cases
+4 excluded early cases
+```
+
+Next target:
+
+```text
+~120 raw cases before the next broad identity-labeling pass
 ```
 
 ### Required failure taxonomy

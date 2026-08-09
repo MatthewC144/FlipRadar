@@ -270,14 +270,12 @@
     "sold": []
   },
   "failure_categories": [
-    "ambiguous_variant",
+    "series_mismatch",
     "year_mismatch",
-    "series_mismatch"
+    "ambiguous_variant"
   ],
   "identity": {
     "critical_tokens": [
-      "hot",
-      "wheels",
       "nissan",
       "300zx",
       "twin",
@@ -294,7 +292,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "Hot Wheels Nissan 300ZX Twin Turbo 90s Street Scene",
     "raw_candidates": [

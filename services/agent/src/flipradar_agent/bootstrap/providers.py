@@ -307,14 +307,22 @@ def _selected_comp_provider(
         active_price_provider_id = "injected"
     elif recognition.recognition_mode == "live":
         active_price_provider = settings.active_price_provider
-        sold_provider = _sold_provider(
-            timeout_seconds=apify_sold_timeout_seconds(
-                settings,
-                default=45.0 if active_price_provider else 8.0,
-            ),
-            debug_log=comp_debug_log,
-            run_store=ProviderRunStore(job_store.storage) if job_store is not None else None,
-            settings=settings,
+        sold_provider = (
+            None
+            if _sold_provider_disabled(settings)
+            else _sold_provider(
+                timeout_seconds=apify_sold_timeout_seconds(
+                    settings,
+                    default=45.0 if active_price_provider else 8.0,
+                ),
+                debug_log=comp_debug_log,
+                run_store=(
+                    ProviderRunStore(job_store.storage)
+                    if job_store is not None
+                    else None
+                ),
+                settings=settings,
+            )
         )
         if active_price_provider == "serpapi-google-shopping-light":
             active_provider = SerpApiGoogleShoppingLightAdapter(
@@ -340,6 +348,10 @@ def _selected_comp_provider(
             late_sold_provider = sold_provider
             active_price_provider_id = active_provider.adapter_id
         elif active_price_provider in {None, ""}:
+            if sold_provider is None:
+                raise RuntimeError(
+                    "At least one price provider must be enabled for live recognition."
+                )
             comps = sold_provider
         else:
             raise RuntimeError("Unsupported FLIPRADAR_ACTIVE_PRICE_PROVIDER value.")
@@ -657,6 +669,11 @@ def _sold_provider(
             debug_log=debug_log,
         )
     raise RuntimeError("Unsupported FLIPRADAR_SOLD_PRICE_PROVIDER value.")
+
+
+def _sold_provider_disabled(settings: AgentSettings | None = None) -> bool:
+    settings = settings or load_agent_settings()
+    return settings.sold_price_provider.lower() in {"disabled", "off", "none"}
 
 
 def _legacy_sold_shadow_enabled(settings: AgentSettings | None = None) -> bool:

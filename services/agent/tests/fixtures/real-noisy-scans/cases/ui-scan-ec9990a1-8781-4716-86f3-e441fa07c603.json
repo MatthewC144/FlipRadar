@@ -1,0 +1,462 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-ec9990a1-8781-4716-86f3-e441fa07c603",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "1.99",
+        "currency": "USD",
+        "evidence_id": "15802510640007418674",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '85 Honda City Turbo II Compact Kings Series"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "8639558663563921402",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '85 Honda City Turbo II Compact Kings New 2026, Black"
+      },
+      {
+        "amount": "2.20",
+        "currency": "USD",
+        "evidence_id": "2085674915945004166",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Basic Cars '85 Honda City Turbo II Toy"
+      },
+      {
+        "amount": "8.73",
+        "currency": "USD",
+        "evidence_id": "7749793077771972449",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Nightburnerz '85 Honda City Turbo II Toy Car"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "18273473315478897445",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Basic Cars 85 Honda City Turbo II Toy"
+      },
+      {
+        "amount": "2.50",
+        "currency": "USD",
+        "evidence_id": "5854966870165331060",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 85 Honda City Turbo II HW Speed Graphics DieCast Car 10/10 68 New"
+      },
+      {
+        "amount": "7.00",
+        "currency": "USD",
+        "evidence_id": "6731796347310468519",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Mainline Compact Kings '85 Honda City Turbo Ii Black"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "361360875684946173",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - 2022 HW Turbo 2/10 '85 Honda City Turbo II 13/250"
+      },
+      {
+        "amount": "13.99",
+        "currency": "USD",
+        "evidence_id": "13191776433012880150",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 85 Honda City Turbo Ii Black 105 105/250 - 2026 Compact"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "10603656866108008181",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '85 Honda City Turbo II, Red Toy"
+      },
+      {
+        "amount": "8.79",
+        "currency": "USD",
+        "evidence_id": "13982119557049017933",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "85 Honda City Turbo Ii 105 Hot Wheels 2026 Mainline Compact Kings"
+      },
+      {
+        "amount": "1.99",
+        "currency": "USD",
+        "evidence_id": "4558043300632537772",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Black '85 Honda City Turbo Ii 105/250 2026"
+      },
+      {
+        "amount": "11.25",
+        "currency": "USD",
+        "evidence_id": "13167293367519245520",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 Mainline Compact Kings '85 Honda City Turbo II Black"
+      },
+      {
+        "amount": "4.20",
+        "currency": "USD",
+        "evidence_id": "14421156515395309907",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels '85 Honda City Turbo Ii 105 Black Jdm"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "3703481448893775883",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hot Wheels '85 Honda City Turbo Ii 105/250 | Color: Black | Size: N/A | Oatmore's Closet"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "6322891011379722713",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2020 HW Race Day 85 Honda City Turbo II Die-Cast Car"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "6245314322103240292",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "85 Honda City Turbo Ii 105 Hot Wheels 2026 Compact Kings Black 55"
+      },
+      {
+        "amount": "3.00",
+        "currency": "USD",
+        "evidence_id": "1213011189771471612",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 85 Honda City Turbo II Diecast blue1"
+      },
+      {
+        "amount": "2.50",
+        "currency": "USD",
+        "evidence_id": "3891136039830896833",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "85 Honda City Turbo Ii Hw Turbo Hot Wheels"
+      },
+      {
+        "amount": "1.79",
+        "currency": "USD",
+        "evidence_id": "11546435608523147440",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 85 Honda City Turbo Ii Red Hw Race Day Diecast Car 1:64"
+      },
+      {
+        "amount": "9.28",
+        "currency": "USD",
+        "evidence_id": "12771880940067322060",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "Mattel Hot Wheels '85 Honda City Turbo Ii 81/250, Black"
+      },
+      {
+        "amount": "8.99",
+        "currency": "USD",
+        "evidence_id": "13817537209744880790",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "85 Honda City Turbo II HW Race Day Hot Wheels *Combined Shipping* *Buy 4, get *"
+      },
+      {
+        "amount": "3.00",
+        "currency": "USD",
+        "evidence_id": "291534758678086622",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '85 Honda City Turbo II Silver 11/2503"
+      },
+      {
+        "amount": "8.99",
+        "currency": "USD",
+        "evidence_id": "10296291342764870791",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels \u201885 Honda City Turbo Ii Black \"bulldog\" & Treasure"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "13106955220327300466",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "2026 Hot Wheels '85 Honda City Turbo Ii Compact Kings 4/10 Jjj66"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "5772564169850480920",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2026 NEW Case N '85 Honda City Turbo II LC"
+      },
+      {
+        "amount": "8.00",
+        "currency": "USD",
+        "evidence_id": "11233475746654022837",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hot Wheels 85 Honda City Turbo Ii Teal 2024 Hw J-Imports 141/250 5/5 Jdm Car | Color: Green | Size: Osbb | Smartdeals_More's Closet"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "16125690106056060942",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 28,
+        "source": "serper_google_shopping",
+        "title": "2019 Hot Wheels '85 Honda City Turbo Ii 8 Black 1:64 Diecast 2 1/8\""
+      },
+      {
+        "amount": "12.49",
+        "currency": "USD",
+        "evidence_id": "1020488339653829765",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 29,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Treasure Hunt '85 Honda City Turbo Ii Hw J-imports 5/5 Th"
+      },
+      {
+        "amount": "16.47",
+        "currency": "USD",
+        "evidence_id": "2724112573937525685",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 30,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '85 Honda City Turbo II"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "year_mismatch",
+    "all_candidates_wrong"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "compact",
+      "kings",
+      "1985",
+      "honda",
+      "city",
+      "turbo",
+      "ii"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "1985 Honda City Turbo II",
+    "expected_pricing_keyword": "Hot Wheels Compact Kings 1985 Honda City Turbo II",
+    "expected_series": "mainline",
+    "expected_variant": "Compact Kings",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels Compact Kings 1985 Honda City Turbo II",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-fe7a2de7ff2c87a9",
+        "confidence": 0.7085,
+        "display_name": "HOT WHEELS Hotwheels 2026-85 Honda Turbo City Ii - Price, Reviews",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-aab0f741bc848dec",
+        "confidence": 0.0842,
+        "display_name": "Some nice Hot Wheels finds in The Range this weekend, usually a good place to find untouched newer cases out on the pegs \ud83d\udd25\ud83d\udce6 Have you found any new diecasts for",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-5e7eea668208fd80",
+        "confidence": 0.0728,
+        "display_name": "Target has R8s!! BLOR 4.99 \uae40\uac04\ud55c(\ud504\ud504\uc9c0\uc9c0\ubc29\ubd80\ud130\ud569\uc544\ud130 METAL PARTS &EXCLUSIVE CAR \u043c\u0443\u0441\u0435 397 \u4e2d\u672c:\u88fd\u7528 MORANATSE BUILD&CUSTOMIZE CAND 4 \u30ab MATTEL BRICK \u09b9\u09c7 SHOP. BESES C Officially",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 30,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "HOT WHEELS Hotwheels 2026-85 Honda Turbo City Ii - Price, Reviews",
+      "selected_pricing_keyword": "hot wheels hotwheels 2026 85 honda turbo city ii price reviews",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1539,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 30,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "HOT WHEELS Hotwheels 2026-85 Honda Turbo City Ii - Price, Reviews",
+      "selected_pricing_keyword": "hot wheels 2026 85 honda turbo city ii",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 30,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "HOT WHEELS Hotwheels 2026-85 Honda Turbo City Ii - Price, Reviews",
+      "selected_pricing_keyword": "hot wheels 2026 85 honda turbo city ii",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 30,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "HOT WHEELS Hotwheels 2026-85 Honda Turbo City Ii - Price, Reviews",
+      "selected_pricing_keyword": "hot wheels 2026 85 honda turbo city ii",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 2378,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-ec9990a1-8781-4716-86f3-e441fa07c603-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "c487d58f6d6efda16c7ddee1c85f60e0908230c202196dab78d4def18eab671a",
+    "size_bytes": 97734
+  }
+}

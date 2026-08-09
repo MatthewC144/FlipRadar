@@ -252,13 +252,11 @@
     "sold": []
   },
   "failure_categories": [
-    "all_candidates_wrong",
-    "series_mismatch"
+    "series_mismatch",
+    "all_candidates_wrong"
   ],
   "identity": {
     "critical_tokens": [
-      "hot",
-      "wheels",
       "rlc",
       "1997",
       "toyota",
@@ -273,7 +271,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "Hot Wheels RLC 1997 Toyota Supra HKS",
     "raw_candidates": [

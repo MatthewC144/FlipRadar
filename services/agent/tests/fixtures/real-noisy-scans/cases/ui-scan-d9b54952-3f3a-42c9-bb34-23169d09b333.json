@@ -105,8 +105,6 @@
   ],
   "identity": {
     "critical_tokens": [
-      "hot",
-      "wheels",
       "'96",
       "nissan",
       "180sx",
@@ -125,7 +123,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "Hot Wheels '96 Nissan 180SX Type X Blue HW Race Team",
     "raw_candidates": [

@@ -1,0 +1,439 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-3864e6f9-dec1-44b1-824b-4cc463390a88",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "14.00",
+        "currency": "USD",
+        "evidence_id": "6716222792057132419",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Fast & Furious Hummer H1 Furious Off-road Real"
+      },
+      {
+        "amount": "8.00",
+        "currency": "USD",
+        "evidence_id": "5233424190981109489",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast & Furious Hummer H1 Die Cast Model"
+      },
+      {
+        "amount": "14.95",
+        "currency": "USD",
+        "evidence_id": "14321400259524823351",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "HOT WHEELS Fast & Furious Hummer H1 tan real riders"
+      },
+      {
+        "amount": "18.38",
+        "currency": "USD",
+        "evidence_id": "9729506043321270287",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast & Furious Hummer H1"
+      },
+      {
+        "amount": "18.00",
+        "currency": "USD",
+        "evidence_id": "14318483453346919181",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "2018 Hot Wheels Fast & Furious Off Road Hummer H1"
+      },
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "17983365036810938666",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hummer H1 Pickup Truck Diecast Model Car"
+      },
+      {
+        "amount": "11.88",
+        "currency": "USD",
+        "evidence_id": "1435190384017351969",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Car Culture 2024 Terra Trek Hummer H1"
+      },
+      {
+        "amount": "17.99",
+        "currency": "USD",
+        "evidence_id": "11245078759859213234",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast and Furious Premium Hummer H1 Furious Off-Road Series 5/5"
+      },
+      {
+        "amount": "19.99",
+        "currency": "USD",
+        "evidence_id": "14947473683843827681",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hummer H1 4x4 Off Road Real Rider Hot Wheels DieCast Free"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "15857648357643230659",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast & Furious Hw Decades Of Fast Series Hummer H1"
+      },
+      {
+        "amount": "17.99",
+        "currency": "USD",
+        "evidence_id": "10765323150939695754",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Fast And Furious, Hummer H1, Furious Off-road 5/5"
+      },
+      {
+        "amount": "5.50",
+        "currency": "USD",
+        "evidence_id": "8095151000828577999",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast Furious Hummer H1 Hw Decades Of Fast 5/5"
+      },
+      {
+        "amount": "6.99",
+        "currency": "USD",
+        "evidence_id": "10364218837027884988",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Car Culture Terra Trek Hummer H1"
+      },
+      {
+        "amount": "8.48",
+        "currency": "USD",
+        "evidence_id": "2205374970589711648",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast And Furious Hummer H1"
+      },
+      {
+        "amount": "15.95",
+        "currency": "USD",
+        "evidence_id": "16130804514176249335",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "HOT WHEELS HUMMER H1 WAGON 4X4 REAL RIDERS 1/64"
+      },
+      {
+        "amount": "12.95",
+        "currency": "USD",
+        "evidence_id": "1130147447888463629",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - Hummer H1 Wagon 4x4 (dark Red) - Real Riders - 1/64"
+      },
+      {
+        "amount": "14.40",
+        "currency": "USD",
+        "evidence_id": "8761734895267498075",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2019 Fast & Furious Off-Road 5/5 Hummer H1 Flat Tan Real Riders MINT - Toys & Collectibles | Color: Beige"
+      },
+      {
+        "amount": "11.50",
+        "currency": "USD",
+        "evidence_id": "12787447872308824238",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Fast And Furious Decades Of Fast Hummer H1 5/5"
+      },
+      {
+        "amount": "14.95",
+        "currency": "USD",
+        "evidence_id": "14085185982036833815",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "HOT WHEELS - HUMMER H1 WAGON 4X4 (DARK RED) - REAL RIDERS - 1/64"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "17151917925072193232",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Fast & Furious - Hummer H1 (brown - Hw Decades Of"
+      },
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "7315907126906218002",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast and Furious Decades Of Fast Hummer H1"
+      },
+      {
+        "amount": "16.98",
+        "currency": "USD",
+        "evidence_id": "1097141120784272710",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "HOT WHEELS CAR CULTURE TERRA TREK GRAY HUMMER H1 REAL RIDERS"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "13543030553786691691",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Premium Hummer H1 Military Terra Trek Real Riders Car"
+      },
+      {
+        "amount": "6.00",
+        "currency": "USD",
+        "evidence_id": "16826630508337547900",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast & Furious Decades Of Fast Series Hummer H1"
+      },
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "12574852104230561998",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast & Furious Decades of Fast Hummer H1 5/5"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "16015424393444161095",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Fast & Furious: Hw Decades Of Fast Hummer H1 - Hrw43"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "6316998631983599028",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "2024 Hot Wheels Fast And Furious Hw Decades Of Fast Hummer H1 Hnr88"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "ambiguous_variant",
+    "color_variant_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "fast",
+      "furious",
+      "hummer",
+      "h1",
+      "silver",
+      "series"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "HUMMER H1",
+    "expected_pricing_keyword": "HOT WHEELS  FAST & FURIOUS HUMMER H1 silver series",
+    "expected_series": "Silver Series",
+    "expected_variant": "FAST & FURIOUS",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "HOT WHEELS  FAST & FURIOUS HUMMER H1 silver series",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-b7f730283a41fbf6",
+        "confidence": 0.188,
+        "display_name": "1/64 HOT WHEELS REAL RIDERS FAST & FURIOUS OFF ROAD HUMMER H1 PICKUP 5/5",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-77e2d17a6e806f13",
+        "confidence": 0.188,
+        "display_name": "Fast & Furious: HW Decades of Fast Series 2024",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-ee6f3c237cd5f4ca",
+        "confidence": 0.1322,
+        "display_name": "Hot Wheels Fast & Furious OffRoad Hummer H1, Toys & Collectibles, Figurines & Models, Vehicle & Diecast Models on Carousell",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 27,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "1/64 HOT WHEELS REAL RIDERS FAST & FURIOUS OFF ROAD HUMMER H1 PICKUP 5/5",
+      "selected_pricing_keyword": "hot wheels real riders fast furious off road hummer h1 pickup",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1010,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 27,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "1/64 HOT WHEELS REAL RIDERS FAST & FURIOUS OFF ROAD HUMMER H1 PICKUP 5/5",
+      "selected_pricing_keyword": "hot wheels real riders fast & furious off road hummer h1 pickup 5/5",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 27,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "1/64 HOT WHEELS REAL RIDERS FAST & FURIOUS OFF ROAD HUMMER H1 PICKUP 5/5",
+      "selected_pricing_keyword": "hot wheels real riders fast & furious off road hummer h1 pickup 5/5",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 27,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "1/64 HOT WHEELS REAL RIDERS FAST & FURIOUS OFF ROAD HUMMER H1 PICKUP 5/5",
+      "selected_pricing_keyword": "hot wheels real riders fast & furious off road hummer h1 pickup 5/5",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 7106,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value.",
+        "Exact version was not verified; verifier failure did not remove the fast estimate."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-3864e6f9-dec1-44b1-824b-4cc463390a88-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "45db830575e5ecd685c9f941ea305fb7adfec94ab3b678eb349cbb84ca18ed03",
+    "size_bytes": 104080
+  }
+}

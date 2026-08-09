@@ -287,20 +287,38 @@
     "expected_decisions": [],
     "sold": []
   },
-  "failure_categories": [],
+  "failure_categories": [
+    "sth_th_contamination",
+    "series_mismatch",
+    "top1_wrong_top3_correct",
+    "wrong_casting",
+    "casting_token_loss",
+    "year_mismatch"
+  ],
   "identity": {
-    "critical_tokens": [],
-    "expected_brand": null,
-    "expected_casting": null,
-    "expected_pricing_keyword": null,
-    "expected_series": null,
-    "expected_variant": null,
+    "critical_tokens": [
+      "2010",
+      "hot",
+      "wheels",
+      "treasure",
+      "hunts",
+      "gangster",
+      "grin",
+      "cars",
+      "6",
+      "12"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "Gangster Grin",
+    "expected_pricing_keyword": "2010 Hot Wheels Treasure Hunts Gangster Grin cars 6/12",
+    "expected_series": "mainline",
+    "expected_variant": "Treasure Hunts",
     "expected_year": null
   },
-  "label_confidence": "ambiguous",
-  "label_notes": "Pending human verification of exact vehicle identity, evidence labels, and failure taxonomy.",
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
-    "expected_candidate": null,
+    "expected_candidate": "2010 Hot Wheels Treasure Hunts Gangster Grin cars 6/12",
     "raw_candidates": [
       {
         "candidate_id": "serper-lens-01c67bf33f0af3eb",

@@ -1,0 +1,416 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-d90db4c0-1d74-4573-aaaa-490dd36a914b",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "45.23",
+        "currency": "USD",
+        "evidence_id": "7350697165211101818",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla Die-Cast Vehicle"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "4273384797069443316",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2015 Hw Workshop Toyota Ae-86 Corolla Die-cast Vehicle."
+      },
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "6044401663205144358",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels HW Workshop 2013 Toyota Ae-86 Corolla Car"
+      },
+      {
+        "amount": "9.00",
+        "currency": "USD",
+        "evidence_id": "16885773281218631932",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "2015 Hot Wheels Toyota Ae-86 Corolla Hw Workshop Drift Race Greddy"
+      },
+      {
+        "amount": "12.95",
+        "currency": "USD",
+        "evidence_id": "9676116521267546804",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toyota Ae-86 Corolla Red G-reddy Racing 239/250 Hw Workshop"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "8560675549075344341",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hw Workshop Toyota Ae-86 Corolla"
+      },
+      {
+        "amount": "19.99",
+        "currency": "USD",
+        "evidence_id": "17143550595108400822",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Year 2013 Hot Wheels HW Workshop Series 1:64 Scale Die Cast Car Set - Silver Sport Compact TOYOTA AE-86 COROLLA"
+      },
+      {
+        "amount": "8.98",
+        "currency": "USD",
+        "evidence_id": "13482187179373629494",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "2014 Hot Wheels Workshop 222 Toyota Ae-86 Corolla (silver) G3"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "6341188495870375311",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toyota Ae-86 Corolla Hw Workshop 222/250 Silver (at)"
+      },
+      {
+        "amount": "99.97",
+        "currency": "USD",
+        "evidence_id": "17801563697146603368",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toyota AE-86 Corolla HW Workshop #239/250 K74"
+      },
+      {
+        "amount": "20.00",
+        "currency": "USD",
+        "evidence_id": "17079774262109254654",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "2015 Hot Wheels Hw Workshop Toyota Ae-86 Corolla Red Greddy Error"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "387493712926954309",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - Toyota AE-86 Corolla"
+      },
+      {
+        "amount": "7.99",
+        "currency": "USD",
+        "evidence_id": "13170938042302081227",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "HOT WHEELS HW WORKSHOP TOYOTA AE-86 COROLLA"
+      },
+      {
+        "amount": "12.95",
+        "currency": "USD",
+        "evidence_id": "5879305640953377094",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toyota Ae-86 Corolla Zamac Hw Workshop Jdm Walmart"
+      },
+      {
+        "amount": "14.86",
+        "currency": "USD",
+        "evidence_id": "2784865012889019250",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "2015 Hot Wheels Toyota Ae-86 Corolla 239 red;mc5;greddy hw Drift"
+      },
+      {
+        "amount": "26.99",
+        "currency": "USD",
+        "evidence_id": "14841772817874195630",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels HW City Toyota Ae-86 Corolla Toy Car"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "10487815500903157371",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toyota Ae-86 Corolla Red Greddy Racing 239/250 Hw Workshop"
+      },
+      {
+        "amount": "9.86",
+        "currency": "USD",
+        "evidence_id": "4832400014284420375",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "2015 Hot Wheels Toyota Ae-86 Corolla 239 red;mc5;greddy hw Drift Race"
+      },
+      {
+        "amount": "6.95",
+        "currency": "USD",
+        "evidence_id": "16425085724361788437",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hw Workshop 222/250 Toyota Ae-86 Corolla Trueno Silver 1:64"
+      },
+      {
+        "amount": "19.99",
+        "currency": "USD",
+        "evidence_id": "2249786790168384825",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "2015 2014 TOYOTA AE-86 COROLLA HW WORKSHOP 239/250 CFJ16"
+      },
+      {
+        "amount": "24.88",
+        "currency": "USD",
+        "evidence_id": "8786996951832395921",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2013 Toyota AE-86 Corolla HW Workshop Silver 222/250 Collectible"
+      },
+      {
+        "amount": "8.69",
+        "currency": "USD",
+        "evidence_id": "6368027575449853869",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "2014 Hot Wheels Workshop 222 Toyota Ae-86 Corolla Silver"
+      },
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "8886827327432951720",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2014 Hw Workshop Toyota Ae-86 Corolla"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "18028439134959682907",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Zamac HW Workshop Toyota AE 86 Corolla"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "4091538471711081062",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hot Wheels Toyota Ae-86 Corolla Diecast Car 1:64 Mattel White (Has Wear) | Color: White | Size: One Size | Tomalof's Closet"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "ambiguous_variant"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "2015",
+      "hw",
+      "workshop",
+      "toyota",
+      "ae",
+      "86",
+      "corolla"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "Toyota AE-86 Corolla",
+    "expected_pricing_keyword": "Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla",
+    "expected_series": "mainline",
+    "expected_variant": "HW Workshop",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-ca519c408df86b5d",
+        "confidence": 0.7956,
+        "display_name": "Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-9304dd2b5a85591d",
+        "confidence": 0.1565,
+        "display_name": "2022 Hot wheels Toyota AE86 Sprinter Trueno, New Red Color, HW Hatchbacks 17/250",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-33e7f2db583563fe",
+        "confidence": 0.1437,
+        "display_name": "Hot Wheels Toyota AE-86 Corolla",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 25,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla",
+      "selected_pricing_keyword": "hot wheels 2015 hw workshop toyota ae 86 corolla",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 1053,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 25,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla",
+      "selected_pricing_keyword": "hot wheels 2015 hw workshop toyota ae-86 corolla",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 25,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla",
+      "selected_pricing_keyword": "hot wheels 2015 hw workshop toyota ae-86 corolla",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 25,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "Hot Wheels 2015 HW Workshop Toyota AE-86 Corolla",
+      "selected_pricing_keyword": "hot wheels 2015 hw workshop toyota ae-86 corolla",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 8080,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-d90db4c0-1d74-4573-aaaa-490dd36a914b-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "a3c0b1e7d28c9a80d6e1b42ac04b4a0a18dfed3dd6451a3b0335198426e16a9e",
+    "size_bytes": 95701
+  }
+}

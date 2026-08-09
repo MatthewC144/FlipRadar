@@ -8,18 +8,16 @@
     "sold": []
   },
   "failure_categories": [
-    "sold_zero_result",
-    "casting_token_loss",
+    "series_mismatch",
     "top1_wrong_top3_correct",
-    "year_mismatch",
     "custom_or_modified",
-    "color_variant_mismatch",
-    "series_mismatch"
+    "casting_token_loss",
+    "sold_zero_result",
+    "year_mismatch",
+    "color_variant_mismatch"
   ],
   "identity": {
     "critical_tokens": [
-      "hot",
-      "wheels",
       "pink",
       "black",
       "widow",
@@ -35,7 +33,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "Hot Wheels Pink Black Widow '83 Chevy Silverado",
     "raw_candidates": [

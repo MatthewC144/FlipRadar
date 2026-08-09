@@ -7,20 +7,36 @@
     "expected_decisions": [],
     "sold": []
   },
-  "failure_categories": [],
+  "failure_categories": [
+    "series_mismatch",
+    "casting_token_loss",
+    "sold_zero_result",
+    "year_mismatch"
+  ],
   "identity": {
-    "critical_tokens": [],
-    "expected_brand": null,
-    "expected_casting": null,
-    "expected_pricing_keyword": null,
-    "expected_series": null,
-    "expected_variant": null,
+    "critical_tokens": [
+      "hot",
+      "wheels",
+      "fast",
+      "furious",
+      "1970",
+      "chevrolet",
+      "chevelle",
+      "ss",
+      "1",
+      "5"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "1970 Chevrolet Chevelle SS",
+    "expected_pricing_keyword": "Hot Wheels Fast & Furious 1970 Chevrolet Chevelle SS 1/5",
+    "expected_series": "Premium",
+    "expected_variant": "Premium, Fast and Furious",
     "expected_year": null
   },
-  "label_confidence": "ambiguous",
-  "label_notes": "Pending human verification of exact vehicle identity, evidence labels, and failure taxonomy.",
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
-    "expected_candidate": null,
+    "expected_candidate": "Hot Wheels Fast & Furious 1970 Chevrolet Chevelle SS",
     "raw_candidates": []
   },
   "review_status": "pending_human_label",

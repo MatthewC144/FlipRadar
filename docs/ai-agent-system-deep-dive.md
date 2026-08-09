@@ -1,8 +1,8 @@
 # FlipRadar AI Agent System Deep Dive
 
-> Status: production-oriented portfolio artifact  
-> Last updated: 2026-08-08  
-> Scope: current AI-agent layer, existing frozen 51-case AI evaluation, routing trade-offs, and interview narrative  
+> Status: production-oriented portfolio artifact
+> Last updated: 2026-08-09
+> Scope: current AI-agent layer, 101-case human-labeled AI evaluation, routing trade-offs, and interview narrative
 > Related docs: `docs/ai-agent-layer-production-hardening-prd.md`, `docs/ai-agent-verifier-guide.md`, `docs/ai-agent-workflow-architecture.md`, `docs/provider-budget-policy.md`, `docs/rfcs/scan-state-machine-and-trace.md`, `docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.md`
 
 ## 1. Executive summary
@@ -43,7 +43,7 @@ Keep Evidence AI as a deferred research seam.
 Keep full multimodal verification out of the default synchronous scan path.
 ```
 
-That decision is based on the existing 51-case real-noisy-scan comparison report. The report shows that Identity AI improves search readiness and critical-token recall with much better latency trade-off than full multimodal verification.
+That decision is based on the current 101-case real-noisy-scan comparison report. The report shows that Identity AI improves search readiness and critical-token recall with a much better latency trade-off than full multimodal verification.
 
 ## 2. Problem decomposition
 
@@ -223,47 +223,64 @@ This means:
 
 ## 7. Evaluation results
 
-The current AI readout uses the existing frozen real-noisy-scan comparison report:
+The current AI readout uses the merged human-labeled real-noisy-scan comparison report:
 
 - Dataset: `real-noisy-scans` / `real-noisy-scans-v1`
-- Manifest SHA-256 used by the report: `b9e4a4e1d7329c2ca630df9d6c8519e20ce524b113a4d75471554a5eb998e8bf`
-- Evaluated identity cases: 51
+- Manifest SHA-256 used by the report: `cc8afd8bbb20c903d866ce272d7598d1eced8708eca0b8c8cf54c8e7298f6488`
+- Evaluated identity cases: 101
 - Excluded cases: 4
 - Evidence metrics status: `pending_human_evidence_labels`
 
-The user explicitly requested to preserve the existing dataset/report baseline for this document. Therefore this deep dive reports the existing 51-case benchmark and does not merge it with newer unlabeled or partially labeled cases.
+This replaces the earlier 51-case readout after the second human-label batch was merged. Evidence-row accept/reject labels are still pending, so the benchmark focuses on identity normalization, pricing keyword quality, and AI routing latency.
 
 ### Four-mode identity/query benchmark
 
 | Variant | Exact keyword | Search-ready | Casting hit | Critical token recall | Query extra rate | Decision change | P50 ms | P95 ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| deterministic | 5.9% | 23.5% | 76.5% | 72.1% | 27.1% | 0.0% | 1111 | 2051 |
-| identity_ai | 7.8% | 31.4% | 76.5% | 76.2% | 28.8% | 66.7% | 2 | 3 |
-| identity_conditional_evidence_ai | 7.8% | 31.4% | 76.5% | 76.2% | 28.8% | 66.7% | 1 | 4045 |
-| full_multimodal_verifier | 9.8% | 33.3% | 78.4% | 77.6% | 27.1% | 68.6% | 7858 | 12116 |
+| deterministic | 5.9% | 19.8% | 73.3% | 66.0% | 22.9% | 0.0% | 1034 | 2035 |
+| identity_ai | 10.9% | 31.7% | 72.3% | 70.5% | 24.3% | 71.3% | 2 | 5 |
+| identity_conditional_evidence_ai | 10.9% | 31.7% | 72.3% | 70.5% | 24.3% | 71.3% | 1 | 4043 |
+| full_multimodal_verifier | 12.9% | 33.7% | 74.3% | 72.7% | 22.6% | 72.3% | 6463 | 12116 |
 
 Important interpretation:
 
 - Exact keyword is intentionally strict and often too harsh for marketplace search.
 - Search-ready is more relevant to pricing because it asks whether the query preserves critical terms without excessive noise.
-- Identity AI improves search-ready from 23.5% to 31.4%.
-- Identity AI improves critical-token recall from 72.1% to 76.2%.
+- Identity AI improves search-ready from 19.8% to 31.7%.
+- Identity AI improves critical-token recall from 66.0% to 70.5%.
+- Identity AI does not dominate every metric: deterministic has a slightly higher casting-hit rate in this 101-case run, so the product argument is specifically about pricing-query readiness and token preservation, not blanket superiority.
 - Full multimodal improves further, but its latency cost is much higher.
+- The very low `identity_ai` replay latency reflects cached/layered dataset snapshots, not guaranteed first-call production OpenAI latency.
 - Evidence metrics are not complete because active/sold evidence accept/reject labels are still pending.
 
 ### Conditional routing benchmark
 
 | Policy | Route | Search-ready | Exact keyword | Token recall | Avg accumulated ms | P50 ms | P95 ms | Selected variants |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| deterministic_only | deterministic | 23.5% | 5.9% | 72.1% | 1201 | 1111 | 2051 | deterministic: 51 |
-| deterministic_then_identity_ai | deterministic → identity_ai | 31.4% | 9.8% | 76.2% | 1202 | 1113 | 2053 | deterministic: 12, identity_ai: 39 |
-| deterministic_then_identity_ai_then_full_multimodal | deterministic → identity_ai → full_multimodal_verifier | 33.3% | 11.8% | 77.6% | 4989 | 1849 | 13541 | deterministic: 12, identity_ai: 4, full_multimodal_verifier: 35 |
+| deterministic_only | deterministic | 19.8% | 5.9% | 66.0% | 1080 | 1034 | 2035 | deterministic: 101 |
+| deterministic_then_identity_ai | deterministic → identity_ai | 32.7% | 13.9% | 70.7% | 1179 | 1046 | 2053 | deterministic: 20, identity_ai: 81 |
+| deterministic_then_identity_ai_then_full_multimodal | deterministic → identity_ai → full_multimodal_verifier | 34.7% | 15.8% | 72.9% | 4613 | 1613 | 13168 | deterministic: 20, identity_ai: 13, full_multimodal_verifier: 68 |
 
 This explains the current product choice:
 
 ```text
 Identity AI captures most of the measurable improvement without paying the full multimodal latency cost.
 ```
+
+### Current failure-shape readout
+
+The 101-case dataset also makes the remaining problem clearer. Most failures are not simple marketplace-wrapper cleanup anymore; they are Hot Wheels variant ambiguity problems.
+
+| Failure bucket | Cases | What it means for the next iteration |
+|---|---:|---|
+| series_mismatch | 77 | Preserve series / line signals more deliberately before pricing. |
+| ambiguous_variant | 67 | Do not over-trust one title when several plausible variants exist. |
+| year_mismatch | 46 | Separate release year, casting year, and listing year more carefully. |
+| color_variant_mismatch | 27 | Color should become a stronger but still evidence-bounded query anchor. |
+| casting_token_loss | 23 | Recognition acquisition still loses important model tokens; identity cleanup cannot recover what is absent. |
+| sold_zero_result | 22 | Query/evidence provider behavior still needs follow-up, especially for narrow variants. |
+
+The key product implication is that the next eval improvement should focus on candidate acquisition and variant-aware query construction, not broad Evidence AI rollout.
 
 ## 8. Why `identity_ai` is the selected live strategy
 
@@ -281,7 +298,7 @@ The live strategy is not "use the most accurate AI path." It is "maximize useful
 
 3. It improves search readiness.
 
-   The current 51-case eval shows search-ready improvement from 23.5% to 31.4%.
+   The current 101-case eval shows search-ready improvement from 19.8% to 31.7% for the standalone Identity AI variant, and 32.7% for the conditional deterministic→Identity AI routing policy.
 
 4. It preserves deterministic valuation.
 
@@ -302,14 +319,14 @@ Current position:
 ```text
 Evidence AI remains an abstraction and future benchmark candidate.
 It is not the next production-oriented build milestone.
-Continue collecting cases to 100–120 before a broad manual-labeling pass.
+Continue collecting toward the 120-case target before the next broad identity-labeling pass.
 ```
 
 ### Why full multimodal is not the default yet
 
-Full multimodal verification improves some identity metrics, but the existing benchmark shows a much larger latency cost:
+Full multimodal verification improves some identity metrics, but the current benchmark shows a much larger latency cost:
 
-- full multimodal P50: 7858ms;
+- full multimodal P50: 6463ms;
 - full multimodal P95: 12116ms.
 
 That is too slow for every live scan. It is better suited for:
@@ -453,7 +470,7 @@ The system has to return a useful result quickly. Sold listings are stronger evi
 
 ### 4. Explain the AI evaluation
 
-The project compares deterministic, Identity AI, Identity + Evidence AI, and full multimodal verifier on the same frozen 51-case real-noisy-scan benchmark. Identity AI improved search-ready from 23.5% to 31.4% and critical-token recall from 72.1% to 76.2%. Full multimodal improved more, but had much worse latency.
+The project compares deterministic, Identity AI, Identity + Evidence AI, and full multimodal verifier on the same 101-case human-labeled real-noisy-scan benchmark. Identity AI improved search-ready from 19.8% to 31.7% and critical-token recall from 66.0% to 70.5%. Full multimodal improved more, but had much worse latency.
 
 ### 5. Explain why Identity AI was selected
 
@@ -465,7 +482,7 @@ AI failures fall back to deterministic behavior. Rejected evidence never enters 
 
 ### 7. Be honest about what is deferred
 
-Evidence AI is not the live default because evidence-row labeling is expensive and generic model reasoning may still fail on repeated diecast variants. The near-term plan is to keep collecting layered scan cases to 100–120 and revisit a focused evidence benchmark later.
+Evidence AI is not the live default because evidence-row labeling is expensive and generic model reasoning may still fail on repeated diecast variants. The near-term plan is to collect from the current 105 raw cases toward roughly 120, then run another focused labeling/eval pass rather than broad Evidence AI rollout.
 
 ## 14. Resume-ready bullet
 

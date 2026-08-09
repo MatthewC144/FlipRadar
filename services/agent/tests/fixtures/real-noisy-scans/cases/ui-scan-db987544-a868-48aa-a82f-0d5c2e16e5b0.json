@@ -328,7 +328,6 @@
   ],
   "identity": {
     "critical_tokens": [
-      "m2",
       "machines",
       "planters",
       "1954",
@@ -344,7 +343,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "M2 Machines Planters 1954 Studebaker 3R Truck",
     "raw_candidates": [

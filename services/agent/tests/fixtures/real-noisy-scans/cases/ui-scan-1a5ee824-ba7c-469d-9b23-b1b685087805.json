@@ -1,0 +1,142 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-1a5ee824-ba7c-469d-9b23-b1b685087805",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "casting_token_loss",
+    "sold_zero_result",
+    "year_mismatch"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2011",
+      "hot",
+      "wheels",
+      "72",
+      "ford",
+      "grab",
+      "torino",
+      "sport",
+      "new",
+      "models"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "\u201872 Ford Grab Torino",
+    "expected_pricing_keyword": "2011 Hot Wheels \u201872 Ford Grab Torino Sport New Models",
+    "expected_series": "mainline",
+    "expected_variant": "2011 New Models",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2011 Hot Wheels \u201872 Ford Grab Torino Sport New Models",
+    "raw_candidates": []
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": false,
+    "expected_evidence_kind": null
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "deterministic",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_ai",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": []
+    },
+    {
+      "active_evidence_count": 0,
+      "candidate_count": 0,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+      "evidence_decision_count": 0,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": null,
+      "selected_pricing_keyword": null,
+      "sold_evidence_count": 0,
+      "status": "degraded",
+      "timings_ms": {
+        "recognize_item": 0
+      },
+      "valuation_available": false,
+      "valuation_evidence_kind": null,
+      "variant_id": "full_multimodal_verifier",
+      "warnings": []
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-1a5ee824-ba7c-469d-9b23-b1b685087805-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "88e46fe9ed4f16b877e13eb930a946ef18084d37d91921d3bd2f65049662ab34",
+    "size_bytes": 105330
+  }
+}

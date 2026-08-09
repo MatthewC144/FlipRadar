@@ -68,8 +68,6 @@
   "identity": {
     "critical_tokens": [
       "2024",
-      "hot",
-      "wheels",
       "premium",
       "car",
       "culture",
@@ -80,8 +78,7 @@
       "r",
       "17",
       "f",
-      "150",
-      "raptor"
+      "150"
     ],
     "expected_brand": "Hot Wheels",
     "expected_casting": "Ford Bronco R & \u201917 Ford F-150 Raptor",
@@ -91,7 +88,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "2024 Hot Wheels Premium Car Culture 2-Pack Ford Bronco R & \u201917 Ford F-150 Raptor",
     "raw_candidates": [

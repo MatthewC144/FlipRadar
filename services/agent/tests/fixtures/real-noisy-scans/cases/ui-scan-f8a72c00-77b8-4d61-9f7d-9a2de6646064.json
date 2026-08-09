@@ -1,0 +1,506 @@
+{
+  "captured_at": "",
+  "case_id": "ui-scan-f8a72c00-77b8-4d61-9f7d-9a2de6646064",
+  "dataset_version": "real-noisy-scans-v1",
+  "evidence": {
+    "active": [
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "1755600567853774843",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 1,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels HW Racing '12 4/10 Black '70 Dodge Hemi Challenger Toy Car 174/247"
+      },
+      {
+        "amount": "9.71",
+        "currency": "USD",
+        "evidence_id": "8482813919468518687",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 2,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hw Racing '12 '70 Blue Dodge Hemi Challenger Diecast"
+      },
+      {
+        "amount": "16.99",
+        "currency": "USD",
+        "evidence_id": "6931112284280167308",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 3,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Racing '12 174/247 '70 Dodge Hemi Challenger Car Figure"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "3521938808260108019",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 4,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels \u201870 Dodge Hemi Challenger 174 Hw Racing \u201812 4/10"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "17628732179164763444",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 5,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hw Racing 12 \u201870 Dodge Hemi Challenger 2012 Mattel"
+      },
+      {
+        "amount": "12.99",
+        "currency": "USD",
+        "evidence_id": "8106556551497059533",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 6,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '70 Dodge Hemi Challenger"
+      },
+      {
+        "amount": "4.75",
+        "currency": "USD",
+        "evidence_id": "10421248329113939938",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 7,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - Hw Racing '12 - '70 Dodge Hemi Challenger - White"
+      },
+      {
+        "amount": "8.00",
+        "currency": "USD",
+        "evidence_id": "6975449418768123665",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 8,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '70 Dodge Hemi Challenger Hw Racing '12 4/10 2011"
+      },
+      {
+        "amount": "8.00",
+        "currency": "USD",
+        "evidence_id": "10999764780963644188",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 9,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels HW RACING '12 ~ '70 DODGE HEMI CHALLENGER (Blue) (174/247"
+      },
+      {
+        "amount": "2.49",
+        "currency": "USD",
+        "evidence_id": "5410212666925511137",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 10,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '70 Dodge Hemi Challenger Nightspeed Series"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "12844683542364823040",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 11,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '70 Dodge Hemi Challenger Hw Racing '12 2011"
+      },
+      {
+        "amount": "10.99",
+        "currency": "USD",
+        "evidence_id": "9344745937565310064",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 12,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '70 Dodge Hemi Challenger Toy Car"
+      },
+      {
+        "amount": "24.95",
+        "currency": "USD",
+        "evidence_id": "15866375107883631691",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 13,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Dodge Hemi Challenger Hellcat '70 Demon Hw Racing '12"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "15248902985590151045",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 14,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '70 Dodge Challenger Hemi Web Trading Cars Red"
+      },
+      {
+        "amount": "3.99",
+        "currency": "USD",
+        "evidence_id": "1915400806299688661",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 15,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hw Racing '12 White '70 Hemi Dodge Challenger 1/64 V5621"
+      },
+      {
+        "amount": "8.00",
+        "currency": "USD",
+        "evidence_id": "3965646571987364333",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 16,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '70 Dodge Hemi Challenger 2012 Hw Racing 04/10, Pearl White"
+      },
+      {
+        "amount": "1.99",
+        "currency": "USD",
+        "evidence_id": "6243843300493596014",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 17,
+        "source": "serper_google_shopping",
+        "title": "70 Dodge Hemi Challenger #36 2026 Hot Wheels Basic Mix B"
+      },
+      {
+        "amount": "9.99",
+        "currency": "USD",
+        "evidence_id": "3609678287662150315",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 18,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Hw Racing '12 Black '70 Dodge Hemi Challenger, Showroom,18"
+      },
+      {
+        "amount": "14.99",
+        "currency": "USD",
+        "evidence_id": "3302670425856960413",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 19,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '70 Dodge Hemi Challenger Die-Cast Toy Car"
+      },
+      {
+        "amount": "19.99",
+        "currency": "USD",
+        "evidence_id": "16990968119708666164",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 20,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2012 Racing - 70 Dodge Challenger Hemi (black) 174"
+      },
+      {
+        "amount": "9.30",
+        "currency": "USD",
+        "evidence_id": "14970596497676864237",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 21,
+        "source": "serper_google_shopping",
+        "title": "70 Dodge Hemi Challenger - (4/10) - Muscle Mania Hot Wheels"
+      },
+      {
+        "amount": "4.99",
+        "currency": "USD",
+        "evidence_id": "12301077636451130376",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 22,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Racing 2012 70 Dodge Hemi Challenger"
+      },
+      {
+        "amount": "11.99",
+        "currency": "USD",
+        "evidence_id": "6203485914046449051",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 23,
+        "source": "serper_google_shopping",
+        "title": "2012 Hot Wheels 174/247 '70 Dodge Hemi Challenger 4/10 Hw Racing"
+      },
+      {
+        "amount": "2.99",
+        "currency": "USD",
+        "evidence_id": "3730559823448373892",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 24,
+        "source": "serper_google_shopping",
+        "title": "\u201970 Dodge HEMI Challenger American Mainline Hot Wheels \u201970 Dodge HEMI Challenger Gold #36 2026"
+      },
+      {
+        "amount": "4.75",
+        "currency": "USD",
+        "evidence_id": "5647473796544610502",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 25,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels - 2012 Hw Racing Series - '70 Dodge Hemi Challenger - White"
+      },
+      {
+        "amount": "4.97",
+        "currency": "USD",
+        "evidence_id": "10700143797236672503",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 26,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Detroit Muscle '70 Dodge Hemi Challenger"
+      },
+      {
+        "amount": "8.99",
+        "currency": "USD",
+        "evidence_id": "12517696663945547748",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 27,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 70 Dodge Hemi Challenger 2012 Hw Racing White"
+      },
+      {
+        "amount": "35.00",
+        "currency": "USD",
+        "evidence_id": "1197821964166429944",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 28,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels Toys | Hot Wheels Garage '70 Dodge Hemi Challenger Mopar 2010 Orange | Color: Orange | Size: Osb | 8gold's Closet"
+      },
+      {
+        "amount": "7.47",
+        "currency": "USD",
+        "evidence_id": "6047762922042865458",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 29,
+        "source": "serper_google_shopping",
+        "title": "Dodge Hemi Hot Wheels '70 Challenger HW Racing 4/10 #S-10"
+      },
+      {
+        "amount": "15.00",
+        "currency": "USD",
+        "evidence_id": "18142963628558496865",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 30,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels '70 Dodge Challenger Hemi - Mainline (2006) 29/223"
+      },
+      {
+        "amount": "5.00",
+        "currency": "USD",
+        "evidence_id": "14164989136275534864",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 31,
+        "source": "serper_google_shopping",
+        "title": "2012 Hot Wheels HW Racing '70 Dodge Hemi Challenger (Blue) 174/247"
+      },
+      {
+        "amount": "14.44",
+        "currency": "USD",
+        "evidence_id": "17230807909219377307",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 32,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels HW 70 Dodge Hemi Challenger 164/250 Small Card"
+      },
+      {
+        "amount": "5.99",
+        "currency": "USD",
+        "evidence_id": "9753498658684370453",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 33,
+        "source": "serper_google_shopping",
+        "title": "Hot Wheels 2012 HW Racing '70 Dodge Hemi Challenger BLUE"
+      },
+      {
+        "amount": "10.00",
+        "currency": "USD",
+        "evidence_id": "14075710387337061912",
+        "evidence_kind": "active_listing_proxy",
+        "provider_rank": 34,
+        "source": "serper_google_shopping",
+        "title": "Mattel Toys | Mattel Hot Wheels Gold And Black '70 Dodge Hemi Challenger | Color: Black/Gold | Size: Osb | Ab100things's Closet"
+      }
+    ],
+    "expected_decisions": [],
+    "sold": []
+  },
+  "failure_categories": [
+    "series_mismatch",
+    "top1_wrong_top3_correct",
+    "year_mismatch",
+    "ambiguous_variant"
+  ],
+  "identity": {
+    "critical_tokens": [
+      "2012",
+      "hot",
+      "wheels",
+      "174",
+      "'70",
+      "dodge",
+      "hemi",
+      "challenger",
+      "10",
+      "hw",
+      "racing",
+      "'12"
+    ],
+    "expected_brand": "Hot wheels",
+    "expected_casting": "70 Dodge Hemi Challenger",
+    "expected_pricing_keyword": "2012 Hot Wheels #174 '70 Dodge Hemi Challenger #/10 HW Racing '12",
+    "expected_series": "mainline",
+    "expected_variant": "HW Racing '12",
+    "expected_year": null
+  },
+  "label_confidence": "confirmed",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "recognition": {
+    "expected_candidate": "2012 Hot Wheels #174 '70 Dodge Hemi Challenger #/10 HW Racing '12",
+    "raw_candidates": [
+      {
+        "candidate_id": "serper-lens-96dc3638d7c81569",
+        "confidence": 0.2953,
+        "display_name": "HOT WHEELS 70' DODGE HEMI CHALLENGER HW RACING '12 in CARD",
+        "rank": 1,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-ad55d9d7e195ee3c",
+        "confidence": 0.1726,
+        "display_name": "Dodge Hemi Challenger 2012 GTO HW Racing Hot Wheels 1/64 Escala 1/64 auto fundido a presi\u00f3n no 174 : Arte Coleccionable y Bellas Artes",
+        "rank": 2,
+        "source": "recognition-provider"
+      },
+      {
+        "candidate_id": "serper-lens-b702a3d6335d4ca8",
+        "confidence": 0.1726,
+        "display_name": "Hot Wheels - 1970 Dodge Hemi Challenger - Global Diecast Direct",
+        "rank": 3,
+        "source": "recognition-provider"
+      }
+    ]
+  },
+  "review_status": "pending_human_label",
+  "schema_version": "real-noisy-scan-v1",
+  "source": "sanitized-live-scan",
+  "valuation": {
+    "eligible": true,
+    "expected_evidence_kind": "active_listing_proxy"
+  },
+  "variant_snapshots": [
+    {
+      "active_evidence_count": 34,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "deterministic-identity-normalizer-v1",
+      "mode": "deterministic",
+      "selected_candidate_name": "HOT WHEELS 70' DODGE HEMI CHALLENGER HW RACING '12 in CARD",
+      "selected_pricing_keyword": "hot wheels 70 dodge hemi challenger hw racing 12 in",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 996,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "deterministic",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 34,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "deterministic-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_ai",
+      "selected_candidate_name": "HOT WHEELS 70' DODGE HEMI CHALLENGER HW RACING '12 in CARD",
+      "selected_pricing_keyword": "hot wheels '70 dodge hemi challenger hw racing '12",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 1,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 2
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 34,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "deterministic-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "identity_conditional_evidence_ai",
+      "selected_candidate_name": "HOT WHEELS 70' DODGE HEMI CHALLENGER HW RACING '12 in CARD",
+      "selected_pricing_keyword": "hot wheels '70 dodge hemi challenger hw racing '12",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_evidence_relevance": 1
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "identity_conditional_evidence_ai",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    },
+    {
+      "active_evidence_count": 34,
+      "candidate_count": 3,
+      "candidate_verifier_provider": "openai-candidate-verifier-v1",
+      "error_code": null,
+      "evidence_decision_count": 40,
+      "evidence_verifier_provider": "conditional-evidence-relevance-v1",
+      "identity_provider": "openai-identity-normalizer-v1",
+      "mode": "full_multimodal_verifier",
+      "selected_candidate_name": "HOT WHEELS 70' DODGE HEMI CHALLENGER HW RACING '12 in CARD",
+      "selected_pricing_keyword": "hot wheels '70 dodge hemi challenger hw racing '12",
+      "sold_evidence_count": 0,
+      "status": "complete",
+      "timings_ms": {
+        "build_pricing_query_plan": 0,
+        "calculate_valuation": 0,
+        "normalize_identity": 0,
+        "recognize_item": 0,
+        "retrieve_comps": 0,
+        "verify_candidate": 3962,
+        "verify_evidence_relevance": 0
+      },
+      "valuation_available": true,
+      "valuation_evidence_kind": "active_listing_proxy",
+      "variant_id": "full_multimodal_verifier",
+      "warnings": [
+        "Product identity confidence is below 60%; pricing was still retrieved, but valuation is high-risk and should be manually verified.",
+        "Sold listings were unavailable or insufficient; this estimate uses active listing asking prices only and is not sold market value."
+      ]
+    }
+  ],
+  "visual_reference": {
+    "content_type": "image/jpeg",
+    "frame_path": "cases/ui-scan-f8a72c00-77b8-4d61-9f7d-9a2de6646064-frame.jpg",
+    "review_status": "pending_human_label",
+    "sha256": "b1826845c49a998bf6924d9fd3a7948dd6bd754457bdf4204228e82fad14b824",
+    "size_bytes": 107727
+  }
+}

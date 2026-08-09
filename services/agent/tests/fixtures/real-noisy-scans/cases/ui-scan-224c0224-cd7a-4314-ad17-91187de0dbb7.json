@@ -74,13 +74,11 @@
   "failure_categories": [
     "casting_token_loss",
     "year_mismatch",
-    "lot_or_multipack",
-    "all_candidates_wrong"
+    "all_candidates_wrong",
+    "lot_or_multipack"
   ],
   "identity": {
     "critical_tokens": [
-      "hot",
-      "wheels",
       "classics",
       "27",
       "1969",
@@ -95,7 +93,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "Hot Wheels Classics #27 1969 Pontiac GTO",
     "raw_candidates": [

@@ -135,5 +135,6 @@ Source PRD: `docs/ai-agent-layer-production-hardening-prd.md`
   - Files: `services/agent/src/flipradar_agent/bootstrap/providers.py`, `.env.example`, `services/agent/tests/test_app.py`, `services/agent/tests/test_security_gates.py`, `docs/ai-agent-verifier-guide.md`, `docs/provider-budget-policy.md`, `docs/runbooks/local-verification.md`, `docs/ai-agent-workflow-architecture.md`
   - Acceptance: `FLIPRADAR_IDENTITY_PROVIDER=identity_ai` selects the OpenAI-backed identity normalizer with deterministic fallback when the API key is unavailable; `openai` remains a backwards-compatible alias; live-scan docs recommend Identity AI only while keeping Evidence AI and Full multimodal verifier out of the default synchronous path.
 
-- [ ] 12. Add four-mode AI comparison harness. _(future →R6,R8,R14,R15)_
-  - Acceptance: deterministic, identity AI, identity+conditional evidence AI, and full multimodal verifier modes run against the same manifest SHA and report quality/latency/cost metrics.
+- [x] 12p. Refresh candidate-selection replay after 101-case eval and patch Fast Transit query-anchor regression. _(→R6,R8,R15)_
+  - Files: `services/agent/src/flipradar_agent/identity.py`, `services/agent/tests/test_identity.py`, `docs/evidence/ai-evals/real-noisy-scan-comparison/candidate-selection-replay.*`, `docs/PROJECT-LOG.md`
+  - Acceptance: current deterministic candidate-selection replay is regenerated against the 101-case human-labeled manifest, `Fast Transit` remains a protected series/casting token instead of losing `fast`, `HW` is formatted as an acronym, replay keeps pricing-search-ready at 34.1% with only one regression risk, and focused identity / dataset tests pass without provider calls.

@@ -63,15 +63,13 @@
     "sold": []
   },
   "failure_categories": [
+    "series_mismatch",
     "ambiguous_variant",
-    "lot_or_multipack",
     "color_variant_mismatch",
-    "series_mismatch"
+    "lot_or_multipack"
   ],
   "identity": {
     "critical_tokens": [
-      "hot",
-      "wheels",
       "fast",
       "furious",
       "honda",
@@ -88,7 +86,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
   "recognition": {
     "expected_candidate": "Hot Wheels Fast & Furious Honda Civic EG Yellow Diecast",
     "raw_candidates": [
