@@ -29,21 +29,20 @@ This report uses human identity labels only. Evidence precision/recall is intent
 
 | Failure category | Cases | Best variant | Det search-ready | Identity AI search-ready | Full search-ready | Deterministic recall | Identity AI recall | Full multimodal recall | Recommended next action |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---|
-| series_mismatch | 77 | full_multimodal_verifier | 16.9% | 28.6% | 31.2% | 61.1% | 65.4% | 68.5% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
-| ambiguous_variant | 67 | full_multimodal_verifier | 23.9% | 41.8% | 44.8% | 79.6% | 85.1% | 87.2% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
-| year_mismatch | 46 | full_multimodal_verifier | 13.0% | 23.9% | 28.3% | 55.7% | 60.2% | 64.7% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
-| color_variant_mismatch | 27 | full_multimodal_verifier | 3.7% | 7.4% | 11.1% | 56.6% | 63.2% | 67.1% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
+| series_mismatch | 92 | full_multimodal_verifier | 20.7% | 31.5% | 33.7% | 65.4% | 69.4% | 71.8% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
+| ambiguous_variant | 77 | full_multimodal_verifier | 23.4% | 39.0% | 41.6% | 77.5% | 82.5% | 84.4% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
+| year_mismatch | 58 | full_multimodal_verifier | 19.0% | 31.0% | 34.5% | 62.4% | 66.7% | 70.3% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
+| wrong_casting | 48 | full_multimodal_verifier | 20.8% | 33.3% | 35.4% | 68.3% | 74.8% | 78.5% | Prioritize recognition/candidate acquisition quality; downstream identity cleanup has limited signal when the right casting is absent. |
+| mainline_premium_mismatch | 46 | full_multimodal_verifier | 23.9% | 37.0% | 39.1% | 77.6% | 82.8% | 85.1% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
+| color_variant_mismatch | 41 | full_multimodal_verifier | 9.8% | 26.8% | 29.3% | 66.2% | 73.4% | 76.0% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
+| lot_or_multipack | 28 | full_multimodal_verifier | 25.0% | 39.3% | 39.3% | 70.7% | 77.9% | 82.7% | Review representative cases manually before changing runtime rules. |
+| sth_th_contamination | 25 | full_multimodal_verifier | 24.0% | 28.0% | 36.0% | 65.6% | 68.0% | 75.6% | Review representative cases manually before changing runtime rules. |
 | casting_token_loss | 23 | full_multimodal_verifier | 0.0% | 0.0% | 0.0% | 21.2% | 21.2% | 24.4% | Prioritize recognition/candidate acquisition quality; downstream identity cleanup has limited signal when the right casting is absent. |
 | sold_zero_result | 22 | identity_ai | 9.1% | 13.6% | 13.6% | 30.4% | 34.9% | 34.9% | Inspect pricing provider query/evidence filters; identity may be usable but marketplace evidence retrieval or ranking is the limiter. |
-| mainline_premium_mismatch | 9 | deterministic | 0.0% | 0.0% | 0.0% | 66.7% | 66.7% | 66.7% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
+| custom_or_modified | 17 | full_multimodal_verifier | 23.5% | 41.2% | 41.2% | 78.3% | 87.4% | 88.3% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
 | all_candidates_wrong | 8 | full_multimodal_verifier | 0.0% | 0.0% | 0.0% | 51.2% | 51.2% | 53.0% | Prioritize recognition/candidate acquisition quality; downstream identity cleanup has limited signal when the right casting is absent. |
 | top1_wrong_top3_correct | 8 | full_multimodal_verifier | 0.0% | 0.0% | 0.0% | 32.4% | 32.4% | 39.9% | Prioritize recognition/candidate acquisition quality; downstream identity cleanup has limited signal when the right casting is absent. |
-| wrong_casting | 8 | full_multimodal_verifier | 0.0% | 0.0% | 0.0% | 19.3% | 19.3% | 30.3% | Prioritize recognition/candidate acquisition quality; downstream identity cleanup has limited signal when the right casting is absent. |
-| lot_or_multipack | 7 | identity_ai | 28.6% | 28.6% | 28.6% | 62.3% | 70.2% | 68.2% | Review representative cases manually before changing runtime rules. |
 | marketplace_wrapper_pollution | 3 | full_multimodal_verifier | 0.0% | 0.0% | 66.7% | 42.1% | 42.1% | 71.8% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
-| sth_th_contamination | 3 | full_multimodal_verifier | 0.0% | 0.0% | 0.0% | 8.5% | 8.5% | 28.5% | Review representative cases manually before changing runtime rules. |
-| custom_or_modified | 2 | deterministic | 0.0% | 0.0% | 0.0% | 75.7% | 75.7% | 75.7% | Review identity/query-anchor rules; preserve high-signal year, series, color, premium/mainline, and custom tokens more deliberately. |
-| unclassified | 2 | deterministic | 100.0% | 50.0% | 50.0% | 100.0% | 90.0% | 90.0% | Review representative cases manually before changing runtime rules. |
 
 ### Top representative cases by failure category
 
@@ -62,10 +61,10 @@ This report uses human identity labels only. Evidence precision/recall is intent
 | Case | Expected keyword | Deterministic keyword | Full multimodal keyword |
 |---|---|---|---|
 | `ui-scan-cf9cd809-6318-4f28-a9cc-63e1e35e691c` | Hot Wheels HW Metro 6/10 Dodge Van 55/250 Best Buy Exclusive Blue | 2022 hot wheels exclusive dodge japan race | 2022 hot wheels exclusive dodge van japan race series |
+| `ui-scan-89991151-a3cf-40a4-a6f7-73c6a60b95fa` | M2 Machine Target Exclusive 1956 Ford F-100 Truck | set of 2023 m2 machines 64 die cast | 2023 m2 machines ground pounders 1:64 set of 6 storage sleeve |
+| `ui-scan-734393fd-6b6a-4e78-8f40-fea03f233693` | M2 Machines Coca Cola 1959 VW Microbus Deluxe USA Share A Coke With Mom | m2 machines vw bus | m2 machines coca cola 1959 volkswagen microbus deluxe |
 | `ui-scan-81e74836-de00-4ff4-a859-1b52d2781622` | Hot Wheels Fast Transit 1/5 Hot Wheels High Green | hot wheels high green hw fast transit number and unopened | hot wheels bus sekolah |
-| `ui-scan-286fe179-42b8-4120-806d-3b691ef63bab` | 2003 Hot Wheels #17 First Editions  SWITCHBACK Orange | hot wheels short 2000 hw switchback orange no | hot wheels short card 2000 hw switchback orange 5/42 |
-| `ui-scan-86817101-e350-4786-9c1f-1bf804835881` | Hot Wheels Silver Series Performance Trucks Silverado Trail Boss LT | hot wheels 2019 chevrolet silverado trail boss lt car light brown buy at firstcry | hot wheels 2019 chevrolet silverado trail boss lt light brown |
-| `ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d` | Hot Wheels XL Toyota Supra Greddy 1:43 | hot wheels 82 toyota supra premium world tour | hot wheels 82 toyota supra premium world tour |
+| `ui-scan-e8f3d866-f804-481c-b9db-562328252906` | Hot Wheels Premium Fast & Furious Fast Superstars 1/5 Nissan Skyline GTR (R34) | hot wheels 2017 retro entertainment fast furious nissan skyline gt r r34 | hot wheels 2017 retro entertainment fast & furious nissan skyline gt-r r34 |
 
 #### year_mismatch
 
@@ -77,6 +76,26 @@ This report uses human identity labels only. Evidence precision/recall is intent
 | `ui-scan-db2a9915-cf14-4c45-aaf3-93a6bbe8e28a` | Hot Wheels Fast & Furious 1970 Chevrolet Chevelle SS 1/5 |  |  |
 | `ui-scan-1a5ee824-ba7c-469d-9b23-b1b685087805` | 2011 Hot Wheels ‘72 Ford Grab Torino Sport New Models |  |  |
 
+#### wrong_casting
+
+| Case | Expected keyword | Deterministic keyword | Full multimodal keyword |
+|---|---|---|---|
+| `ui-scan-94924827-a304-4b74-958d-5e9dff28a924` | 2013 Hot Wheels Treasure Hunt #17 HW City-HW Rescue ‘10 CAMARO SS Black | hot wheels 70 mustang boss 429 special limited edition street machines momc etsy | hot wheels '70 mustang boss 429 special limited edition street machines #4/4 |
+| `ui-scan-afecd2a8-c573-4ea1-8609-76a6771e1f29` | Hot Wheels 2024 Premium Boulevard De Tomaso Pantera Gruppo 4 | 1977 miniauto | 1977 miniauto |
+| `ui-scan-ce94c79c-216a-4704-974f-46c19d5a273a` | Auto World Speedway 2020 Ford F-150 Lariat red | hot wheels cool classics 29 ford pickup it has a spectrafrost finish and is | hot wheels cool classics '29 ford pickup spectrafrost |
+| `ui-scan-89991151-a3cf-40a4-a6f7-73c6a60b95fa` | M2 Machine Target Exclusive 1956 Ford F-100 Truck | set of 2023 m2 machines 64 die cast | 2023 m2 machines ground pounders 1:64 set of 6 storage sleeve |
+| `ui-scan-734393fd-6b6a-4e78-8f40-fea03f233693` | M2 Machines Coca Cola 1959 VW Microbus Deluxe USA Share A Coke With Mom | m2 machines vw bus | m2 machines coca cola 1959 volkswagen microbus deluxe |
+
+#### mainline_premium_mismatch
+
+| Case | Expected keyword | Deterministic keyword | Full multimodal keyword |
+|---|---|---|---|
+| `ui-scan-afecd2a8-c573-4ea1-8609-76a6771e1f29` | Hot Wheels 2024 Premium Boulevard De Tomaso Pantera Gruppo 4 | 1977 miniauto | 1977 miniauto |
+| `ui-scan-e8f3d866-f804-481c-b9db-562328252906` | Hot Wheels Premium Fast & Furious Fast Superstars 1/5 Nissan Skyline GTR (R34) | hot wheels 2017 retro entertainment fast furious nissan skyline gt r r34 | hot wheels 2017 retro entertainment fast & furious nissan skyline gt-r r34 |
+| `ui-scan-86817101-e350-4786-9c1f-1bf804835881` | Hot Wheels Silver Series Performance Trucks Silverado Trail Boss LT | hot wheels 2019 chevrolet silverado trail boss lt car light brown buy at firstcry | hot wheels 2019 chevrolet silverado trail boss lt light brown |
+| `ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d` | Hot Wheels XL Toyota Supra Greddy 1:43 | hot wheels 82 toyota supra premium world tour | hot wheels 82 toyota supra premium world tour |
+| `ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0` | 2015 Hot Wheels HW Off Road - Kmart Exclusive - Subaru Brat - Pearl Yellow | hot wheels 2015 hw off road subaru brat die cast | hot wheels 2015 hw off-road subaru brat tan #123/250 |
+
 #### color_variant_mismatch
 
 | Case | Expected keyword | Deterministic keyword | Full multimodal keyword |
@@ -87,45 +106,25 @@ This report uses human identity labels only. Evidence precision/recall is intent
 | `ui-scan-cf9cd809-6318-4f28-a9cc-63e1e35e691c` | Hot Wheels HW Metro 6/10 Dodge Van 55/250 Best Buy Exclusive Blue | 2022 hot wheels exclusive dodge japan race | 2022 hot wheels exclusive dodge van japan race series |
 | `ui-scan-5b5d7152-42ea-42cf-bbaf-360395bc8da2` | Hot Wheels 2016 Walmart Exclusive Red BMW M1 | hot wheels bmw | hot wheels bmw |
 
-#### casting_token_loss
-
-| Case | Expected keyword | Deterministic keyword | Full multimodal keyword |
-|---|---|---|---|
-| `ui-scan-07cca827-b0af-47d0-a76b-aedcb54cc366` | Hot Wheels Retro Racers Shelby Cobra 427 S/C 1:64 Yellow |  |  |
-| `ui-scan-c2485278-8936-47f6-91da-684b4f6b0e7a` | Hot Wheels HW Race Day 5/10 Shelby Cobra Daytona Coupe |  |  |
-| `ui-scan-e34c1feb-68e7-4240-8293-6cba1bb810c2` | Hot Wheels Faster Than Ever  Ford Shelby GT-500 Super Snake |  |  |
-| `ui-scan-310c1867-3a80-4e0a-bd0d-e3f6bdb55837` | Hot Wheels - 2026 Nightspeed 3/10 2018 Honda Civic Type R |  |  |
-| `ui-scan-94924827-a304-4b74-958d-5e9dff28a924` | 2013 Hot Wheels Treasure Hunt #17 HW City-HW Rescue ‘10 CAMARO SS Black | hot wheels 70 mustang boss 429 special limited edition street machines momc etsy | hot wheels '70 mustang boss 429 special limited edition street machines #4/4 |
-
-#### sold_zero_result
-
-| Case | Expected keyword | Deterministic keyword | Full multimodal keyword |
-|---|---|---|---|
-| `ui-scan-07cca827-b0af-47d0-a76b-aedcb54cc366` | Hot Wheels Retro Racers Shelby Cobra 427 S/C 1:64 Yellow |  |  |
-| `ui-scan-c2485278-8936-47f6-91da-684b4f6b0e7a` | Hot Wheels HW Race Day 5/10 Shelby Cobra Daytona Coupe |  |  |
-| `ui-scan-e34c1feb-68e7-4240-8293-6cba1bb810c2` | Hot Wheels Faster Than Ever  Ford Shelby GT-500 Super Snake |  |  |
-| `ui-scan-310c1867-3a80-4e0a-bd0d-e3f6bdb55837` | Hot Wheels - 2026 Nightspeed 3/10 2018 Honda Civic Type R |  |  |
-| `ui-scan-afecd2a8-c573-4ea1-8609-76a6771e1f29` | Hot Wheels 2024 Premium Boulevard De Tomaso Pantera Gruppo 4 | 1977 miniauto | 1977 miniauto |
-
-#### mainline_premium_mismatch
-
-| Case | Expected keyword | Deterministic keyword | Full multimodal keyword |
-|---|---|---|---|
-| `ui-scan-afecd2a8-c573-4ea1-8609-76a6771e1f29` | Hot Wheels 2024 Premium Boulevard De Tomaso Pantera Gruppo 4 | 1977 miniauto | 1977 miniauto |
-| `ui-scan-e8f3d866-f804-481c-b9db-562328252906` | Hot Wheels Premium Fast & Furious Fast Superstars 1/5 Nissan Skyline GTR (R34) | hot wheels 2017 retro entertainment fast furious nissan skyline gt r r34 | hot wheels 2017 retro entertainment fast & furious nissan skyline gt-r r34 |
-| `ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d` | Hot Wheels XL Toyota Supra Greddy 1:43 | hot wheels 82 toyota supra premium world tour | hot wheels 82 toyota supra premium world tour |
-| `ui-scan-89c7805b-5226-494a-b7c1-767e6963fd70` | Hot Wheels Premium Boulevard Custom '01 Acura Integra purplr | hot wheels custom 01 acura integra gsr | hot wheels custom '01 acura integra gsr |
-| `ui-scan-27e506f5-3603-4e8b-8b60-d1f43596e3b4` | Hot Wheels  '83 Chevy Silverado baby blue | 2025 hot wheels case h 83 chevy silverado hw hot | 2025 hot wheels mainline case h '83 chevy silverado hw hot trucks |
-
-#### all_candidates_wrong
+#### lot_or_multipack
 
 | Case | Expected keyword | Deterministic keyword | Full multimodal keyword |
 |---|---|---|---|
 | `ui-scan-89991151-a3cf-40a4-a6f7-73c6a60b95fa` | M2 Machine Target Exclusive 1956 Ford F-100 Truck | set of 2023 m2 machines 64 die cast | 2023 m2 machines ground pounders 1:64 set of 6 storage sleeve |
 | `ui-scan-734393fd-6b6a-4e78-8f40-fea03f233693` | M2 Machines Coca Cola 1959 VW Microbus Deluxe USA Share A Coke With Mom | m2 machines vw bus | m2 machines coca cola 1959 volkswagen microbus deluxe |
-| `ui-scan-5b5d7152-42ea-42cf-bbaf-360395bc8da2` | Hot Wheels 2016 Walmart Exclusive Red BMW M1 | hot wheels bmw | hot wheels bmw |
 | `ui-scan-e8f3d866-f804-481c-b9db-562328252906` | Hot Wheels Premium Fast & Furious Fast Superstars 1/5 Nissan Skyline GTR (R34) | hot wheels 2017 retro entertainment fast furious nissan skyline gt r r34 | hot wheels 2017 retro entertainment fast & furious nissan skyline gt-r r34 |
+| `ui-scan-0446b222-7094-400e-91d1-8a24faa4af26` | Hot Wheels Car Culture Mercedes-Benz Sprinter Deutschland Design Premium | hot wheels die cast premium set deutschland design set inc porsche audi mercedes | hot wheels premium deutschland design set porsche audi mercedes |
 | `ui-scan-ec9990a1-8781-4716-86f3-e441fa07c603` | Hot Wheels Compact Kings 1985 Honda City Turbo II | hot wheels hotwheels 2026 85 honda turbo city ii price reviews | hot wheels 2026 85 honda turbo city ii |
+
+#### sth_th_contamination
+
+| Case | Expected keyword | Deterministic keyword | Full multimodal keyword |
+|---|---|---|---|
+| `ui-scan-e34c1feb-68e7-4240-8293-6cba1bb810c2` | Hot Wheels Faster Than Ever  Ford Shelby GT-500 Super Snake |  |  |
+| `ui-scan-94924827-a304-4b74-958d-5e9dff28a924` | 2013 Hot Wheels Treasure Hunt #17 HW City-HW Rescue ‘10 CAMARO SS Black | hot wheels 70 mustang boss 429 special limited edition street machines momc etsy | hot wheels '70 mustang boss 429 special limited edition street machines #4/4 |
+| `ui-scan-cf9cd809-6318-4f28-a9cc-63e1e35e691c` | Hot Wheels HW Metro 6/10 Dodge Van 55/250 Best Buy Exclusive Blue | 2022 hot wheels exclusive dodge japan race | 2022 hot wheels exclusive dodge van japan race series |
+| `ui-scan-734393fd-6b6a-4e78-8f40-fea03f233693` | M2 Machines Coca Cola 1959 VW Microbus Deluxe USA Share A Coke With Mom | m2 machines vw bus | m2 machines coca cola 1959 volkswagen microbus deluxe |
+| `ui-scan-286fe179-42b8-4120-806d-3b691ef63bab` | 2003 Hot Wheels #17 First Editions  SWITCHBACK Orange | hot wheels short 2000 hw switchback orange no | hot wheels short card 2000 hw switchback orange 5/42 |
 
 
 ## Review priority buckets

@@ -68,12 +68,100 @@
         "title": "2026 Hot Wheels Silver Series PANTONE SERIES NISSAN FAIRLADY Z"
       }
     ],
-    "expected_decisions": [],
+    "expected_decisions": [
+      {
+        "evidence_id": "11502519514562009428",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "conflicting_color",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4532580722779585380",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "conflicting_color",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4431786801974977429",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "conflicting_color",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12674440591835163649",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12800961431907695280",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2734200327800437164",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "conflicting_color",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "18387228277587816395",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "conflicting_color",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      }
+    ],
     "sold": []
   },
   "failure_categories": [
     "ambiguous_variant",
-    "color_variant_mismatch"
+    "color_variant_mismatch",
+    "wrong_casting"
   ],
   "identity": {
     "critical_tokens": [
@@ -94,7 +182,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending. Evidence decisions inferred with strict deterministic title-vs-human-identity matching; review_status intentionally unchanged because these are identity-derived labels, not manual evidence review.",
   "recognition": {
     "expected_candidate": "2026 Hot Wheels Silver Series Pantone  Blue Nissan Fairlady Z",
     "raw_candidates": [

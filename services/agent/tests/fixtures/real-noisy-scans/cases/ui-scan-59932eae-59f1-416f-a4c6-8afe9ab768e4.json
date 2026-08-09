@@ -266,11 +266,450 @@
         "title": "Hot Wheels Vintage Club 1968 Alfa Romeo Gtv6 30 Diecast Car"
       }
     ],
-    "expected_decisions": [],
+    "expected_decisions": [
+      {
+        "evidence_id": "4525296668306832829",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "8726013375583395850",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "6633882019835489652",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "15437425301358231317",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "3896967198875515538",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "7439501402400315308",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12491675008276015372",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "18028568515032270184",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4442499648944043889",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2383968279980030267",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.60",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12254471832482816082",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4650865136112606814",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2144386405917476968",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11411378293874450076",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12451856367915507674",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12449490623198302021",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "18337218429668557790",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11790416527598131047",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11604942227430166673",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "908439685454811884",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "3482275479430249956",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "821807003204656302",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14833744138750952458",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "13001177637131982607",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "946619288580934086",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "235470035638217072",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "6714992128589895521",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11756148372279283052",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.40",
+          "missing_expected_variant",
+          "accessory_or_playset_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "785431121713198877",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.60",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      }
+    ],
     "sold": []
   },
   "failure_categories": [
-    "ambiguous_variant"
+    "ambiguous_variant",
+    "series_mismatch",
+    "mainline_premium_mismatch",
+    "wrong_casting"
   ],
   "identity": {
     "critical_tokens": [
@@ -293,7 +732,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending. Evidence decisions inferred with strict deterministic title-vs-human-identity matching; review_status intentionally unchanged because these are identity-derived labels, not manual evidence review.",
   "recognition": {
     "expected_candidate": "HOT WHEELS PREMIUM CAR CULTURE WORLD TOUR SERIES ALFA ROMEO GTV6 3.0",
     "raw_candidates": [

@@ -248,13 +248,421 @@
         "title": "2024 Hot Wheels Fast And Furious Hw Decades Of Fast Hummer H1 Hnr88"
       }
     ],
-    "expected_decisions": [],
+    "expected_decisions": [
+      {
+        "evidence_id": "6716222792057132419",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "5233424190981109489",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14321400259524823351",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "9729506043321270287",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14318483453346919181",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "17983365036810938666",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1435190384017351969",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11245078759859213234",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14947473683843827681",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "15857648357643230659",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "10765323150939695754",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "8095151000828577999",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "10364218837027884988",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2205374970589711648",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "16130804514176249335",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1130147447888463629",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "conflicting_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "8761734895267498075",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12787447872308824238",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14085185982036833815",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "conflicting_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "17151917925072193232",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "conflicting_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "7315907126906218002",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1097141120784272710",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "conflicting_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "13543030553786691691",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "16826630508337547900",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12574852104230561998",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "16015424393444161095",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "6316998631983599028",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_color",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      }
+    ],
     "sold": []
   },
   "failure_categories": [
     "series_mismatch",
     "ambiguous_variant",
-    "color_variant_mismatch"
+    "color_variant_mismatch",
+    "mainline_premium_mismatch"
   ],
   "identity": {
     "critical_tokens": [
@@ -275,7 +683,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending. Evidence decisions inferred with strict deterministic title-vs-human-identity matching; review_status intentionally unchanged because these are identity-derived labels, not manual evidence review.",
   "recognition": {
     "expected_candidate": "HOT WHEELS  FAST & FURIOUS HUMMER H1 silver series",
     "raw_candidates": [

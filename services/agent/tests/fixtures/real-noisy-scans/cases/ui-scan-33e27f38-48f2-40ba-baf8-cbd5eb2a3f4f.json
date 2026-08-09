@@ -248,12 +248,421 @@
         "title": "Hot Wheels #207 '20 Toyota Tacoma White Baja Blazers 4/10 X2 - New Toys & Collectibles | Color: White"
       }
     ],
-    "expected_decisions": [],
+    "expected_decisions": [
+      {
+        "evidence_id": "14107952768490003715",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "18228574436179075400",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11900821308325024793",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "13920796452353258388",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12239685092988966693",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1172766808763817827",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "conflicting_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14563922974850902599",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "6193282601341775830",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "5274647229169900084",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "16914378283056905459",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "855390436337778783",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "conflicting_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11138428698712507549",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "9022822205791192048",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "13104641537400457788",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "conflicting_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "393449937567310182",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "lot_or_multipack",
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "lot_or_multipack_title",
+          "accessory_or_playset_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2614420954241329202",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "3918451358557034930",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11107267085854037937",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12563194036387166138",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2457136990239760279",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4916442285130090731",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "7380579571684844174",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "lot_or_multipack_title",
+          "accessory_or_playset_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "3382335468134165660",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "color_variant_mismatch",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_color",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14005551014732177425",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "841951759677325755",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4576344506672020620",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "lot_or_multipack_title",
+          "accessory_or_playset_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "8471638721390191089",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      }
+    ],
     "sold": []
   },
   "failure_categories": [
     "series_mismatch",
-    "ambiguous_variant"
+    "ambiguous_variant",
+    "wrong_casting",
+    "color_variant_mismatch",
+    "lot_or_multipack"
   ],
   "identity": {
     "critical_tokens": [
@@ -271,7 +680,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending. Evidence decisions inferred with strict deterministic title-vs-human-identity matching; review_status intentionally unchanged because these are identity-derived labels, not manual evidence review.",
   "recognition": {
     "expected_candidate": "Hot Wheels '20 Toyota Tacoma Baja Blazers",
     "raw_candidates": [

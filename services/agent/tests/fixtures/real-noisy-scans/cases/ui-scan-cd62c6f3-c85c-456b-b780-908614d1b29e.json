@@ -257,7 +257,344 @@
         "title": "Hot Wheels Crooze Bedtime 052 2004 First Editions 52/100"
       }
     ],
-    "expected_decisions": [],
+    "expected_decisions": [
+      {
+        "evidence_id": "17516571988791678270",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "5297840765040703242",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "5676639924771937878",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4128686573273465914",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4121890289233747724",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "13124794974524373292",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12801696442846513148",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "579539242913267290",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "7860351509240701700",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4756334499285361104",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "3723644383408119591",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "6794204075151088286",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "5475421323524571793",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "18050283607879756673",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "15008212672348531937",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2272306789024013675",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "16673574255742537582",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1952265475370742208",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1253341808526585277",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "7164958927515521383",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14417157172960082157",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2004981777951846126",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "6347207682056281847",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "803144012436942263",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "15901234192117223541",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1776248869575803780",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11664145024611063819",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "7980498939986067743",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      }
+    ],
     "sold": []
   },
   "failure_categories": [
@@ -287,7 +624,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending. Evidence decisions inferred with strict deterministic title-vs-human-identity matching; review_status intentionally unchanged because these are identity-derived labels, not manual evidence review.",
   "recognition": {
     "expected_candidate": "2004 Hot Wheels Crooze Bedtime First Editions Series 52 OF 100 # 052",
     "raw_candidates": [

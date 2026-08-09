@@ -59,11 +59,124 @@
         "title": "Hot Wheels 17 Ford F-150 Raptor Blue #178 Mainline 2025 Case J Case K | New Toys1"
       }
     ],
-    "expected_decisions": [],
+    "expected_decisions": [
+      {
+        "evidence_id": "1830995056894680445",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12882127814799895846",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.57",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "16566530276829686564",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.57",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "15334379887991928666",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch",
+          "ambiguous_variant",
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.57",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4437056169072832742",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.71",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "3401061036859253174",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "series_mismatch",
+          "ambiguous_variant",
+          "year_mismatch",
+          "mainline_premium_mismatch",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.71",
+          "missing_expected_series",
+          "missing_expected_variant",
+          "conflicting_year",
+          "premium_mainline_signal_mismatch",
+          "lot_or_multipack_title",
+          "accessory_or_playset_title",
+          "rejected_strict_identity_match"
+        ]
+      }
+    ],
     "sold": []
   },
   "failure_categories": [
-    "year_mismatch"
+    "year_mismatch",
+    "series_mismatch",
+    "ambiguous_variant",
+    "wrong_casting",
+    "mainline_premium_mismatch",
+    "lot_or_multipack"
   ],
   "identity": {
     "critical_tokens": [
@@ -88,7 +201,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending. Evidence decisions inferred with strict deterministic title-vs-human-identity matching; review_status intentionally unchanged because these are identity-derived labels, not manual evidence review.",
   "recognition": {
     "expected_candidate": "2024 Hot Wheels Premium Car Culture 2-Pack Ford Bronco R & \u201917 Ford F-150 Raptor",
     "raw_candidates": [

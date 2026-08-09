@@ -86,7 +86,89 @@
         "title": "Hot Wheels 1985 HONDA CR-X PEANUTS SNOOPY 75 YEARS SILVER SERIES - New Toys & Collectibles"
       }
     ],
-    "expected_decisions": [],
+    "expected_decisions": [
+      {
+        "evidence_id": "6773494901458743529",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1743517339681238856",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "16669461277271097797",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "6344690726267165868",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "10976430596527701895",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2868133953709399601",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14317865192899504996",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2409009804421555897",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "17106429341387027400",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      }
+    ],
     "sold": []
   },
   "failure_categories": [
@@ -116,7 +198,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending. Evidence decisions inferred with strict deterministic title-vs-human-identity matching; review_status intentionally unchanged because these are identity-derived labels, not manual evidence review.",
   "recognition": {
     "expected_candidate": "Hot Wheels '85 Honda CR-X HW '24 Peanuts Silver Series 2/5",
     "raw_candidates": [

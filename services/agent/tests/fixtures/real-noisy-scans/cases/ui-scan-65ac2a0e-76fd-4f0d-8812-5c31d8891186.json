@@ -104,13 +104,150 @@
         "title": "2023 Hot Wheels Target Exclusive Ford Escort Rs2000, Red Edition 1/12,"
       }
     ],
-    "expected_decisions": [],
+    "expected_decisions": [
+      {
+        "evidence_id": "1599754227163693993",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2074012708922190085",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "13195299406990878336",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "16392519187158825097",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14616569995212916938",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1643553470086537180",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "mainline_premium_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "premium_mainline_signal_mismatch",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11745340507451202074",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "13530196593028513821",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1868719735621898318",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4361526486639426021",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "lot_or_multipack_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "13515275758002929884",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "series_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "missing_expected_series",
+          "rejected_strict_identity_match"
+        ]
+      }
+    ],
     "sold": []
   },
   "failure_categories": [
     "series_mismatch",
     "year_mismatch",
-    "ambiguous_variant"
+    "ambiguous_variant",
+    "mainline_premium_mismatch",
+    "lot_or_multipack"
   ],
   "identity": {
     "critical_tokens": [
@@ -128,7 +265,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending. Evidence decisions inferred with strict deterministic title-vs-human-identity matching; review_status intentionally unchanged because these are identity-derived labels, not manual evidence review.",
   "recognition": {
     "expected_candidate": "Hot Wheels Red Edition Ford Escort RS2000",
     "raw_candidates": [

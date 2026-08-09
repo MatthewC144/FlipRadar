@@ -334,6 +334,50 @@ class ConditionalEvidenceRelevanceVerifierTests(unittest.TestCase):
             decision.risk_flags or [],
         )
 
+    def test_rejects_high_active_asking_variant_signal_missing_from_identity(
+        self,
+    ) -> None:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+
+        result = verifier.verify(
+            normalized_identity="hot wheels 55 chevy bel air gasser",
+            evidence=[
+                evidence(
+                    "Hot Wheels '55 Chevy Bel Air Gasser - RLC (2015)",
+                    amount="1500.00",
+                    reference="rlc-title-only",
+                )
+            ],
+        )
+
+        self.assertEqual(result.accepted_count, 0)
+        self.assertEqual(result.rejected_count, 1)
+        self.assertIn(
+            "high_active_asking_variant_signal_not_in_identity",
+            result.rejection_reasons,
+        )
+
+    def test_rejects_high_active_asking_with_distinctive_identity_gap(self) -> None:
+        verifier = DeterministicEvidenceRelevanceVerifier()
+
+        result = verifier.verify(
+            normalized_identity="hot wheels 55 chevy bel air gasser",
+            evidence=[
+                evidence(
+                    "Hot Wheels RLC Gasser",
+                    amount="1500.00",
+                    identity_match=0.96,
+                    reference="too-generic-high-price",
+                )
+            ],
+        )
+
+        self.assertEqual(result.accepted_count, 0)
+        self.assertIn(
+            "high_active_asking_distinctive_identity_gap",
+            result.rejection_reasons,
+        )
+
     def test_accepts_supported_high_active_asking_with_risk_flag(self) -> None:
         verifier = DeterministicEvidenceRelevanceVerifier()
         cases = [

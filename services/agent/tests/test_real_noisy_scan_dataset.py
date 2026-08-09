@@ -12,8 +12,11 @@ from flipradar_agent.real_noisy_scan_dataset import (
 )
 from flipradar_agent.real_noisy_scan_labeling import (
     _read_xlsx_rows,
+    audit_balanced_acceptance,
+    compare_evidence_decision_strictness,
     export_evidence_labeling_queue,
     export_labeling_queue,
+    infer_evidence_decisions_from_human_identity,
     infer_failure_categories_from_identity_diff,
 )
 from flipradar_agent.real_noisy_scan_comparison import (
@@ -283,7 +286,7 @@ class RealNoisyScanDatasetTests(unittest.TestCase):
             "hot wheels ferrari f40 red",
         )
 
-    def test_exports_evidence_labeling_queue_without_acceptance_inference(self) -> None:
+    def test_exports_evidence_labeling_queue_with_existing_decisions(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "cases").mkdir()
@@ -313,8 +316,208 @@ class RealNoisyScanDatasetTests(unittest.TestCase):
         self.assertIn("human_expected_accepted", csv_text)
         self.assertIn("active-1", csv_text)
         self.assertIn("Hot Wheels Ferrari F40 Red Carded Mainline", markdown_text)
-        self.assertIn("Fill `human_expected_accepted`", markdown_text)
-        self.assertNotIn("active-1,true", csv_text)
+        self.assertIn("Fill or review `human_expected_accepted`", markdown_text)
+        self.assertIn("active-1,active_listing_proxy,1,6.99,USD,serper-shopping,Hot Wheels Ferrari F40 Red Carded Mainline", csv_text)
+        self.assertIn("true", csv_text)
+
+    def test_infers_evidence_decisions_from_human_identity_strictly(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "cases").mkdir()
+            case = _valid_case(case_id="hotwheels-camaro")
+            case["review_status"] = "pending_human_label"
+            case["failure_categories"] = []
+            case["identity"] = {
+                "expected_brand": "Hot Wheels",
+                "expected_year": None,
+                "expected_casting": "1967 Chevy Camaro Offroad",
+                "expected_series": "Fast & Furious",
+                "expected_variant": "Premium",
+                "expected_pricing_keyword": (
+                    "hot wheels fast furious 1967 chevy camaro offroad premium"
+                ),
+                "critical_tokens": [
+                    "hot wheels",
+                    "fast",
+                    "furious",
+                    "1967",
+                    "chevy",
+                    "camaro",
+                    "offroad",
+                    "premium",
+                ],
+            }
+            case["evidence"]["active"] = [
+                {
+                    "evidence_id": "active-good",
+                    "title": (
+                        "Hot Wheels Premium Fast & Furious 1967 Chevy Camaro "
+                        "Offroad Carded"
+                    ),
+                    "amount": "6.99",
+                    "currency": "USD",
+                    "source": "serper-shopping",
+                    "evidence_kind": "active_listing_proxy",
+                    "provider_rank": 1,
+                },
+                {
+                    "evidence_id": "active-sth-wrong",
+                    "title": (
+                        "Hot Wheels W/ Protector Red 2025 Super Treasure Hunt "
+                        "Chevy Camaro"
+                    ),
+                    "amount": "149.99",
+                    "currency": "USD",
+                    "source": "serper-shopping",
+                    "evidence_kind": "active_listing_proxy",
+                    "provider_rank": 2,
+                },
+                {
+                    "evidence_id": "active-lot",
+                    "title": "Hot Wheels Fast & Furious Camaro Lot Set Bundle",
+                    "amount": "24.99",
+                    "currency": "USD",
+                    "source": "serper-shopping",
+                    "evidence_kind": "active_listing_proxy",
+                    "provider_rank": 3,
+                },
+            ]
+            case["evidence"]["expected_decisions"] = []
+            (root / "cases" / "hotwheels-camaro.json").write_text(
+                json.dumps(case),
+                encoding="utf-8",
+            )
+            (root / "manifest.json").write_text(
+                json.dumps(_manifest(cases=["cases/hotwheels-camaro.json"])),
+                encoding="utf-8",
+            )
+
+            result = infer_evidence_decisions_from_human_identity(
+                manifest_path=root / "manifest.json",
+                write=True,
+            )
+            updated_case = json.loads(
+                (root / "cases" / "hotwheels-camaro.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            decisions = {
+                decision["evidence_id"]: decision
+                for decision in updated_case["evidence"]["expected_decisions"]
+            }
+            validate_dataset(root / "manifest.json")
+
+        self.assertEqual(result.evidence_row_count, 3)
+        self.assertEqual(result.accepted_count, 1)
+        self.assertEqual(result.rejected_count, 2)
+        self.assertTrue(decisions["active-good"]["expected_accepted"])
+        self.assertFalse(decisions["active-sth-wrong"]["expected_accepted"])
+        self.assertIn(
+            "sth_th_contamination",
+            decisions["active-sth-wrong"]["expected_rejection_reasons"],
+        )
+        self.assertFalse(decisions["active-lot"]["expected_accepted"])
+        self.assertIn(
+            "lot_or_multipack",
+            decisions["active-lot"]["expected_rejection_reasons"],
+        )
+        self.assertIn("sth_th_contamination", updated_case["failure_categories"])
+        self.assertIn("lot_or_multipack", updated_case["failure_categories"])
+        self.assertIn("Evidence decisions inferred", updated_case["label_notes"])
+
+    def test_compares_strict_and_balanced_evidence_decisions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "cases").mkdir()
+            case = _valid_case(case_id="hotwheels-camaro")
+            case["review_status"] = "pending_human_label"
+            case["identity"] = {
+                "expected_brand": "Hot Wheels",
+                "expected_year": None,
+                "expected_casting": "1967 Chevy Camaro Offroad",
+                "expected_series": "Fast & Furious",
+                "expected_variant": None,
+                "expected_pricing_keyword": (
+                    "hot wheels fast furious 1967 chevy camaro offroad"
+                ),
+                "critical_tokens": [
+                    "hot wheels",
+                    "fast",
+                    "furious",
+                    "1967",
+                    "chevy",
+                    "camaro",
+                    "offroad",
+                ],
+            }
+            case["evidence"]["active"] = [
+                {
+                    "evidence_id": "active-missing-series",
+                    "title": "Hot Wheels 1967 Chevy Camaro Offroad Carded",
+                    "amount": "6.99",
+                    "currency": "USD",
+                    "source": "serper-shopping",
+                    "evidence_kind": "active_listing_proxy",
+                    "provider_rank": 1,
+                }
+            ]
+            case["evidence"]["expected_decisions"] = []
+            (root / "cases" / "hotwheels-camaro.json").write_text(
+                json.dumps(case),
+                encoding="utf-8",
+            )
+            (root / "manifest.json").write_text(
+                json.dumps(_manifest(cases=["cases/hotwheels-camaro.json"])),
+                encoding="utf-8",
+            )
+
+            result = compare_evidence_decision_strictness(
+                manifest_path=root / "manifest.json",
+                output_dir=root / "evidence-comparison",
+            )
+            persisted_case = json.loads(
+                (root / "cases" / "hotwheels-camaro.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            markdown_text = result.markdown_path.read_text(encoding="utf-8")
+
+        self.assertEqual(result.summary["strict"]["accepted_count"], 0)
+        self.assertEqual(result.summary["balanced"]["accepted_count"], 1)
+        self.assertEqual(
+            result.summary["delta"]["strict_rejected_balanced_accepted"],
+            1,
+        )
+        self.assertIn("missing_expected_series", markdown_text)
+        self.assertEqual(persisted_case["evidence"]["expected_decisions"], [])
+
+    def test_audits_balanced_acceptance_priority_rows(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            comparison_csv = root / "comparison.csv"
+            comparison_csv.write_text(
+                "\n".join(
+                    [
+                        "case_id,evidence_id,amount,strict_accepted,strict_reasons,balanced_accepted,balanced_reasons,balanced_risk_flags,title",
+                        "case-1,evidence-1,1500.00,False,series_mismatch,True,,\"identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series\",\"Hot Wheels RLC Gasser\"",
+                        "case-1,evidence-2,6.99,False,series_mismatch,True,,\"identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series\",\"Hot Wheels Gasser\"",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            result = audit_balanced_acceptance(
+                comparison_csv_path=comparison_csv,
+                output_dir=root / "audit",
+            )
+            markdown_text = result.markdown_path.read_text(encoding="utf-8")
+
+        self.assertEqual(result.summary["balanced_only_row_count"], 2)
+        self.assertEqual(result.summary["price_summary"]["max"], 1500.0)
+        self.assertEqual(len(result.summary["manual_review_priority_rows"]), 1)
+        self.assertIn("Do not promote balanced wholesale", result.summary["recommendation"])
+        self.assertIn("Manual-review priority rows", markdown_text)
 
     def test_evaluates_variant_snapshots_against_human_identity_labels(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

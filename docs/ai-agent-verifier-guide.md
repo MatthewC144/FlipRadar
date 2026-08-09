@@ -1,7 +1,7 @@
 # FlipRadar AI Agent Verifier Guide
 
 > Status: Production-oriented working guide
-> Last updated: 2026-08-04
+> Last updated: 2026-08-09
 > Audience: engineering implementation, product debugging, and portfolio/interview explanation
 > Related docs: `docs/ai-agent-workflow-architecture.md`, `docs/decisions/ai-verifier-abstraction.md`, `docs/provider-budget-policy.md`, `docs/rfcs/scan-state-machine-and-trace.md`
 
@@ -213,6 +213,37 @@ The current summary is:
 Identity AI is production path.
 Evidence AI is research path.
 Valuation stays deterministic.
+```
+
+#### Runtime evidence fast guard
+
+The evidence research path has already influenced production behavior, but not by enabling Evidence AI on every scan.
+
+The current live path uses a deterministic fast guard derived from evidence-labeling analysis. It targets the most expensive failure shape: high-price active listings that share some casting words with the target but actually refer to a rarer variant, premium line, RLC, STH, chase, convention item, NFT redemption, or other high-value channel.
+
+The guard is intentionally local and cheap:
+
+```text
+already retrieved listing rows
+→ token / regex checks
+→ reject risky high-price evidence before valuation
+```
+
+It does not call OpenAI, does not call another provider, and does not block the UI.
+
+Current high-price rejection examples:
+
+| Reason | Meaning |
+|---|---|
+| `high_active_asking_variant_signal_not_in_identity` | Listing title has a high-price variant signal that the selected product identity does not support. |
+| `high_active_asking_distinctive_identity_gap` | Listing price is high and the title lacks enough distinctive identity terms to safely value the target item. |
+
+This keeps the portfolio story honest:
+
+```text
+AI/eval identified the weakness.
+Deterministic policy shipped the fast fix.
+Evidence AI remains available for future benchmark work.
 ```
 
 ### 5.3 Image / candidate verifier

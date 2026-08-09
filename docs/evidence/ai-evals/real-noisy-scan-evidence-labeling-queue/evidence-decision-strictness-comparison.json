@@ -1,0 +1,3402 @@
+{
+  "balanced": {
+    "acceptance_rate": 0.5865853658536585,
+    "accepted_count": 962,
+    "case_count": 79,
+    "evidence_row_count": 1640,
+    "reason_counts": {
+      "ambiguous_variant": 1,
+      "color_variant_mismatch": 132,
+      "custom_or_modified": 51,
+      "lot_or_multipack": 54,
+      "mainline_premium_mismatch": 211,
+      "sth_th_contamination": 184,
+      "wrong_casting": 141,
+      "year_mismatch": 139
+    },
+    "rejected_count": 678,
+    "risk_flag_counts": {
+      "accepted_balanced_identity_match": 962,
+      "accessory_or_playset_title": 56,
+      "casting_recall_below_balanced:0.00": 55,
+      "casting_recall_below_balanced:0.20": 4,
+      "casting_recall_below_balanced:0.33": 8,
+      "casting_recall_below_balanced:0.40": 3,
+      "casting_recall_below_balanced:0.50": 14,
+      "casting_recall_below_balanced:0.57": 3,
+      "conflicting_color": 132,
+      "conflicting_year": 139,
+      "custom_or_modified_title": 51,
+      "digital_or_redemption_listing": 1,
+      "high_price_outlier_without_supporting_signal": 1,
+      "identity_derived_balanced": 1640,
+      "lot_or_multipack_title": 54,
+      "missing_expected_color": 357,
+      "missing_expected_series": 1318,
+      "missing_expected_variant": 978,
+      "premium_mainline_signal_mismatch": 206,
+      "rejected_balanced_identity_match": 678,
+      "treasure_hunt_signal_mismatch": 141
+    },
+    "skipped_case_count": 26
+  },
+  "case_rows": [
+    {
+      "balanced_accepted": 24,
+      "balanced_rejected": 1,
+      "case_id": "ui-scan-02913d6a-b421-41f1-9a6f-2aebbeaa8c78",
+      "strict_accepted": 24,
+      "strict_rejected": 1
+    },
+    {
+      "balanced_accepted": 1,
+      "balanced_rejected": 8,
+      "case_id": "ui-scan-03096ee6-dff5-4294-914b-0a60d3f78916",
+      "strict_accepted": 0,
+      "strict_rejected": 9
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 2,
+      "case_id": "ui-scan-0446b222-7094-400e-91d1-8a24faa4af26",
+      "strict_accepted": 0,
+      "strict_rejected": 2
+    },
+    {
+      "balanced_accepted": 20,
+      "balanced_rejected": 5,
+      "case_id": "ui-scan-091acccd-fa26-4166-9045-276d18d9d2c1",
+      "strict_accepted": 0,
+      "strict_rejected": 25
+    },
+    {
+      "balanced_accepted": 14,
+      "balanced_rejected": 24,
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "strict_accepted": 0,
+      "strict_rejected": 38
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 36,
+      "case_id": "ui-scan-09c195ee-d312-48ae-ba21-7dd3f6b1f12e",
+      "strict_accepted": 0,
+      "strict_rejected": 36
+    },
+    {
+      "balanced_accepted": 12,
+      "balanced_rejected": 0,
+      "case_id": "ui-scan-1e00982c-797d-4c03-9150-84699497048f",
+      "strict_accepted": 12,
+      "strict_rejected": 0
+    },
+    {
+      "balanced_accepted": 28,
+      "balanced_rejected": 6,
+      "case_id": "ui-scan-216a6769-7380-40b3-970e-c23d9716426e",
+      "strict_accepted": 4,
+      "strict_rejected": 30
+    },
+    {
+      "balanced_accepted": 21,
+      "balanced_rejected": 11,
+      "case_id": "ui-scan-21be5e58-1c6d-490e-872c-a5c93f438f35",
+      "strict_accepted": 0,
+      "strict_rejected": 32
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 31,
+      "case_id": "ui-scan-21d3cfb3-f593-4b09-af43-6724521f633d",
+      "strict_accepted": 0,
+      "strict_rejected": 31
+    },
+    {
+      "balanced_accepted": 5,
+      "balanced_rejected": 2,
+      "case_id": "ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7",
+      "strict_accepted": 0,
+      "strict_rejected": 7
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 2,
+      "case_id": "ui-scan-286fe179-42b8-4120-806d-3b691ef63bab",
+      "strict_accepted": 0,
+      "strict_rejected": 2
+    },
+    {
+      "balanced_accepted": 21,
+      "balanced_rejected": 6,
+      "case_id": "ui-scan-33e27f38-48f2-40ba-baf8-cbd5eb2a3f4f",
+      "strict_accepted": 0,
+      "strict_rejected": 27
+    },
+    {
+      "balanced_accepted": 25,
+      "balanced_rejected": 1,
+      "case_id": "ui-scan-3414f93c-4289-4521-a77e-0249ba15dce6",
+      "strict_accepted": 0,
+      "strict_rejected": 26
+    },
+    {
+      "balanced_accepted": 2,
+      "balanced_rejected": 14,
+      "case_id": "ui-scan-36959286-f71c-4879-9a13-c918d4be177e",
+      "strict_accepted": 0,
+      "strict_rejected": 16
+    },
+    {
+      "balanced_accepted": 23,
+      "balanced_rejected": 2,
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "strict_accepted": 0,
+      "strict_rejected": 25
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 19,
+      "case_id": "ui-scan-371a2853-fdf9-4417-9be4-31131adc7372",
+      "strict_accepted": 0,
+      "strict_rejected": 19
+    },
+    {
+      "balanced_accepted": 18,
+      "balanced_rejected": 9,
+      "case_id": "ui-scan-3864e6f9-dec1-44b1-824b-4cc463390a88",
+      "strict_accepted": 0,
+      "strict_rejected": 27
+    },
+    {
+      "balanced_accepted": 1,
+      "balanced_rejected": 1,
+      "case_id": "ui-scan-392e8cb1-5db3-4471-8512-78cee25b2707",
+      "strict_accepted": 0,
+      "strict_rejected": 2
+    },
+    {
+      "balanced_accepted": 8,
+      "balanced_rejected": 2,
+      "case_id": "ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a",
+      "strict_accepted": 3,
+      "strict_rejected": 7
+    },
+    {
+      "balanced_accepted": 9,
+      "balanced_rejected": 20,
+      "case_id": "ui-scan-59932eae-59f1-416f-a4c6-8afe9ab768e4",
+      "strict_accepted": 0,
+      "strict_rejected": 29
+    },
+    {
+      "balanced_accepted": 6,
+      "balanced_rejected": 27,
+      "case_id": "ui-scan-61d62252-0f5b-41a0-a952-2bcbd990a0d3",
+      "strict_accepted": 0,
+      "strict_rejected": 33
+    },
+    {
+      "balanced_accepted": 13,
+      "balanced_rejected": 17,
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "strict_accepted": 0,
+      "strict_rejected": 30
+    },
+    {
+      "balanced_accepted": 9,
+      "balanced_rejected": 2,
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "strict_accepted": 0,
+      "strict_rejected": 11
+    },
+    {
+      "balanced_accepted": 15,
+      "balanced_rejected": 2,
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "strict_accepted": 0,
+      "strict_rejected": 17
+    },
+    {
+      "balanced_accepted": 10,
+      "balanced_rejected": 14,
+      "case_id": "ui-scan-734393fd-6b6a-4e78-8f40-fea03f233693",
+      "strict_accepted": 0,
+      "strict_rejected": 24
+    },
+    {
+      "balanced_accepted": 3,
+      "balanced_rejected": 6,
+      "case_id": "ui-scan-74fcf754-8777-4592-86cc-5d86c0e5e219",
+      "strict_accepted": 0,
+      "strict_rejected": 9
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 10,
+      "case_id": "ui-scan-75476ed3-4e71-4882-8a52-c74bde5bb92f",
+      "strict_accepted": 0,
+      "strict_rejected": 10
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 15,
+      "case_id": "ui-scan-7679d0e8-c4e2-4fd5-920a-0ff03d9754d9",
+      "strict_accepted": 0,
+      "strict_rejected": 15
+    },
+    {
+      "balanced_accepted": 9,
+      "balanced_rejected": 8,
+      "case_id": "ui-scan-78141b7c-64d9-4cbc-824e-3ce1db8d2aaa",
+      "strict_accepted": 0,
+      "strict_rejected": 17
+    },
+    {
+      "balanced_accepted": 5,
+      "balanced_rejected": 21,
+      "case_id": "ui-scan-78980d42-fbc0-40ef-ba33-01283b2f2643",
+      "strict_accepted": 0,
+      "strict_rejected": 26
+    },
+    {
+      "balanced_accepted": 25,
+      "balanced_rejected": 1,
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "strict_accepted": 0,
+      "strict_rejected": 26
+    },
+    {
+      "balanced_accepted": 22,
+      "balanced_rejected": 6,
+      "case_id": "ui-scan-7e20ecfd-b69c-451d-97a9-6936c7597f12",
+      "strict_accepted": 5,
+      "strict_rejected": 23
+    },
+    {
+      "balanced_accepted": 3,
+      "balanced_rejected": 3,
+      "case_id": "ui-scan-7ef3db2a-7d0a-4edb-a7b7-a7da74ac0aee",
+      "strict_accepted": 0,
+      "strict_rejected": 6
+    },
+    {
+      "balanced_accepted": 6,
+      "balanced_rejected": 0,
+      "case_id": "ui-scan-81e74836-de00-4ff4-a859-1b52d2781622",
+      "strict_accepted": 0,
+      "strict_rejected": 6
+    },
+    {
+      "balanced_accepted": 6,
+      "balanced_rejected": 2,
+      "case_id": "ui-scan-82f2bd8c-4a9f-46fa-8b69-b68489338f9e",
+      "strict_accepted": 0,
+      "strict_rejected": 8
+    },
+    {
+      "balanced_accepted": 26,
+      "balanced_rejected": 1,
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "strict_accepted": 6,
+      "strict_rejected": 21
+    },
+    {
+      "balanced_accepted": 27,
+      "balanced_rejected": 8,
+      "case_id": "ui-scan-8430fd87-5194-43be-a189-ce396dc92858",
+      "strict_accepted": 0,
+      "strict_rejected": 35
+    },
+    {
+      "balanced_accepted": 13,
+      "balanced_rejected": 4,
+      "case_id": "ui-scan-86817101-e350-4786-9c1f-1bf804835881",
+      "strict_accepted": 0,
+      "strict_rejected": 17
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 8,
+      "case_id": "ui-scan-89991151-a3cf-40a4-a6f7-73c6a60b95fa",
+      "strict_accepted": 0,
+      "strict_rejected": 8
+    },
+    {
+      "balanced_accepted": 3,
+      "balanced_rejected": 30,
+      "case_id": "ui-scan-89c7805b-5226-494a-b7c1-767e6963fd70",
+      "strict_accepted": 0,
+      "strict_rejected": 33
+    },
+    {
+      "balanced_accepted": 1,
+      "balanced_rejected": 24,
+      "case_id": "ui-scan-8a492f32-a27a-4319-9d5c-76b47c781a48",
+      "strict_accepted": 1,
+      "strict_rejected": 24
+    },
+    {
+      "balanced_accepted": 5,
+      "balanced_rejected": 27,
+      "case_id": "ui-scan-8b4e2fd0-07cd-48af-988b-6ad012a974ea",
+      "strict_accepted": 0,
+      "strict_rejected": 32
+    },
+    {
+      "balanced_accepted": 9,
+      "balanced_rejected": 0,
+      "case_id": "ui-scan-8fd894d8-9b68-4991-b1ea-9e38c2110faf",
+      "strict_accepted": 9,
+      "strict_rejected": 0
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 4,
+      "case_id": "ui-scan-94924827-a304-4b74-958d-5e9dff28a924",
+      "strict_accepted": 0,
+      "strict_rejected": 4
+    },
+    {
+      "balanced_accepted": 16,
+      "balanced_rejected": 10,
+      "case_id": "ui-scan-96f1cb34-907e-49ca-a0d2-28b0dca6ab54",
+      "strict_accepted": 0,
+      "strict_rejected": 26
+    },
+    {
+      "balanced_accepted": 7,
+      "balanced_rejected": 23,
+      "case_id": "ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76",
+      "strict_accepted": 0,
+      "strict_rejected": 30
+    },
+    {
+      "balanced_accepted": 13,
+      "balanced_rejected": 2,
+      "case_id": "ui-scan-9b62ca20-8c31-4842-8585-ff88fba64f11",
+      "strict_accepted": 0,
+      "strict_rejected": 15
+    },
+    {
+      "balanced_accepted": 23,
+      "balanced_rejected": 1,
+      "case_id": "ui-scan-a1e8085d-5473-4c03-8317-34aa9d1ac917",
+      "strict_accepted": 0,
+      "strict_rejected": 24
+    },
+    {
+      "balanced_accepted": 6,
+      "balanced_rejected": 10,
+      "case_id": "ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993",
+      "strict_accepted": 0,
+      "strict_rejected": 16
+    },
+    {
+      "balanced_accepted": 22,
+      "balanced_rejected": 5,
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "strict_accepted": 0,
+      "strict_rejected": 27
+    },
+    {
+      "balanced_accepted": 28,
+      "balanced_rejected": 3,
+      "case_id": "ui-scan-a693ea4b-b1a3-42a7-bc1d-c972bc49aa64",
+      "strict_accepted": 0,
+      "strict_rejected": 31
+    },
+    {
+      "balanced_accepted": 15,
+      "balanced_rejected": 7,
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "strict_accepted": 0,
+      "strict_rejected": 22
+    },
+    {
+      "balanced_accepted": 2,
+      "balanced_rejected": 1,
+      "case_id": "ui-scan-b2eb568c-75f1-4043-a381-47ff3becd275",
+      "strict_accepted": 0,
+      "strict_rejected": 3
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 1,
+      "case_id": "ui-scan-b74f75ef-7a03-4e03-ac75-9d0d74c8b919",
+      "strict_accepted": 0,
+      "strict_rejected": 1
+    },
+    {
+      "balanced_accepted": 15,
+      "balanced_rejected": 14,
+      "case_id": "ui-scan-b8a54766-d125-4895-a9fb-379f30b9dab3",
+      "strict_accepted": 0,
+      "strict_rejected": 29
+    },
+    {
+      "balanced_accepted": 14,
+      "balanced_rejected": 11,
+      "case_id": "ui-scan-c35fb3c1-6ada-4fbd-a72d-c002f1a2e81e",
+      "strict_accepted": 4,
+      "strict_rejected": 21
+    },
+    {
+      "balanced_accepted": 16,
+      "balanced_rejected": 9,
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "strict_accepted": 1,
+      "strict_rejected": 24
+    },
+    {
+      "balanced_accepted": 28,
+      "balanced_rejected": 0,
+      "case_id": "ui-scan-cd62c6f3-c85c-456b-b780-908614d1b29e",
+      "strict_accepted": 0,
+      "strict_rejected": 28
+    },
+    {
+      "balanced_accepted": 6,
+      "balanced_rejected": 1,
+      "case_id": "ui-scan-cf9cd809-6318-4f28-a9cc-63e1e35e691c",
+      "strict_accepted": 0,
+      "strict_rejected": 7
+    },
+    {
+      "balanced_accepted": 10,
+      "balanced_rejected": 7,
+      "case_id": "ui-scan-d06d673b-239d-4e1b-91ef-bb2d2c0aa7c4",
+      "strict_accepted": 0,
+      "strict_rejected": 17
+    },
+    {
+      "balanced_accepted": 24,
+      "balanced_rejected": 5,
+      "case_id": "ui-scan-d08ba3b1-547b-4140-99c1-dafb4d4fe2ba",
+      "strict_accepted": 0,
+      "strict_rejected": 29
+    },
+    {
+      "balanced_accepted": 14,
+      "balanced_rejected": 22,
+      "case_id": "ui-scan-d482e9f2-b037-4ade-8160-2b6272e01aa7",
+      "strict_accepted": 0,
+      "strict_rejected": 36
+    },
+    {
+      "balanced_accepted": 16,
+      "balanced_rejected": 17,
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "strict_accepted": 0,
+      "strict_rejected": 33
+    },
+    {
+      "balanced_accepted": 19,
+      "balanced_rejected": 6,
+      "case_id": "ui-scan-d90db4c0-1d74-4573-aaaa-490dd36a914b",
+      "strict_accepted": 0,
+      "strict_rejected": 25
+    },
+    {
+      "balanced_accepted": 10,
+      "balanced_rejected": 0,
+      "case_id": "ui-scan-d9b54952-3f3a-42c9-bb34-23169d09b333",
+      "strict_accepted": 6,
+      "strict_rejected": 4
+    },
+    {
+      "balanced_accepted": 35,
+      "balanced_rejected": 0,
+      "case_id": "ui-scan-db987544-a868-48aa-a82f-0d5c2e16e5b0",
+      "strict_accepted": 16,
+      "strict_rejected": 19
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 6,
+      "case_id": "ui-scan-ddf97277-6bd6-4855-b415-3ee0dca21712",
+      "strict_accepted": 0,
+      "strict_rejected": 6
+    },
+    {
+      "balanced_accepted": 0,
+      "balanced_rejected": 9,
+      "case_id": "ui-scan-e8f3d866-f804-481c-b9db-562328252906",
+      "strict_accepted": 0,
+      "strict_rejected": 9
+    },
+    {
+      "balanced_accepted": 23,
+      "balanced_rejected": 1,
+      "case_id": "ui-scan-ea48a43b-8d0b-4101-b182-7262e095a14c",
+      "strict_accepted": 0,
+      "strict_rejected": 24
+    },
+    {
+      "balanced_accepted": 14,
+      "balanced_rejected": 16,
+      "case_id": "ui-scan-ec9990a1-8781-4716-86f3-e441fa07c603",
+      "strict_accepted": 0,
+      "strict_rejected": 30
+    },
+    {
+      "balanced_accepted": 2,
+      "balanced_rejected": 5,
+      "case_id": "ui-scan-ecfcacca-7507-4700-828c-4177e41c3719",
+      "strict_accepted": 1,
+      "strict_rejected": 6
+    },
+    {
+      "balanced_accepted": 4,
+      "balanced_rejected": 16,
+      "case_id": "ui-scan-ee27c498-fb8c-4a07-ab35-f06e77d8bd3f",
+      "strict_accepted": 3,
+      "strict_rejected": 17
+    },
+    {
+      "balanced_accepted": 2,
+      "balanced_rejected": 4,
+      "case_id": "ui-scan-f2c97ce7-17d1-400b-9b4c-fecd1e8ae891",
+      "strict_accepted": 0,
+      "strict_rejected": 6
+    },
+    {
+      "balanced_accepted": 36,
+      "balanced_rejected": 3,
+      "case_id": "ui-scan-f6fcb910-2922-4502-8f59-413218d07600",
+      "strict_accepted": 0,
+      "strict_rejected": 39
+    },
+    {
+      "balanced_accepted": 28,
+      "balanced_rejected": 6,
+      "case_id": "ui-scan-f8a72c00-77b8-4d61-9f7d-9a2de6646064",
+      "strict_accepted": 0,
+      "strict_rejected": 34
+    },
+    {
+      "balanced_accepted": 25,
+      "balanced_rejected": 0,
+      "case_id": "ui-scan-f961e824-59c3-482e-8230-3709f42a573b",
+      "strict_accepted": 0,
+      "strict_rejected": 25
+    },
+    {
+      "balanced_accepted": 18,
+      "balanced_rejected": 8,
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "strict_accepted": 0,
+      "strict_rejected": 26
+    },
+    {
+      "balanced_accepted": 12,
+      "balanced_rejected": 3,
+      "case_id": "ui-scan-ffc2b15f-3bb8-4138-822e-3312467a2def",
+      "strict_accepted": 0,
+      "strict_rejected": 15
+    }
+  ],
+  "changed_rows": [
+    {
+      "amount": "12.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "16417412996342978982",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '70 Chevelle SS Wagon Wagons New 2026"
+    },
+    {
+      "amount": "14.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "736032925604062292",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 1970 Chevrolet Chevelle SS Wagon Yenko Diecast Model Car"
+    },
+    {
+      "amount": "13.29",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "8497912627003396478",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '70 Chevelle SS Wagon"
+    },
+    {
+      "amount": "10.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "15538222313626011346",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '70 Chevelle SS Wagon Toy Car"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "5052865886389921243",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 2009 New Models: 1970 Chevrolet Chevelle SS Station Wagon"
+    },
+    {
+      "amount": "21.50",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "10736615184267505882",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels '70 Chevelle SS Wagon Metalflake Dark Blue HW Wagons Die-Cast Car"
+    },
+    {
+      "amount": "24.33",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "10845872058708326710",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 1970 Chevrolet Chevelle SS Wagon-Blue With White Stripes-2009 Long Card -Hard to Find Collector Miniature Model 1/64"
+    },
+    {
+      "amount": "10.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "7272071633128267253",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '70 Chevelle Ss Wagon"
+    },
+    {
+      "amount": "5.39",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "7700378905646771697",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Car Culture Fast Wagon '70 Chevelle Ss Wagon (Waiting List)"
+    },
+    {
+      "amount": "14.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "16849259429059391143",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels '70 Chevelle Ss Wagon Blue 111 111/250 2022 Hw Wagons 1/5"
+    },
+    {
+      "amount": "8.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "5801650930945068441",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Read Hot Wheels '70 Chevelle Ss Wagon 2009 Models 019/190 W/ Package"
+    },
+    {
+      "amount": "20.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "6911124768741452561",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '70 Chevelle SS Wagon - Heritage (2015)"
+    },
+    {
+      "amount": "3.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "5343385237668963280",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels '70 Chevelle Ss Wagon Blue 2009 Models In Package"
+    },
+    {
+      "amount": "12.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "15681538173965563202",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Mattel Other | Hot Wheels '70 Chevelle Ss Wagon Hw Wagons | Color: Blue/White | Size: Os | Lepetitdouche's Closet"
+    },
+    {
+      "amount": "10.98",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "10646009694294307473",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 2009 New Models '70 Chevelle SS Wagon Toy Car"
+    },
+    {
+      "amount": "10.88",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-d82cc222-caa5-4554-8141-63999ab392de",
+      "evidence_id": "8161954826852997529",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels '70 Chevelle SS Wagon HW Wagons Blue/White"
+    },
+    {
+      "amount": "1.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76",
+      "evidence_id": "17866587962926749463",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, sth_th_contamination",
+      "title": "Hot Wheels Birthday Burner Treasure Hunt Celebration Racers Series"
+    },
+    {
+      "amount": "10.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76",
+      "evidence_id": "14407697423621877044",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, sth_th_contamination",
+      "title": "2025 Hot Wheels Treasure Hunt Birthday Burner - Hw Celebration Racers"
+    },
+    {
+      "amount": "5.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76",
+      "evidence_id": "15715949477590631018",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, sth_th_contamination",
+      "title": "Hot Wheels Birthday Burner Treasure Hunt Celebration Racers Diecast Car"
+    },
+    {
+      "amount": "4.09",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76",
+      "evidence_id": "3843414775112341346",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, sth_th_contamination",
+      "title": "Hot Wheels Treasure Hunt Birthday Burner - Hw Celebration Racers"
+    },
+    {
+      "amount": "5.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76",
+      "evidence_id": "7801067071240194858",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, sth_th_contamination",
+      "title": "Hot Wheels 2025 Treasure Hunt Birthday Burner White Celebration Racers"
+    },
+    {
+      "amount": "6.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76",
+      "evidence_id": "5572553328135451887",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, sth_th_contamination",
+      "title": "Hot Wheels Treasure Hunt Birthday Burner - Celebration Racers"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-992546b7-1b30-4f78-9298-1eeaa17cdf76",
+      "evidence_id": "9128795727629749194",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, sth_th_contamination",
+      "title": "Hot Wheels Happy Birthday Burner Treasure Hunt"
+    },
+    {
+      "amount": "9.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "3746098298992225454",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "1998 Hot Wheels Artistic License Alien # 729"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "6423437624783338400",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Vintage NEW NOS Hot Wheels #729 Alien Artistic License Series Diecast Car 1998"
+    },
+    {
+      "amount": "2.49",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "13189265443208233300",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "1998 Hot Wheels Artistic License 1/4 White Alien 1/64 Collector 729"
+    },
+    {
+      "amount": "1.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "10631415400727973077",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels White Alien Car 729 1998"
+    },
+    {
+      "amount": "7.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "16739922889722660717",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "1998 Hot Wheels 729 Artistic License Series 1/4 Alien White W/chrome 3"
+    },
+    {
+      "amount": "9.62",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "1392109814650934383",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "1998 Hot Wheels #729 Artistic License Series 1/4 ALIEN White w/Chrome 3 Spokes"
+    },
+    {
+      "amount": "9.42",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "18189543061974593142",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 1996/1998 Alien Collector #390/#729"
+    },
+    {
+      "amount": "9.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "16377861442189717345",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "1996 Space Series Alien 3/4 390 - Hot Wheels"
+    },
+    {
+      "amount": "4.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "16878637130862781916",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 1996 Space Series Alien 3 Of 4 Collector 390"
+    },
+    {
+      "amount": "10.78",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "7684766711600510869",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 1996 Space Series 390 Alien Blue & White Hw Logo On Top"
+    },
+    {
+      "amount": "10.78",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "18119661963599551920",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 1996 Space Series 390 Alien Blue & White Hw Logo On Side"
+    },
+    {
+      "amount": "5.42",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "4171443821539674104",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 1996 Space Series 3/4 Alien White 5sp Collector 390"
+    },
+    {
+      "amount": "10.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "16855626716113241507",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "1998 Hot Wheels Alien 729/white/hw Artistic License"
+    },
+    {
+      "amount": "4.12",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "3744770996668014777",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "1996 Hot Wheels 390 Space Series 3/4 Alien Blue/white W/chrome 5 Spoke"
+    },
+    {
+      "amount": "3.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-703e69af-4cf0-4ffd-afea-7438a427947d",
+      "evidence_id": "14053860808583579150",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "1996 Hot Wheels 390 Space Series 3 Alien Ctc Card"
+    },
+    {
+      "amount": "11.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-74fcf754-8777-4592-86cc-5d86c0e5e219",
+      "evidence_id": "10021346682688236559",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Surf Crate HW Showroom Hot Wheels *Buy 4, get *"
+    },
+    {
+      "amount": "8.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-74fcf754-8777-4592-86cc-5d86c0e5e219",
+      "evidence_id": "3285868916722491372",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Surf Crate 2000 First Editions Hot Wheels *Buy 4, get *"
+    },
+    {
+      "amount": "10.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-74fcf754-8777-4592-86cc-5d86c0e5e219",
+      "evidence_id": "9421546407982079165",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Surf Crate Green car Truck 1/64 Die Cast Free USA Shipping"
+    },
+    {
+      "amount": "9.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "2573574020204522918",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '62 Corvette Gasser HW Reverse Rake"
+    },
+    {
+      "amount": "12.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "8848619197478340361",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels HW Drag Strip '62 Corvette Gasser Diecast Car"
+    },
+    {
+      "amount": "4.58",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "10002848512951009716",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, series_mismatch",
+      "title": "Hor Wheels 2021- '62 CORVETTE GASSER- HW Gassers- Red & White"
+    },
+    {
+      "amount": "14.03",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "2758000396066005634",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hotwheels 62 corvette gasser"
+    },
+    {
+      "amount": "9.75",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "15092917090325612736",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Error Hot Wheels 62 Corvette Gasser"
+    },
+    {
+      "amount": "14.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "4448872038301686592",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "1:64 Hot Wheels 62 Corvette Gasser Copper Diecast Car"
+    },
+    {
+      "amount": "5.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "5279458201459615183",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '62 Corvette Gasser (2021) \"new\" Excellent"
+    },
+    {
+      "amount": "2.70",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "12852620239798239547",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, series_mismatch",
+      "title": "Hot Wheels '62 Corvette Gasser Hw Gassers 1:64 Diecast Car Red White"
+    },
+    {
+      "amount": "16.40",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "9182408775140202620",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '62 Corvette Gasser - HW Reverse Rake"
+    },
+    {
+      "amount": "29.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "739103726339266670",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 62 Corvette Gasser Chrome & Rare Smoke Grill"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "2396464684105562347",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 62 Corvette Gasser 174/250"
+    },
+    {
+      "amount": "11.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "12290288279468814561",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, series_mismatch",
+      "title": "Hot Wheels '62 Corvette Gasser - Gassers Series 3/5, Red"
+    },
+    {
+      "amount": "2.75",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-63b8ef7f-1eb2-42fc-ad62-a03babac6e41",
+      "evidence_id": "5253404079741205046",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels \u201862 Corvette Gasser"
+    },
+    {
+      "amount": "11.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-36959286-f71c-4879-9a13-c918d4be177e",
+      "evidence_id": "2072929002396442525",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "2026 Hot Wheels Nissan Skyline GT-R (BNR34) 1:64"
+    },
+    {
+      "amount": "14.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-36959286-f71c-4879-9a13-c918d4be177e",
+      "evidence_id": "8563188410638580822",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "2026 Hot Wheels Nissan Skyline Gt-r (bnr34) 1:64"
+    },
+    {
+      "amount": "5.90",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_variant",
+      "case_id": "ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a",
+      "evidence_id": "16636046074700400064",
+      "strict_accepted": false,
+      "strict_reasons": "ambiguous_variant",
+      "title": "Hot Wheels Ground FX Animal Diecast Vehicle"
+    },
+    {
+      "amount": "10.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_variant",
+      "case_id": "ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a",
+      "evidence_id": "17183994505027072483",
+      "strict_accepted": false,
+      "strict_reasons": "ambiguous_variant",
+      "title": "Hot Wheels The Muppets Animal Ground FX"
+    },
+    {
+      "amount": "41.02",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_variant",
+      "case_id": "ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a",
+      "evidence_id": "11600930124612913468",
+      "strict_accepted": false,
+      "strict_reasons": "ambiguous_variant",
+      "title": "hot wheels ground fx, [red] the muppets 5/5"
+    },
+    {
+      "amount": "6.77",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_variant",
+      "case_id": "ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a",
+      "evidence_id": "11524485412930255614",
+      "strict_accepted": false,
+      "strict_reasons": "ambiguous_variant",
+      "title": "Mattel 2020 Hot Wheels The Muppets Animal Ground FX - New Toys & Collectibles | Color: Red"
+    },
+    {
+      "amount": "7.21",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_variant",
+      "case_id": "ui-scan-52ba4511-fa35-4e75-b2ab-4f35db27610a",
+      "evidence_id": "11914452904261240052",
+      "strict_accepted": false,
+      "strict_reasons": "ambiguous_variant",
+      "title": "Hot Wheels THE MUPPETS GROUND FX & COOL-ONE - New Toys & Collectibles | Color: Red"
+    },
+    {
+      "amount": "24.55",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "13246540876862290282",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2015 Hot Wheels '55 Chevy Bel Air Gasser 207\u221e Orange;flame\u221eheat"
+    },
+    {
+      "amount": "17.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "9610494466148857508",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 55 Chevy Bel Air Gasser - 2015 Workshop Heat Fleet 207 -"
+    },
+    {
+      "amount": "10.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "4986590133630861930",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 55 Chevy Bel Air Gasser The Collector"
+    },
+    {
+      "amount": "17.62",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "17968126964478594690",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "2015 Hot Wheels 207 Hw Workshop-heat Fleet '55 Chevy Bel Air Gasser"
+    },
+    {
+      "amount": "10.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "11506347632972640429",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Orange Heat Fleet '55 Chevy Bel Air Gasser HTF Hw Workshop 207/2501"
+    },
+    {
+      "amount": "14.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "7639886263723747984",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels \u201855 Chevy Bel Air Gasser Orange Heat Fleet Hw Workshop"
+    },
+    {
+      "amount": "7.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "11415078336777034168",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 207 Hw Workshop '55 Chevy Bel Air Gasser Orange W/5spoke"
+    },
+    {
+      "amount": "13.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "4619710804797721025",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Hw 2015 Flames 55 Chevy Bel Air Gasser Blue Orange 2/10"
+    },
+    {
+      "amount": "54.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-96f1cb34-907e-49ca-a0d2-28b0dca6ab54",
+      "evidence_id": "16352025989640486102",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels '55 Chevy Bel Air Gasser Red Line Club Car"
+    },
+    {
+      "amount": "7.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "14674236383183346256",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Hw Workshop '55 Chevy Bel Air Gasser Heat Fleet Orange"
+    },
+    {
+      "amount": "9.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "10653860518415085099",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "2015 Hot Wheels 55 Chevy Bel Air Gasser Hw Flames 1:64 Scale With"
+    },
+    {
+      "amount": "15.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "12900094217250226045",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 55 Chevy Bel Air Gasser, 207/250"
+    },
+    {
+      "amount": "7.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "14171000323370357131",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "2015 Hot Wheels \u201855 Chevy Bel Air Gasser Hw Workshop/heat Fleet E2"
+    },
+    {
+      "amount": "22.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "17739985180667697650",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 2015 Workshop \u201855 Chevy Bel Air Gasser"
+    },
+    {
+      "amount": "1500.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "8150328808844293862",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '55 Chevy Bel Air Gasser - RLC (2015)"
+    },
+    {
+      "amount": "39.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-96f1cb34-907e-49ca-a0d2-28b0dca6ab54",
+      "evidence_id": "5072745486477736669",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Collectors RLC Exclusive 55 Chevy Bel Air Gasser"
+    },
+    {
+      "amount": "20.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "14775627964742795040",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels \u201855 Chevy Bel Air Gasser 207 Hw '15 Workshop-heat Fleet"
+    },
+    {
+      "amount": "25.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "293439783977645993",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "2015 Hot Wheels Zamac 207 Workshop-heat Fleet '55 Chevy Bel Air Gasser"
+    },
+    {
+      "amount": "57.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "15737468946473991999",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Legends Tour '55 Chevy Bel Air Gasser"
+    },
+    {
+      "amount": "90.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "7902900348073479313",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "55 Chevy Bel Air Gasser Hot Wheels In Hand Limited"
+    },
+    {
+      "amount": "26.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "15366905132641976670",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Car Culture Hw Redliners '55 Chevy Bel Air Gasser Orange"
+    },
+    {
+      "amount": "20.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "1858197137125287486",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Hw Redliners '55 Chevy Bel Air Gasser 1:64 Orange"
+    },
+    {
+      "amount": "69.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "18042556970460673922",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Edici\u00f3n Coleccionista 2018 Chevy Bel Air Gasser '55"
+    },
+    {
+      "amount": "19.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a5ab7ace-fc75-43d0-bf09-b2bad1c0c9ed",
+      "evidence_id": "14844490341040616054",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '55 Chevy Bel Air Gasser Vehicle"
+    },
+    {
+      "amount": "6.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "11686950146053421537",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2012 Angry Birds Minion Pig Hw Imagination 35/247"
+    },
+    {
+      "amount": "10.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "6026237931677576806",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Angry Birds Minion Pig 2012"
+    },
+    {
+      "amount": "6.25",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "8736840925864785332",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2012 Hot Wheels 35 Models 35/50 Angry Birds Minion Pig Green W/chrome"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "12470428389697689447",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2012 Models 35 Angry Birds Minion Pig"
+    },
+    {
+      "amount": "2.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "11793646551554975592",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Angry Birds Minion Pig '14 Hot Wheels 81/250 Green Vehicle"
+    },
+    {
+      "amount": "8.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "12165189597077819328",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2012 Hw Imagination Angry Birds Minion Green Pig 35/247 Noc"
+    },
+    {
+      "amount": "8.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "5517399077765219005",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels #35 HW Imagination ANGRY BIRDS MINION PIG Green w/Chrome 5 Sp"
+    },
+    {
+      "amount": "9.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "10305056836890060925",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2012 Hot Wheels 35 Models 35 /50 Angry Birds Minion Pig Factory Seal"
+    },
+    {
+      "amount": "4.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "8096838088131724619",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2012 Hot Wheels 35 Models 35 /50 Angry Birds Minion Pig Green B145"
+    },
+    {
+      "amount": "3.50",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "16727192017506590488",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2012 Models Angry Birds Minion Pig 35/50 35/247"
+    },
+    {
+      "amount": "2.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "5114973848300318092",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2012 Hot Wheels Models Angry Birds Minion Pig First Edition Right"
+    },
+    {
+      "amount": "9.49",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "816328263337286628",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2012 New Models Angry Birds Minion Pig"
+    },
+    {
+      "amount": "5.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "5314264378707767353",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2012 Hot Wheels ANGRY BIRDS MINION PIG"
+    },
+    {
+      "amount": "6.23",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "5061616675914825751",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2012 Models Angry Birds Minion Pig"
+    },
+    {
+      "amount": "6.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "12440236899461871286",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2012 Hot Wheels Angry Birds Minion Pig Models Series"
+    },
+    {
+      "amount": "13.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "3245736891768502442",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2012 Hot Wheels Angry Birds Minion Pig, Hw 35, 1st Release Model, Nice"
+    },
+    {
+      "amount": "5.65",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "9131277757106618514",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Angry Birds Minion Pig"
+    },
+    {
+      "amount": "13.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "16380164443969034228",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Mattel -2012.Angry Birds.minion Pig .Hot Wheels - New Toys & Collectibles | Color: Green"
+    },
+    {
+      "amount": "9.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "13278246638694707132",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Hw Imagination 2012 Green Angry Birds Minion Pig"
+    },
+    {
+      "amount": "19.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "2782479169614794871",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Angry Birds Red Bird & Minion Pig"
+    },
+    {
+      "amount": "5.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "17171376061066064109",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Angry Birds Minion Pig 2012 Hw Premiere"
+    },
+    {
+      "amount": "3.50",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "9662169095553809204",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Angry Birds Minion Pig HW Imagination Diecast Car"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-36ce2013-d263-4ec8-bae0-414a36fb9647",
+      "evidence_id": "6445581059707432934",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Angry Birds Hot Wheels 2012 Models Angry Birds Minion Pig 2011 Mattel"
+    },
+    {
+      "amount": "3.25",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match",
+      "case_id": "ui-scan-ecfcacca-7507-4700-828c-4177e41c3719",
+      "evidence_id": "12674440591835163649",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting",
+      "title": "2026 Hot Wheels Silver Series Nissan FairlLady Z Blue Variant Pantone 533"
+    },
+    {
+      "amount": "5.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78980d42-fbc0-40ef-ba33-01283b2f2643",
+      "evidence_id": "13296911646760508652",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Nissan Leaf NISMO RC_02 (Treasure Hunt) 2025 - 168/250"
+    },
+    {
+      "amount": "12.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78980d42-fbc0-40ef-ba33-01283b2f2643",
+      "evidence_id": "6951526601664531375",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Nissan Leaf NISMO RC_02 - 2025 HW EV - Treasure Hunt"
+    },
+    {
+      "amount": "4.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78980d42-fbc0-40ef-ba33-01283b2f2643",
+      "evidence_id": "15369903192775054056",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2025 Hot Wheels Green Nissan Leaf Nismo Rc_02 Treasure Hunt 10/10 Hw"
+    },
+    {
+      "amount": "7.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78980d42-fbc0-40ef-ba33-01283b2f2643",
+      "evidence_id": "8506761231349041063",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2025 Hot Wheels Treasure Hunt 91 Hw Ev 10/10 Nissan Leaf Nismo Rc_02"
+    },
+    {
+      "amount": "6.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78980d42-fbc0-40ef-ba33-01283b2f2643",
+      "evidence_id": "10217676227071161061",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2025 Hot Wheels Nissan Leaf Nismo Rc_02 (lime Green) 168 Treasure Hunt"
+    },
+    {
+      "amount": "3.50",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "963829962950583575",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 2024 Factory Fresh Series Porsche 911 Carrera RS 2.7"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "3204217080475664840",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2024 Porsche 911 Carrera Rs 2.7 Red 46/250 Htd08 F."
+    },
+    {
+      "amount": "3.75",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "15933536810214827640",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2024 Hot Wheels Red Porsche 911 Carrera Rs 2.7 4/10 Factory Fresh"
+    },
+    {
+      "amount": "11.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "3326206570387692778",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2024 Hot Wheels Factory Fresh Porsche 911 Carrera Rs 2.7 Red Diecast 2"
+    },
+    {
+      "amount": "10.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "11977519303556302068",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Toys | 2024 Hot Wheels Porsche 911 Carrera Rs 2.7 Red Sports 46/250 Factory Fresh 4/10 | Color: Red | Size: Osg | Lynn_Threatt's Closet"
+    },
+    {
+      "amount": "8.08",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "3156864541816395497",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Porsche 911 Carrera Rs 2.7 Htd08 Factory Fresh Red"
+    },
+    {
+      "amount": "7.70",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "8688098836818734767",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Porsche 911 Carrera RS 2.7 Red #46 BMW 507 #120 Lucid Air #97 Alfa Romeo GTV6 3.0 #98 Hot Wheels Factory FRESH New Sealed"
+    },
+    {
+      "amount": "5.97",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "15508306975187876834",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Porsche 911 Carrera Rs 2.7 Red 2024 Factory Fresh Factory"
+    },
+    {
+      "amount": "14.02",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "12245531078151155110",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "2024 Hot Wheels 46/250 Htd08 Porsche 911 Carrera Rs 2.7 Factory Fresh"
+    },
+    {
+      "amount": "7.20",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "8630576960955870439",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2024 Factory Fresh \u2022 Porsche 911 Carrera Rs 2.7 \u2022 Red Car"
+    },
+    {
+      "amount": "3.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "4508628055525909131",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2024 Factory Fresh Series Red Porsche 911 Carrera Rs 2.7"
+    },
+    {
+      "amount": "3.50",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "17522293545510425190",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2024 Hot Wheels Porsche 911 Carrera Rs 2.7 Red 46/250 Factory Fresh"
+    },
+    {
+      "amount": "3.97",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "16680649072468337505",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2024 Factory Fresh Porsche 911 Carrera Rs 2.7 Red"
+    },
+    {
+      "amount": "7.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "1416304172603144784",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2024 Porsche 911 Carrera Rs 2.7 Factory Fresh Red"
+    },
+    {
+      "amount": "9.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "6219959043241822019",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2024 Red Porsche 911 Carrera Rs 2.7 46/250 Factory Fresh"
+    },
+    {
+      "amount": "8.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "11932705822996180927",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Toys | Porsche Carrera 911 Rs 2.7 Hot Wheels Toy Car - Die-Cast Collector Vehicle | Color: Red | Size: 911 Carrera | Posh_Pudding's Closet"
+    },
+    {
+      "amount": "2.40",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "8797531021537976695",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2024 Hot Wheels Porsche 911 Carrera Rs 2.7 Red Factory Fresh 4/10"
+    },
+    {
+      "amount": "8.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "3823042933992701536",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Pair Porsche 911 Carrera RS 2.7 Red/YellowFactory Fresh 4/10 #461"
+    },
+    {
+      "amount": "15.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "761169106160293732",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2024 Hot Wheels Porsche 911 Carrera Rs 2.7 Red Hw Factory Fresh 4/10"
+    },
+    {
+      "amount": "15.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "6228821690292240547",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2024 Porsche 911 Carrera Rs 2.7 Red Hw Factory Fresh 4/10"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "6879073354396135720",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2024 - Porsche 911 Carrera Rs 2.7 - Factory Fresh - Red"
+    },
+    {
+      "amount": "9.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "7384730523150077492",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2024 Hot Wheels Red Porsche 911 Carrera Rs 2.7 46/250 Factory Fresh"
+    },
+    {
+      "amount": "11.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "2858956753388365699",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Porsche 911 Carrera Rs 2.7 Red 46 46/250 - 2024 Factory"
+    },
+    {
+      "amount": "11.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "16017762377493301192",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2024 Hot Wheels 46 Factory Fresh 4/10 Porsche 911 Carrera Rs 2.7 Red"
+    },
+    {
+      "amount": "15.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-78a2b02a-cf4f-4f61-96af-e40f952455a6",
+      "evidence_id": "11627791993814825575",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2024 Porsche 911 Carrera RS 2.7 Red"
+    },
+    {
+      "amount": "9.69",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "15589518113481964855",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '67 Chevy C10 Die-Cast Vehicle"
+    },
+    {
+      "amount": "50.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "15548925204119945773",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2015 Factory Sealed Hot Wheels Workshop Heat Fleet 208/250 '67 Chevy C10 Green Kmart Exclusive1"
+    },
+    {
+      "amount": "4.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "9599532233541499970",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, color_variant_mismatch",
+      "title": "Hot Wheels 67 Chevy C10 Pickup Truck Hw Workshop 2015 Flames"
+    },
+    {
+      "amount": "19.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "11110438770195324410",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch",
+      "title": "Hot Wheels Hw Workshop '67 Chevy C10"
+    },
+    {
+      "amount": "14.38",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "4818685044478297806",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '67 Chevy C10 Exclusive"
+    },
+    {
+      "amount": "10.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "8045430466845844233",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels HW Hot Trucks '67 Chevy C10 Diecast Car"
+    },
+    {
+      "amount": "13.96",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "9799271190458923723",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels HW Art Cars '67 Chevy C10 Diecast Car"
+    },
+    {
+      "amount": "1.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "16923624628692270796",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 2016 HW Hot Trucks '67 Chevy C10 Die-Cast Vehicle"
+    },
+    {
+      "amount": "2.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "4766842556882377166",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '67 Chevy C10"
+    },
+    {
+      "amount": "3.50",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "85451480650213575",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 67 Chevy C10 Teal"
+    },
+    {
+      "amount": "2.10",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "6477911354664013194",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '67 Chevy C10 Hot Trucks Short Card"
+    },
+    {
+      "amount": "14.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "3627868421244234710",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, color_variant_mismatch, series_mismatch",
+      "title": "67 Chevy C10 Truck HW Art Cars Hot Wheels *Buy 4, get *"
+    },
+    {
+      "amount": "8.49",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "15851271337281897149",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "2015 Hot Wheels '67 Chevy C10"
+    },
+    {
+      "amount": "8.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "3950786658051550211",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels HW Hot Trucks '67 Chevy C10 Die-Cast Car"
+    },
+    {
+      "amount": "10.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "14114821687160331759",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "'67 Chevy C10 Hot Wheels Car1"
+    },
+    {
+      "amount": "29.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "17223242367461121204",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, color_variant_mismatch, series_mismatch",
+      "title": "HOT WHEELS 67 CHEVY C10 Diecast HOT Pickup Truck Silverado"
+    },
+    {
+      "amount": "8.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "8295243664761900430",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, color_variant_mismatch, series_mismatch",
+      "title": "Mattel Toys | Hot Wheels 67 Chevy C10 Tan Hw Art Cars 2/10 83/250 | Color: Tan | Size: 1:64 | Curatorofthrift's Closet"
+    },
+    {
+      "amount": "33.70",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-fa7ff9d2-c47f-492e-87cd-aacd969b19be",
+      "evidence_id": "14412815182315715135",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "New Hot Wheels HW ART CARS # '67 Chevy C10"
+    },
+    {
+      "amount": "23.93",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-b2eb568c-75f1-4043-a381-47ff3becd275",
+      "evidence_id": "17442331467528155448",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2024 Hot Wheels Then And Now \u201883 Chevy Silverado Square Body Blue 9/10"
+    },
+    {
+      "amount": "30.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-b2eb568c-75f1-4043-a381-47ff3becd275",
+      "evidence_id": "9334331363078511148",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, series_mismatch",
+      "title": "Hot Wheels 2024 '83 Chevy Silverado Blue HW Then And Now #9/10"
+    },
+    {
+      "amount": "11.65",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "8211560662908441001",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch",
+      "title": "2015 Hot Wheels Kmart 123 Hw Off-road/hw Hot Trucks Subaru Brat Tan"
+    },
+    {
+      "amount": "14.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "10953463347284259837",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Subaru BRAT Utility Truck Diecast Model Car"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "14556073533836720005",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Subaru Brat Collector Vehicle"
+    },
+    {
+      "amount": "3.18",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "15842099822153626532",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Subaru Brat"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "3096352162322472260",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 58th Anniversary Series - Subaru Brat Pickup Truck"
+    },
+    {
+      "amount": "7.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "17559006163520175331",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch",
+      "title": "Hot Wheels Off-road - 2015 Hw Hot Trucks Subaru Brat Yellow Nip Please"
+    },
+    {
+      "amount": "14.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "12061978525699650722",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch",
+      "title": "Hot Wheels Hw Off Road Subaru Brat (1)"
+    },
+    {
+      "amount": "9.49",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "5511428704206763766",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Subaru Brat Diecast Car"
+    },
+    {
+      "amount": "4.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "4409022595755461543",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 58th Anniversary Subaru Brat 5/62"
+    },
+    {
+      "amount": "7.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "4323067948544423356",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Car Culture Off Road Subaru Brat"
+    },
+    {
+      "amount": "3.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "11832616991295718439",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Subaru Brat Pickup 123 From The 2015 Hot Trucks Off Road"
+    },
+    {
+      "amount": "9.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "12488630515174331306",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "HOT WHEELS SUBARU BRAT OFF ROAD CAR CULTURE"
+    },
+    {
+      "amount": "6.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "4687471736177071569",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "2015 Hot Wheels Off-road 123 Subaru Brat (tan 22 Kmart Exclusive) \u2013"
+    },
+    {
+      "amount": "2.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-09465b1e-ade5-4b2d-9677-b4360160b9e0",
+      "evidence_id": "3400338895807233421",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Car Culture Off Road Subaru Brat Real Riders Swap"
+    },
+    {
+      "amount": "4.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "evidence_id": "1599754227163693993",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2023 Hot Wheels Target Exclusive Red Edition #4 Ford Escort RS2000 Black 145B"
+    },
+    {
+      "amount": "5.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "evidence_id": "2074012708922190085",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2023 Hot Wheels Red Edition 1/12 Ford Escort Rs2000 Target Exclusive"
+    },
+    {
+      "amount": "10.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "evidence_id": "13195299406990878336",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2023 Hot Wheels 4/250 \"ford Escort Rs2000\" 1/12 Red Edition, Target"
+    },
+    {
+      "amount": "22.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "evidence_id": "16392519187158825097",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Ford Escort RS2000 Red Edition Target Exclusive - New Toys & Collectibles | Color: Gold"
+    },
+    {
+      "amount": "6.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "evidence_id": "14616569995212916938",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2023 Target Red Edition Ford Escort Rs2000 Read"
+    },
+    {
+      "amount": "6.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "evidence_id": "11745340507451202074",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels 2023 Target Red Edition Exclusive Ford Escort Rs2000"
+    },
+    {
+      "amount": "12.49",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "evidence_id": "13530196593028513821",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2023 Hot Wheels Ford Escort Rs2000 Red Edition 1/12 4/250 Target"
+    },
+    {
+      "amount": "9.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "evidence_id": "1868719735621898318",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Red Edition Ford Escort Rs2000 & Retro Rs2000 Hw Diecast"
+    },
+    {
+      "amount": "15.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-65ac2a0e-76fd-4f0d-8812-5c31d8891186",
+      "evidence_id": "13515275758002929884",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2023 Hot Wheels Target Exclusive Ford Escort Rs2000, Red Edition 1/12,"
+    },
+    {
+      "amount": "14.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993",
+      "evidence_id": "13948463119199982321",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Mattel 2018 Hw Hot Truck '19 Chevy Silverado Trail Boss LT"
+    },
+    {
+      "amount": "12.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-86817101-e350-4786-9c1f-1bf804835881",
+      "evidence_id": "15077288003649441420",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 19 Chevy Silverado Trail Boss Lt"
+    },
+    {
+      "amount": "8.79",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993",
+      "evidence_id": "15633990620242609411",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels Baja Blazers '19 Chevy Silverado Trail Boss LT Diecast Car"
+    },
+    {
+      "amount": "7.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-86817101-e350-4786-9c1f-1bf804835881",
+      "evidence_id": "1796933390794418755",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "HOT WHEELS '19 Chevy Silverado Trail Boss LT HW Pickup Truck"
+    },
+    {
+      "amount": "11.83",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-86817101-e350-4786-9c1f-1bf804835881",
+      "evidence_id": "3145512734031192108",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels '19 Chevy Silverado Trail Boss LT-HW Dirt"
+    },
+    {
+      "amount": "7.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-86817101-e350-4786-9c1f-1bf804835881",
+      "evidence_id": "15772933696928869772",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels '19 Chevy Silverado Trail Boss Lt - Hw Hot Trucks 5/10"
+    },
+    {
+      "amount": "42.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-86817101-e350-4786-9c1f-1bf804835881",
+      "evidence_id": "13389310979237183971",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels '19 Chevy Silverado Trail Boss Lt"
+    },
+    {
+      "amount": "19.52",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-86817101-e350-4786-9c1f-1bf804835881",
+      "evidence_id": "16542777321115457201",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels '19 Chevy Silverado Trail Boss LT - Baja Blazers"
+    },
+    {
+      "amount": "7.50",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993",
+      "evidence_id": "6875744916769706546",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels '19 Chevy Silverado Trail Boss Lt , Hot Wheels Die Cast"
+    },
+    {
+      "amount": "4.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-86817101-e350-4786-9c1f-1bf804835881",
+      "evidence_id": "2600508494044358725",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels - '19 Chevy Silverado Trail Boss LT: HW Dirt #8/10 - #152/250 (2025)"
+    },
+    {
+      "amount": "10.94",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993",
+      "evidence_id": "13350381715848998428",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "Hot Wheels 19 Chevy Silverado Trail Boss Lt (b)"
+    },
+    {
+      "amount": "35.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-86817101-e350-4786-9c1f-1bf804835881",
+      "evidence_id": "16566736899396472422",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Hw Wheels Hot Trucks '19 Chevy Silverado Trail Boss Lt -"
+    },
+    {
+      "amount": "2.90",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993",
+      "evidence_id": "1232254075075866933",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "hot wheels 19 chevy silverado trail boss lt"
+    },
+    {
+      "amount": "4.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a2fc8081-1fc8-4ea6-9ca8-bc88a72d3993",
+      "evidence_id": "2939857487183499169",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch",
+      "title": "2021 Hot Wheels '19 Chevy Silverado Trail Boss Lt"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-d9b54952-3f3a-42c9-bb34-23169d09b333",
+      "evidence_id": "12824311872482737029",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch",
+      "title": "Hot Wheels Hw Race Team 96 Nissan 180sx Type X"
+    },
+    {
+      "amount": "3.74",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match",
+      "case_id": "ui-scan-d9b54952-3f3a-42c9-bb34-23169d09b333",
+      "evidence_id": "18148869170572612482",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "Hot Wheels Race Team \u201896 Nissan 180sx Type X 5/5 Blue 225/365 Diecast"
+    },
+    {
+      "amount": "9.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-d9b54952-3f3a-42c9-bb34-23169d09b333",
+      "evidence_id": "9666155612019278511",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch",
+      "title": "2015 Hot Wheels '96 Nissan 180sx Type X Hw Race Team 1:64 Diecast Car"
+    },
+    {
+      "amount": "5.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_variant",
+      "case_id": "ui-scan-d9b54952-3f3a-42c9-bb34-23169d09b333",
+      "evidence_id": "17786046271134639268",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch",
+      "title": "Hot Wheels Greddy '96 Nissan 180SX Type X HW Race Team 1:64 Diecast Car"
+    },
+    {
+      "amount": "42.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "2899106284505672867",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 1997 Toyota Supra"
+    },
+    {
+      "amount": "68.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "17920369582485620256",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Toys | Hotwheels Hot Tunerz Fast & Furious 1997 Toyota Supra Mini Car | Color: Orange | Size: Osbb | Thewaitingone89's Closet"
+    },
+    {
+      "amount": "45.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "13481087514021045335",
+      "strict_accepted": false,
+      "strict_reasons": "ambiguous_variant",
+      "title": "Hot Wheels RLC 1997 Toyota Supra Die-Cast Metal Car"
+    },
+    {
+      "amount": "22.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "12774823593161983921",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 1997 Toyota Supra - Hot Tunerz"
+    },
+    {
+      "amount": "45.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "1869418321421954849",
+      "strict_accepted": false,
+      "strict_reasons": "ambiguous_variant",
+      "title": "Hot Wheels RLC Exclusive 1997 Toyota Supra"
+    },
+    {
+      "amount": "43.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "13196766713491745847",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "2002 Mattel Hot Wheels Car Tunerz Yokohama 1997 Toyota Supra"
+    },
+    {
+      "amount": "102.49",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "9253132510387618171",
+      "strict_accepted": false,
+      "strict_reasons": "ambiguous_variant",
+      "title": "Hot wheels 2024 RLC - 1997 Toyota Supra purple HWF07"
+    },
+    {
+      "amount": "13.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "11931485164741292770",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "2002 Hot Wheels Car Tunerz 1997 Toyota Supra Toyota 57512 Sealed"
+    },
+    {
+      "amount": "8.25",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "14226061819337419597",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Hot Tuners 1:64 1997 Toyota Supra Diecast Gold/green/black"
+    },
+    {
+      "amount": "11.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "3033863335279894975",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Car Tunerz 1997 Toyota Supra Green 2002"
+    },
+    {
+      "amount": "12.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "3072783783018324342",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Car Tunerz 1997 Toyota Supra Green | Toyo Tires"
+    },
+    {
+      "amount": "45.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "8079354610124886510",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 1997 TOYOTA SUPRA Red LINE CLUB 2025 JCP18 New DIECAST METAL"
+    },
+    {
+      "amount": "20.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "2656125626013611285",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Car Tunerz 1997 Toyota Supra 1:64 Diecast Yokohama Unopened"
+    },
+    {
+      "amount": "18.50",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "7116672513294896755",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Car Tunerz Yokohama 1997 Orange Toyota Supra (s2)"
+    },
+    {
+      "amount": "21.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "974865166761343962",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 1997 Toyota Supra - Orange - Hot Tunerz A"
+    },
+    {
+      "amount": "13.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "12490797415707826519",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 2002 HOT TUNERZ 1997 Green Toyota Supra Toyo Tires"
+    },
+    {
+      "amount": "12.25",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "3098664902393850302",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Car Tunerz 1997 Yellow Toyota Supra (s2)"
+    },
+    {
+      "amount": "17.95",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "12510682784848271454",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "2002 Hot Wheels Car Tunerz Fast And Furious 1997 Toyota Supra Orange"
+    },
+    {
+      "amount": "49.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "5358299330222071158",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch",
+      "title": "2026 Hot Wheels Red Line Club Exclusive 1997 Toyota Supra HKS sealed box"
+    },
+    {
+      "amount": "45.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-83ff17e6-ceb0-4232-be7d-79e155f19b05",
+      "evidence_id": "3787658641719591097",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Redline Club Exclusive 1997 Toyota Supra"
+    },
+    {
+      "amount": "29.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7",
+      "evidence_id": "10836976294676836128",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Need For Speed '67 Pontiac GTO Die-Cast Retro Entertainment Series"
+    },
+    {
+      "amount": "5.59",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7",
+      "evidence_id": "11822644728492205819",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, series_mismatch, ambiguous_variant",
+      "title": "Pontiac GTO Diecast Hot Wheels 67 Model Tiger Design Orange White Car"
+    },
+    {
+      "amount": "15.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match",
+      "case_id": "ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7",
+      "evidence_id": "16300173425158170267",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting",
+      "title": "Hot Wheels Classics Series 4 '67 Pontiac Gto Convertible"
+    },
+    {
+      "amount": "5.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7",
+      "evidence_id": "6344168206993784129",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Toys | Hot Wheels '67 Pontiac Gto Toy Car - White And Orange | Color: Orange | Size: Osbb | Carrieannroyce's Closet"
+    },
+    {
+      "amount": "30.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match",
+      "case_id": "ui-scan-224c0224-cd7a-4314-ad17-91187de0dbb7",
+      "evidence_id": "16909480601759687806",
+      "strict_accepted": false,
+      "strict_reasons": "wrong_casting",
+      "title": "Hot Wheels Rlc Neo-classics Series '67 Pontiac Gto"
+    },
+    {
+      "amount": "6.88",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "5245273132565760478",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Knight Rider K.I.T.T. Super Pursuit Mode Diecast Model Car"
+    },
+    {
+      "amount": "31.58",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "5872833558359832148",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Knight Rider K.i.t.t. Super Pursuit Mode"
+    },
+    {
+      "amount": "14.89",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "7003265282128144369",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels K.i.t.t. Super Pursuit Mode, Knight Rider"
+    },
+    {
+      "amount": "25.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "9081850919688127782",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Toys | Hot Wheels Knight Rider K.I.T.T. Super Pursuit Mode Retro Mattel Bdt94 New | Color: Black | Size: Osb | Pm-48567602's Closet"
+    },
+    {
+      "amount": "4.97",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "9828773074014072089",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels K.i.t.t. Super Pursuit Mode"
+    },
+    {
+      "amount": "15.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "17900834067940848132",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Knight Rider K.I.T.T Super Pursuit Mode Hot Wheels 1:64 scale"
+    },
+    {
+      "amount": "6.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "6774302981653997840",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels K.i.t.t. Super Pursuit Mode. Knight Rider"
+    },
+    {
+      "amount": "11.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "16737848711763830202",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch",
+      "title": "Hot Wheels K.i.t.t. Super Pursuit Mode Knight Rider Hw Screen Time"
+    },
+    {
+      "amount": "5.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "6238987618155562086",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels K.i.t.t. Super Pursuit Mode - 2021 Retro Entertainment"
+    },
+    {
+      "amount": "9.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "14725039463448963912",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels K.I.T.T. Super Pursuit Mode Knight Rider"
+    },
+    {
+      "amount": "4.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "11959773740085275884",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Toys | K.I.T.T. Super Pursuit Mode / Hot Wheels / 2022 | Color: Black | Size: Osb | Cjwall95's Closet"
+    },
+    {
+      "amount": "5.50",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "16171239732527802923",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Knight Rider K.I.T.T. KITT Super Pursuit Mode"
+    },
+    {
+      "amount": "14.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "755889775644702459",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "HOT WHEELS KNIGHT RIDER K.I.T.T. SUPER PURSUIT MODE REAL RIDERS TIRES FREE"
+    },
+    {
+      "amount": "42.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "7900533750370344575",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 2014 Retro Knight Rider K.i.t.t. Super Pursuit Mode"
+    },
+    {
+      "amount": "9.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_color",
+      "case_id": "ui-scan-c6729a9b-d835-41a2-a24d-7484ca1bf078",
+      "evidence_id": "12344633834372599536",
+      "strict_accepted": false,
+      "strict_reasons": "color_variant_mismatch, series_mismatch, ambiguous_variant",
+      "title": "2022 Hot Wheels Knight Rider K.i.t.t. Super Pursuit Mode Hw Screen"
+    },
+    {
+      "amount": "6.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "evidence_id": "1160547444334491425",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Car Culture World Tour '82 Toyota Supra"
+    },
+    {
+      "amount": "39.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "evidence_id": "12290533114549363106",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 82 Toyota Supra World Tour FPY86-961 A 1/64"
+    },
+    {
+      "amount": "17.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "evidence_id": "2416259217900074722",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Car Culture \"World Tour\" '82 Toyota Supra 1:64 Diecast Car"
+    },
+    {
+      "amount": "1.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "evidence_id": "977615727584444570",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Then & Now '82 Toyota Supra Diecast Car"
+    },
+    {
+      "amount": "38.90",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "evidence_id": "3406515222142789835",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels '82 Toyota Supra Car Culture World Tour 2024 Hrv97 White"
+    },
+    {
+      "amount": "38.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "evidence_id": "3242629126432397653",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 82 Toyota Supra World FPY86-961 A 1/64"
+    },
+    {
+      "amount": "19.99",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "evidence_id": "2952119184845530363",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels 82 Toyota Supra Culture World Tour Series 2/5 2024 With"
+    },
+    {
+      "amount": "7.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "evidence_id": "10916687790685604449",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels '82 Toyota Supra"
+    },
+    {
+      "amount": "25.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "evidence_id": "7376985584026582740",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Toys | Hot Wheels '82 Toyota Supra Toy Car - Silver | Color: Silver | Size: Osb | Teflon_Kicks's Closet"
+    },
+    {
+      "amount": "15.00",
+      "balanced_accepted": true,
+      "balanced_reasons": "",
+      "balanced_risk_flags": "identity_derived_balanced, accepted_balanced_identity_match, missing_expected_series, missing_expected_variant",
+      "case_id": "ui-scan-a8a505fa-fbfc-4696-a23c-3ff63b06258d",
+      "evidence_id": "11859307469256272904",
+      "strict_accepted": false,
+      "strict_reasons": "series_mismatch, ambiguous_variant",
+      "title": "Hot Wheels Car Culture World Tour '82 Toyota Supra 1:64 Real Riders"
+    }
+  ],
+  "delta": {
+    "balanced_rejected_strict_accepted": 0,
+    "strict_rejected_balanced_accepted": 856,
+    "unchanged": 769
+  },
+  "manifest_path": "services/agent/tests/fixtures/real-noisy-scans/manifest.json",
+  "schema_version": "evidence-decision-strictness-comparison-v1",
+  "strict": {
+    "acceptance_rate": 0.05853658536585366,
+    "accepted_count": 96,
+    "case_count": 79,
+    "evidence_row_count": 1640,
+    "reason_counts": {
+      "ambiguous_variant": 512,
+      "color_variant_mismatch": 508,
+      "custom_or_modified": 51,
+      "lot_or_multipack": 54,
+      "mainline_premium_mismatch": 213,
+      "series_mismatch": 1349,
+      "sth_th_contamination": 195,
+      "wrong_casting": 288,
+      "year_mismatch": 139
+    },
+    "rejected_count": 1544,
+    "risk_flag_counts": {
+      "accepted_strict_identity_match": 96,
+      "accessory_or_playset_title": 56,
+      "casting_recall_below_strict:0.00": 55,
+      "casting_recall_below_strict:0.20": 4,
+      "casting_recall_below_strict:0.33": 8,
+      "casting_recall_below_strict:0.40": 3,
+      "casting_recall_below_strict:0.50": 14,
+      "casting_recall_below_strict:0.57": 3,
+      "casting_recall_below_strict:0.60": 11,
+      "casting_recall_below_strict:0.67": 139,
+      "casting_recall_below_strict:0.71": 2,
+      "conflicting_color": 132,
+      "conflicting_year": 139,
+      "custom_or_modified_title": 51,
+      "digital_or_redemption_listing": 1,
+      "high_price_outlier_without_supporting_signal": 1,
+      "identity_derived_strict": 1640,
+      "lot_or_multipack_title": 54,
+      "missing_expected_color": 357,
+      "missing_expected_series": 1349,
+      "missing_expected_variant": 1044,
+      "premium_mainline_signal_mismatch": 206,
+      "rejected_strict_identity_match": 1544,
+      "treasure_hunt_signal_mismatch": 141
+    },
+    "skipped_case_count": 26
+  }
+}

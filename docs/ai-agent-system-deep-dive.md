@@ -3,7 +3,7 @@
 > Status: production-oriented portfolio artifact
 > Last updated: 2026-08-09
 > Scope: current AI-agent layer, 101-case human-labeled AI evaluation, routing trade-offs, and interview narrative
-> Related docs: `docs/ai-agent-layer-production-hardening-prd.md`, `docs/ai-agent-verifier-guide.md`, `docs/ai-agent-workflow-architecture.md`, `docs/provider-budget-policy.md`, `docs/rfcs/scan-state-machine-and-trace.md`, `docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.md`
+> Related docs: `docs/ai-agent-layer-production-hardening-prd.md`, `docs/ai-agent-verifier-guide.md`, `docs/ai-agent-workflow-architecture.md`, `docs/provider-budget-policy.md`, `docs/rfcs/scan-state-machine-and-trace.md`, `docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.md`, `docs/evidence/ai-evals/runtime-evidence-fast-guard.md`
 
 ## 1. Executive summary
 
@@ -322,6 +322,43 @@ It is not the next production-oriented build milestone.
 Continue collecting toward the 120-case target before the next broad identity-labeling pass.
 ```
 
+### What replaced broad Evidence AI rollout in the fast path
+
+The evidence-labeling work still produced a useful production improvement. Instead of enabling Evidence AI for every live scan, the project used the labeled/audited data to identify a narrower risk pattern:
+
+```text
+Most active rows are normal low-price asking prices.
+The dangerous failures are concentrated in the high-price tail.
+```
+
+The balanced evidence-labeling audit showed many additional rows could be accepted for coverage, but the highest-risk rows were expensive variants where title overlap alone was misleading. Examples include base casting queries accidentally accepting RLC, STH, premium, chase, convention, NFT, or other high-price variant/channel rows.
+
+The runtime decision was therefore:
+
+```text
+Keep Evidence AI as a seam.
+Do not pay LLM latency on every evidence row.
+Promote only the learned high-risk pattern into a local deterministic fast guard.
+```
+
+The current deterministic evidence verifier now adds two high-price guards:
+
+| Guard | Trigger | Purpose |
+|---|---|---|
+| `high_active_asking_variant_signal_not_in_identity` | Active asking row is at least `$50` and the title contains a high-price signal not present in the normalized identity. | Prevents a normal casting query from accepting rare/premium/RLC/STH/chase evidence. |
+| `high_active_asking_distinctive_identity_gap` | Active asking row is at least `$50` and the title lacks enough distinctive identity tokens. | Prevents short overlapping titles from driving valuation with inflated evidence. |
+
+This is a good interview example because it shows the project did not treat AI as magic. The workflow used AI/eval infrastructure to discover where rules were failing, then converted the finding into a cheaper deterministic guard when that was the better latency and reliability trade-off.
+
+Measured local speed impact:
+
+```text
+1,640 evidence rows checked in about 37ms.
+Average cost: about 0.023ms per row.
+```
+
+So the scan path remains provider-bound, not verifier-bound.
+
 ### Why full multimodal is not the default yet
 
 Full multimodal verification improves some identity metrics, but the current benchmark shows a much larger latency cost:
@@ -445,8 +482,8 @@ Was any stale background result rejected?
 
 ### Remaining PRD hardening work
 
-- Complete evidence accept/reject labeling.
-- Add evidence precision, recall, F1, and valuation-contamination metrics to the comparison report.
+- Complete manual evidence accept/reject labeling if Evidence AI is revisited.
+- Add evidence precision, recall, F1, and valuation-contamination metrics to the comparison report before enabling Evidence AI in the default path.
 - Aggregate token/cost usage into the benchmark matrix.
 - Centralize all AI escalation behind one explicit `VerificationRoutingPolicyPort`.
 - Package at least one sanitized real Chrome-extension scan trace.
@@ -484,9 +521,13 @@ AI failures fall back to deterministic behavior. Rejected evidence never enters 
 
 Evidence AI is not the live default because evidence-row labeling is expensive and generic model reasoning may still fail on repeated diecast variants. The near-term plan is to collect from the current 105 raw cases toward roughly 120, then run another focused labeling/eval pass rather than broad Evidence AI rollout.
 
+### 8. Explain the production lesson from Evidence AI research
+
+The evidence work still shipped value: it found that the major valuation risk was not every evidence row, but high-price variant contamination. I converted that into a deterministic fast guard that rejects expensive listings when rare/premium signals are not supported by the product identity. That kept the latency budget intact while improving valuation-input quality.
+
 ## 14. Resume-ready bullet
 
-Designed and evaluated a bounded LangGraph AI workflow for FlipRadar, using OpenAI selectively for product-identity normalization while keeping valuation deterministic and auditable. Built a four-mode real-noisy-scan benchmark comparing deterministic, Identity AI, Evidence AI, and multimodal verification across search readiness, token recall, latency, and routing trade-offs; selected Identity AI as the live strategy and explicitly deferred Evidence AI because its long-tail variant-labeling cost and runtime uncertainty outweighed near-term product value.
+Designed and evaluated a bounded LangGraph AI workflow for FlipRadar, using OpenAI selectively for product-identity normalization while keeping valuation deterministic and auditable. Built a four-mode real-noisy-scan benchmark comparing deterministic, Identity AI, Evidence AI, and multimodal verification across search readiness, token recall, latency, and routing trade-offs; selected Identity AI as the live strategy, deferred broad Evidence AI rollout, and converted evidence-eval findings into a low-latency deterministic high-price guard that protects valuation from rare-variant contamination.
 
 ## 15. Source evidence
 
@@ -496,4 +537,5 @@ Designed and evaluated a bounded LangGraph AI workflow for FlipRadar, using Open
 - Provider budget policy: `docs/provider-budget-policy.md`
 - State machine and trace RFC: `docs/rfcs/scan-state-machine-and-trace.md`
 - Current AI comparison report: `docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.md`
+- Runtime evidence fast guard: `docs/evidence/ai-evals/runtime-evidence-fast-guard.md`
 - Dataset manifest: `services/agent/tests/fixtures/real-noisy-scans/manifest.json`

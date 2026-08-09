@@ -3233,3 +3233,42 @@
 - 更新 `docs/evidence/ai-evals/real-noisy-scan-comparison/candidate-selection-replay.*`：最終 replay 維持 pricing-search-ready 34.1%、exact 9.9%、regression risk 1、top candidate blocked 5、selection changed 59。
 - 更新 `specs/ai-agent-production-hardening-foundation/tasks.md`：將舊 duplicate future harness task 改為已完成的 12p，反映 101-case replay refresh 與 Fast Transit regression test。
 - 驗證：focused identity tests PASS（30 tests）；candidate-selection replay PASS；後續仍需跑 broader backend/dataset tests。
+
+## 2026-08-09 — Evidence labeling：strict identity-derived listing decisions
+
+- 使用者已提供每筆 scan 的 human expected keyword、casting、series、variant 等 identity labels，要求直接用這些資料逐筆比對 active/sold listing，並以稍嚴格門檻填入 fail category。
+- 新增 `infer_evidence_decisions_from_human_identity()` 與 CLI `--infer-evidence-decisions-from-identity`：不呼叫 Evidence AI，將人類標注 identity 作為 source of truth，逐筆 listing title 做 deterministic strict matching。
+- 嚴格規則涵蓋：brand/casting token recall、series/variant token、year/color、STH/Treasure Hunt、Premium/Mainline、lot/multipack、loose/opened、custom/modified、damaged packaging、NFT/redemption、accessory/playset，以及高價但缺乏高價支持訊號的 risk flag。
+- 寫入 `evidence.expected_decisions[]`：目前 105 cases 中 79 cases 有 evidence rows，1,640 筆 listing 全部已 decisioned；identity-derived accepted 96、rejected 1,544，22 個 included cases 無 active/sold evidence 可標。
+- 更新 `docs/evidence/ai-evals/real-noisy-scan-evidence-labeling-queue/*`：CSV/XLSX/Markdown 會回填 `human_expected_accepted`、rejection reasons、risk flags，summary 增加 accepted/rejected/unlabeled counts。
+- 決策：`review_status` 仍不自動改成 `labeled`，因本輪 labels 是「identity-derived strict evidence labels」而非使用者逐筆人工 evidence review；這讓 dataset 可用於 benchmark，但不偽裝成 fully human-reviewed evidence ground truth。
+- 驗證：focused real noisy scan dataset unittest PASS（17 tests）；dataset validator PASS（draft schema；strict_ready=false 為預期，因仍未人工逐筆 evidence review）；evidence queue exporter PASS；comparison exporter PASS。
+
+## 2026-08-09 — Evidence labeling：strict vs balanced decision threshold comparison
+
+- 接續 strict evidence labels 結果，新增 `balanced` mode 與 `--compare-evidence-decision-strictness`，用來比較更 marketplace-tolerant 的門檻，但不覆蓋目前 persisted strict `evidence.expected_decisions[]`。
+- Balanced 保留 hard rejection gates：wrong casting、lot/multipack、NFT/redemption、loose/opened、custom/modified、damaged/accessory/playset、conflicting year/color、Treasure Hunt/STH contamination、Premium/Mainline mismatch。
+- Balanced 放寬 soft mismatch：title 沒完整寫出 series、color 或一般 variant 時，改為 risk flag，而不是直接 reject；這反映 marketplace listing title 常常不完整，但仍可能是正確商品。
+- 105-case dataset 比較結果：strict accepted 96/1640（5.9%）；balanced accepted 962/1640（58.7%）；strict rejected but balanced accepted 856；balanced rejected but strict accepted 0。Balanced 因此是 strict 的單向放寬版本，不是互相矛盾的新分類器。
+- 輸出 artifacts：`docs/evidence/ai-evals/real-noisy-scan-evidence-labeling-queue/evidence-decision-strictness-comparison.{json,md,csv}`，可檢查每筆 changed row 的 strict/balanced 差異與 balanced risk flags。
+- 決策：暫不把 balanced 寫回 dataset ground truth；下一步應抽樣檢查 balanced 多接受的 856 筆，確認它是否真的改善估值覆蓋而沒有重新引入錯價 listing。
+- 驗證：focused real noisy scan dataset unittest PASS（18 tests）；comparison CLI PASS。
+
+## 2026-08-09 — Evidence labeling：balanced-only acceptance audit
+
+- 執行 strict-rejected / balanced-accepted 856 筆 listing 的 audit，新增 `--audit-balanced-acceptance` 與 artifacts：`balanced-acceptance-audit.{json,md}`、`balanced-acceptance-audit-priority-rows.csv`。
+- Balanced-only 分布：856 rows / 63 cases；price min `$1.00`、median `$9.84`、p90 `$24.99`、max `$1500.00`。價格 bucket：`<10` 477、`10-24.99` 298、`25-49.99` 62、`50-99.99` 16、`>=100` 3。
+- 主要風險形狀：`missing_expected_series` 369、`missing_expected_series | missing_expected_variant` 219、`missing_expected_color | missing_expected_series | missing_expected_variant` 182；代表 balanced 多接受的主要不是 wrong casting，而是 marketplace title 缺少 series/variant/color 描述。
+- Manual-review priority rows：32 筆，集中在 high-price balanced acceptance 或 high identity gap with nontrivial price；代表 balanced 對覆蓋率有幫助，但高價尾端會重新帶來錯價風險。
+- 決策：不要 wholesale promote balanced。建議作為候選 evidence coverage mode，但 high-price 或 high-identity-gap rows 必須走 manual review / stricter variant verification / price outlier guard。
+- 驗證：focused real noisy scan dataset unittest PASS（19 tests）；balanced audit CLI PASS。
+
+## 2026-08-09 — Runtime evidence fast guard：protect high-price balanced tail without latency
+
+- 使用者要求根據 balanced audit 優化 live 鏈路，但必須保證返回速度；本輪選擇只在 `DeterministicEvidenceRelevanceVerifier` 增加本地 O(n) guard，不新增 provider call、不呼叫 Evidence AI、不增加 blocking background work。
+- 新增高價 active asking guard：`>= $50` 的 active listing 若 title 有 RLC / premium / chase / TH/STH / Boulevard / Car Culture / Team Transport 等高價 variant/channel signal，而 normalized identity 沒有對應 signal，拒絕為 `high_active_asking_variant_signal_not_in_identity`。
+- 新增高價 identity gap guard：`>= $50` 的 active listing 若 title 缺少 normalized identity 的 distinctive casting tokens，即使 provider `identity_match` 高，也拒絕為 `high_active_asking_distinctive_identity_gap`。
+- 保留合理高價車款：若 identity 本身包含 Godzilla / RLC / STH / Premium 等高價訊號，仍可接受並附既有 risk flag；避免把 Hot Wheels 市場中確實昂貴的熱門 casting/variant 一刀切排除。
+- 本地速度量測：對目前 1,640 筆 real noisy scan evidence 逐筆跑 deterministic verifier，總耗時約 37ms、平均約 0.023ms/row；live scan 通常只有數十筆 evidence，因此新增 guard 對返回時間幾乎不可感。
+- 新增 `docs/evidence/ai-evals/runtime-evidence-fast-guard.md` 記錄 dataset 結論、runtime 決策、速度理由與 follow-up。
+- 驗證：focused evidence relevance unittest PASS（17 tests）；後續仍需跑 evidence relevance eval 與 broader backend tests。

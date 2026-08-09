@@ -77,7 +77,138 @@
         "title": "M2 Machines 3 Piece Car Set 1/64 Diecast Models"
       }
     ],
-    "expected_decisions": [],
+    "expected_decisions": [
+      {
+        "evidence_id": "9945509128327725008",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.00",
+          "missing_expected_variant",
+          "lot_or_multipack_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2282652910572068789",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.00",
+          "missing_expected_variant",
+          "lot_or_multipack_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11389413272884642156",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "year_mismatch",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.00",
+          "missing_expected_variant",
+          "conflicting_year",
+          "lot_or_multipack_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "7704850020818706932",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.00",
+          "missing_expected_variant",
+          "lot_or_multipack_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "18137473680959995094",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.00",
+          "missing_expected_variant",
+          "lot_or_multipack_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "3637273040842484650",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.00",
+          "missing_expected_variant",
+          "lot_or_multipack_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11858462425235877002",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.00",
+          "missing_expected_variant",
+          "lot_or_multipack_title",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "9268801384356603174",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "lot_or_multipack"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.00",
+          "missing_expected_variant",
+          "lot_or_multipack_title",
+          "rejected_strict_identity_match"
+        ]
+      }
+    ],
     "sold": []
   },
   "failure_categories": [
@@ -85,7 +216,8 @@
     "casting_token_loss",
     "year_mismatch",
     "all_candidates_wrong",
-    "lot_or_multipack"
+    "lot_or_multipack",
+    "ambiguous_variant"
   ],
   "identity": {
     "critical_tokens": [
@@ -106,7 +238,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label synced from labeling-queue.xlsx; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending. Evidence decisions inferred with strict deterministic title-vs-human-identity matching; review_status intentionally unchanged because these are identity-derived labels, not manual evidence review.",
   "recognition": {
     "expected_candidate": "M2 Machine Target Exclusive 1956 Ford F-100 Truck",
     "raw_candidates": [

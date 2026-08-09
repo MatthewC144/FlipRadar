@@ -311,11 +311,438 @@
         "title": "Hot Wheels Chase Greetings From Space '08 TESLA ROADSTER Maroon"
       }
     ],
-    "expected_decisions": [],
+    "expected_decisions": [
+      {
+        "evidence_id": "11887961465844718069",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "9117984444651024522",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4484251592051027023",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "6023207350799753367",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "17063728672889108310",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "9296165821853271869",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "865349139329535354",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "2061044435672739509",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "18393144263937382912",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "14165318208867099337",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "15129207845070308815",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12111081569514882265",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "17970479092210813864",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "year_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_variant",
+          "conflicting_year",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11120615041058418389",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11371835215523973800",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "17492893459320978758",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "13108656982513810384",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "8754091105700332371",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "8844910316210461398",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "year_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_variant",
+          "conflicting_year",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4158942211793437741",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "15141324935258141531",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "10677154040150784540",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "9904789443368397629",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12091295931549172730",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12158906613661403992",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "10447442168938777198",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "year_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "conflicting_year",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12035032442888007563",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "year_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_variant",
+          "conflicting_year",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "3421948951249155689",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "1547693019966389190",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "11699590333619904220",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_variant",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "4064480023795725419",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "year_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "conflicting_year",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "3679268832691682378",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting",
+          "ambiguous_variant",
+          "year_mismatch"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "missing_expected_variant",
+          "conflicting_year",
+          "rejected_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "12142776050913339069",
+        "expected_accepted": true,
+        "expected_rejection_reasons": [],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "accepted_strict_identity_match"
+        ]
+      },
+      {
+        "evidence_id": "13934895533411181322",
+        "expected_accepted": false,
+        "expected_rejection_reasons": [
+          "wrong_casting"
+        ],
+        "expected_risk_flags": [
+          "identity_derived_strict",
+          "casting_recall_below_strict:0.67",
+          "rejected_strict_identity_match"
+        ]
+      }
+    ],
     "sold": []
   },
   "failure_categories": [
-    "ambiguous_variant"
+    "ambiguous_variant",
+    "wrong_casting",
+    "year_mismatch"
   ],
   "identity": {
     "critical_tokens": [
@@ -339,7 +766,7 @@
     "expected_year": null
   },
   "label_confidence": "confirmed",
-  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending.",
+  "label_notes": "Human identity label imported from labeling queue workbook; evidence decisions still pending. Failure categories inferred from deterministic selected_pricing_keyword vs human expected_pricing_keyword; evidence decisions still pending. Evidence decisions inferred with strict deterministic title-vs-human-identity matching; review_status intentionally unchanged because these are identity-derived labels, not manual evidence review.",
   "recognition": {
     "expected_candidate": "Hot Wheels 08 Tesla Roadster Greetings From Space 2019 | Desertcart INDIA",
     "raw_candidates": [

@@ -28,6 +28,7 @@ from .ai_observability import (
 
 
 _HIGH_ACTIVE_ASKING_SOFT_THRESHOLD = Decimal("100.00")
+_HIGH_ACTIVE_ASKING_VARIANT_GUARD_THRESHOLD = Decimal("50.00")
 _RELATIVE_ACTIVE_OUTLIER_MULTIPLIER = Decimal("4")
 _DISTINCTIVE_IDENTITY_GATE_MAX_MATCH = 0.85
 _HIGH_PRICE_SUPPORT_SIGNAL = re.compile(
@@ -137,6 +138,30 @@ _LISTING_FORM_PATTERNS = {
     ),
     "promotional_meal_toy": re.compile(
         r"\b(?:mcdonald'?s|happy\s+meal\s+toys?)\b",
+        re.IGNORECASE,
+    ),
+}
+_HIGH_PRICE_VARIANT_SIGNAL_PATTERNS = {
+    "boulevard": re.compile(r"\bboulevard\b", re.IGNORECASE),
+    "car_culture": re.compile(r"\bcar\s+culture\b", re.IGNORECASE),
+    "chase": re.compile(r"\bchase\b", re.IGNORECASE),
+    "collector_edition": re.compile(r"\bcollector\s+edition\b", re.IGNORECASE),
+    "convention": re.compile(r"\bconvention\b", re.IGNORECASE),
+    "elite_64": re.compile(r"\belite\s+64\b", re.IGNORECASE),
+    "employee_exclusive": re.compile(r"\bemployee\s+exclusive\b", re.IGNORECASE),
+    "japan_historics": re.compile(r"\bjapan\s+historics\b", re.IGNORECASE),
+    "legends_tour": re.compile(r"\blegends\s+tour\b", re.IGNORECASE),
+    "mail_in": re.compile(r"\bmail[-\s]?in\b", re.IGNORECASE),
+    "premium": re.compile(r"\bpremium\b", re.IGNORECASE),
+    "prototype": re.compile(r"\bprototype\b", re.IGNORECASE),
+    "red_line_club": re.compile(r"\b(?:rlc|red\s+line\s+club)\b", re.IGNORECASE),
+    "super_treasure_hunt": re.compile(
+        r"\b(?:super\s+treasure\s+hunt|s[./\-\s]?t[./\-\s]?h)\b",
+        re.IGNORECASE,
+    ),
+    "team_transport": re.compile(r"\bteam\s+transport\b", re.IGNORECASE),
+    "treasure_hunt": re.compile(
+        r"\b(?:treasure\s+hunt|t[./\-\s]?hunt)\b",
         re.IGNORECASE,
     ),
 }
@@ -327,6 +352,19 @@ class DeterministicEvidenceRelevanceVerifier:
             )
         ):
             reasons.append("distinctive_identity_tokens_missing")
+        if (
+            _is_guarded_high_active_asking(evidence)
+            and _missing_distinctive_identity_tokens(
+                normalized_identity=normalized_identity,
+                listing_title=title,
+            )
+        ):
+            reasons.append("high_active_asking_distinctive_identity_gap")
+        if _has_unsupported_high_price_variant_signal(
+            normalized_identity=normalized_identity,
+            evidence=evidence,
+        ):
+            reasons.append("high_active_asking_variant_signal_not_in_identity")
         if _is_unsupported_relative_active_outlier(
             normalized_identity=normalized_identity,
             evidence=evidence,
@@ -815,16 +853,26 @@ def _active_peer_center(evidence: list[PriceEvidence]) -> Decimal | None:
 
 
 def _is_high_active_asking(evidence: PriceEvidence) -> bool:
+    amount = _active_asking_amount(evidence)
+    return amount is not None and amount > _HIGH_ACTIVE_ASKING_SOFT_THRESHOLD
+
+
+def _is_guarded_high_active_asking(evidence: PriceEvidence) -> bool:
+    amount = _active_asking_amount(evidence)
+    return amount is not None and amount >= _HIGH_ACTIVE_ASKING_VARIANT_GUARD_THRESHOLD
+
+
+def _active_asking_amount(evidence: PriceEvidence) -> Decimal | None:
     if (
         evidence.evidence_kind != "active_listing_proxy"
         or evidence.price_basis != "active_asking"
         or evidence.amount.currency != "USD"
     ):
-        return False
+        return None
     try:
-        return Decimal(evidence.amount.amount) > _HIGH_ACTIVE_ASKING_SOFT_THRESHOLD
+        return Decimal(evidence.amount.amount)
     except (InvalidOperation, TypeError, ValueError):
-        return False
+        return None
 
 
 def _is_unsupported_relative_active_outlier(
@@ -857,6 +905,35 @@ def _has_high_price_support_signal(
 ) -> bool:
     combined_identity = f"{normalized_identity or ''} {evidence.source_title or ''}"
     return bool(_HIGH_PRICE_SUPPORT_SIGNAL.search(combined_identity))
+
+
+def _has_unsupported_high_price_variant_signal(
+    *,
+    normalized_identity: str | None,
+    evidence: PriceEvidence,
+) -> bool:
+    if not _is_guarded_high_active_asking(evidence):
+        return False
+    title_signals = _high_price_variant_signals(evidence.source_title or "")
+    if not title_signals:
+        return False
+    identity_signals = _high_price_variant_signals(normalized_identity or "")
+    unsupported = title_signals - identity_signals
+    if "super_treasure_hunt" in identity_signals:
+        unsupported.discard("treasure_hunt")
+    if "red_line_club" in identity_signals:
+        unsupported.discard("collector_edition")
+    if "japan_historics" in identity_signals:
+        unsupported.discard("car_culture")
+    return bool(unsupported)
+
+
+def _high_price_variant_signals(value: str) -> set[str]:
+    return {
+        name
+        for name, pattern in _HIGH_PRICE_VARIANT_SIGNAL_PATTERNS.items()
+        if pattern.search(value)
+    }
 
 
 def _median(values: list[Decimal]) -> Decimal:
