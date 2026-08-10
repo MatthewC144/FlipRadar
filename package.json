@@ -15,12 +15,6 @@
     "agent:eval:sold-relevance": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.comp_relevance_eval_v2 services/agent/tests/fixtures/sold_comp_relevance_v2.hotwheels_regression.jsonl",
     "agent:eval:identity-normalization": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.identity_normalization_eval services/agent/tests/fixtures/identity_normalization.hotwheels.jsonl",
     "agent:eval:identity-query-plan": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.identity_query_plan_eval services/agent/tests/fixtures/identity_query_plan.hotwheels.jsonl",
-    "agent:eval:evidence-relevance": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.evidence_relevance_eval services/agent/tests/fixtures/evidence_relevance.hotwheels.jsonl",
-    "agent:eval:real-noisy-scans:validate": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.real_noisy_scan_dataset services/agent/tests/fixtures/real-noisy-scans/manifest.json",
-    "agent:eval:real-noisy-scans:compare": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.real_noisy_scan_comparison services/agent/tests/fixtures/real-noisy-scans/manifest.json",
-    "agent:dataset:export-labeling-queue": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.real_noisy_scan_labeling",
-    "agent:dataset:export-evidence-labeling-queue": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.real_noisy_scan_labeling --export-evidence-queue --output-dir docs/evidence/ai-evals/real-noisy-scan-evidence-labeling-queue",
-    "agent:dataset:collect-draft": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.scan_dataset_collection",
-    "agent:dataset:collect-layered-live": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.layered_scan_collection"
+    "agent:eval:evidence-relevance": "PYTHONPATH=services/agent/src:packages/contracts/generated/python services/agent/.venv/bin/python -m flipradar_agent.evidence_relevance_eval services/agent/tests/fixtures/evidence_relevance.hotwheels.jsonl"
   }
 }

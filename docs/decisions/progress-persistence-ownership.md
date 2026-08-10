@@ -2,7 +2,7 @@
 
 > Status: Accepted for MVP baseline  
 > Date: 2026-07-19  
-> Related spec: `specs/mvp-platform-foundation/mvp-brief.md` Task 14
+> Related history: public specs removed; see `docs/PROJECT-LOG.md` for the original task trail.
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 > Status: Production-oriented operational baseline  
 > Date: 2026-07-19  
-> Related spec: `specs/mvp-platform-foundation/mvp-brief.md` Tasks 13–15  
+> Related history: public specs removed; see `docs/PROJECT-LOG.md` for the original task trail.
 > Related RFC: `docs/rfcs/scan-state-machine-and-trace.md`
 > Related policy: `docs/provider-budget-policy.md`
 

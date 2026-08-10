@@ -26,7 +26,7 @@ FlipRadar is now a production-oriented local-first modular monolith, not a PoC-o
 
 ### Primary issues found
 
-1. `.ai-rules/*` still presented PoC/MVP language as current baseline.
+1. The then-private steering rules still presented PoC/MVP language as current baseline.
 2. Backend full unittest discover failed because `subject_crop` timing stage was integrated but old tests expected `recognize_item` first.
 3. Security URL allowlist did not include `https://www.ebay.com/` while the experimental eBay HTML active provider remains in source.
 4. Extension retained unused saliency-crop helpers after the product decision moved crop ownership to the backend.
@@ -41,8 +41,8 @@ FlipRadar is now a production-oriented local-first modular monolith, not a PoC-o
 
 ## Changes made
 
-- Re-baselined `.ai-rules/product.md`, `.ai-rules/tech.md`, and `.ai-rules/structure.md` to production-oriented portfolio steering.
-- Added `specs/architecture-hardening/{requirements,design,tasks}.md`.
+- Re-baselined internal steering rules to production-oriented portfolio steering.
+- Added an internal architecture-hardening work plan, later removed from the public repository in favor of architecture analysis reports.
 - Updated backend timing tests to include the `subject_crop` stage in ScanService-driven flows.
 - Updated security gate allowlist for the experimental eBay HTML active provider host.
 - Removed unused extension saliency-crop experiment helpers while preserving full-frame upload behavior.

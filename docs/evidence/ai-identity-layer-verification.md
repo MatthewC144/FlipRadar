@@ -1,7 +1,7 @@
 # AI Identity Layer Verification Evidence
 
 > Last updated: 2026-07-29
-> Scope: `specs/ai-identity-layer/` Tasks 1–11.
+> Scope: historical AI identity-layer implementation and verification evidence.
 
 > Current benchmark source: for the latest verification and benchmark snapshot,
 > see [`docs/BENCHMARKS.md`](../BENCHMARKS.md). The pass counts below are

@@ -19,3 +19,24 @@ diagnostics/
 .tmp/
 sold-listings.json
 sold-listings.csv
+
+# Local Codex/private planning artifacts kept for local workflow only.
+.codex/
+.ai-rules/
+AGENTS.md
+FlipRadar_PRD.md
+specs/
+local-codex-workspace/
+docs/*PRD*
+docs/ai-agent-layer-production-hardening-prd.md
+docs/ai-identity-layer-checklist.md
+docs/platform-foundation-checklist.md
+
+# Local-only scan/eval artifacts. Public repo keeps summary reports, not raw
+# frame captures, labeling queues, or row-level workbooks.
+services/agent/tests/fixtures/real-noisy-scans/
+docs/evidence/ai-evals/real-noisy-scan-labeling-queue/
+docs/evidence/ai-evals/real-noisy-scan-evidence-labeling-queue/
+docs/evidence/ai-evals/real-noisy-scan-comparison/*.csv
+docs/evidence/ai-evals/real-noisy-scan-comparison/*.json
+outputs/

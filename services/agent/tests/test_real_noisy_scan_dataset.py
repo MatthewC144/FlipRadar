@@ -44,6 +44,10 @@ REPO_MANIFEST = (
 
 
 class RealNoisyScanDatasetTests(unittest.TestCase):
+    @unittest.skipUnless(
+        REPO_MANIFEST.exists(),
+        "local real-noisy scan dataset is ignored and not included in public repo",
+    )
     def test_repository_manifest_is_valid_draft_dataset(self) -> None:
         report = validate_dataset(REPO_MANIFEST)
         manifest = json.loads(REPO_MANIFEST.read_text(encoding="utf-8"))
@@ -54,6 +58,10 @@ class RealNoisyScanDatasetTests(unittest.TestCase):
         self.assertFalse(report["strict_ready"])
         self.assertTrue(report["strict_errors"])
 
+    @unittest.skipUnless(
+        REPO_MANIFEST.exists(),
+        "local real-noisy scan dataset is ignored and not included in public repo",
+    )
     def test_strict_mode_requires_prd_minimums(self) -> None:
         with self.assertRaisesRegex(
             RealNoisyScanDatasetError,

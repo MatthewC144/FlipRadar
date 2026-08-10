@@ -3,7 +3,7 @@
 > Status: Draft  
 > Date: 2026-08-01  
 > Mode: Lean Industrial / production-oriented portfolio  
-> Related: `specs/architecture-hardening/tasks.md` Task 9, `docs/runbooks/scan-lifecycle.md`
+> Related: `docs/runbooks/scan-lifecycle.md`
 
 ## Summary
 

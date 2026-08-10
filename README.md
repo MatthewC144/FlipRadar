@@ -76,8 +76,7 @@ apps/extension/                 Chrome extension, capture flow, and progressive 
 packages/contracts/             Shared schema and generated Python contracts
 services/agent/                 FastAPI service, LangGraph workflow, providers, and tests
 services/agent/tests/fixtures/  Deterministic evaluation datasets
-docs/                           Architecture, decisions, evidence, PRDs, and project log
-specs/                          Requirement/design/task slices for major changes
+docs/                           Architecture, decisions, evidence, benchmark reports, and project log
 ```
 
 ## Local development
@@ -163,6 +162,7 @@ Build the extension with `pnpm build`, open `chrome://extensions`, enable Develo
 - [Provider timeout and budget policy](docs/provider-budget-policy.md)
 - [Architecture layer boundaries](docs/architecture-layer-boundaries.md)
 - [AI workflow architecture](docs/ai-agent-workflow-architecture.md)
+- [AI agent system deep dive](docs/ai-agent-system-deep-dive.md)
 - [AI identity-layer verification](docs/evidence/ai-identity-layer-verification.md)
 - [Engineering project log](docs/PROJECT-LOG.md)
 

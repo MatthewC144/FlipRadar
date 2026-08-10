@@ -45,7 +45,7 @@ TSV只保存candidate、Mattel code、listing title、stable case ID及空白人
 - `HRV90` Hummer H1與`HKC76` Lamborghini Reventon Roadster回`COMP_TIMEOUT`；未在未新增預算下重試。
 - 每品項筆數：JBM16 16、JKD84 14、JKD83 17、HRV77 20、HRV70 18、JBL17 20、JBL95 12、HRT57 20。
 - TSV欄位數、case ID唯一性與敏感字串scan PASS；輸出不含sold price、provider reference、frame或token。
-- [人工標註工作簿](../../../outputs/task40/sold-comp-relevance-labeling.xlsx)含`true/false`下拉、完成度公式與10個Mattel官方來源；其137筆已完成首輪標註，後續結果如下。
+- 人工標註工作簿已移出 public repo，保留為 local-only artifact；其137筆已完成首輪標註，後續結果如下。
 
 ### 2026-07-01 human labels and production evaluation
 

@@ -3,7 +3,7 @@
 > Status: production-oriented portfolio artifact
 > Last updated: 2026-08-09
 > Scope: current AI-agent layer, 101-case human-labeled AI evaluation, routing trade-offs, and interview narrative
-> Related docs: `docs/ai-agent-layer-production-hardening-prd.md`, `docs/ai-agent-verifier-guide.md`, `docs/ai-agent-workflow-architecture.md`, `docs/provider-budget-policy.md`, `docs/rfcs/scan-state-machine-and-trace.md`, `docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.md`, `docs/evidence/ai-evals/runtime-evidence-fast-guard.md`
+> Related docs: `docs/ai-agent-verifier-guide.md`, `docs/ai-agent-workflow-architecture.md`, `docs/provider-budget-policy.md`, `docs/rfcs/scan-state-machine-and-trace.md`, `docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.md`, `docs/evidence/ai-evals/runtime-evidence-fast-guard.md`
 
 ## 1. Executive summary
 
@@ -531,11 +531,10 @@ Designed and evaluated a bounded LangGraph AI workflow for FlipRadar, using Open
 
 ## 15. Source evidence
 
-- AI hardening PRD: `docs/ai-agent-layer-production-hardening-prd.md`
 - AI verifier guide: `docs/ai-agent-verifier-guide.md`
 - Workflow architecture: `docs/ai-agent-workflow-architecture.md`
 - Provider budget policy: `docs/provider-budget-policy.md`
 - State machine and trace RFC: `docs/rfcs/scan-state-machine-and-trace.md`
 - Current AI comparison report: `docs/evidence/ai-evals/real-noisy-scan-comparison/comparison-report.md`
 - Runtime evidence fast guard: `docs/evidence/ai-evals/runtime-evidence-fast-guard.md`
-- Dataset manifest: `services/agent/tests/fixtures/real-noisy-scans/manifest.json`
+- Real-noisy scan manifest and frame artifacts: local-only / ignored; public repo keeps summary reports rather than raw scan artifacts.

@@ -3,7 +3,7 @@
 ## Backend Cache, Persistence, and External Provider Lifecycle
 
 Status: Draft  
-Related PRD: superseded `docs/FlipRadar_PRD_vNext.md` (deleted in git history); current reliability source is `docs/prd-flipradar-reliability-product-improvement.md`
+Related planning docs: superseded performance/reliability planning artifacts were removed from the public repository; the current public summary is this RFC plus `docs/BENCHMARKS.md`.
 Scope: `services/agent`, provider lifecycle, cache, scan persistence, diagnostics  
 Out of scope: Extension UI redesign, provider race, aggressive timeout-only strategy
 
@@ -11,7 +11,7 @@ Out of scope: Extension UI redesign, provider race, aggressive timeout-only stra
 
 ## 1. Summary
 
-This RFC translates the PRD vNext performance proposal into an engineering implementation plan.
+This RFC translates the performance proposal into an engineering implementation plan.
 
 The current system already has progressive scan APIs and provider-level timing logs, but scan execution still depends heavily on slow live external provider responses. This RFC proposes adding a local persistence layer, cache layer, stale-while-revalidate behavior, and async external provider lifecycle support.
 

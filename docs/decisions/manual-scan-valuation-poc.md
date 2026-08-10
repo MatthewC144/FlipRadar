@@ -7,13 +7,13 @@
 
 ## 1. 來源與簽核
 
-本文件只策展已確認規格與專家簽核，不新增架構或安全判斷：
+本文件只策展已確認規格與專家簽核，不新增架構或安全判斷。早期 detailed specs 已從 public repository 移除；完整脈絡保留於 `docs/PROJECT-LOG.md` 與 Git history。
 
-- [Requirements](../../specs/manual-scan-valuation-poc/requirements.md)：R1–R38、B1–B11，使用者於 2026-06-28 確認。
-- [Design r4](../../specs/manual-scan-valuation-poc/design.md)：使用者於 2026-06-29 確認。
+- Requirements：R1–R38、B1–B11，使用者於 2026-06-28 確認。
+- Design r4：使用者於 2026-06-29 確認。
 - Design §17：`architect` 於 2026-06-29 **APPROVE**。
 - Design §17：`security` 於 2026-06-29 **APPROVE**，0 Critical／High／Medium blocker；nonblocking clarifications 必須進入 tasks 並保留測試證據。
-- [Tasks](../../specs/manual-scan-valuation-poc/tasks.md)：使用者於 2026-06-29 確認；不代表任何 task 已執行或任何 evidence 已通過。
+- Tasks：使用者於 2026-06-29 確認；不代表任何 task 已執行或任何 evidence 已通過。
 
 ## 2. 已接受決策與取捨
 
