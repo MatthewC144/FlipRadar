@@ -23,16 +23,35 @@ Whatnot FlipRadar treats pricing as an evidence pipeline rather than a single mo
 
 ```mermaid
 flowchart TD
-    A["Chrome extension<br/>capture + progressive UI"] --> B["FastAPI scan API<br/>pairing + request gate"]
-    B --> C["Subject crop + visual recognition"]
-    C --> D["LangGraph workflow<br/>identity + candidate verification"]
-    D --> E["Marketplace adapters<br/>active + sold comparables"]
-    E --> F["Evidence gate<br/>relevance + listing-form checks"]
-    F --> G["Deterministic valuation<br/>sold-first policy"]
-    G --> H["Fast result"]
-    G --> I["Background refinement<br/>late sold + conditional AI verification"]
-    I --> A
-    H --> A
+    EXT["Chrome extension<br/>capture + progressive UI"]
+    API["FastAPI scan API<br/>origin, token, request validation"]
+    SERVICE["ScanService<br/>lifecycle + progress + stale-write guard"]
+
+    subgraph WF["LangGraph typed workflow"]
+        REC["Visual recognition<br/>optional crop fails open"]
+        ID["Identity normalization<br/>Identity AI + deterministic fallback"]
+        ACTIVE["Active comps<br/>fast asking-price proxy"]
+        GATE["Evidence gates<br/>relevance + listing-form checks"]
+        VAL["Deterministic valuation<br/>sold preferred / active proxy"]
+    end
+
+    SOLD["Sold comps<br/>background stronger evidence"]
+    VERIFY["Optional candidate verifier<br/>selective repricing"]
+    CONTRACTS["Generated TypeScript / Python contracts"]
+
+    EXT --> API --> SERVICE --> REC
+    REC --> ID --> ACTIVE --> GATE --> VAL
+    VAL -->|"first usable result"| SERVICE
+    SERVICE --> EXT
+
+    ID -. "late query" .-> SOLD
+    SOLD -.-> GATE
+    VAL -. "selective route" .-> VERIFY
+    VERIFY -. "material identity change" .-> ID
+    VAL -. "fresh refinement only" .-> SERVICE
+
+    CONTRACTS --- EXT
+    CONTRACTS --- API
 ```
 
 The browser extension and Python service share generated contracts. Recognition, candidate verification, identity normalization, comparable providers, evidence verification, and valuation are injected behind explicit ports so fixture tests and live providers exercise the same workflow semantics.
