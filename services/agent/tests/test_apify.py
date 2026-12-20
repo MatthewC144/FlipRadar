@@ -213,7 +213,7 @@ class ApifySoldListingsAdapterTests(unittest.TestCase):
             captured.append(json.loads(request.content))
             return httpx.Response(200, json=[])
 
-        self.adapter(handler).retrieve(query("Hot\x00 Wheels\n" + ("x" * 300)))
+        self.adapter(handler).retrieve(query("Hot\x00 Wheels\n" + ("x" * 230)))
         keyword = captured[0]["keywords"][0]
         self.assertNotIn("\x00", keyword)
         self.assertNotIn("\n", keyword)

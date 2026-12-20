@@ -1008,6 +1008,9 @@ class PicImageSearchBingAdapter(PicImageSearchGoogleLensAdapter):
         self._client = client or _PicImageSearchBingClient()
 
 
+DEFAULT_LENS_TIMEOUT_SECONDS = 10.0
+
+
 class SerpApiGoogleLensClient:
     """Call SerpApi Google Lens JSON API without leaking key in URLs/logs."""
 
@@ -1017,7 +1020,7 @@ class SerpApiGoogleLensClient:
         self,
         *,
         api_key: str,
-        timeout_seconds: float | None = None,
+        timeout_seconds: float | None = DEFAULT_LENS_TIMEOUT_SECONDS,
         debug_log: SerpApiDebugLog | None = None,
     ) -> None:
         if not api_key:
@@ -1155,7 +1158,7 @@ class SerperGoogleLensClient:
         self,
         credentials: SerperLensCredentials | None,
         *,
-        timeout_seconds: float | None = None,
+        timeout_seconds: float | None = DEFAULT_LENS_TIMEOUT_SECONDS,
         debug_log: SerpApiDebugLog | None = None,
     ) -> None:
         if credentials is None:
@@ -1260,7 +1263,9 @@ class SerperGoogleLensClient:
 
 def _serpapi_lens_timeout_from_environment() -> float | None:
     raw = os.getenv("FLIPRADAR_SERPAPI_LENS_TIMEOUT_SECONDS", "").strip().lower()
-    if raw in {"", "none", "off", "0"}:
+    if not raw:
+        return DEFAULT_LENS_TIMEOUT_SECONDS
+    if raw in {"none", "off", "0"}:
         return None
     try:
         value = float(raw)
@@ -1273,7 +1278,9 @@ def _serpapi_lens_timeout_from_environment() -> float | None:
 
 def _serper_lens_timeout_from_environment() -> float | None:
     raw = os.getenv("FLIPRADAR_SERPER_LENS_TIMEOUT_SECONDS", "").strip().lower()
-    if raw in {"", "none", "off", "0"}:
+    if not raw:
+        return DEFAULT_LENS_TIMEOUT_SECONDS
+    if raw in {"none", "off", "0"}:
         return None
     try:
         value = float(raw)

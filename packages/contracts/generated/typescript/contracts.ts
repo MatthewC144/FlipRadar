@@ -103,7 +103,7 @@ export interface ValuationResult {
 }
 
 export interface DomainError {
-  code: "AUTO_MODE_UNSUPPORTED" | "IDENTIFICATION_UNCERTAIN" | "NEEDS_CASTING_CONFIRMATION" | "INSUFFICIENT_IDENTITY" | "UNSUPPORTED_OR_UNRECOGNIZED_ITEM" | "RECOGNITION_TIMEOUT" | "RECOGNITION_ERROR" | "EBAY_AUTH_FAILED" | "COMP_AUTH_FAILED" | "COMP_RATE_LIMITED" | "COMP_TIMEOUT" | "COMP_PROVIDER_ERROR" | "COMP_RESPONSE_INVALID" | "INSUFFICIENT_ACTIVE_LISTING_REFERENCES" | "INSUFFICIENT_SOLD_REFERENCES" | "CLIENT_DEADLINE_EXCEEDED" | "SERVER_DEADLINE_EXCEEDED";
+  code: "AUTO_MODE_UNSUPPORTED" | "IDENTIFICATION_UNCERTAIN" | "NEEDS_CASTING_CONFIRMATION" | "INSUFFICIENT_IDENTITY" | "UNSUPPORTED_OR_UNRECOGNIZED_ITEM" | "RECOGNITION_TIMEOUT" | "RECOGNITION_ERROR" | "EBAY_AUTH_FAILED" | "COMP_AUTH_FAILED" | "COMP_RATE_LIMITED" | "COMP_TIMEOUT" | "COMP_PROVIDER_ERROR" | "COMP_RESPONSE_INVALID" | "INSUFFICIENT_ACTIVE_LISTING_REFERENCES" | "INSUFFICIENT_SOLD_REFERENCES" | "CLIENT_DEADLINE_EXCEEDED" | "SCAN_INTERRUPTED" | "SERVER_DEADLINE_EXCEEDED";
   message: string;
   retryable: boolean;
 }
@@ -125,6 +125,7 @@ export interface WorkflowDiagnostics {
   candidate_count?: number;
   evidence_count?: number;
   active_evidence_count?: number;
+  sold_lookup_status?: "disabled" | "pending" | "failed" | "unavailable" | "review" | "available";
   sold_evidence_count?: number;
   price_source?: "none" | "active_listing_proxy" | "sold_transaction" | "mixed";
   selected_candidate_name?: string;

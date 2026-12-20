@@ -1,6 +1,5 @@
 # Whatnot FlipRadar Benchmarks
 
-> Last updated: 2026-08-02  
 > Scope: deterministic regression gates and small, explicitly labeled local/provider latency samples.
 
 ## Reading these results correctly
@@ -22,7 +21,7 @@ A perfect fixture score means the current policy handles the labeled cases. It d
 | Valuation contamination | 100 | 0 cases | Expected rejects that were incorrectly allowed into valuation |
 | Identity normalization | 6 | 6/6 exact match | Noisy page titles to normalized pricing keywords |
 | Sold-title relevance | 5 | Candidate-match FP/FN 0/0; valuation-eligible FP/FN 0/0 | Product match and pricing eligibility as separate axes |
-| Golden trace replay | 10 | 10/10 passing | End-to-end pricing-pipeline decisions through fixture-backed LangGraph scans |
+| Golden trace replay | 11 | 11/11 passing | End-to-end pricing-pipeline decisions through fixture-backed LangGraph scans |
 
 The 100-row evidence set includes active and sold listings, accepted and rejected examples, lots/sets/cases, loose or damaged items, customized/parts-only listings, wrong castings, supported high-price variants, and unsupported relative outliers. Rows derived from provider logs are sanitized before being committed.
 
@@ -45,17 +44,28 @@ Evaluation sources:
 
 ## Automated verification
 
-Latest project-log snapshot:
+Run `pnpm test`, `pnpm test:quality` and `pnpm test:browser` from [the setup guide](../README.md#local-development). Two private-manifest checks skip on a public checkout. The browser scenario verifies delivery and suppression at the DOM using simulated providers. It makes no claim about provider quality.
 
-| Check | Result |
-|---|---:|
-| Backend unit tests | 323 passing |
-| Extension unit tests | 46 passing |
-| Extension typecheck | Passing |
-| Contract drift check | Passing |
-| Diff whitespace check | Passing |
+The query plan fixture uses the canonical uppercase HW acronym for casting names and anchors. Eight old expectations used mixed case. The high-price Skyline regression now includes both an explicit GT-R BNR34 listing and a separate incomplete variant that must be rejected. These fixture changes document existing policy and provide no evidence of improved live accuracy.
 
-Test count is reported by subsystem because the root workflow also includes contract checks; it should not be presented as code coverage.
+## Paired decision evaluation
+
+Freeze the product list, review rubric, target deadline and timestamped sold evidence before scoring. Have reviewers check the exact variant and single-item comparability independently of model output. Use one JSON line per strategy and case, including failures. Separate first visible estimates and final prices into different strategies. This illustrative example uses synthetic values.
+
+```json
+{"case_id":"demo-01","strategy":"first","reference_cents":1500,"variant_correct":true,"kind":"asking","shown_cents":1700,"visible_ms":2100,"cost_usd":"0.003","corrected":false}
+{"case_id":"demo-01","strategy":"final","reference_cents":1500,"variant_correct":true,"kind":"sold","shown_cents":1500,"visible_ms":8200,"cost_usd":"0.08","corrected":false}
+```
+
+```bash
+PYTHONPATH=services/agent/src:packages/contracts/generated/python \
+  services/agent/.venv/bin/python -m flipradar_agent.decision_eval \
+  /path/to/reviewed.jsonl --deadline-ms 5000
+```
+
+Use integer USD cents and elapsed milliseconds from capture to visible price. For `failure` and `abstain`, set price and time to null. Use a null reference only after review determines there is no defensible price. Unreviewed rows need adjudication first. Missing costs produce a null cost metric.
+
+Coverage, correction rate and timely comparable rate include every scan in the denominator. A timely comparable requires a correct variant and a valid reference within the chosen time limit. Price error, strictly positive overvaluation rate and nearest-rank P95 use only comparable outputs. Wrong variants and unpriceable outputs have a separate count. Cost per timely comparable includes spend on failures. Report all metrics together to expose selective abstention. The 5-second example is a parameter, not a measured service target.
 
 ## Live provider latency snapshot
 

@@ -286,6 +286,7 @@
             "INSUFFICIENT_ACTIVE_LISTING_REFERENCES",
             "INSUFFICIENT_SOLD_REFERENCES",
             "CLIENT_DEADLINE_EXCEEDED",
+            "SCAN_INTERRUPTED",
             "SERVER_DEADLINE_EXCEEDED"
           ]
         },
@@ -376,6 +377,9 @@
         "candidate_count": { "type": "integer", "minimum": 0 },
         "evidence_count": { "type": "integer", "minimum": 0 },
         "active_evidence_count": { "type": "integer", "minimum": 0 },
+        "sold_lookup_status": {
+          "enum": ["disabled", "pending", "failed", "unavailable", "review", "available"]
+        },
         "sold_evidence_count": { "type": "integer", "minimum": 0 },
         "price_source": {
           "enum": ["none", "active_listing_proxy", "sold_transaction", "mixed"]

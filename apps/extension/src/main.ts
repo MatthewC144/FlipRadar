@@ -10,27 +10,25 @@ import {
   createManualScanRequest,
   getScanProgress,
   parseContemplatedBid,
-  postIdentityCorrection,
   postManualScan,
   postManualScanAsync,
 } from "./api/agent";
 import type {
   AsyncFrameTransport,
+  CorrectionTransport,
   FrameTransport,
   ProgressTransport,
   ProgressWait,
   ProgressiveScanUpdate,
 } from "./api/agent";
 import {
-  activeEvidenceSummary,
-  calculateApproximateActiveMaxBid,
+  correctedIdentityLabel,
   createDiagnosticsPayload,
   createProgressDashboardViewModel,
   createScanDashboardViewModel,
   createScanHistoryItemViewModel,
   isTerminalProgress,
   progressToScanResult,
-  soldEvidenceSummary,
 } from "./view-models/dashboard";
 import type {
   ActiveListingImageViewModel,
@@ -43,12 +41,10 @@ import type {
 
 export {
   AGENT_ASYNC_SCAN_URL,
-  AGENT_CORRECTION_URL,
   AGENT_SCAN_URL,
   createManualScanRequest,
   getScanProgress,
   parseContemplatedBid,
-  postIdentityCorrection,
   postManualScan,
   postManualScanAsync,
   scanProgressUrl,
@@ -183,101 +179,13 @@ function formatRecognitionSection(scan: ScanResult, candidates: string): string 
     .join("\n");
 }
 
-function formatSoldListingsSection(scan: ScanResult): string {
-  const valuation = scan.valuation;
-  if (
-    scan.status === "complete" &&
-    valuation &&
-    valuation.evidence_kind === "sold_transaction"
-  ) {
-    const interval = valuation.primary_interval;
-    return [
-      "Sold Listings",
-      "Status: available",
-      `Sold range: ${usd(interval.lower.amount)} – ${usd(interval.upper.amount)}`,
-      `Sold median: ${usd(interval.center.amount)} (${interval.sample_count} comps)`,
-      `Estimated net profit: ${
-        valuation.estimated_net_profit
-          ? usd(valuation.estimated_net_profit.amount)
-          : "unavailable — enter contemplated bid"
-      }`,
-      `Final max bid: ${usd(valuation.max_bid.amount)}`,
-      `Confidence: ${percent(valuation.overall_confidence)}`,
-      `Policy: ${valuation.policy_version}`,
-    ].join("\n");
-  }
-
-  const summary = soldEvidenceSummary(scan);
-  if (summary) {
-    return [
-      "Sold Listings",
-      "Status: retrieved; valuation not eligible",
-      `Raw sold range: ${usd(summary.lower)} – ${usd(summary.upper)}`,
-      `Raw sold median: ${usd(summary.center)} (${summary.count} comps)`,
-      `Average identity match: ${percent(summary.confidence)}`,
-      `Best identity match: ${percent(summary.bestMatch)}`,
-      scan.status === "degraded" && scan.error
-        ? `Reason: ${scan.error.code} — ${scan.error.message}`
-        : "Reason: sold comps did not produce a valuation.",
-      "Final max bid: unavailable until sold comps pass validation",
-    ].join("\n");
-  }
-
+function formatListingSection(title: string, summary: SummaryViewModel): string {
   return [
-    "Sold Listings",
-    "Status: unavailable",
-    scan.status === "degraded" && scan.error
-      ? `Reason: ${scan.error.code} — ${scan.error.message}`
-      : "Reason: sold transaction evidence was not available.",
-    "Sold range: unavailable",
-    "Estimated net profit: unavailable",
-    "Final max bid: unavailable",
-  ].join("\n");
-}
-
-function formatActiveListingsSection(scan: ScanResult): string {
-  const valuation = scan.valuation;
-  if (
-    scan.status === "complete" &&
-    valuation &&
-    valuation.evidence_kind === "active_listing_proxy"
-  ) {
-    const interval = valuation.primary_interval;
-    return [
-      "Active Listings",
-      "Status: available",
-      `Asking range: ${usd(interval.lower.amount)} – ${usd(interval.upper.amount)}`,
-      `Conservative asking proxy: ${usd(interval.center.amount)} (${interval.sample_count} listings)`,
-      `Approximate max bid: ${usd(valuation.max_bid.amount)}`,
-      `Confidence: ${percent(valuation.overall_confidence)}`,
-      "Warning: active listings are seller asking prices, not sold market value.",
-      `Policy: ${valuation.policy_version}`,
-    ].join("\n");
-  }
-
-  if (scan.status === "complete") {
-    const summary = activeEvidenceSummary(scan);
-    if (summary) {
-      return [
-        "Active Listings",
-        "Status: available",
-        `Asking range: ${usd(summary.lower)} – ${usd(summary.upper)}`,
-        `Conservative asking proxy: ${usd(summary.center)} (${summary.count} listings)`,
-        `Approximate max bid: ${usd(summary.approximateMaxBid)}`,
-        `Reference confidence: ${percent(summary.confidence)}`,
-        "Warning: active listings are seller asking prices, not sold market value.",
-        "Policy: active-asking-proxy-v1",
-      ].join("\n");
-    }
-  }
-
-  return [
-    "Active Listings",
-    "Status: unavailable",
-    "Asking range: unavailable",
-    "Approximate max bid: unavailable",
-    "Note: active listings are seller asking prices, not sold market value.",
-  ].join("\n");
+    title,
+    `Status: ${summary.status}`,
+    summary.reason ? `Reason: ${summary.reason}` : "",
+    ...summary.lines,
+  ].filter(Boolean).join("\n");
 }
 
 function formatAssumptions(scan: ScanResult): string {
@@ -286,30 +194,6 @@ function formatAssumptions(scan: ScanResult): string {
     return "";
   }
   return `Assumptions: seller fee ${parameters.seller_fee_rate ?? "n/a"}, outbound shipping ${parameters.outbound_shipping ?? "n/a"}, inbound shipping ${parameters.inbound_shipping ?? "n/a"}, purchase tax ${parameters.purchase_tax_rate ?? "n/a"}, target profit max(${parameters.target_profit_fixed ?? "n/a"}, ${parameters.target_profit_rate ?? "n/a"} × price center), identity threshold ${parameters.identity_match_threshold ?? "n/a"}`;
-}
-
-function evidenceProvenance(scan: ScanResult): string {
-  const hasActiveEvidence = scan.evidence.some(
-    (item) => item.evidence_kind === "active_listing_proxy",
-  );
-  const hasApifySoldEvidence = scan.evidence.some(
-    (item) => item.source === "apify_community_actor",
-  );
-  if (
-    scan.valuation?.evidence_kind === "sold_transaction" &&
-    hasActiveEvidence
-  ) {
-    return hasApifySoldEvidence
-      ? "Sold market value upgraded from earlier active asking estimate; active listings remain visible as non-sold context. Sold evidence from Apify Community Actor is experimental and not the official eBay API."
-      : "Sold market value upgraded from earlier active asking estimate; active listings remain visible as non-sold context.";
-  }
-  return scan.evidence.some((item) => item.source === "apify_community_actor")
-    ? "Experimental third-party sold evidence (Apify Community Actor; not official eBay API)"
-    : hasActiveEvidence
-      ? "Active listing proxy evidence (seller asking prices; not sold history)"
-    : scan.execution_mode === "live"
-      ? "Live recognition attempt; sold evidence was not requested or unavailable"
-      : "Recorded fixture sold evidence (not a live provider result)";
 }
 
 function formatWorkflowDiagnostics(scan: ScanResult): string {
@@ -437,16 +321,17 @@ function formatCandidateVerification(scan: ScanResult): string {
 
 export function formatDecisionPanel(scan: ScanResult): string {
   const candidates = formatCandidates(scan.candidates);
+  const dashboard = createScanDashboardViewModel(scan);
 
   return [
     `Status: ${scan.status} (${scan.execution_mode} / ${scan.recognition_mode} recognition)`,
     formatRecognitionSection(scan, candidates),
-    formatActiveListingsSection(scan),
-    formatSoldListingsSection(scan),
+    formatListingSection("Active Listings", dashboard.active),
+    formatListingSection("Sold Listings", dashboard.sold),
     formatCandidateVerification(scan),
     formatWorkflowDiagnostics(scan),
     formatAssumptions(scan),
-    `Evidence provenance: ${evidenceProvenance(scan)}`,
+    `Evidence provenance: ${dashboard.provenance}`,
     "Decision support only. Never auto-bids or places orders.",
   ]
     .filter(Boolean)
@@ -476,10 +361,7 @@ export function formatProgressPanel(progress: ScanProgressResult): string {
 
   const candidates = formatCandidates(progress.candidates);
   const scan = progressToScanResult(progress);
-  const activeSummary = activeEvidenceSummary(scan);
-  const soldCount = progress.evidence.filter(
-    (item) => item.evidence_kind === "sold_transaction",
-  ).length;
+  const dashboard = createProgressDashboardViewModel(progress);
   return [
     `Progress: ${progress.state} (sequence ${progress.sequence})`,
     "Recognition",
@@ -489,33 +371,8 @@ export function formatProgressPanel(progress: ScanProgressResult): string {
     `Candidates:\n${candidates}`,
     formatWarnings(progress.warnings),
     formatWorkflowDiagnostics(scan),
-    "Active Listings",
-    `Status: ${activeSummary ? "available" : "pending"}`,
-    activeSummary
-      ? `Asking range: ${usd(activeSummary.lower)} – ${usd(activeSummary.upper)}`
-      : "Asking range: pending",
-    activeSummary
-      ? `Approximate max bid: ${usd(activeSummary.approximateMaxBid)}`
-      : "Approximate max bid: pending",
-    "Sold Listings",
-    `Status: ${
-      soldCount
-        ? `retrieved ${soldCount} comps; valuation pending`
-        : progress.state === "fast_priced" ||
-            progress.state === "verification_pending"
-          ? "verifying in background"
-          : "pending"
-    }`,
-    soldCount
-      ? "Sold range: reviewing identity quality"
-      : progress.state === "fast_priced" ||
-          progress.state === "verification_pending"
-        ? "Sold range: verifying; fast estimate is already available"
-        : "Sold range: pending",
-    progress.state === "fast_priced" ||
-    progress.state === "verification_pending"
-      ? "Final sold-verified max bid: pending"
-      : "Final max bid: pending",
+    formatListingSection("Active Listings", dashboard.active),
+    formatListingSection("Sold Listings", dashboard.sold),
     "Decision support only. Never auto-bids or places orders.",
   ]
     .filter(Boolean)
@@ -635,7 +492,9 @@ function defaultProgressWait(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-const DEFAULT_PROGRESS_MAX_ATTEMPTS = Number.POSITIVE_INFINITY;
+const DEFAULT_PROGRESS_MAX_ATTEMPTS = 600;
+const PROGRESS_TIMEOUT_MS = 120_000;
+const PROGRESS_TIMEOUT_MESSAGE = "Agent progress polling did not complete in time.";
 const FLOATING_PANEL_SAFE_MARGIN = 12;
 
 export interface PanelPosition {
@@ -691,6 +550,7 @@ export async function pollScanProgress(
     maxAttempts?: number;
     onProgress?: (progress: ScanProgressResult) => void;
     sequenceGate?: LatestProgressSequenceGate;
+    isCurrent?: () => boolean;
   } = {},
 ): Promise<ScanProgressResult> {
   const progressTransport =
@@ -704,11 +564,23 @@ export async function pollScanProgress(
   const maxAttempts = options.maxAttempts ?? DEFAULT_PROGRESS_MAX_ATTEMPTS;
   const sequenceGate = options.sequenceGate ?? new LatestProgressSequenceGate();
 
+  const deadline = Date.now() + PROGRESS_TIMEOUT_MS;
+  const interval = Math.max(100, Math.min(2_000, accepted.poll_after_ms || 250));
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-    if (attempt > 0) {
-      await wait(accepted.poll_after_ms);
+    if (attempt > 0) await wait(interval);
+    if (options.isCurrent && !options.isCurrent()) throw new Error("Scan superseded.");
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(PROGRESS_TIMEOUT_MESSAGE)), remaining);
+    });
+    let progress: ScanProgressResult;
+    try {
+      progress = await Promise.race([progressTransport(accepted.scan_id), timeout]);
+    } finally {
+      clearTimeout(timer);
     }
-    const progress = await progressTransport(accepted.scan_id);
     if (progress.scan_id !== accepted.scan_id) {
       continue;
     }
@@ -721,7 +593,7 @@ export async function pollScanProgress(
     }
   }
 
-  throw new Error("Agent progress polling did not complete in time.");
+  throw new Error(PROGRESS_TIMEOUT_MESSAGE);
 }
 
 export async function runTrustedManualScan(
@@ -791,6 +663,7 @@ export async function runTrustedProgressiveManualScan(
     sessionToken?: string;
     wait?: ProgressWait;
     maxAttempts?: number;
+    isCurrent?: () => boolean;
     onUpdate?: (update: ProgressiveScanUpdate) => void;
     onFrameCaptured?: FrameCapturedCallback;
     onSubjectCropSelected?: SubjectCropSelectedCallback;
@@ -832,6 +705,7 @@ export async function runTrustedProgressiveManualScan(
       sessionToken: options.sessionToken,
       wait: options.wait,
       maxAttempts: options.maxAttempts,
+      isCurrent: options.isCurrent,
       onProgress: (progress) => options.onUpdate?.({ progress }),
     });
   } finally {
@@ -845,6 +719,7 @@ export function mountManualScanUi(
   progressive?: {
     asyncTransport: AsyncFrameTransport;
     progressTransport: ProgressTransport;
+    correctionTransport?: CorrectionTransport;
   },
 ): void {
   if (window.top !== window.self || documentRef.querySelector("#flipradar-m3")) {
@@ -913,20 +788,6 @@ export function mountManualScanUi(
       isMinimized ? "Expand FlipRadar panel" : "Minimize FlipRadar panel",
     );
     minimizeButton.setAttribute("aria-expanded", String(!isMinimized));
-      };
-
-  const readSessionToken = async (): Promise<string | undefined> => {
-    const chromeApi = globalThis.chrome;
-    if (!chromeApi?.storage?.session?.get) {
-      return undefined;
-    }
-    try {
-      const values = await chromeApi.storage.session.get("flipradarSessionToken");
-      const token = values?.flipradarSessionToken;
-      return typeof token === "string" && token ? token : undefined;
-    } catch {
-      return undefined;
-    }
   };
 
   const promptCorrectedIdentity = (
@@ -935,8 +796,8 @@ export function mountManualScanUi(
     if (!identity) {
       return undefined;
     }
-    const casting = window.prompt("Casting / model name", identity.casting ?? "")?.trim();
-    if (casting === undefined) {
+    const casting = window.prompt("Casting / model name", identity.casting ?? identity.model_name ?? "")?.trim();
+    if (!casting) {
       return undefined;
     }
     const yearText = window.prompt(
@@ -957,18 +818,22 @@ export function mountManualScanUi(
     if (rarity === undefined) {
       return undefined;
     }
-    const releaseYear = yearText ? Number.parseInt(yearText, 10) : undefined;
+    if (yearText && !/^\d{4}$/.test(yearText)) {
+      window.alert("Enter a four-digit release year or leave it blank.");
+      return undefined;
+    }
+    const releaseYear = yearText ? Number(yearText) : undefined;
     const uncertain = new Set(identity.uncertain_fields ?? []);
-    if (casting) uncertain.delete("casting");
+    uncertain.delete("casting");
+    uncertain.delete("model_name");
     if (releaseYear && Number.isFinite(releaseYear)) uncertain.delete("release_year");
     if (color) uncertain.delete("color");
     if (rarity) uncertain.delete("rarity_variant");
     return {
       ...identity,
-      casting: casting || undefined,
-      model_name: casting || identity.model_name,
-      release_year:
-        releaseYear && Number.isFinite(releaseYear) ? releaseYear : undefined,
+      casting,
+      model_name: casting,
+      release_year: releaseYear,
       color: color || undefined,
       rarity_variant: rarity || undefined,
       uncertain_fields: [...uncertain],
@@ -978,6 +843,8 @@ export function mountManualScanUi(
   const applyIdentityCorrection = async (
     dashboard: ScanDashboardViewModel,
   ): Promise<void> => {
+    const transport = progressive?.correctionTransport;
+    if (!transport || dashboard !== currentDashboard || dashboard.status === "pending") return;
     const corrected = promptCorrectedIdentity(dashboard.productIdentity);
     if (!corrected) {
       status.textContent = dashboard.productIdentity
@@ -985,15 +852,20 @@ export function mountManualScanUi(
         : "No structured identity is available to edit yet.";
       return;
     }
+    const generation = requestGate.begin();
+    selectedActiveEvidenceByScanId.delete(dashboard.scanId);
+    currentDashboard = undefined;
+    renderResult("Repricing corrected identity…");
+    renderFooter();
     status.dataset.state = "busy";
     status.textContent = "Repricing corrected identity…";
     setSystemStatus("live");
     try {
-      const progress = await postIdentityCorrection(
-        dashboard.scanId,
-        { product_identity: corrected },
-        { sessionToken: await readSessionToken() },
-      );
+      const progress = await transport(dashboard.scanId, { product_identity: corrected });
+      if (!requestGate.isCurrent(generation)) return;
+      if (progress.scan_id !== dashboard.scanId || !isTerminalProgress(progress)) {
+        throw new Error("Agent returned an invalid correction result.");
+      }
       const nextDashboard = createProgressDashboardViewModel(progress);
       renderDashboard(nextDashboard);
       rememberDashboard(nextDashboard);
@@ -1008,6 +880,8 @@ export function mountManualScanUi(
           : "degraded",
       );
     } catch (error) {
+      if (!requestGate.isCurrent(generation)) return;
+      renderResult("Correction failed. Capture a new frame to retry.");
       status.dataset.state = "error";
       status.textContent =
         error instanceof Error ? error.message : "Identity correction failed.";
@@ -1090,10 +964,6 @@ export function mountManualScanUi(
   const activeSummaryForSelectedListing = (
     item: ActiveListingImageViewModel,
   ): ActiveListingSummaryViewModel => {
-    const approximateMaxBid =
-      item.priceAmount === null
-        ? undefined
-        : calculateApproximateActiveMaxBid(item.priceAmount).toFixed(2);
     return {
       status: "available",
       badge: "Selected listing",
@@ -1101,7 +971,6 @@ export function mountManualScanUi(
       listingCount: 1,
       askingRangeLabel: item.priceLabel,
       conservativeProxyLabel: item.priceLabel,
-      approximateMaxBidLabel: approximateMaxBid ? usd(approximateMaxBid) : undefined,
       confidence: item.identityMatch,
       warning: "Selected active listing is an asking price, not sold market value.",
       policy: "active-listing-user-selection-v1",
@@ -1130,7 +999,7 @@ export function mountManualScanUi(
     selectedListing?: ActiveListingImageViewModel,
   ): string => {
     if (active.status !== "available") {
-      return "Capture a frame to see current asking prices.";
+      return active.status === "pending" ? "Checking asking prices…" : "No eligible asking estimate";
     }
     if (selectedListing) {
       return `Selected listing · ${selectedListing.matchLabel}`;
@@ -1139,30 +1008,6 @@ export function mountManualScanUi(
       active.askingRangeLabel ?? active.mainPriceLabel;
     const count = active.listingCount ?? 0;
     return `Range ${range} · ${count} active listings`;
-  };
-
-  const referenceConfidence = (
-    dashboard: ScanDashboardViewModel,
-    active: ActiveListingSummaryViewModel,
-  ): number | undefined => active.confidence ?? dashboard.topCandidate?.confidence;
-
-  const soldCompsAvailable = (dashboard: ScanDashboardViewModel): boolean =>
-    dashboard.sold.status === "available" || dashboard.sold.status === "warning";
-
-  const soldRangeLabel = (dashboard: ScanDashboardViewModel): string => {
-    const line = dashboard.sold.lines.find(
-      (item) =>
-        item.startsWith("Sold range:") || item.startsWith("Raw sold range:"),
-    );
-    return line?.replace(/^Raw sold range: |^Sold range: /, "") ?? "Unavailable";
-  };
-
-  const soldRepresentativeLabel = (dashboard: ScanDashboardViewModel): string => {
-    const median = dashboard.sold.lines
-      .find((line) => line.startsWith("Sold median:") || line.startsWith("Raw sold median:"))
-      ?.replace(/^Raw sold median: |^Sold median: /, "")
-      .replace(/\s+\(.+\)$/, "");
-    return median ?? soldRangeLabel(dashboard);
   };
 
   const previewUrlForDashboard = (dashboard: ScanDashboardViewModel): string | undefined =>
@@ -1196,9 +1041,9 @@ export function mountManualScanUi(
     copy.addEventListener("click", async () => {
       try {
         await copyDiagnostics(dashboard);
-        status.textContent = "Diagnostic info copied.";
+        if (currentDashboard === dashboard) status.textContent = "Diagnostic info copied.";
       } catch {
-        status.textContent = "Could not copy diagnostic info.";
+        if (currentDashboard === dashboard) status.textContent = "Could not copy diagnostic info.";
       }
     });
     scanFooter.append(copy);
@@ -1278,15 +1123,15 @@ export function mountManualScanUi(
       createElement("p", "flipradar-identity-version", identity.version ?? "unversioned"),
     );
     card.append(headerRow, createElement("h4", "flipradar-identity-title", identity.title));
-    if (dashboard.productIdentity) {
+    if (dashboard.productIdentity && dashboard.status !== "pending" && progressive?.correctionTransport) {
       const action = createElement(
         "button",
         "flipradar-identity-action",
         "Edit & re-run pricing",
       );
       action.type = "button";
-      action.addEventListener("click", () => {
-        void applyIdentityCorrection(dashboard);
+      action.addEventListener("click", (event) => {
+        if (event.isTrusted) void applyIdentityCorrection(dashboard);
       });
       card.append(action);
     }
@@ -1444,53 +1289,6 @@ export function mountManualScanUi(
     resultShell.append(root);
   };
 
-  const appendLines = (container: HTMLElement, lines: string[]): void => {
-    for (const line of lines) {
-      const item = createElement("li", undefined, line);
-      container.append(item);
-    }
-  };
-
-  const renderBadge = (text: string, kind: string): HTMLElement => {
-    return createElement("span", `flipradar-badge ${kind}`, text);
-  };
-
-  const renderSummaryCard = (
-    titleText: string,
-    summary: SummaryViewModel | ActiveListingSummaryViewModel,
-    kind: "sold" | "active",
-  ): HTMLElement => {
-    const card = createElement(
-      "section",
-      `flipradar-card flipradar-price-card ${kind} ${summary.status}`,
-    );
-    const headerRow = createElement("div", "flipradar-card-header");
-    headerRow.append(
-      createElement("h3", undefined, titleText),
-      renderBadge(summary.badge, summary.status),
-    );
-    const main = createElement("p", "flipradar-main-price", summary.mainPriceLabel);
-    const lines = createElement("ul", "flipradar-detail-list");
-    appendLines(lines, summary.lines);
-    card.append(headerRow, main);
-    if ("approximateMaxBidLabel" in summary && summary.approximateMaxBidLabel) {
-      const maxBid = createElement("p", "flipradar-max-bid");
-      maxBid.append(
-        createElement("span", undefined, "Approx. Max Bid"),
-        createElement("strong", undefined, summary.approximateMaxBidLabel),
-      );
-      card.append(maxBid);
-    }
-    if ("warning" in summary && summary.warning) {
-      card.append(createElement("p", "flipradar-warning-note", `⚠ ${summary.warning}`));
-    }
-    if (summary.reason) {
-      card.append(createElement("p", "flipradar-muted", summary.reason));
-    }
-    card.append(lines);
-    return card;
-  };
-
   const renderDashboard = (dashboard: ScanDashboardViewModel): void => {
     currentDashboard = dashboard;
     resultShell.replaceChildren();
@@ -1498,7 +1296,8 @@ export function mountManualScanUi(
     renderFooter(dashboard);
 
     const root = createElement("div", "flipradar-dashboard");
-    const topCandidate = dashboard.topCandidate;
+    const corrected = correctedIdentityLabel(dashboard);
+    const topCandidate = corrected ? undefined : dashboard.topCandidate;
     const confidencePct = topCandidate ? Math.round(topCandidate.confidence * 100) : 0;
     const tier = confidenceTier(topCandidate?.confidence);
     const selectedActiveEvidenceId = selectedActiveEvidenceByScanId.get(dashboard.scanId);
@@ -1525,7 +1324,7 @@ export function mountManualScanUi(
       selectedImage?.alt ??
       (framePreviewUrl ? "Captured scan frame" : topCandidate?.name) ??
       "Captured item frame";
-    const soldAvailable = selectedActiveListing ? false : soldCompsAvailable(dashboard);
+    const soldAvailable = !selectedActiveListing && dashboard.sold.status === "available";
 
     const visual = createElement("section", "flipradar-visual-confirm");
     const previewButton = createElement("button", `flipradar-product-preview ${tier}`);
@@ -1549,7 +1348,7 @@ export function mountManualScanUi(
       createElement(
         "h3",
         "flipradar-product-name",
-        topCandidate?.name ?? "No confident product match",
+        corrected ?? topCandidate?.name ?? "No confident product match",
       ),
     );
     const chips = createElement("div", "flipradar-chip-row");
@@ -1557,7 +1356,7 @@ export function mountManualScanUi(
       createElement(
         "span",
         "flipradar-category-chip",
-        topCandidate ? `Candidate #${topCandidate.rank}` : "No candidate",
+        corrected ? "User correction" : topCandidate ? `Candidate #${topCandidate.rank}` : "No candidate",
       ),
       createElement(
         "span",
@@ -1569,7 +1368,7 @@ export function mountManualScanUi(
       createElement(
         "span",
         `flipradar-match-chip ${tier}`,
-        topCandidate ? `${confidencePct}% match` : "No match",
+        corrected ? "Manual identity" : topCandidate ? `${confidencePct}% match` : "No match",
       ),
     );
     matchMeta.append(chips);
@@ -1595,7 +1394,7 @@ export function mountManualScanUi(
       createElement(
         "p",
         "flipradar-hero-eyebrow",
-        selectedActiveListing ? "Selected active listing" : "Active listings price",
+        selectedActiveListing ? "Single asking reference" : "Active asking prices",
       ),
       activePrice,
       createElement(
@@ -1611,15 +1410,15 @@ export function mountManualScanUi(
       const soldPrice = createElement(
         "div",
         "flipradar-hero-number sold",
-        soldRepresentativeLabel(dashboard),
+        dashboard.sold.mainPriceLabel,
       );
       soldCell.append(
-        createElement("p", "flipradar-hero-eyebrow", "Sold (30d)"),
+        createElement("p", "flipradar-hero-eyebrow", "Sold median"),
         soldPrice,
         createElement(
           "p",
           "flipradar-hero-subtext",
-          `${soldRangeLabel(dashboard)} · ${referenceConfidence(dashboard, activeDisplay) === undefined ? "—" : percent(referenceConfidence(dashboard, activeDisplay)!)} reference`,
+          `${dashboard.sold.rangeLabel} · ${dashboard.sold.sampleCount} comps · ${percent(dashboard.sold.confidence!)} valuation confidence`,
         ),
       );
       priceArea.append(soldCell);
@@ -1655,24 +1454,19 @@ export function mountManualScanUi(
         ),
       );
       notices.append(notice);
-    } else if (!soldAvailable && activeDisplay.status === "available") {
-      const notice = createElement("div", "flipradar-notice bad");
-      const action = createElement("button", "flipradar-inline-action", "Reconnect in Settings");
-      action.type = "button";
-      action.addEventListener("click", () => {
-        status.textContent = "Settings deep link is not configured yet.";
-      });
-      notice.append(
-        createElement("span", "flipradar-notice-icon", "⚠"),
-        createElement(
-          "p",
-          undefined,
-          "Sold verification failed — shown price is active asking only, not confirmed sold market value. ",
-        ),
-      );
-      notice.querySelector("p")?.append(action);
-      notices.append(notice);
     }
+    const soldStatus = selectedActiveListing ? "hidden" : dashboard.sold.status;
+    const soldNotice = createElement(
+      "p",
+      `flipradar-sold-status flipradar-notice ${soldStatus === "failed" ? "bad" : soldAvailable ? "good" : "warn"}`,
+      selectedActiveListing ? "Sold valuation hidden" : dashboard.sold.badge,
+    );
+    soldNotice.dataset.status = soldStatus;
+    soldNotice.setAttribute("role", "status");
+    if (!selectedActiveListing && dashboard.sold.reason && dashboard.status === "degraded") {
+      soldNotice.append(documentRef.createTextNode(` · ${dashboard.sold.reason}`));
+    }
+    notices.append(soldNotice);
 
     const meters = createElement("section", "flipradar-meters");
     meters.append(
@@ -1682,13 +1476,6 @@ export function mountManualScanUi(
         confidencePct,
         tier,
         "ID match confidence",
-      ),
-      renderMeter(
-        "Sold comps",
-        soldAvailable ? "Available" : "Offline",
-        soldAvailable ? 100 : 0,
-        soldAvailable ? "good" : "bad",
-        `Sold comps: ${soldAvailable ? "Available" : "Offline"}`,
       ),
     );
 
@@ -1704,7 +1491,9 @@ export function mountManualScanUi(
     if (notices.childElementCount > 0) {
       root.append(notices);
     }
-    root.append(meters);
+    if (!corrected) root.append(meters);
+    const identity = renderIdentityCard(dashboard);
+    if (identity) root.append(identity);
     resultShell.append(root);
   };
 
@@ -1755,6 +1544,10 @@ export function mountManualScanUi(
         priceGroup,
       );
       button.addEventListener("click", () => {
+        requestGate.begin();
+        scanButton.disabled = false;
+        setScanButtonLabel("Recapture frame");
+        status.dataset.state = "ready";
         switchTab("scan");
         selectedActiveEvidenceByScanId.delete(item.dashboard.scanId);
         renderDashboard(item.dashboard);
@@ -1779,6 +1572,8 @@ export function mountManualScanUi(
   };
 
   const rememberDashboard = (dashboard: ScanDashboardViewModel): void => {
+    const previous = scanHistory.findIndex(item => item.scanId === dashboard.scanId);
+    if (previous >= 0) scanHistory.splice(previous, 1);
     scanHistory.unshift(createScanHistoryItemViewModel(dashboard));
     const removed = scanHistory.splice(10);
     for (const item of removed) {
@@ -2135,6 +1930,7 @@ export function mountManualScanUi(
     try {
       if (progressive) {
         const progress = await runTrustedProgressiveManualScan(event, {
+          isCurrent: () => requestGate.isCurrent(generation),
           asyncTransport: progressive.asyncTransport,
           progressTransport: progressive.progressTransport,
           onFrameCaptured: rememberFramePreview,
@@ -2148,7 +1944,7 @@ export function mountManualScanUi(
               status.textContent = "Manual scan accepted";
               setSystemStatus("live");
             }
-            if (update.progress) {
+            if (update.progress && !isTerminalProgress(update.progress)) {
               status.dataset.state = "busy";
               status.textContent = `Manual scan ${update.progress.state}`;
               setSystemStatus(update.progress.state === "degraded" ? "degraded" : "live");
@@ -2167,7 +1963,7 @@ export function mountManualScanUi(
             ? "Manual scan complete"
             : "Manual scan degraded";
         setSystemStatus(progressSucceeded ? "live" : "degraded");
-        const dashboard = createProgressDashboardViewModel(progress);
+        const dashboard = createProgressDashboardViewModel(progress, currentDashboard);
         renderDashboard(dashboard);
         scanButton.classList.add("has-result");
         rememberDashboard(dashboard);
@@ -2202,6 +1998,8 @@ export function mountManualScanUi(
       status.dataset.state = "error";
       status.textContent = "Scan failed";
       setSystemStatus("degraded");
+      currentDashboard = undefined;
+      renderFooter();
       renderResult(error instanceof Error ? error.message : "Unexpected scan error.");
       if (e2eMode) {
         host.dataset.e2eState = "failed";

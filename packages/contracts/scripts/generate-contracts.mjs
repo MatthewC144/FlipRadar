@@ -29,6 +29,20 @@ function tsType(node) {
 }
 
 function pyType(node) {
+  const constraints = [];
+  for (const [key, param] of Object.entries({
+    minLength: "min_length", maxLength: "max_length", minimum: "ge",
+    maximum: "le", pattern: "pattern",
+  })) {
+    if (node[key] !== undefined) constraints.push(param + "=" + JSON.stringify(node[key]));
+  }
+  const type = pyBaseType(node);
+  return constraints.length
+    ? "Annotated[" + type + ", Field(" + constraints.join(", ") + ")]"
+    : type;
+}
+
+function pyBaseType(node) {
   if (node.$ref) return node.$ref.split("/").at(-1);
   if ("const" in node) return `Literal[${literal(node.const, "py")}]`;
   if (node.enum) return `Literal[${node.enum.map((value) => literal(value, "py")).join(", ")}]`;
@@ -41,7 +55,7 @@ function pyType(node) {
 
 const banner = "// Generated from schema/api.schema.json. Do not edit.\n\n";
 let ts = banner;
-let py = '"""Generated from schema/api.schema.json. Do not edit."""\n\nfrom __future__ import annotations\n\nfrom typing import Literal\nfrom pydantic import BaseModel, ConfigDict\n\n';
+let py = '"""Generated from schema/api.schema.json. Do not edit."""\n\nfrom __future__ import annotations\n\nfrom typing import Annotated, Literal\nfrom pydantic import BaseModel, ConfigDict, Field\n\n';
 
 for (const [name, definition] of Object.entries(schema.$defs)) {
   if (definition.type !== "object") continue;

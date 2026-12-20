@@ -18,7 +18,7 @@ from flipradar_contracts import (
 )
 
 from ...comp import CompProviderPort
-from ...jobs import ScanJobStore
+from ...jobs import FINAL_PROGRESS_STATES, DuplicateScanError, ScanJobStore
 from ...recognition import RecognitionPort
 from ...scan_dataset_collection_runtime import ScanDatasetCollectorPort
 from ...scan_service import (
@@ -44,6 +44,12 @@ def register_scan_routes(
     late_sold_provider: CompProviderPort | None,
     dataset_collector: ScanDatasetCollectorPort | None = None,
 ) -> None:
+    def claim_scan(request: ScanRequest, status: str) -> None:
+        try:
+            scan_service.create_job(request, status=status)
+        except DuplicateScanError as error:
+            raise HTTPException(status_code=409, detail="Scan ID already exists.") from error
+
     @app.post("/api/v1/scans/async", response_model=ScanAccepted)
     async def scan_async(
         background_tasks: BackgroundTasks,
@@ -72,8 +78,7 @@ def register_scan_routes(
         if not frame_bytes:
             raise HTTPException(status_code=422, detail="Frame is empty.")
 
-        scan_service.create_job(request, status="captured")
-        scan_service.capture(request)
+        claim_scan(request, status="captured")
 
         def run_background_scan() -> None:
             scan_result: ScanResult | None = None
@@ -94,12 +99,17 @@ def register_scan_routes(
                     fast_progress_for_late_sold=late_sold_provider is not None,
                     fast_evidence_refinement=True,
                 )
-                scan_service.refresh_ai_evidence_refinement(request)
+                scan_service.refresh_ai_evidence_refinement(
+                    request, has_late_sold_provider=late_sold_provider is not None
+                )
                 scan_service.refresh_late_sold(
                     request,
                     frame_bytes,
                     late_sold_provider=late_sold_provider,
                 )
+            except Exception:
+                logger.exception("Background scan interrupted", extra={"scan_id": request.scan_id})
+                scan_service.interrupt(request)
             finally:
                 if request.mode == "manual" and dataset_collector is not None:
                     try:
@@ -138,6 +148,7 @@ def register_scan_routes(
             raise HTTPException(status_code=422, detail="Invalid scan metadata.") from error
 
         if request.mode == "auto":
+            claim_scan(request, status="running")
             result = _auto_mode_result(
                 request,
                 recognition_mode=recognition.recognition_mode,
@@ -160,14 +171,13 @@ def register_scan_routes(
         if not frame_bytes:
             raise HTTPException(status_code=422, detail="Frame is empty.")
 
-        scan_service.create_job(request, status="running")
+        claim_scan(request, status="running")
 
-        result = await run_in_threadpool(
-            scan_service.run_scan,
-            request,
-            frame_bytes,
-        )
-        return result
+        try:
+            return await run_in_threadpool(scan_service.run_scan, request, frame_bytes)
+        except Exception:
+            scan_service.interrupt(request)
+            raise
 
     @app.get("/api/v1/scans/{scan_id}", response_model=ScanProgressResult)
     def scan_progress(scan_id: str) -> ScanProgressResult:
@@ -186,6 +196,8 @@ def register_scan_routes(
         scan_id: str,
         correction: IdentityCorrectionRequest,
     ) -> ScanProgressResult:
+        if scan_progress(scan_id).state not in FINAL_PROGRESS_STATES:
+            raise HTTPException(status_code=409, detail="Wait for the current scan to finish.")
         try:
             return scan_service.apply_identity_correction(
                 scan_id=scan_id,

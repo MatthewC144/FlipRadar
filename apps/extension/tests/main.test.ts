@@ -26,13 +26,14 @@ import {
   pollScanProgress,
   postManualScan,
   postManualScanAsync,
-  postIdentityCorrection,
   runTrustedProgressiveManualScan,
   runTrustedManualScan,
   scanProgressUrl,
   selectSingleActiveVideo,
 } from "../src/main";
 import {
+  IDENTITY_CORRECTION_MESSAGE,
+  handleIdentityCorrectionMessage,
   ASYNC_MANUAL_SCAN_MESSAGE,
   MANUAL_SCAN_MESSAGE,
   SCAN_PROGRESS_MESSAGE,
@@ -434,7 +435,9 @@ describe("manual scan", () => {
     expect(dashboard.primaryImage?.url).toBe("https://example.invalid/sold-image.jpg");
     expect(dashboard.primaryImage?.sourceLabel).toBe("Sold listing image");
     expect(dashboard.sold.status).toBe("available");
-    expect(dashboard.sold.mainPriceLabel).toBe("$45.00");
+    expect(dashboard.sold.mainPriceLabel).toBe("$40.00");
+    expect(dashboard.sold.sampleCount).toBe(3);
+    expect(dashboard.sold.confidence).toBe(0.823);
     expect(dashboard.sold.lines).toContain("Final max bid: $10.83");
     expect(dashboard.active.status).toBe("unavailable");
     expect(dashboard.provenance).toContain("Apify Community Actor");
@@ -541,25 +544,72 @@ describe("manual scan", () => {
       );
     });
 
-    const progress = await postIdentityCorrection(
-      "scan-1",
+    const result = await handleIdentityCorrectionMessage(
       {
-        product_identity: {
-          ...fixtureResult().product_identity!,
-          casting: "Corrected Fixture",
-          model_name: "Corrected Fixture",
+        type: IDENTITY_CORRECTION_MESSAGE,
+        scanId: "scan-1",
+        correction: {
+          product_identity: {
+            ...fixtureResult().product_identity!,
+            casting: "Corrected Fixture",
+            model_name: "Corrected Fixture",
+          },
         },
       },
-      { fetchImpl: fetchImpl as unknown as typeof fetch, sessionToken: "session-token" },
+      fetchImpl as typeof fetch,
+      async () => "session-token",
     );
-
+    if (!result.ok) throw new Error(result.error);
+    const { progress } = result;
     expect(progress.product_identity?.casting).toBe("Corrected Fixture");
     expect(progress.pricing_query_plan?.primary_query).toBe(
       "hot wheels corrected fixture red 2021",
     );
   });
 
-  it("shows active listing evidence even when sold valuation is primary", () => {
+  it("refuses unpaired and mismatched corrections in the worker", async () => {
+    const message = {
+      type: IDENTITY_CORRECTION_MESSAGE,
+      scanId: "scan-1",
+      correction: { product_identity: fixtureResult().product_identity! },
+    } as const;
+    const fetchImpl = vi.fn(async () => Response.json(progressResult("other")));
+    await expect(handleIdentityCorrectionMessage(message, fetchImpl, async () => {
+      throw new Error("Agent session is not paired.");
+    })).resolves.toEqual({ ok: false, error: "Agent session is not paired." });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    await expect(handleIdentityCorrectionMessage(message, fetchImpl, async () => "session-token"))
+      .resolves.toMatchObject({ ok: false, error: "Agent returned an invalid scan progress result." });
+  });
+
+  it("rejects a stale same-scan correction response for a different identity", async () => {
+    const corrected = { ...fixtureResult().product_identity!, casting: "Corrected" };
+    await expect(handleIdentityCorrectionMessage({
+      type: IDENTITY_CORRECTION_MESSAGE,
+      scanId: "scan-1",
+      correction: { product_identity: corrected },
+    }, async () => Response.json(progressResult()), async () => "session-token"))
+      .resolves.toMatchObject({ ok: false, error: expect.stringContaining("different product identity") });
+    const history = createScanHistoryItemViewModel(createProgressDashboardViewModel({
+      ...progressResult(),
+      product_identity: corrected,
+      diagnostics: { risk_flags: ["user_identity_correction"] },
+    }));
+    expect(history.productName).toBe("Hot Wheels · Corrected");
+    expect(history.confidence).toBeNull();
+  });
+
+  it("preserves the selected candidate over a higher-scoring taxonomy result", () => {
+    const scan = completeDecisionResult();
+    scan.candidates[0].confidence = 0.42;
+    scan.candidates.push({ ...scan.candidates[0], item_id: "category", display_name: "All cars", confidence: 0.45 });
+    expect(createScanDashboardViewModel(scan).topCandidate?.name).toBe("Fixture Hot Wheels");
+    expect(createProgressDashboardViewModel({
+      ...progressResult(), state: "fast_priced", candidates: scan.candidates,
+    }).topCandidate?.name).toBe("Fixture Hot Wheels");
+  });
+
+  it("does not derive a proxy from raw active listings when sold valuation is primary", () => {
     const soldWithActiveEvidence: ScanResult = {
       ...completeDecisionResult(),
       evidence: [
@@ -589,26 +639,13 @@ describe("manual scan", () => {
     );
 
     expect(panel).toContain("Sold Listings\nStatus: available");
-    expect(panel).toContain("Active Listings\nStatus: available");
-    expect(panel).toContain("Asking range: $90.00 – $110.00");
-    expect(panel).toContain("upgraded from earlier active asking estimate");
+    expect(panel).toContain("Active Listings\nStatus: unavailable");
+    expect(panel).not.toContain("$36.76");
     expect(dashboard.sold.status).toBe("available");
-    expect(dashboard.sold.badge).toBe("Sold verified");
-    expect(dashboard.sold.lines).toContain(
-      "Updated from active asking proxy to sold market value.",
-    );
-    expect(dashboard.active.status).toBe("available");
-    expect(dashboard.statusLabel).toBe(
-      "Sold verified · upgraded from active estimate",
-    );
-    expect(dashboard.provenance).toContain(
-      "Sold market value upgraded from earlier active asking estimate",
-    );
-    expect(dashboard.active.badge).toBe("Available · 5 listings");
-    expect(dashboard.active.mainPriceLabel).toBe("$90.00 – $110.00");
-    expect(dashboard.active.approximateMaxBidLabel).toBe("$36.76");
+    expect(dashboard.active.status).toBe("unavailable");
+    expect(dashboard.active.approximateMaxBidLabel).toBeUndefined();
     expect(history.evidenceLabel).toBe("Sold");
-    expect(history.askingPriceLabel).toBe("$100.00");
+    expect(history.askingPriceLabel).toBe("Unavailable");
   });
 
   it("builds an active proxy dashboard view model with visible risk labels", () => {
@@ -697,7 +734,45 @@ describe("manual scan", () => {
     expect(history.askingPriceLabel).toBe("Unavailable");
   });
 
-  it("shows active pricing immediately while sold evidence is still loading", () => {
+  it("retains an approved asking reference only for a sold upgrade of the same item", () => {
+    const progress = progressResult("scan-fast", 2);
+    const fast = createProgressDashboardViewModel({
+      ...progress,
+      state: "fast_priced",
+      diagnostics: { sold_lookup_status: "pending" },
+      valuation: {
+        ...progress.valuation!,
+        evidence_kind: "active_listing_proxy",
+        primary_basis: "active_asking",
+        not_sold_history: true,
+        overall_confidence: 0.51,
+      },
+    });
+    expect(fast.active.conservativeProxyLabel).toBe("$40.00");
+    expect(fast.sold.status).toBe("pending");
+    const sold = progressResult("scan-fast", 3);
+    const final = createProgressDashboardViewModel(sold, fast);
+    expect(final.sold.confidence).toBe(0.823);
+    expect(final.active.confidence).toBe(0.51);
+    expect(final.active.approximateMaxBidLabel).toBeUndefined();
+    expect(createProgressDashboardViewModel(progressResult("another", 3), fast).active.status).toBe("unavailable");
+    expect(createProgressDashboardViewModel({
+      ...sold, product_identity: { ...sold.product_identity!, color: "Blue" },
+    }, fast).active.status).toBe("unavailable");
+  });
+
+  it.each(["disabled", "failed", "review", "unavailable"] as const)(
+    "does not show a sold valuation when lookup status is %s",
+    (status) => {
+      const scan = { ...completeDecisionResult(), evidence: [], diagnostics: { sold_lookup_status: status } };
+      const dashboard = createScanDashboardViewModel(scan);
+      expect(dashboard.sold.status).toBe(status === "review" ? "warning" : status);
+      expect(dashboard.sold.confidence).toBeUndefined();
+      expect(formatDecisionPanel(scan)).not.toContain("$40.00");
+    },
+  );
+
+  it("does not turn raw active prices into estimates while sold evidence is loading", () => {
     const fastPriced: ScanProgressResult = {
       ...progressResult("scan-fast", 2),
       state: "fast_priced",
@@ -722,27 +797,18 @@ describe("manual scan", () => {
     const panel = formatProgressPanel(fastPriced);
 
     expect(dashboard.status).toBe("pending");
-    expect(dashboard.statusLabel).toBe("Fast estimate ready");
-    expect(dashboard.active.status).toBe("available");
-    expect(dashboard.active.badge).toBe("Available · 5 listings");
-    expect(dashboard.active.mainPriceLabel).toBe("$90.00 – $110.00");
-    expect(dashboard.active.approximateMaxBidLabel).toBe("$36.76");
+    expect(dashboard.statusLabel).toBe("Pricing evidence loading");
+    expect(dashboard.active.status).toBe("pending");
+    expect(dashboard.active.approximateMaxBidLabel).toBeUndefined();
     expect(dashboard.sold.status).toBe("pending");
-    expect(dashboard.sold.badge).toBe("Verifying");
-    expect(dashboard.sold.mainPriceLabel).toBe("Sold verifying");
-    expect(dashboard.provenance).toContain("Fast estimate uses active asking prices");
-    expect(panel).toContain("Progress: fast_priced (sequence 2)");
-    expect(panel.indexOf("Active Listings")).toBeLessThan(
-      panel.indexOf("Sold Listings"),
-    );
-    expect(panel).toContain("Sold Listings\nStatus: verifying in background");
-    expect(panel).toContain("Sold range: verifying; fast estimate is already available");
-    expect(panel).toContain("Active Listings\nStatus: available");
-    expect(panel).toContain("Asking range: $90.00 – $110.00");
-    expect(panel).toContain("Approximate max bid: $36.76");
+    expect(panel).not.toContain("$36.76");
+    expect(panel).not.toContain("$90.00");
+    const degraded = createProgressDashboardViewModel({ ...fastPriced, state: "degraded" });
+    expect(degraded.active.status).toBe("unavailable");
+    expect(degraded.active.approximateMaxBidLabel).toBeUndefined();
   });
 
-  it("shows verification pending as a fast estimate state", () => {
+  it("shows verification pending without claiming a fast estimate", () => {
     const pending: ScanProgressResult = {
       ...progressResult("scan-verify", 3),
       state: "verification_pending",
@@ -766,11 +832,11 @@ describe("manual scan", () => {
 
     expect(dashboard.status).toBe("pending");
     expect(dashboard.statusLabel).toBe(
-      "Fast estimate ready · checking exact version",
+      "Checking exact version",
     );
-    expect(dashboard.sold.badge).toBe("Verifying");
+    expect(dashboard.sold.status).toBe("pending");
     expect(panel).toContain("Progress: verification_pending (sequence 3)");
-    expect(panel).toContain("Sold Listings\nStatus: verifying in background");
+    expect(panel).toContain("Sold Listings\nStatus: pending");
   });
 
   it("formats degraded results without stale monetary values", () => {
@@ -826,13 +892,13 @@ describe("manual scan", () => {
 
     expect(dashboard.status).toBe("degraded");
     expect(dashboard.sold.status).toBe("warning");
-    expect(dashboard.sold.badge).toBe("Retrieved · 3 comps");
+    expect(dashboard.sold.badge).toContain("4 retrieved");
     expect(dashboard.sold.mainPriceLabel).toBe("Needs review");
-    expect(dashboard.sold.lines).toContain("Best identity match: 91%");
-    expect(panel).toContain("Sold Listings\nStatus: retrieved; valuation not eligible");
-    expect(panel).toContain("Raw sold range:");
-    expect(panel).toContain("Best identity match: 91%");
-    expect(panel).toContain("Final max bid: unavailable until sold comps pass validation");
+    expect(panel).toContain("Sold Listings\nStatus: warning");
+    expect(panel).not.toContain("$");
+    const payload = JSON.parse(createDiagnosticsPayload(dashboard));
+    expect(payload.sold.representative_price).toBeNull();
+    expect(payload.sold.sold_range).toBeNull();
   });
 
   it("labels a live recognition abstention without fixture provenance", () => {
@@ -966,14 +1032,15 @@ describe("manual scan", () => {
     expect(updates.map((update) => update.scan_id)).toEqual(["scan-b"]);
   });
 
-  it("prefers trace terminal flag when polling progressive scans", async () => {
-    const completedButTracePending: ScanProgressResult = {
+  it("ignores stale trace flags and uses the workflow state for termination", async () => {
+    const fastWithStaleTrace: ScanProgressResult = {
       ...progressResult("scan-trace", 2),
+      state: "fast_priced",
       trace_summary: {
         lifecycle_phase: "pricing",
         emitted_by: "langgraph",
         state_reason: "fast_price_ready",
-        terminal: false,
+        terminal: true,
         user_visible: true,
       },
     };
@@ -983,14 +1050,14 @@ describe("manual scan", () => {
         lifecycle_phase: "terminal",
         emitted_by: "late_sold_refresh",
         state_reason: "late_sold_completed",
-        terminal: true,
+        terminal: false,
         user_visible: true,
         parent_sequence: 2,
       },
     };
     const progressTransport = vi
       .fn()
-      .mockResolvedValueOnce(completedButTracePending)
+      .mockResolvedValueOnce(fastWithStaleTrace)
       .mockResolvedValueOnce(traceTerminal);
 
     await expect(
@@ -1074,6 +1141,33 @@ describe("manual scan", () => {
     expect(createProgressDashboardViewModel(repricing).statusLabel).toBe(
       "Verified candidate · repricing",
     );
+  });
+
+  it("bounds polling even when a progress request never settles", async () => {
+    vi.useFakeTimers();
+    try {
+      const poll = pollScanProgress(acceptedResult(), {
+        progressTransport: () => new Promise(() => {}),
+      });
+      const check = expect(poll).rejects.toThrow("did not complete in time");
+      await vi.advanceTimersByTimeAsync(120_000);
+      await check;
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops dispatching polls after the view switches to a different scan", async () => {
+    const transport = vi.fn(async () => ({ ...progressResult(), state: "captured" as const }));
+    const gate = new LatestRequestGate();
+    const generation = gate.begin();
+    await expect(pollScanProgress(acceptedResult(), {
+      progressTransport: transport,
+      isCurrent: () => gate.isCurrent(generation),
+      wait: async () => { gate.begin(); },
+    })).rejects.toThrow("superseded");
+    expect(transport).toHaveBeenCalledTimes(1);
   });
 
   it("keeps polling long enough for live provider timeout degradation", async () => {
@@ -1467,6 +1561,7 @@ describe("manual scan", () => {
         expect(String(input)).toBe(`${AGENT_SCAN_URL}/scan-1`);
         expect(init).toEqual({
           method: "GET",
+          signal: expect.any(AbortSignal),
           headers: { "X-FlipRadar-Session": "t".repeat(32) },
         });
         return new Response(JSON.stringify(progressResult()), { status: 200 });

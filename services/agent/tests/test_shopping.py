@@ -189,7 +189,7 @@ class SerpApiGoogleShoppingLightAdapterTests(unittest.TestCase):
             captured.append(request.url.params)
             return httpx.Response(200, json={"shopping_results": []})
 
-        self.adapter(handler).retrieve(query("Hot\x00 Wheels\n" + ("x" * 300)))
+        self.adapter(handler).retrieve(query("Hot\x00 Wheels\n" + ("x" * 230)))
         keyword = captured[0]["q"]
         self.assertNotIn("\x00", keyword)
         self.assertNotIn("\n", keyword)

@@ -85,7 +85,7 @@ docs/                           Architecture, decisions, evidence, benchmark rep
 
 - Node.js 24
 - pnpm 10.15.1 via Corepack
-- Python 3.12
+- Python 3.12 and uv
 - Chrome or Chromium
 - Provider credentials for live recognition/pricing; fixture and unit tests do not require paid-provider calls
 
@@ -93,21 +93,19 @@ docs/                           Architecture, decisions, evidence, benchmark rep
 
 ```bash
 corepack enable
-pnpm install
+pnpm install --frozen-lockfile
 
-python3.12 -m venv services/agent/.venv
-services/agent/.venv/bin/pip install -e services/agent
-cp .env.example .env
+uv sync --project services/agent --locked
 ```
 
-Configure `.env` with a random session token of at least 32 characters, the exact unpacked extension origin, and only the server-side provider credentials you intend to use. Never place provider keys in the extension.
+The offline checks below run without a local configuration or provider credentials.
 
 Optional backend subject crop uses Grounding DINO and heavyweight vision
 dependencies. It is disabled by default and is not required for normal tests or
 local development. Install it only for crop-specific experiments:
 
 ```bash
-services/agent/.venv/bin/pip install -e 'services/agent[crop]'
+uv sync --project services/agent --locked --extra crop
 ```
 
 ### Build and verify
@@ -127,23 +125,35 @@ pnpm agent:eval:sold-relevance
 pnpm agent:eval:evidence-relevance
 ```
 
-### Run the local service
-
-Export the values from `.env`, then start the loopback API:
+### Run an offline browser scan
 
 ```bash
-services/agent/.venv/bin/uvicorn flipradar_agent.app:app \
-  --app-dir services/agent/src \
-  --host 127.0.0.1 \
-  --port 8765
+uv pip install --python services/agent/.venv/bin/python playwright==1.61.0
+services/agent/.venv/bin/python -m playwright install chromium
+pnpm test:browser
 ```
 
-Build the extension with `pnpm build`, open `chrome://extensions`, enable Developer mode, and load `apps/extension/dist` as an unpacked extension. Set `FLIPRADAR_EXTENSION_ORIGIN` to its exact `chrome-extension://...` origin before restarting the service.
+This runs the built extension in an isolated Chromium profile against a temporary loopback API. The test substitutes the local video host and a free loopback port in a temporary bundle copy. It delays the simulated sold provider until the first asking price reaches the page. It also checks rejected candidates, sparse sales, timeouts, corrections and a blocked scan. The production manifest stays unchanged.
+
+### Run the local service for live scans
+
+1. Run `pnpm build`, then load `apps/extension/dist` in Developer mode at `chrome://extensions`.
+2. Follow [local pairing](docs/runbooks/local-agent-pairing.md#configure) to create a local `.env`, configure providers and set the same session value in the extension service worker. Repeat pairing after a browser restart or extension reload. The production extension sends live requests. Keep provider keys on the server.
+3. From the repo root, export the configured variables and start one worker.
+
+```bash
+set -a
+source .env
+set +a
+pnpm agent:start
+```
+
+The API uses port 8765. Check [scan lifecycle and recovery](docs/runbooks/scan-lifecycle.md) before enabling SQLite. Screenshots can leave the machine when using live recognition. Keep dataset collection and debug captures off unless you have permission to retain those frames.
 
 ## Security model
 
 - The agent listens on loopback and validates the expected host.
-- Scan endpoints require an exact extension origin and a session token compared with constant-time semantics.
+- Scan writes require the configured extension origin. All scan requests require a session token, including progress polling.
 - Request size is bounded before scan processing.
 - API keys stay server-side and are represented only by empty placeholders in `.env.example`.
 - Debug provider payload capture is opt-in and intended only for sanitized local diagnosis.

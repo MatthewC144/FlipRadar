@@ -36,7 +36,10 @@ export interface ActiveListingImageViewModel {
 }
 
 export interface SummaryViewModel {
-  status: "available" | "unavailable" | "pending" | "warning";
+  status: "available" | "unavailable" | "pending" | "warning" | "disabled" | "failed";
+  rangeLabel?: string;
+  sampleCount?: number;
+  confidence?: number;
   badge: string;
   mainPriceLabel: string;
   lines: string[];
@@ -48,7 +51,6 @@ export interface ActiveListingSummaryViewModel extends SummaryViewModel {
   askingRangeLabel?: string;
   conservativeProxyLabel?: string;
   approximateMaxBidLabel?: string;
-  confidence?: number;
   warning?: string;
   policy?: string;
 }
@@ -137,15 +139,13 @@ function confidenceLabel(confidence: number): ConfidenceLabel {
 function candidateViewModels(
   candidates: ScanResult["candidates"],
 ): CandidateViewModel[] {
-  return [...candidates]
-    .sort((left, right) => right.confidence - left.confidence)
-    .map((candidate, index) => ({
-      rank: index + 1,
-      name: candidate.display_name,
-      confidence: candidate.confidence,
-      confidenceLabel: confidenceLabel(candidate.confidence),
-      thumbnailUrl: candidate.thumbnail_url,
-    }));
+  return candidates.map((candidate, index) => ({
+    rank: index + 1,
+    name: candidate.display_name,
+    confidence: candidate.confidence,
+    confidenceLabel: confidenceLabel(candidate.confidence),
+    thumbnailUrl: candidate.thumbnail_url,
+  }));
 }
 
 function productIdentityViewModel(
@@ -258,6 +258,9 @@ function activeListingImageViewModels(
     .filter(
       (item) =>
         item.evidence_kind === "active_listing_proxy" &&
+        item.price_basis === "active_asking" &&
+        item.amount.currency === "USD" &&
+        parseUsdAmount(item.amount.amount) !== undefined &&
         typeof item.image_url === "string" &&
         item.image_url.trim().length > 0,
     )
@@ -309,192 +312,46 @@ function primaryProductImage(
   return undefined;
 }
 
-function unavailableSoldSummary(scan: ScanResult): SummaryViewModel {
-  const reason =
-    scan.status === "degraded" && scan.error
-      ? `${scan.error.code} — ${scan.error.message}`
-      : "Sold transaction evidence was not available.";
+function unpricedSoldSummary(scan: ScanResult, pending = false): SummaryViewModel {
+  const lookup = scan.diagnostics?.sold_lookup_status;
+  const count = scan.evidence.filter(item => item.evidence_kind === "sold_transaction").length;
+  const reason = scan.error ? `${scan.error.code} — ${scan.error.message}` : undefined;
+  const lines = ["Sold range: unavailable", "Estimated net profit: unavailable", "Final max bid: unavailable"];
+  if (lookup === "disabled") {
+    return { status: "disabled", badge: "Sold lookup disabled", mainPriceLabel: "N/A", reason, lines };
+  }
+  if (lookup === "failed") {
+    return { status: "failed", badge: "Sold lookup failed", mainPriceLabel: "N/A", reason, lines };
+  }
+  if (pending) {
+    return {
+      status: "pending",
+      badge: lookup === "pending" ? "Checking sold prices…" : "Scan in progress…",
+      mainPriceLabel: "Pending",
+      lines: ["Sold range: pending", "Final max bid: pending"],
+    };
+  }
+  if (lookup === "review" || count > 0) {
+    return {
+      status: "warning",
+      badge: `Sold prices need review${count ? ` · ${count} retrieved` : ""}`,
+      mainPriceLabel: "Needs review",
+      reason: reason ?? "Sold references did not qualify for valuation.",
+      lines,
+    };
+  }
   return {
     status: "unavailable",
-    badge: "Unavailable",
+    badge: "No sold valuation",
     mainPriceLabel: "N/A",
-    reason,
-    lines: [
-      "Sold range: unavailable",
-      "Estimated net profit: unavailable",
-      "Final max bid: unavailable",
-    ],
+    reason: reason ?? "Sold transaction evidence was not available.",
+    lines,
   };
-}
-
-interface SoldEvidenceSummary {
-  lower: string;
-  center: string;
-  upper: string;
-  count: number;
-  confidence: number;
-  bestMatch: number;
-}
-
-interface ActiveEvidenceSummary {
-  lower: string;
-  center: string;
-  upper: string;
-  count: number;
-  approximateMaxBid: string;
-  confidence: number;
 }
 
 function parseUsdAmount(value: string): number | undefined {
   const amount = Number(value);
   return Number.isFinite(amount) && amount > 0 ? amount : undefined;
-}
-
-function quantile(values: number[], percentile: number): number {
-  if (!values.length) {
-    return 0;
-  }
-  const position = (values.length - 1) * percentile;
-  const lowerIndex = Math.floor(position);
-  const upperIndex = Math.ceil(position);
-  const weight = position - lowerIndex;
-  return values[lowerIndex] * (1 - weight) + values[upperIndex] * weight;
-}
-
-function removeTukeyOutliers(values: number[]): number[] {
-  if (values.length <= 3) {
-    return values;
-  }
-  const q1 = quantile(values, 0.25);
-  const q3 = quantile(values, 0.75);
-  const iqr = q3 - q1;
-  const lowerFence = q1 - 1.5 * iqr;
-  const upperFence = q3 + 1.5 * iqr;
-  return values.filter((value) => lowerFence <= value && value <= upperFence);
-}
-
-export function soldEvidenceSummary(
-  scan: ScanResult,
-): SoldEvidenceSummary | undefined {
-  const soldEvidence = scan.evidence.filter(
-    (item) =>
-      item.evidence_kind === "sold_transaction" &&
-      item.price_basis === "sold_item_price" &&
-      item.amount.currency === "USD" &&
-      parseUsdAmount(item.amount.amount) !== undefined,
-  );
-  if (!soldEvidence.length) {
-    return undefined;
-  }
-
-  const values = soldEvidence
-    .map((item) => parseUsdAmount(item.amount.amount))
-    .filter((amount): amount is number => amount !== undefined)
-    .sort((left, right) => left - right);
-  const filteredValues = removeTukeyOutliers(values);
-  const lower = quantile(filteredValues, 0.25);
-  const center = quantile(filteredValues, 0.5);
-  const upper = quantile(filteredValues, 0.75);
-  const confidence =
-    soldEvidence.reduce((sum, item) => sum + item.identity_match, 0) /
-    soldEvidence.length;
-  const bestMatch = Math.max(...soldEvidence.map((item) => item.identity_match));
-
-  return {
-    lower: lower.toFixed(2),
-    center: center.toFixed(2),
-    upper: upper.toFixed(2),
-    count: filteredValues.length,
-    confidence,
-    bestMatch,
-  };
-}
-
-export function calculateApproximateActiveMaxBid(center: number): number {
-  const sellerFeeRate = 0.15;
-  const sellerFixedFee = 0.3;
-  const outboundShipping = 6;
-  const inboundShipping = 6;
-  const purchaseTaxRate = 0.08;
-  const buyerFeeRate = 0;
-  const targetProfitFixed = 10;
-  const targetProfitRate = 0.2;
-  const proxyHaircutRate = 0.2;
-
-  const riskAdjustedResaleProxy = center * (1 - proxyHaircutRate);
-  const saleFees = riskAdjustedResaleProxy * sellerFeeRate + sellerFixedFee;
-  const netSaleProceeds =
-    riskAdjustedResaleProxy - saleFees - outboundShipping;
-  const targetProfit = Math.max(
-    targetProfitFixed,
-    riskAdjustedResaleProxy * targetProfitRate,
-  );
-  const acquisitionMultiplier = 1 + purchaseTaxRate + buyerFeeRate;
-  return Math.max(
-    0,
-    (netSaleProceeds - inboundShipping - targetProfit) /
-      acquisitionMultiplier,
-  );
-}
-
-function soldSummaryFromEvidence(scan: ScanResult): SummaryViewModel | undefined {
-  const summary = soldEvidenceSummary(scan);
-  if (!summary) {
-    return undefined;
-  }
-  return {
-    status: "warning",
-    badge: `Retrieved · ${summary.count} comps`,
-    mainPriceLabel: "Needs review",
-    reason:
-      scan.error?.code === "INSUFFICIENT_SOLD_REFERENCES" ||
-      scan.error?.code === "INSUFFICIENT_ACTIVE_LISTING_REFERENCES"
-        ? "Sold comps were retrieved, but not enough passed identity or quality thresholds for valuation."
-        : "Sold comps were retrieved, but valuation was not produced.",
-    lines: [
-      `Raw sold range: ${usd(summary.lower)} – ${usd(summary.upper)}`,
-      `Raw sold median: ${usd(summary.center)} (${summary.count} comps)`,
-      `Average identity match: ${percent(summary.confidence)}`,
-      `Best identity match: ${percent(summary.bestMatch)}`,
-      "Final max bid: unavailable until sold comps pass validation",
-    ],
-  };
-}
-
-export function activeEvidenceSummary(
-  scan: ScanResult,
-): ActiveEvidenceSummary | undefined {
-  const activeEvidence = scan.evidence.filter(
-    (item) =>
-      item.evidence_kind === "active_listing_proxy" &&
-      item.price_basis === "active_asking" &&
-      item.amount.currency === "USD" &&
-      parseUsdAmount(item.amount.amount) !== undefined,
-  );
-  if (!activeEvidence.length) {
-    return undefined;
-  }
-
-  const values = activeEvidence
-    .map((item) => parseUsdAmount(item.amount.amount))
-    .filter((amount): amount is number => amount !== undefined)
-    .sort((left, right) => left - right);
-  const filteredValues = removeTukeyOutliers(values);
-  const lower = quantile(filteredValues, 0.25);
-  const center = quantile(filteredValues, 0.5);
-  const upper = quantile(filteredValues, 0.75);
-  const confidence =
-    activeEvidence.reduce((sum, item) => sum + item.identity_match, 0) /
-    activeEvidence.length;
-
-  return {
-    lower: lower.toFixed(2),
-    center: center.toFixed(2),
-    upper: upper.toFixed(2),
-    count: filteredValues.length,
-    approximateMaxBid: calculateApproximateActiveMaxBid(center).toFixed(2),
-    confidence,
-  };
 }
 
 function activeSummaryFromValuation(
@@ -513,39 +370,11 @@ function activeSummaryFromValuation(
     policy: valuation.policy_version,
     lines: [
       `Asking range: ${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
-      `Conservative asking proxy: ${usd(valuation.primary_interval.center.amount)}`,
+      `Conservative asking proxy: ${usd(valuation.primary_interval.center.amount)} (${valuation.primary_interval.sample_count} listings)`,
+      "Warning: active listings are seller asking prices, not sold market value.",
       `Approximate max bid: ${usd(valuation.max_bid.amount)}`,
       `Confidence: ${percent(valuation.overall_confidence)}`,
       `Policy: ${valuation.policy_version}`,
-    ],
-  };
-}
-
-function activeSummaryFromEvidence(
-  scan: ScanResult,
-): ActiveListingSummaryViewModel | undefined {
-  const summary = activeEvidenceSummary(scan);
-  if (!summary) {
-    return undefined;
-  }
-
-  return {
-    status: "available",
-    badge: `Available · ${summary.count} listings`,
-    mainPriceLabel: `${usd(summary.lower)} – ${usd(summary.upper)}`,
-    listingCount: summary.count,
-    askingRangeLabel: `${usd(summary.lower)} – ${usd(summary.upper)}`,
-    conservativeProxyLabel: usd(summary.center),
-    approximateMaxBidLabel: usd(summary.approximateMaxBid),
-    confidence: summary.confidence,
-    warning: "Active listings are seller asking prices, not sold market value.",
-    policy: "active-asking-proxy-v1",
-    lines: [
-      `Asking range: ${usd(summary.lower)} – ${usd(summary.upper)}`,
-      `Conservative asking proxy: ${usd(summary.center)}`,
-      `Approximate max bid: ${usd(summary.approximateMaxBid)}`,
-      `Reference confidence: ${percent(summary.confidence)}`,
-      "Policy: active-asking-proxy-v1",
     ],
   };
 }
@@ -564,65 +393,26 @@ function unavailableActiveSummary(): ActiveListingSummaryViewModel {
   };
 }
 
-function pendingSoldSummary(progress: ScanProgressResult): SummaryViewModel {
-  const soldCount = progress.evidence.filter(
-    (item) => item.evidence_kind === "sold_transaction",
-  ).length;
-  if (soldCount > 0) {
-    return {
-      status: "pending",
-      badge: `Reviewing · ${soldCount} comps`,
-      mainPriceLabel: "Reviewing",
-      lines: [
-        `${soldCount} sold references retrieved`,
-        "Sold valuation is checking identity quality.",
-        "Final max bid: pending",
-      ],
-    };
+function approvedActiveSummary(scan: ScanResult): ActiveListingSummaryViewModel | undefined {
+  const value = scan.valuation;
+  if (
+    scan.status !== "complete" || scan.error ||
+    value?.evidence_kind !== "active_listing_proxy" ||
+    value.primary_basis !== "active_asking" || !value.not_sold_history
+  ) {
+    return undefined;
   }
-  const fastEstimateReady =
-    progress.state === "fast_priced" ||
-    progress.state === "verification_pending" ||
-    progress.state === "verified";
-  return {
-    status: "pending",
-    badge: fastEstimateReady ? "Verifying" : "Pending",
-    mainPriceLabel: fastEstimateReady ? "Sold verifying" : "Pending",
-    lines: [
-      fastEstimateReady
-        ? "Fast estimate is ready; sold comps continue in the background."
-        : "Sold range: pending",
-      fastEstimateReady
-        ? "Use the Active Listings estimate until sold comps update."
-        : "Final max bid: pending",
-    ],
-  };
-}
-
-function pendingActiveSummary(
-  progress: ScanProgressResult,
-): ActiveListingSummaryViewModel {
-  return {
-    status: "pending",
-    badge:
-      progress.state === "fast_priced" ||
-      progress.state === "verification_pending" ||
-      progress.state === "verified"
-        ? "Fast Estimate"
-        : "Pending",
-    mainPriceLabel: "Pending",
-    lines: ["Asking range: pending", "Approximate max bid: pending"],
-  };
+  return activeSummaryFromValuation(value);
 }
 
 function progressStatusLabel(progress: ScanProgressResult): string {
   if (progress.state === "fast_priced") {
-    return activeEvidenceSummary(progressToScanResult(progress))
+    return approvedActiveSummary(progressToScanResult(progress))
       ? "Fast estimate ready"
       : "Pricing evidence loading";
   }
   if (progress.state === "verification_pending") {
-    return "Fast estimate ready · checking exact version";
+    return "Checking exact version";
   }
   if (progress.state === "repricing") {
     return "Verified candidate · repricing";
@@ -671,16 +461,8 @@ function evidenceProvenance(scan: ScanResult): string {
   const hasActiveEvidence = scan.evidence.some(
     (item) => item.evidence_kind === "active_listing_proxy",
   );
-  const hasApifySoldEvidence = scan.evidence.some(
-    (item) => item.source === "apify_community_actor",
-  );
-  if (
-    scan.valuation?.evidence_kind === "sold_transaction" &&
-    hasActiveEvidence
-  ) {
-    return hasApifySoldEvidence
-      ? "Sold market value upgraded from earlier active asking estimate; active listings remain visible as non-sold context. Sold evidence from Apify Community Actor is experimental and not the official eBay API."
-      : "Sold market value upgraded from earlier active asking estimate; active listings remain visible as non-sold context.";
+  if (scan.valuation?.evidence_kind === "sold_transaction" && hasActiveEvidence) {
+    return "Sold valuation with separate active listing references.";
   }
   return scan.evidence.some((item) => item.source === "apify_community_actor")
     ? "Experimental third-party sold evidence (Apify Community Actor; not official eBay API)"
@@ -696,26 +478,22 @@ export function createScanDashboardViewModel(
 ): ScanDashboardViewModel {
   const candidates = candidateViewModels(scan.candidates);
   const valuation = scan.valuation;
-  const hasActiveEvidence = scan.evidence.some(
-    (item) => item.evidence_kind === "active_listing_proxy",
-  );
-  const upgradedFromActiveEstimate =
-    scan.status === "complete" &&
-    valuation?.evidence_kind === "sold_transaction" &&
-    hasActiveEvidence;
+  const lookup = scan.diagnostics?.sold_lookup_status;
   const sold: SummaryViewModel =
-    scan.status === "complete" &&
-    valuation?.evidence_kind === "sold_transaction"
+    scan.status === "complete" && !scan.error &&
+    valuation?.evidence_kind === "sold_transaction" &&
+    valuation.primary_basis === "sold_item_price" && valuation.not_sold_history === false &&
+    (!lookup || lookup === "available")
       ? {
           status: "available",
-          badge: upgradedFromActiveEstimate ? "Sold verified" : "Available",
-          mainPriceLabel: usd(valuation.primary_interval.upper.amount),
+          badge: "Sold valuation available",
+          mainPriceLabel: usd(valuation.primary_interval.center.amount),
+          rangeLabel: `${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
+          sampleCount: valuation.primary_interval.sample_count,
+          confidence: valuation.overall_confidence,
           lines: [
             `Sold range: ${usd(valuation.primary_interval.lower.amount)} – ${usd(valuation.primary_interval.upper.amount)}`,
             `Sold median: ${usd(valuation.primary_interval.center.amount)} (${valuation.primary_interval.sample_count} comps)`,
-            ...(upgradedFromActiveEstimate
-              ? ["Updated from active asking proxy to sold market value."]
-              : []),
             `Estimated net profit: ${
               valuation.estimated_net_profit
                 ? usd(valuation.estimated_net_profit.amount)
@@ -726,20 +504,13 @@ export function createScanDashboardViewModel(
             `Policy: ${valuation.policy_version}`,
           ],
         }
-      : soldSummaryFromEvidence(scan) ?? unavailableSoldSummary(scan);
-
-  const active: ActiveListingSummaryViewModel =
-    scan.status === "complete" &&
-    valuation?.evidence_kind === "active_listing_proxy"
-      ? activeSummaryFromValuation(valuation)
-      : activeSummaryFromEvidence(scan) ?? unavailableActiveSummary();
+      : unpricedSoldSummary(scan);
+  const active = approvedActiveSummary(scan) ?? unavailableActiveSummary();
 
   return {
     scanId: scan.scan_id,
     status: scan.status === "complete" ? "complete" : "degraded",
-    statusLabel: upgradedFromActiveEstimate
-      ? "Sold verified · upgraded from active estimate"
-      : scan.status,
+    statusLabel: scan.status,
     executionMode: scan.execution_mode,
     recognitionMode: scan.recognition_mode,
     topCandidate: candidates[0],
@@ -763,13 +534,34 @@ export function createScanDashboardViewModel(
 
 export function createProgressDashboardViewModel(
   progress: ScanProgressResult,
+  previous?: ScanDashboardViewModel,
 ): ScanDashboardViewModel {
   if (isTerminalProgress(progress)) {
-    return createScanDashboardViewModel(progressToScanResult(progress));
+    const dashboard = createScanDashboardViewModel(progressToScanResult(progress));
+    if (
+      dashboard.sold.status === "available" &&
+      previous?.status === "pending" && previous.active.status === "available" &&
+      previous.scanId === progress.scan_id &&
+      previous.topCandidate?.name === dashboard.topCandidate?.name &&
+      dashboard.productIdentity &&
+      JSON.stringify(previous.productIdentity) === JSON.stringify(dashboard.productIdentity)
+    ) {
+      dashboard.active = {
+        ...previous.active,
+        approximateMaxBidLabel: undefined,
+        lines: [`Earlier asking range: ${previous.active.askingRangeLabel}`],
+      };
+    }
+    return dashboard;
   }
   const candidates = candidateViewModels(progress.candidates);
   const scan = progressToScanResult(progress);
-  const active = activeSummaryFromEvidence(scan) ?? pendingActiveSummary(progress);
+  const active = (progress.state === "fast_priced" && approvedActiveSummary(scan)) || {
+    status: "pending" as const,
+    badge: "Pending",
+    mainPriceLabel: "Pending",
+    lines: ["Asking range: pending", "Approximate max bid: pending"],
+  };
   return {
     scanId: progress.scan_id,
     status: "pending",
@@ -783,12 +575,12 @@ export function createProgressDashboardViewModel(
     rejectedComparisons: evidenceDecisionViewModels(scan),
     primaryImage: primaryProductImage(scan, candidates),
     activeListingImages: activeListingImageViewModels(scan.evidence),
-    sold: pendingSoldSummary(progress),
+    sold: unpricedSoldSummary(scan, true),
     active,
     warnings: progress.warnings ?? [],
     provenance:
       active.status === "available"
-        ? "Fast estimate uses active asking prices; sold verification runs in the background."
+        ? "Fast estimate uses active asking prices."
         : "Progressive scan in progress.",
     disclaimer: "Decision support only. Never auto-bids or places orders.",
     traceSummary: progress.trace_summary,
@@ -797,10 +589,19 @@ export function createProgressDashboardViewModel(
   };
 }
 
+export function correctedIdentityLabel(dashboard: ScanDashboardViewModel): string | undefined {
+  if (dashboard.traceSummary?.emitted_by === "identity_correction" ||
+      dashboard.diagnostics?.risk_flags?.includes("user_identity_correction")) {
+    return dashboard.identity?.title;
+  }
+  return undefined;
+}
+
 export function createScanHistoryItemViewModel(
   dashboard: ScanDashboardViewModel,
   scannedAt = new Date(),
 ): ScanHistoryItemViewModel {
+  const corrected = correctedIdentityLabel(dashboard);
   const evidenceLabel =
     dashboard.sold.status === "available"
       ? "Sold"
@@ -815,9 +616,9 @@ export function createScanHistoryItemViewModel(
       hour: "numeric",
       minute: "2-digit",
     }),
-    productName: dashboard.topCandidate?.name ?? "No confident product match",
-    confidence: dashboard.topCandidate?.confidence ?? null,
-    confidenceLabel: dashboard.topCandidate
+    productName: corrected ?? dashboard.topCandidate?.name ?? "No confident product match",
+    confidence: corrected ? null : dashboard.topCandidate?.confidence ?? null,
+    confidenceLabel: corrected ? "Corrected" : dashboard.topCandidate
       ? percent(dashboard.topCandidate.confidence)
       : "No candidate",
     evidenceLabel,
@@ -844,27 +645,6 @@ function dashboardHeroPriceLabel(dashboard: ScanDashboardViewModel): string {
     dashboard.active.askingRangeLabel ??
     dashboard.active.mainPriceLabel
   );
-}
-
-function dashboardSoldRangeLabel(dashboard: ScanDashboardViewModel): string {
-  const line = dashboard.sold.lines.find(
-    (item) =>
-      item.startsWith("Sold range:") || item.startsWith("Raw sold range:"),
-  );
-  return line?.replace(/^Raw sold range: |^Sold range: /, "") ?? "Unavailable";
-}
-
-function dashboardSoldRepresentativeLabel(
-  dashboard: ScanDashboardViewModel,
-): string {
-  const median = dashboard.sold.lines
-    .find(
-      (line) =>
-        line.startsWith("Sold median:") || line.startsWith("Raw sold median:"),
-    )
-    ?.replace(/^Raw sold median: |^Sold median: /, "")
-    .replace(/\s+\(.+\)$/, "");
-  return median ?? dashboardSoldRangeLabel(dashboard);
 }
 
 export function createDiagnosticsPayload(
@@ -894,9 +674,12 @@ export function createDiagnosticsPayload(
         status: dashboard.sold.status,
         representative_price:
           dashboard.sold.status === "available"
-            ? dashboardSoldRepresentativeLabel(dashboard)
+            ? dashboard.sold.mainPriceLabel
             : null,
-        sold_range: dashboardSoldRangeLabel(dashboard),
+        sold_range: dashboard.sold.rangeLabel ?? null,
+        valuation_confidence: dashboard.sold.confidence ?? null,
+        sample_count: dashboard.sold.sampleCount ?? null,
+        lookup_status: dashboard.diagnostics?.sold_lookup_status ?? null,
         reason: dashboard.sold.reason ?? null,
       },
       workflow: {
@@ -977,9 +760,6 @@ export function progressToScanResult(progress: ScanProgressResult): ScanResult {
 }
 
 export function isTerminalProgress(progress: ScanProgressResult): boolean {
-  if (progress.trace_summary?.terminal !== undefined) {
-    return progress.trace_summary.terminal;
-  }
   return (
     progress.state === "completed" ||
     progress.state === "verified" ||

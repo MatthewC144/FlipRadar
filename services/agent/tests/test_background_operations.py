@@ -270,7 +270,13 @@ class BackgroundOperationTests(unittest.TestCase):
     def test_ai_refinement_runtime_rejects_stale_write_with_event(self) -> None:
         scan_id = "scan-1"
         risky = price_evidence("risky", amount="129.99")
-        current = progress(scan_id=scan_id, sequence=3, evidence=[risky])
+        current = progress(
+            scan_id=scan_id,
+            sequence=3,
+            query="hot wheels premium godzilla nissan skyline gt-r bnr34",
+            casting="Nissan Skyline GT-R BNR34",
+            evidence=[risky],
+        )
         corrected = progress(
             scan_id=scan_id,
             sequence=4,

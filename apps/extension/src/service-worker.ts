@@ -1,10 +1,12 @@
 import type {
+  IdentityCorrectionRequest,
   ScanAccepted,
   ScanProgressResult,
   ScanRequest,
   ScanResult,
 } from "@flipradar/contracts";
 
+export const IDENTITY_CORRECTION_MESSAGE = "FLIPRADAR_IDENTITY_CORRECTION";
 export const MANUAL_SCAN_MESSAGE = "FLIPRADAR_MANUAL_SCAN";
 export const ASYNC_MANUAL_SCAN_MESSAGE = "FLIPRADAR_ASYNC_MANUAL_SCAN";
 export const SCAN_PROGRESS_MESSAGE = "FLIPRADAR_SCAN_PROGRESS";
@@ -33,6 +35,52 @@ export async function readSessionToken(): Promise<string> {
   return token;
 }
 
+export interface IdentityCorrectionMessage {
+  type: typeof IDENTITY_CORRECTION_MESSAGE;
+  scanId: string;
+  correction: IdentityCorrectionRequest;
+}
+
+export async function handleIdentityCorrectionMessage(
+  message: IdentityCorrectionMessage,
+  fetchImpl: typeof fetch = fetch,
+  tokenProvider: () => Promise<string> = readSessionToken,
+): Promise<{ ok: true; progress: ScanProgressResult } | { ok: false; error: string }> {
+  try {
+    if (
+      message.type !== IDENTITY_CORRECTION_MESSAGE ||
+      typeof message.scanId !== "string" || !message.scanId.trim() ||
+      !message.correction?.product_identity
+    ) {
+      throw new Error("Invalid identity correction message.");
+    }
+    const sessionToken = await tokenProvider();
+    const response = await fetchImpl(
+      `${AGENT_SCAN_URL}/${encodeURIComponent(message.scanId)}/corrections`,
+      {
+        method: "POST",
+        signal: AbortSignal.timeout(60_000),
+        headers: { "Content-Type": "application/json", "X-FlipRadar-Session": sessionToken },
+        body: JSON.stringify(message.correction),
+      },
+    );
+    if (!response.ok) {
+      throw new Error(`Agent correction request failed (${response.status}).`);
+    }
+    const progress = (await response.json()) as ScanProgressResult;
+    validateScanProgress(progress, message.scanId);
+    const requested = message.correction.product_identity;
+    const actual = progress.product_identity;
+    const fields = ["casting", "release_year", "color", "rarity_variant"] as const;
+    if (!actual || fields.some(field => (requested[field] ?? null) !== (actual[field] ?? null))) {
+      throw new Error("Agent returned a different product identity. Capture a new frame.");
+    }
+    return { ok: true, progress };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Identity correction failed." };
+  }
+}
+
 export async function handleScanProgressMessage(
   message: ScanProgressMessage,
   fetchImpl: typeof fetch = fetch,
@@ -55,6 +103,7 @@ export async function handleScanProgressMessage(
       `${AGENT_SCAN_URL}/${encodeURIComponent(message.scanId)}`,
       {
         method: "GET",
+        signal: AbortSignal.timeout(15_000),
         headers: {
           "X-FlipRadar-Session": sessionToken,
         },
@@ -119,6 +168,7 @@ export async function handleManualScanMessage(
 
     const response = await fetchImpl(AGENT_SCAN_URL, {
       method: "POST",
+      signal: AbortSignal.timeout(60_000),
       body: form,
       headers: {
         "X-FlipRadar-Session": sessionToken,
@@ -166,6 +216,7 @@ export async function handleAsyncManualScanMessage(
 
     const response = await fetchImpl(AGENT_ASYNC_SCAN_URL, {
       method: "POST",
+      signal: AbortSignal.timeout(60_000),
       body: form,
       headers: {
         "X-FlipRadar-Session": sessionToken,
@@ -228,7 +279,7 @@ function validateScanProgress(
 if (typeof chrome !== "undefined") {
   chrome.runtime.onMessage.addListener(
     (
-      message: ManualScanMessage | ScanProgressMessage,
+      message: ManualScanMessage | ScanProgressMessage | IdentityCorrectionMessage,
       _sender: chrome.runtime.MessageSender,
       sendResponse: (
         response:
@@ -238,6 +289,10 @@ if (typeof chrome !== "undefined") {
           | { ok: false; error: string },
       ) => void,
     ) => {
+      if (message?.type === IDENTITY_CORRECTION_MESSAGE) {
+        void handleIdentityCorrectionMessage(message).then(sendResponse);
+        return true;
+      }
       if (message?.type === MANUAL_SCAN_MESSAGE) {
         void handleManualScanMessage(message).then(sendResponse);
         return true;

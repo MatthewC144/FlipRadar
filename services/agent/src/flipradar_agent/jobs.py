@@ -3,15 +3,21 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from flipradar_contracts import (
+    DomainError,
     ScanProgressResult,
     ScanRequest,
     ScanResult,
 )
 
 from .storage import AgentStorage
+from .workflow.progress import progress_trace_summary
 
 
 FINAL_PROGRESS_STATES = {"completed", "verified", "degraded", "failed"}
+
+
+class DuplicateScanError(ValueError):
+    """This scan ID has already been claimed."""
 
 
 class ScanJobStore:
@@ -37,7 +43,7 @@ class ScanJobStore:
     ) -> None:
         now = _now()
         with self.storage.connect() as connection:
-            connection.execute(
+            cursor = connection.execute(
                 """
                 INSERT INTO scan_jobs (
                   scan_id,
@@ -50,17 +56,7 @@ class ScanJobStore:
                   updated_at
                 )
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(scan_id) DO UPDATE SET
-                  status=excluded.status,
-                  execution_mode=excluded.execution_mode,
-                  recognition_mode=excluded.recognition_mode,
-                  recognition_adapter=excluded.recognition_adapter,
-                  request_json=excluded.request_json,
-                  updated_at=excluded.updated_at,
-                  completed_at=NULL,
-                  error_code=NULL,
-                  error_message=NULL,
-                  result_json=NULL
+                ON CONFLICT(scan_id) DO NOTHING
                 """,
                 (
                     request.scan_id,
@@ -73,13 +69,37 @@ class ScanJobStore:
                     now,
                 ),
             )
-            connection.commit()
+            if not cursor.rowcount:
+                raise DuplicateScanError("Scan ID already used. Poll the existing scan.")
 
-    def save_progress(self, progress: ScanProgressResult) -> None:
+    def recover_interrupted(self) -> None:
+        """Single-worker startup only. Frames are never replayed or billed again."""
+        with self.storage.connect() as connection:
+            rows = connection.execute(
+                "SELECT scan_id, execution_mode, recognition_mode, recognition_adapter, "
+                "json_extract(result_json, '$.sequence') AS sequence "
+                "FROM scan_jobs WHERE completed_at IS NULL"
+            ).fetchall()
+        for row in rows:
+            # Old snapshots can predate today's validation rules. Only the
+            # sequence is needed to atomically replace interrupted work.
+            sequence = row["sequence"]
+            self.save_progress(interrupted_progress(
+                scan_id=row["scan_id"],
+                execution_mode=row["execution_mode"],
+                recognition_mode=row["recognition_mode"] or "demo",
+                recognition_adapter=row["recognition_adapter"] or "unknown",
+                previous_sequence=sequence,
+            ), expected_sequence=sequence if sequence is not None else -1)
+
+    def save_progress(
+        self, progress: ScanProgressResult, *, expected_sequence: int | None = None
+    ) -> bool:
         completed_at = _now() if progress.state in FINAL_PROGRESS_STATES else None
         error_code = progress.error.code if progress.error is not None else None
         error_message = progress.error.message if progress.error is not None else None
-        self._upsert_snapshot(
+        return self._upsert_snapshot(
+            expected_sequence=expected_sequence,
             scan_id=progress.scan_id,
             status=progress.state,
             execution_mode=progress.execution_mode,
@@ -117,10 +137,11 @@ class ScanJobStore:
         completed_at: str | None,
         error_code: str | None,
         error_message: str | None,
-    ) -> None:
+        expected_sequence: int | None,
+    ) -> bool:
         now = _now()
         with self.storage.connect() as connection:
-            connection.execute(
+            cursor = connection.execute(
                 """
                 INSERT INTO scan_jobs (
                   scan_id,
@@ -146,6 +167,8 @@ class ScanJobStore:
                   error_code=excluded.error_code,
                   error_message=excluded.error_message,
                   result_json=excluded.result_json
+                WHERE ? IS NULL
+                   OR COALESCE(json_extract(scan_jobs.result_json, '$.sequence'), -1) = ?
                 """,
                 (
                     scan_id,
@@ -159,9 +182,36 @@ class ScanJobStore:
                     error_code,
                     error_message,
                     result_json,
+                    expected_sequence,
+                    expected_sequence,
                 ),
             )
-            connection.commit()
+            return cursor.rowcount == 1
+
+
+def interrupted_progress(
+    *, scan_id: str, execution_mode: str, recognition_mode: str,
+    recognition_adapter: str, previous_sequence: int | None,
+) -> ScanProgressResult:
+    return ScanProgressResult(
+        scan_id=scan_id,
+        execution_mode=execution_mode,
+        recognition_mode=recognition_mode,
+        recognition_adapter=recognition_adapter,
+        state="degraded",
+        sequence=(previous_sequence or 0) + 1,
+        candidates=[], evidence=[], valuation=None, warnings=[], timings=[],
+        error=DomainError(
+            code="SCAN_INTERRUPTED",
+            message="Scan interrupted. Capture again with a new scan ID.",
+            retryable=True,
+        ),
+        trace_summary=progress_trace_summary(
+            state="degraded", emitted_by="scan_service",
+            parent_sequence=previous_sequence,
+        ),
+        updated_at=_now(),
+    )
 
 
 def _progress_from_result(result: ScanResult) -> ScanProgressResult:

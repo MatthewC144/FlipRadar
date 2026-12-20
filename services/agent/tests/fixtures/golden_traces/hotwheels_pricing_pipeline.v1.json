@@ -354,7 +354,7 @@
         {
           "provider_item_ref": "godzilla-active-3",
           "amount": "135.00",
-          "source_title": "Hot Wheels Premium Pop Culture Godzilla Nissan Skyline"
+          "source_title": "Hot Wheels Premium Pop Culture Godzilla Nissan Skyline GT-R BNR34"
         }
       ],
       "raw_sold_evidence": [],
@@ -536,6 +536,68 @@
         "rejected_evidence": {},
         "valuation_evidence_kind": null,
         "unsafe_valuation_exposed": false
+      }
+    },
+    {
+      "case_id": "high-incomplete-godzilla-variant-suppressed",
+      "input_metadata": {
+        "execution_mode": "fixture",
+        "captured_at": "2026-08-02T12:06:00Z"
+      },
+      "recognition": {
+        "mode": "live",
+        "disposition": "confirmed",
+        "candidates": [
+          {
+            "item_id": "godzilla-skyline",
+            "display_name": "Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34",
+            "condition": "carded",
+            "confidence": 0.73
+          }
+        ]
+      },
+      "raw_active_evidence": [
+        {
+          "provider_item_ref": "godzilla-active-1",
+          "amount": "109.99",
+          "source_title": "Hot Wheels Premium Godzilla Nissan Skyline GT-R BNR34 Pop Culture"
+        },
+        {
+          "provider_item_ref": "godzilla-active-2",
+          "amount": "124.99",
+          "source_title": "Hot Wheels Godzilla Nissan Skyline GT-R BNR34 Premium"
+        },
+        {
+          "provider_item_ref": "godzilla-active-3",
+          "amount": "135.00",
+          "source_title": "Hot Wheels Premium Pop Culture Godzilla Nissan Skyline"
+        }
+      ],
+      "raw_sold_evidence": [],
+      "expected": {
+        "status": "degraded",
+        "selected_candidate_id": "godzilla-skyline",
+        "accepted_evidence_ids": [
+          "godzilla-active-1",
+          "godzilla-active-2"
+        ],
+        "accepted_risk_flags": {
+          "godzilla-active-1": [
+            "high_active_asking_supported_by_identity_signal"
+          ],
+          "godzilla-active-2": [
+            "high_active_asking_supported_by_identity_signal"
+          ]
+        },
+        "rejected_evidence": {
+          "godzilla-active-3": [
+            "high_active_asking_distinctive_identity_gap"
+          ]
+        },
+        "valuation_evidence_kind": null,
+        "valuation_sample_count": 0,
+        "unsafe_valuation_exposed": false,
+        "error_code": "INSUFFICIENT_ACTIVE_LISTING_REFERENCES"
       }
     }
   ]
