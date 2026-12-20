@@ -771,7 +771,7 @@ class RecognitionTests(unittest.TestCase):
         self.assertEqual(params["engine"], "google_lens")
         self.assertEqual(params["type"], "products")
         self.assertEqual(params["api_key"], "secret-test-key")
-        self.assertIsNone(calls[0][1]["timeout"])
+        self.assertEqual(calls[0][1]["timeout"], 10.0)
 
     def test_serper_client_uses_lens_post_without_key_in_endpoint(self) -> None:
         request = httpx.Request("POST", "https://google.serper.dev/lens")
@@ -806,7 +806,7 @@ class RecognitionTests(unittest.TestCase):
                 "num": 10,
             },
         )
-        self.assertIsNone(calls[0][1]["timeout"])
+        self.assertEqual(calls[0][1]["timeout"], 10.0)
 
     def test_serpapi_client_timeout_can_be_enabled_by_environment(self) -> None:
         with patch.dict(

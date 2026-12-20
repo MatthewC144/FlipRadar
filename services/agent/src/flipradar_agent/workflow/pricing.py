@@ -13,7 +13,7 @@ from flipradar_contracts import (
 )
 
 from ..comp import CompProviderPort, CompQuery
-from ..evidence_relevance import EvidenceRelevanceResult
+from ..evidence_relevance import EvidenceRelevanceItem, EvidenceRelevanceResult
 from ..evidence_relevance import EvidenceRelevanceVerifierPort
 from ..identity import IdentityNormalizationResult, IdentityNormalizerPort
 from ..valuation import (
@@ -45,7 +45,7 @@ _ALLOWED_BACKGROUND_PRICING_ERROR_CODES = {
     "INSUFFICIENT_SOLD_REFERENCES",
 }
 EVIDENCE_RELEVANCE_FALLBACK_WARNING = (
-    "Evidence relevance verifier failed; provider evidence was passed through for deterministic valuation."
+    "Evidence verification failed. Unverified comparisons were excluded."
 )
 ACTIVE_LISTING_PROXY_WARNING = (
     "Sold listings were unavailable or insufficient; this estimate "
@@ -55,10 +55,10 @@ REPRICED_ESTIMATE_UPDATED_WARNING = (
     "Estimate updated after verifier selected a different candidate."
 )
 REPRICED_VALUATION_FAILED_WARNING = (
-    "Repriced evidence could not be valued safely; keeping the fast estimate."
+    "Repriced evidence did not support a safe valuation."
 )
 REPRICED_RETRIEVAL_FAILED_WARNING = (
-    "Repricing with the verified candidate failed; keeping the fast estimate."
+    "Repricing with the verified candidate failed."
 )
 LATE_SOLD_STILL_UNAVAILABLE_WARNING = (
     "Sold listings are still unavailable; active asking proxy remains the current estimate."
@@ -72,14 +72,11 @@ IDENTITY_CORRECTION_REPRICING_FAILED_WARNING = (
 IDENTITY_CORRECTION_RERUN_WARNING = (
     "Product identity was manually corrected; pricing was rerun from the corrected query."
 )
-AI_REFINEMENT_FAILED_WARNING = (
-    "AI evidence refinement failed; keeping the fast estimate."
-)
 AI_REFINEMENT_RETAINED_WARNING = (
     "AI evidence refinement completed; fast estimate retained."
 )
 AI_REFINEMENT_VALUATION_FAILED_WARNING = (
-    "AI evidence refinement changed evidence, but refined valuation failed; keeping the fast estimate."
+    "The remaining evidence after AI verification did not support a valuation."
 )
 AI_REFINEMENT_UPDATED_WARNING = "Estimate refined after AI evidence verification."
 
@@ -239,15 +236,15 @@ def retrieve_repriced_comps_for_workflow(
             normalizer=normalizer,
             query_plan=query_plan,
         )
-    except Exception:
+    except Exception as error:
         return CompRetrievalWorkflowResult(
             evidence=[],
-            error=None,
+            error=comp_provider_error(error),
             warnings=[*existing_warnings, REPRICED_RETRIEVAL_FAILED_WARNING],
             timing_status="error",
-            provider_state="valued",
-            progress_state="verified",
-            risk_flags=["repricing_failed_fast_estimate_retained"],
+            provider_state="degraded",
+            progress_state="degraded",
+            risk_flags=["repricing_failed"],
         )
     return CompRetrievalWorkflowResult(
         evidence=evidence,
@@ -286,12 +283,18 @@ def verify_evidence_relevance(
                 "unknown-evidence-relevance-verifier",
             ),
             raw_count=len(evidence),
-            accepted_count=len(evidence),
-            rejected_count=0,
-            accepted_evidence=tuple(evidence),
-            items=(),
+            accepted_count=0,
+            rejected_count=len(evidence),
+            accepted_evidence=(),
+            items=tuple(
+                EvidenceRelevanceItem(
+                    provider_item_ref=item.provider_item_ref,
+                    accepted=False,
+                    rejection_reasons=("evidence_verification_failed",),
+                )
+                for item in evidence
+            ),
         )
-        timing_status = "error"
         warnings = [
             *(existing_warnings or []),
             EVIDENCE_RELEVANCE_FALLBACK_WARNING,
@@ -317,6 +320,14 @@ def evidence_relevance_selection_from_result(
         relevance=relevance,
         warnings=list(existing_warnings or []),
         timing_status=timing_status,
+    )
+
+
+def evidence_verification_error() -> DomainError:
+    return DomainError(
+        code="COMP_PROVIDER_ERROR",
+        message="Comparison evidence could not be verified.",
+        retryable=True,
     )
 
 
@@ -414,16 +425,16 @@ def evaluate_repriced_valuation_for_workflow(
             identification_confidence=identification_confidence,
             contemplated_bid=contemplated_bid,
         )
-    except Exception:
+    except Exception as error:
         return ValuationWorkflowResult(
             valuation=None,
             evidence=None,
-            error=None,
+            error=valuation_error(error),
             warnings=[*existing_warnings, REPRICED_VALUATION_FAILED_WARNING],
             timing_status="error",
-            provider_state="valued",
-            progress_state="verified",
-            risk_flags=["repricing_failed_fast_estimate_retained"],
+            provider_state="degraded",
+            progress_state="degraded",
+            risk_flags=["repricing_failed"],
         )
     return ValuationWorkflowResult(
         valuation=result,
@@ -438,19 +449,6 @@ def evaluate_repriced_valuation_for_workflow(
         provider_state="valued",
         progress_state="verified",
         risk_flags=[],
-    )
-
-
-def ai_refinement_failed_outcome(
-    *,
-    current_state: str,
-    existing_warnings: list[str],
-) -> AiRefinementOutcome:
-    return AiRefinementOutcome(
-        state=current_state,
-        state_reason="unknown",
-        provider_state="valued",
-        warnings=list(dict.fromkeys([*existing_warnings, AI_REFINEMENT_FAILED_WARNING])),
     )
 
 
@@ -470,12 +468,10 @@ def ai_refinement_retained_outcome(
 
 def ai_refinement_valuation_failed_outcome(
     *,
-    current_state: str,
     existing_warnings: list[str],
 ) -> AiRefinementOutcome:
-    state = "verified" if current_state == "fast_priced" else current_state
     return AiRefinementOutcome(
-        state=state,
+        state="degraded",
         state_reason="ai_refinement_completed",
         provider_state="degraded",
         warnings=list(

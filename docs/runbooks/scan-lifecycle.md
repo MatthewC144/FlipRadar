@@ -37,40 +37,25 @@ show the first usable estimate quickly
 - Client polls `GET /api/v1/scans/{scan_id}`.
 - Uses monotonic `sequence` to prevent older responses from overwriting newer UI state.
 
-## State machine
+## Retry, interruption and retention
 
-| State | Sequence | Meaning | User-facing behavior |
-|---|---:|---|---|
-| `captured` | 0 | Frame accepted by Agent | UI can show captured frame/pending state |
-| `recognized` | 1 | Recognition produced candidates | UI can show candidate(s), confidence, and risk |
-| `fast_priced` | 2 | First usable active/sold evidence path produced a fast estimate | UI should show active-first decision card immediately |
-| `verification_pending` | 3+ | Fast estimate exists and optional verifier may run | UI must not hide or block the fast estimate |
-| `verified` | 3+ | Verifier finished without material repricing | UI updates verifier status/risk only |
-| `repricing` | 3+ | Verifier selected a materially different candidate | UI can show repricing pending while keeping previous estimate visible |
-| `sold_priced` | reserved | Sold evidence was retrieved but final valuation is not yet emitted | Reserved for future finer-grained late sold UI |
-| `completed` | 3 or 4 | Terminal success or usable degraded-success with preserved estimate | UI shows final available result |
-| `degraded` | terminal | No usable estimate or a hard stage failure | UI shows partial sections and retry/actionable reason |
+Use one API worker per database. A scan ID represents one capture. A duplicate POST returns HTTP 409 without scheduling work. After a lost response, poll the original ID. Start a deliberate recapture with a new ID. The local process retains up to 256 recent snapshots plus any excess in-flight work. Without SQLite, duplicate protection ends at eviction or restart.
 
-Current late sold refresh usually updates from `fast_priced` to `completed` with a higher sequence, not `sold_priced`.
+Set `FLIPRADAR_AGENT_DB_PATH` to enable persistence. SQLite keeps claimed IDs and terminal snapshots beyond in-memory eviction. At startup the agent closes unfinished jobs with retryable `SCAN_INTERRUPTED` and clears partial prices. It never resubmits a stored frame to a provider. The browser stops polling after 600 attempts or 120 seconds, whichever comes first. Closing the browser or reaching this limit does not cancel work already sent to providers.
 
-## Allowed transitions and update ownership
+## Observable states
 
-Every progress update must preserve the same `scan_id` and advance the
-per-scan `sequence` before the Extension treats it as newer UI state.
+Sequence numbers increase and can skip values. The browser consumes the latest snapshot. A provider response alone cannot publish a price.
 
-| From | Allowed next states | Owner | Allowed field updates |
-|---|---|---|---|
-| `captured` | `recognized`, `degraded` | recognition workflow | candidates, recognition diagnostics, recognition timing, hard recognition errors |
-| `recognized` | `fast_priced`, `degraded` | comp retrieval / identity gate | evidence, pricing query plan, identity diagnostics, comp timing, pricing errors |
-| `fast_priced` | `verification_pending`, `completed`, `degraded` | valuation / optional verifier routing | valuation, warnings, verifier status, terminal diagnostics |
-| `verification_pending` | `verified`, `repricing`, `degraded` | candidate verifier | candidate verification, selected candidate order, repricing decision, verifier diagnostics |
-| `repricing` | `verified`, `degraded` | repriced comp + valuation path | corrected candidate pricing evidence, repriced valuation, warnings, diagnostics |
-| `fast_priced` / `verified` / `completed` | `completed` | late sold refresh | sold evidence, sold valuation, late-sold warnings, timing, sold provider diagnostics |
-| any current scan state | `completed`, `degraded` | user identity correction | product identity, pricing query plan, evidence, valuation or safe suppression, correction diagnostics |
+| State | Display rule |
+|---|---|
+| `captured`, `recognized` | Show scan progress and any candidate. |
+| `fast_priced` | Show a validated asking estimate while refinement continues. |
+| `verification_pending`, `repricing` | Wait for verification and suppress prices from a superseded identity. |
+| `completed`, `verified` | Show only the approved valuation. |
+| `degraded` | Show the reason. Never infer a price from residual listings. |
 
-The workflow layer owns state transitions. Provider adapters may expose evidence,
-latency, cache state, and errors, but they must not decide final valuation safety.
-Valuation consumes accepted evidence only.
+Only the final three states carry `trace_summary.terminal=true`. An identity rejection blocks all marketplace lookups. When available, `diagnostics.sold_lookup_status` distinguishes pending, disabled, failed, unavailable, review and available. The sold card requires a validated sold valuation. Corrections are accepted on terminal snapshots and recalculate against the primary provider.
 
 ## Stale update and correction invalidation rules
 

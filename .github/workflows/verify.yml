@@ -1,0 +1,38 @@
+name: Verify FlipRadar
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install locked dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          python -m pip install uv
+          uv sync --project services/agent --locked
+      - name: Check contracts and test the extension and agent
+        run: |
+          pnpm contracts:check
+          pnpm typecheck
+          pnpm test
+          pnpm test:quality
+      - name: Exercise the installed extension against local fixtures
+        run: |
+          uv pip install --python services/agent/.venv/bin/python playwright==1.61.0
+          services/agent/.venv/bin/python -m playwright install --with-deps chromium
+          pnpm test:browser

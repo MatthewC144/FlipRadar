@@ -7,7 +7,6 @@ from flipradar_agent.comp import CompQuery
 from flipradar_agent.identity import IdentityNormalizationResult
 from flipradar_agent.workflow.pricing import (
     ACTIVE_LISTING_PROXY_WARNING,
-    AI_REFINEMENT_FAILED_WARNING,
     AI_REFINEMENT_RETAINED_WARNING,
     AI_REFINEMENT_UPDATED_WARNING,
     AI_REFINEMENT_VALUATION_FAILED_WARNING,
@@ -19,7 +18,6 @@ from flipradar_agent.workflow.pricing import (
     REPRICED_ESTIMATE_UPDATED_WARNING,
     REPRICED_RETRIEVAL_FAILED_WARNING,
     REPRICED_VALUATION_FAILED_WARNING,
-    ai_refinement_failed_outcome,
     ai_refinement_retained_outcome,
     ai_refinement_success_outcome,
     ai_refinement_valuation_failed_outcome,
@@ -368,7 +366,7 @@ class WorkflowPricingTests(unittest.TestCase):
         self.assertEqual(outcome.progress_state, "repricing")
         self.assertEqual(outcome.risk_flags, [])
 
-    def test_retrieve_repriced_comps_for_workflow_retains_fast_estimate_on_failure(self) -> None:
+    def test_retrieve_repriced_comps_for_workflow_degrades_on_failure(self) -> None:
         outcome = retrieve_repriced_comps_for_workflow(
             provider=FailingCompProvider(RuntimeError("provider down")),
             frame=b"frame",
@@ -379,15 +377,15 @@ class WorkflowPricingTests(unittest.TestCase):
         )
 
         self.assertEqual(outcome.evidence, [])
-        self.assertEqual(outcome.error, None)
+        self.assertIsNotNone(outcome.error)
         self.assertEqual(
             outcome.warnings,
             ["existing", REPRICED_RETRIEVAL_FAILED_WARNING],
         )
         self.assertEqual(outcome.timing_status, "error")
-        self.assertEqual(outcome.provider_state, "valued")
-        self.assertEqual(outcome.progress_state, "verified")
-        self.assertEqual(outcome.risk_flags, ["repricing_failed_fast_estimate_retained"])
+        self.assertEqual(outcome.provider_state, "degraded")
+        self.assertEqual(outcome.progress_state, "degraded")
+        self.assertEqual(outcome.risk_flags, ["repricing_failed"])
 
     def test_verify_evidence_relevance_filters_accepted_evidence(self) -> None:
         selection = verify_evidence_relevance(
@@ -431,7 +429,7 @@ class WorkflowPricingTests(unittest.TestCase):
         self.assertEqual(selection.warnings, ["existing"])
         self.assertEqual(selection.timing_status, "success")
 
-    def test_verify_evidence_relevance_fails_open_with_warning(self) -> None:
+    def test_verify_evidence_relevance_rejects_unverified_comps_on_failure(self) -> None:
         provider_evidence = [evidence("one"), evidence("two")]
 
         selection = verify_evidence_relevance(
@@ -442,12 +440,13 @@ class WorkflowPricingTests(unittest.TestCase):
         )
 
         self.assertEqual(selection.timing_status, "error")
-        self.assertEqual(selection.evidence, provider_evidence)
+        self.assertEqual(selection.evidence, [])
         self.assertEqual(selection.relevance.provider_id, "failing-verifier")
         self.assertEqual(selection.relevance.raw_count, 2)
-        self.assertEqual(selection.relevance.accepted_count, 2)
-        self.assertEqual(selection.relevance.rejected_count, 0)
-        self.assertEqual([item.evidence_id for item in selection.evidence_decisions], [])
+        self.assertEqual(selection.relevance.accepted_count, 0)
+        self.assertEqual(selection.relevance.rejected_count, 2)
+        self.assertEqual([item.evidence_id for item in selection.evidence_decisions], ["one", "two"])
+        self.assertFalse(any(item.accepted for item in selection.evidence_decisions))
         self.assertEqual(
             selection.warnings,
             ["existing", EVIDENCE_RELEVANCE_FALLBACK_WARNING],
@@ -546,7 +545,7 @@ class WorkflowPricingTests(unittest.TestCase):
             ["existing", REPRICED_ESTIMATE_UPDATED_WARNING],
         )
 
-    def test_evaluate_repriced_valuation_for_workflow_retains_fast_estimate_on_failure(self) -> None:
+    def test_evaluate_repriced_valuation_for_workflow_degrades_on_failure(self) -> None:
         outcome = evaluate_repriced_valuation_for_workflow(
             policy=FailingValuationPolicy(RuntimeError("bad repriced evidence")),
             repriced_evidence=[evidence("one")],
@@ -557,15 +556,15 @@ class WorkflowPricingTests(unittest.TestCase):
 
         self.assertEqual(outcome.valuation, None)
         self.assertEqual(outcome.evidence, None)
-        self.assertEqual(outcome.error, None)
+        self.assertIsNotNone(outcome.error)
         self.assertEqual(
             outcome.warnings,
             ["existing", REPRICED_VALUATION_FAILED_WARNING],
         )
         self.assertEqual(outcome.timing_status, "error")
-        self.assertEqual(outcome.provider_state, "valued")
-        self.assertEqual(outcome.progress_state, "verified")
-        self.assertEqual(outcome.risk_flags, ["repricing_failed_fast_estimate_retained"])
+        self.assertEqual(outcome.provider_state, "degraded")
+        self.assertEqual(outcome.progress_state, "degraded")
+        self.assertEqual(outcome.risk_flags, ["repricing_failed"])
 
     def test_late_sold_success_warnings_removes_active_only_warning_after_sold_upgrade(self) -> None:
         warnings = late_sold_success_warnings(
@@ -581,16 +580,11 @@ class WorkflowPricingTests(unittest.TestCase):
         self.assertIn("did not meet valuation thresholds", LATE_SOLD_BELOW_THRESHOLDS_WARNING)
 
     def test_ai_refinement_outcomes_preserve_copy_state_and_risk_flags(self) -> None:
-        failed = ai_refinement_failed_outcome(
-            current_state="fast_priced",
-            existing_warnings=["existing"],
-        )
         retained = ai_refinement_retained_outcome(
             current_state="fast_priced",
             existing_warnings=["existing"],
         )
         valuation_failed = ai_refinement_valuation_failed_outcome(
-            current_state="completed",
             existing_warnings=["existing"],
         )
         active_success = ai_refinement_success_outcome(
@@ -602,11 +596,6 @@ class WorkflowPricingTests(unittest.TestCase):
             result=valuation_result("sold_transaction"),
         )
 
-        self.assertEqual(failed.state, "fast_priced")
-        self.assertEqual(failed.state_reason, "unknown")
-        self.assertEqual(failed.warnings, ["existing", AI_REFINEMENT_FAILED_WARNING])
-        self.assertEqual(failed.risk_flag, None)
-
         self.assertEqual(retained.state, "verified")
         self.assertEqual(retained.provider_state, "valued")
         self.assertEqual(
@@ -615,7 +604,7 @@ class WorkflowPricingTests(unittest.TestCase):
         )
         self.assertEqual(retained.risk_flag, None)
 
-        self.assertEqual(valuation_failed.state, "completed")
+        self.assertEqual(valuation_failed.state, "degraded")
         self.assertEqual(valuation_failed.provider_state, "degraded")
         self.assertEqual(
             valuation_failed.warnings,

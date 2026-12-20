@@ -174,7 +174,7 @@ class SoldTransactionValuationPolicyTests(unittest.TestCase):
 
     def test_malformed_normalized_amount_is_rejected_as_ineligible(self) -> None:
         malformed = sold("malformed", "30.00").model_copy(
-            update={"amount": Money(amount="not-money", currency="USD")}
+            update={"amount": Money.model_construct(amount="not-money", currency="USD")}
         )
         with self.assertRaises(InsufficientSoldEvidenceError):
             self.policy.evaluate(

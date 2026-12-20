@@ -9,9 +9,6 @@ import type {
 
 export const AGENT_SCAN_URL = "http://127.0.0.1:8765/api/v1/scans";
 export const AGENT_ASYNC_SCAN_URL = `${AGENT_SCAN_URL}/async`;
-export const AGENT_CORRECTION_URL = (scanId: string): string =>
-  `${AGENT_SCAN_URL}/${encodeURIComponent(scanId)}/corrections`;
-
 export type FrameTransport = (
   frame: Blob,
   metadata: ScanRequest,
@@ -179,37 +176,3 @@ export async function getScanProgress(
   }
   return progress;
 }
-
-export async function postIdentityCorrection(
-  scanId: string,
-  correction: IdentityCorrectionRequest,
-  options: {
-    fetchImpl?: typeof fetch;
-    sessionToken?: string;
-  } = {},
-): Promise<ScanProgressResult> {
-  const fetchImpl = options.fetchImpl ?? fetch;
-  const response = await fetchImpl(AGENT_CORRECTION_URL(scanId), {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.sessionToken
-        ? { "X-FlipRadar-Session": options.sessionToken }
-        : {}),
-    },
-    body: JSON.stringify(correction),
-  });
-  if (!response.ok) {
-    throw new Error(`Agent correction request failed (${response.status}).`);
-  }
-  const progress = (await response.json()) as ScanProgressResult;
-  if (
-    progress.scan_id !== scanId ||
-    typeof progress.sequence !== "number" ||
-    !Array.isArray(progress.candidates)
-  ) {
-    throw new Error("Agent returned an invalid correction result.");
-  }
-  return progress;
-}
-

@@ -86,7 +86,7 @@ class WorkflowCandidateTests(unittest.TestCase):
             )
         )
         self.assertFalse(
-            verification_requests_repricing(confirmed_verification(5), candidates)
+            verification_requests_repricing(confirmed_verification(2), candidates)
         )
         self.assertTrue(
             verification_requests_repricing(confirmed_verification(1), candidates)
@@ -125,7 +125,7 @@ class WorkflowCandidateTests(unittest.TestCase):
 
         decision = apply_candidate_verification(
             candidates=candidates,
-            verification=confirmed_verification(5),
+            verification=confirmed_verification(2),
         )
 
         self.assertFalse(decision.reprice_requested)

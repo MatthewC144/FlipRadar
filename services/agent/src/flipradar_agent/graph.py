@@ -30,7 +30,7 @@ from .evidence_relevance import (
 from .identity import IdentityNormalizationResult
 from .identity import IdentityNormalizerPort
 from .identity import PricingIdentityGateResult
-from .identity import build_pricing_query_plan
+from .identity import assess_pricing_identity, build_pricing_query_plan
 from .recognition import RecognitionPort
 from .valuation import ValuationPolicy
 from .verification import (
@@ -47,7 +47,7 @@ from .workflow.pricing import evaluate_repriced_valuation_for_workflow
 from .workflow.pricing import evaluate_valuation_for_workflow
 from .workflow.pricing import retrieve_comps_for_workflow
 from .workflow.pricing import retrieve_repriced_comps_for_workflow
-from .workflow.pricing import verify_evidence_relevance
+from .workflow.pricing import evidence_verification_error, verify_evidence_relevance
 from .workflow.progress import ProgressState, progress_from_graph_state
 from .workflow.progress import graph_node_update
 from .workflow.progress import scan_result_from_graph_state
@@ -67,7 +67,6 @@ class GraphState(TypedDict):
     evidence: list[PriceEvidence]
     evidence_decisions: list[EvidenceDecision]
     evidence_relevance: EvidenceRelevanceResult | None
-    repriced_evidence: list[PriceEvidence]
     valuation: ValuationResult | None
     error: DomainError | None
     warnings: list[str]
@@ -368,8 +367,7 @@ def build_scan_graph(
             identity_normalizer=identity_normalizer,
             existing_warnings=state["warnings"],
         )
-        diagnostic_state = {
-            **state,
+        fields = {
             "candidates": verification_context.candidates,
             "identity_normalization": verification_context.identity_normalization,
             "product_identity": verification_context.product_identity,
@@ -377,35 +375,51 @@ def build_scan_graph(
             "candidate_verification": verification,
             "warnings": verification_context.warnings,
         }
+        progress_state = "verified"
+        provider_state = "valued"
+        if verification_context.reprice_requested:
+            # A replacement candidate must pass its own gate and valuation.
+            progress_state = "repricing"
+            provider_state = "running"
+            fields.update(evidence=[], evidence_decisions=[], evidence_relevance=None, valuation=None)
+            if recognition.recognition_mode == "live":
+                gate = assess_pricing_identity(
+                    candidate=verification_context.candidates[0],
+                    normalization=verification_context.identity_normalization,
+                    identity=verification_context.product_identity,
+                    query_plan=verification_context.pricing_query_plan,
+                    candidates=verification_context.candidates,
+                )
+                fields["identity_gate"] = gate
+                if not gate.pricing_allowed:
+                    progress_state = provider_state = "degraded"
+                    fields["error"] = DomainError(
+                        code=gate.error_code or "IDENTIFICATION_UNCERTAIN",
+                        message=gate.message,
+                        retryable=True,
+                    )
         updates = graph_node_update(
             state,
             timing=_timing("verify_candidate", started, "success"),
             diagnostics=workflow_diagnostics(
-                state=diagnostic_state,
+                state={**state, **fields},
                 recognition=recognition,
                 comps=comps,
-                provider_state="valued",
+                provider_state=provider_state,
             ),
-            extra={
-                "candidates": verification_context.candidates,
-                "identity_normalization": verification_context.identity_normalization,
-                "product_identity": verification_context.product_identity,
-                "pricing_query_plan": verification_context.pricing_query_plan,
-                "candidate_verification": verification,
-                "warnings": verification_context.warnings,
-            },
+            extra=fields,
         )
         emit_progress(
             state,
             updates,
-            progress_state=(
-                "repricing" if verification_context.reprice_requested else "verified"
-            ),
+            progress_state=progress_state,
             sequence=_valuation_sequence(state) + 1,
         )
         return updates
 
     def after_verification(state: GraphState) -> str:
+        if state.get("error"):
+            return "done"
         if _verification_requests_repricing(
             state.get("candidate_verification"),
             state.get("candidates", []),
@@ -468,12 +482,7 @@ def build_scan_graph(
             ),
             extra={"evidence": retrieval.evidence},
         )
-        emit_progress(
-            state,
-            updates,
-            progress_state=retrieval.progress_state,
-            sequence=_comp_sequence(state),
-        )
+        # A retrieved listing is not a price. Publish after verification and valuation.
         return updates
 
     def retrieve_repriced_comps(state: GraphState) -> dict[str, Any]:
@@ -506,7 +515,7 @@ def build_scan_graph(
                     provider_state=retrieval.provider_state,
                     risk_flags=retrieval.risk_flags,
                 ),
-                extra={"warnings": retrieval.warnings},
+                extra={"warnings": retrieval.warnings, "error": retrieval.error},
             )
             emit_progress(
                 state,
@@ -515,7 +524,7 @@ def build_scan_graph(
                 sequence=5,
             )
             return updates
-        diagnostic_state = {**state, "repriced_evidence": retrieval.evidence}
+        diagnostic_state = {**state, "evidence": retrieval.evidence}
         updates = graph_node_update(
             state,
             timing=_timing(
@@ -529,25 +538,9 @@ def build_scan_graph(
                 comps=comps,
                 provider_state=retrieval.provider_state,
             ),
-            extra={"repriced_evidence": retrieval.evidence},
-        )
-        emit_progress(
-            state,
-            updates,
-            progress_state=retrieval.progress_state,
-            sequence=5,
+            extra={"evidence": retrieval.evidence},
         )
         return updates
-
-    def after_repriced_comps(state: GraphState) -> str:
-        last_timing = state.get("timings", [])[-1] if state.get("timings") else None
-        if (
-            last_timing is not None
-            and last_timing.stage == "retrieve_repriced_comps"
-            and last_timing.status == "error"
-        ):
-            return "done"
-        return "calculate_repriced_valuation"
 
     def after_comps(state: GraphState) -> str:
         return "degraded" if state.get("error") else "verify_evidence_relevance"
@@ -563,9 +556,15 @@ def build_scan_graph(
             verifier=evidence_verifier,
             existing_warnings=state["warnings"],
         )
+        verification_error = (
+            evidence_verification_error()
+            if relevance_selection.timing_status == "error"
+            else None
+        )
         filtered_evidence = relevance_selection.evidence
         diagnostic_state = {
             **state,
+            "error": verification_error,
             "evidence": filtered_evidence,
             "evidence_decisions": relevance_selection.evidence_decisions,
             "evidence_relevance": relevance_selection.relevance,
@@ -582,19 +581,27 @@ def build_scan_graph(
                 state=diagnostic_state,
                 recognition=recognition,
                 comps=comps,
-                provider_state="retrieved",
+                provider_state="degraded" if verification_error else "retrieved",
             ),
             extra={
+                "error": verification_error,
                 "evidence": filtered_evidence,
                 "evidence_decisions": relevance_selection.evidence_decisions,
                 "evidence_relevance": relevance_selection.relevance,
                 "warnings": relevance_selection.warnings,
             },
         )
+        if verification_error:
+            sequence = 6 if state.get("candidate_verification") else 3
+            emit_progress(state, updates, progress_state="degraded", sequence=sequence)
         return updates
 
     def after_evidence_relevance(state: GraphState) -> str:
-        return "degraded" if state.get("error") else "calculate_valuation"
+        if state.get("error"):
+            return "degraded"
+        if state.get("candidate_verification") is not None:
+            return "calculate_repriced_valuation"
+        return "calculate_valuation"
 
     def calculate_valuation(state: GraphState) -> dict[str, Any]:
         started = monotonic()
@@ -676,7 +683,7 @@ def build_scan_graph(
         started = monotonic()
         valuation_outcome = evaluate_repriced_valuation_for_workflow(
             policy=valuation,
-            repriced_evidence=state["repriced_evidence"],
+            repriced_evidence=state["evidence"],
             identification_confidence=state["candidates"][0].confidence,
             contemplated_bid=state["request"].contemplated_bid,
             existing_warnings=state["warnings"],
@@ -700,7 +707,7 @@ def build_scan_graph(
                     provider_state=valuation_outcome.provider_state,
                     risk_flags=valuation_outcome.risk_flags,
                 ),
-                extra={"warnings": valuation_outcome.warnings},
+                extra={"warnings": valuation_outcome.warnings, "error": valuation_outcome.error},
             )
             emit_progress(
                 state,
@@ -789,7 +796,11 @@ def build_scan_graph(
     graph.add_conditional_edges(
         "verify_evidence_relevance",
         after_evidence_relevance,
-        {"calculate_valuation": "calculate_valuation", "degraded": "degraded"},
+        {
+            "calculate_valuation": "calculate_valuation",
+            "calculate_repriced_valuation": "calculate_repriced_valuation",
+            "degraded": "degraded",
+        },
     )
     graph.add_conditional_edges(
         "calculate_valuation",
@@ -803,8 +814,8 @@ def build_scan_graph(
     )
     graph.add_conditional_edges(
         "retrieve_repriced_comps",
-        after_repriced_comps,
-        {"calculate_repriced_valuation": "calculate_repriced_valuation", "done": END},
+        after_comps,
+        {"verify_evidence_relevance": "verify_evidence_relevance", "degraded": "degraded"},
     )
     graph.add_edge("calculate_repriced_valuation", END)
     graph.add_edge("degraded", END)
@@ -837,7 +848,6 @@ def run_scan(
         "evidence": [],
         "evidence_decisions": [],
         "evidence_relevance": None,
-        "repriced_evidence": [],
         "valuation": None,
         "error": None,
         "warnings": [],

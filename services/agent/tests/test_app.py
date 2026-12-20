@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
 
@@ -903,6 +903,7 @@ class AppTests(unittest.TestCase):
                 "os.environ",
                 {
                     "APIFY_API_TOKEN": "",
+                    "FLIPRADAR_SOLD_PRICE_PROVIDER": "disabled",
                     "FLIPRADAR_ACTIVE_PRICE_PROVIDER": (
                         "serpapi-google-shopping-light"
                     ),
@@ -946,6 +947,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         result = ScanResult.model_validate(response.json())
         self.assertEqual(result.status, "complete")
+        self.assertEqual(result.diagnostics.sold_lookup_status, "disabled")
         self.assertEqual(result.execution_mode, "live")
         self.assertEqual(result.valuation.evidence_kind, "active_listing_proxy")
         self.assertTrue(result.valuation.not_sold_history)
@@ -1258,6 +1260,10 @@ class AppTests(unittest.TestCase):
         self.assertEqual(len(captured_fast_snapshots), 1)
         fast_snapshot = captured_fast_snapshots[0]
         self.assertEqual(fast_snapshot.state, "fast_priced")
+        self.assertFalse(fast_snapshot.trace_summary.terminal)
+        self.assertEqual(fast_snapshot.diagnostics.sold_lookup_status, "pending")
+        self.assertTrue(async_progress.trace_summary.terminal)
+        self.assertEqual(async_progress.diagnostics.sold_lookup_status, "available")
         self.assertEqual(sync_result.status, "complete")
         self.assertEqual(sync_result.valuation.evidence_kind, "active_listing_proxy")
         self.assertEqual(fast_snapshot.valuation.evidence_kind, "active_listing_proxy")
@@ -1279,6 +1285,7 @@ class AppTests(unittest.TestCase):
                     "provider_state",
                     "recognition_cache_state",
                     "comp_cache_state",
+                    "sold_lookup_status",
                 }
             ),
             fast_snapshot.diagnostics.model_dump(
@@ -1286,6 +1293,7 @@ class AppTests(unittest.TestCase):
                     "provider_state",
                     "recognition_cache_state",
                     "comp_cache_state",
+                    "sold_lookup_status",
                 }
             ),
         )
@@ -1492,6 +1500,7 @@ class AppTests(unittest.TestCase):
                 "calculate_valuation",
                 "verify_candidate",
                 "retrieve_repriced_comps",
+                "verify_evidence_relevance",
                 "calculate_repriced_valuation",
             ],
         )
@@ -2167,9 +2176,9 @@ class AppTests(unittest.TestCase):
         scan_id = "550e8400-e29b-41d4-a716-446655440000"
         request = ScanRequest.model_validate_json(metadata(scan_id=scan_id))
         original_query = PricingQueryPlan(
-            primary_query="hot wheels original skyline",
+            primary_query="hot wheels premium godzilla nissan skyline gt-r bnr34",
             fallback_queries=[],
-            required_anchors=["original"],
+            required_anchors=["skyline"],
             optional_anchors=[],
             excluded_terms=[],
             query_version="test-query-v1",
@@ -2376,6 +2385,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(progress.diagnostics.price_source, "active_listing_proxy")
         self.assertEqual(progress.diagnostics.active_evidence_count, 3)
         self.assertEqual(progress.diagnostics.sold_evidence_count, 0)
+        self.assertEqual(progress.diagnostics.sold_lookup_status, "failed")
         self.assertTrue(
             any("Sold listings timed out" in warning for warning in progress.warnings)
         )
@@ -2609,10 +2619,11 @@ class AppTests(unittest.TestCase):
             )
             frame = b"\xff\xd8\xff\xe0same-live-frame"
 
-            for _ in range(2):
+            for index in range(2):
+                scan_id = f"550e8400-e29b-41d4-a716-44665544000{index}"
                 response = client.post(
                     "/api/v1/scans",
-                    data={"metadata": metadata(execution_mode="live")},
+                    data={"metadata": metadata(execution_mode="live", scan_id=scan_id)},
                     files={"frame": ("frame.jpg", frame, "image/jpeg")},
                 )
                 self.assertEqual(response.status_code, 200)
@@ -2648,10 +2659,11 @@ class AppTests(unittest.TestCase):
                 },
             )
 
-            for _ in range(2):
+            for index in range(2):
+                scan_id = f"550e8400-e29b-41d4-a716-44665544000{index}"
                 response = client.post(
                     "/api/v1/scans",
-                    data={"metadata": metadata()},
+                    data={"metadata": metadata(scan_id=scan_id)},
                     files={
                         "frame": (
                             "demo.fixture",
@@ -2962,6 +2974,160 @@ class AppTests(unittest.TestCase):
         self.assertTrue(any("Possible casting: Datsun 620" in warning for warning in result.warnings))
         self.assertNotIn("retrieve_comps", [timing.stage for timing in result.timings])
 
+        service = scan_service_for_late_sold({})
+        service.recognition = MakeOnlyRecognition()
+        service.comps = comps
+        service.run_scan(request, b"make-only-frame", fast_progress_for_late_sold=True)
+        snapshot = service.progress_store[request.scan_id]
+        self.assertEqual(snapshot.state, "degraded")
+        self.assertTrue(snapshot.trace_summary.terminal)
+        self.assertEqual(snapshot.error.code, "NEEDS_CASTING_CONFIRMATION")
+        service.refresh_late_sold(request, b"make-only-frame", late_sold_provider=comps)
+        self.assertEqual(comps.queries, [])
+        self.assertEqual(snapshot, service.progress_store[request.scan_id])
+
+    def test_evidence_verifier_exception_never_publishes_unverified_price(self) -> None:
+        class BrokenVerifier:
+            adapter_id = "broken-test-verifier"
+
+            def verify(self, **kwargs):
+                raise TimeoutError("unavailable")
+
+        service = scan_service_for_late_sold({})
+        service.evidence_verifier = BrokenVerifier()
+        request = ScanRequest.model_validate_json(metadata())
+        frame = demo_bytes("demo-confirmed.fixture")
+        snapshots = []
+        with patch.object(service, "save_progress", side_effect=snapshots.append):
+            result = service.run_scan(request, frame, fast_progress_for_late_sold=True)
+        self.assertEqual(result.status, "degraded")
+        self.assertIsNone(result.valuation)
+        self.assertEqual(result.evidence, [])
+        self.assertTrue(result.error.retryable)
+        self.assertEqual(result.timings[-1].status, "error")
+        self.assertEqual(result.timings[-1].stage, "verify_evidence_relevance")
+        self.assertTrue(result.evidence_decisions)
+        self.assertFalse(any(item.accepted for item in result.evidence_decisions))
+        self.assertTrue(snapshots[-1].trace_summary.terminal)
+        self.assertTrue(all(not item.evidence and not item.valuation for item in snapshots))
+
+    def test_ai_refinement_closes_only_after_last_requested_stage(self) -> None:
+        for late_sold in (False, True):
+            with self.subTest(late_sold=late_sold):
+                service = scan_service_for_late_sold({})
+                service.evidence_verifier = ConditionalEvidenceRelevanceVerifier(
+                    delegate=RecordingEvidenceDelegate()
+                )
+                request = ScanRequest.model_validate_json(metadata())
+                frame = demo_bytes("demo-confirmed.fixture")
+                service.run_scan(
+                    request, frame, fast_progress_for_late_sold=late_sold,
+                    fast_evidence_refinement=True,
+                )
+                initial = service.progress_store[request.scan_id]
+                self.assertEqual(initial.state, "fast_priced")
+                self.assertIsNotNone(initial.valuation)
+                self.assertFalse(initial.trace_summary.terminal)
+                service.refresh_ai_evidence_refinement(
+                    request, has_late_sold_provider=late_sold
+                )
+                refined = service.progress_store[request.scan_id]
+                self.assertGreater(refined.sequence, initial.sequence)
+                self.assertEqual(refined.trace_summary.terminal, not late_sold)
+                if late_sold:
+                    self.assertEqual(refined.state, "fast_priced")
+                    service.refresh_late_sold(request, frame, late_sold_provider=StableSoldCompAdapter())
+                    final = service.progress_store[request.scan_id]
+                    self.assertGreater(final.sequence, refined.sequence)
+                    self.assertEqual(final.diagnostics.sold_lookup_status, "available")
+                    self.assertTrue(final.trace_summary.terminal)
+
+    def test_sold_refresh_distinguishes_empty_review_and_verifier_failure(self) -> None:
+        class SparseProvider(StableSoldCompAdapter):
+            def __init__(self, count):
+                super().__init__()
+                self.count = count
+
+            def retrieve(self, query):
+                return super().retrieve(query)[:self.count]
+
+        for count, status in ((0, "unavailable"), (1, "review"), (3, "failed")):
+            with self.subTest(status=status):
+                request = ScanRequest.model_validate_json(metadata())
+                service = scan_service_for_late_sold({})
+                service.comps = SparseProvider(0)
+                frame = demo_bytes("demo-confirmed.fixture")
+                service.run_scan(request, frame, fast_progress_for_late_sold=True)
+                first = service.progress_store[request.scan_id]
+                self.assertEqual(first.state, "verification_pending")
+                self.assertFalse(first.trace_summary.terminal)
+                self.assertIsNone(first.valuation)
+                if status == "failed":
+                    service.evidence_verifier = Mock(adapter_id="broken")
+                    service.evidence_verifier.verify.side_effect = TimeoutError()
+                service.refresh_late_sold(request, frame, late_sold_provider=SparseProvider(count))
+                final = service.progress_store[request.scan_id]
+                self.assertTrue(final.trace_summary.terminal)
+                self.assertEqual(final.state, "degraded")
+                self.assertEqual(final.diagnostics.sold_lookup_status, status)
+                self.assertIsNone(final.valuation)
+                if status == "failed":
+                    self.assertEqual(final.evidence, [])
+                    self.assertEqual(len(final.evidence_decisions), count)
+                    self.assertFalse(any(item.accepted for item in final.evidence_decisions))
+
+    def test_ai_failure_revokes_provisional_price_and_skips_sold(self) -> None:
+        service = scan_service_for_late_sold({})
+        service.evidence_verifier = ConditionalEvidenceRelevanceVerifier(
+            delegate=RecordingEvidenceDelegate()
+        )
+        request = ScanRequest.model_validate_json(metadata())
+        frame = demo_bytes("demo-confirmed.fixture")
+        service.run_scan(
+            request, frame, fast_progress_for_late_sold=True, fast_evidence_refinement=True
+        )
+        self.assertIsNotNone(service.progress_store[request.scan_id].valuation)
+        with patch.object(service.evidence_verifier, "verify", side_effect=TimeoutError()):
+            service.refresh_ai_evidence_refinement(request, has_late_sold_provider=True)
+        sold = StableSoldCompAdapter()
+        service.refresh_late_sold(request, frame, late_sold_provider=sold)
+        final = service.progress_store[request.scan_id]
+        self.assertEqual(sold.queries, [])
+        self.assertTrue(final.trace_summary.terminal)
+        self.assertEqual(final.state, "degraded")
+        self.assertIsNone(final.valuation)
+        self.assertEqual(final.evidence, [])
+        self.assertNotEqual(final.diagnostics.sold_lookup_status, "pending")
+
+    def test_failed_correction_removes_previous_valuation_and_evidence_in_storage(self) -> None:
+        for stage in ("retrieve", "verify"):
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as tmp:
+                jobs = ScanJobStore(AgentStorage(Path(tmp) / "agent.db"))
+                jobs.initialize()
+                service = scan_service_for_late_sold({}, job_store=jobs)
+                request = ScanRequest.model_validate_json(metadata())
+                service.create_job(request, status="running")
+                original = service.run_scan(request, demo_bytes("demo-confirmed.fixture"))
+                self.assertIsNotNone(original.valuation)
+                self.assertTrue(original.evidence)
+                corrected = original.product_identity.model_copy(
+                    update={"casting": "Another Car", "model_name": "Another Car"}
+                )
+                target = service.comps if stage == "retrieve" else service.evidence_verifier
+                with patch.object(type(target), stage, side_effect=TimeoutError()):
+                    result = service.apply_identity_correction(
+                        scan_id=request.scan_id, product_identity=corrected
+                    )
+                self.assertEqual(jobs.get_progress(request.scan_id), result)
+                self.assertEqual(result.state, "degraded")
+                self.assertTrue(result.trace_summary.terminal)
+                self.assertEqual(result.product_identity, corrected)
+                self.assertIsNone(result.valuation)
+                self.assertEqual(result.evidence, [])
+                self.assertFalse(any(item.accepted for item in result.evidence_decisions))
+                self.assertEqual(result.diagnostics.evidence_count, 0)
+                self.assertEqual(result.diagnostics.price_source, "none")
+
     def test_graph_uses_next_candidate_when_top_candidate_is_taxonomy(self) -> None:
         class MixedRecognition:
             adapter_id = "test-mixed-recognition"
@@ -3015,7 +3181,7 @@ class AppTests(unittest.TestCase):
             any("selected from another Lens result" in warning for warning in result.warnings)
         )
 
-    def test_graph_emits_progressive_snapshots_after_each_node(self) -> None:
+    def test_graph_publishes_verified_evidence_only_after_valuation(self) -> None:
         request = ScanRequest.model_validate_json(metadata())
         progress: list[ScanProgressResult] = []
 
@@ -3028,7 +3194,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(result.status, "complete")
         self.assertEqual(
             [(item.state, item.sequence) for item in progress],
-            [("recognized", 1), ("fast_priced", 2), ("completed", 3)],
+            [("recognized", 1), ("completed", 3)],
         )
         self.assertEqual(
             [timing.stage for timing in result.timings],
@@ -3049,10 +3215,10 @@ class AppTests(unittest.TestCase):
         self.assertEqual(progress[0].diagnostics.provider_state, "running")
         self.assertEqual(progress[1].evidence[0].evidence_kind, "sold_transaction")
         self.assertEqual(progress[1].diagnostics.price_source, "sold_transaction")
-        self.assertEqual(progress[2].valuation.evidence_kind, "sold_transaction")
-        self.assertEqual(progress[2].diagnostics.provider_state, "valued")
+        self.assertEqual(progress[1].valuation.evidence_kind, "sold_transaction")
+        self.assertEqual(progress[1].diagnostics.provider_state, "valued")
         self.assertEqual(result.diagnostics.sold_evidence_count, 3)
-        self.assertEqual(progress[2].timings[-1].stage, "calculate_valuation")
+        self.assertEqual(progress[1].timings[-1].stage, "calculate_valuation")
 
     def test_graph_prices_medium_confidence_candidate_before_verification(self) -> None:
         class MediumConfidenceRecognition:
@@ -3128,15 +3294,19 @@ class AppTests(unittest.TestCase):
             [(item.state, item.sequence) for item in progress],
             [
                 ("recognized", 1),
-                ("fast_priced", 2),
                 ("verification_pending", 3),
                 ("repricing", 4),
-                ("repricing", 5),
                 ("verified", 6),
             ],
         )
         self.assertEqual(progress[1].candidates[0].item_id, "candidate-a")
         self.assertEqual(progress[-1].candidates[0].item_id, "candidate-b")
+        self.assertIsNone(progress[-2].valuation)
+        self.assertEqual(progress[-2].evidence, [])
+        self.assertTrue(all(
+            decision.source_title == "hot wheels candidate b"
+            for decision in progress[-1].evidence_decisions
+        ))
         self.assertEqual(
             [timing.stage for timing in result.timings],
             [
@@ -3148,6 +3318,7 @@ class AppTests(unittest.TestCase):
                 "calculate_valuation",
                 "verify_candidate",
                 "retrieve_repriced_comps",
+                "verify_evidence_relevance",
                 "calculate_repriced_valuation",
             ],
         )
@@ -3258,7 +3429,6 @@ class AppTests(unittest.TestCase):
             [(item.state, item.sequence) for item in progress],
             [
                 ("recognized", 1),
-                ("fast_priced", 2),
                 ("verification_pending", 3),
                 ("verified", 4),
             ],
@@ -3312,6 +3482,7 @@ class AppTests(unittest.TestCase):
                         provider_operation="active-search",
                         provider_endpoint="/active/listings",
                         marketplace="ebay.com",
+                        source_title=query.candidate.display_name,
                     )
                     for reference, amount in [
                         ("active-one", "50.00"),

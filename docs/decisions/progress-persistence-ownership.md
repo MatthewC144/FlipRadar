@@ -21,7 +21,7 @@ For the current MVP:
 |---|---|
 | In-memory `progress_store` | Primary live polling source for the current Agent process |
 | SQLite `ScanJobStore` | Durable snapshot mirror when SQLite persistence is enabled |
-| `ScanService.save_progress(...)` | The only normal write path; writes memory first, then SQLite if configured |
+| `ScanService.save_progress(...)` | Serializes commits, checks the parent snapshot for background results and publishes to memory after SQLite accepts the write |
 | `GET /api/v1/scans/{scan_id}` | Reads memory first, then falls back to SQLite if configured |
 | Provider timing/cache tables | Diagnostics and cache support, not the user-facing progress source of truth |
 
@@ -33,7 +33,7 @@ This is intentionally lighter than a production queue. It avoids Redis/Celery/Ka
 |---|---|
 | Agent process stays alive | Memory contains latest snapshot; polling is fastest |
 | SQLite enabled and Agent restarts after terminal snapshot | Polling can recover latest persisted progress by `scan_id` |
-| SQLite enabled and Agent restarts during background work | Work itself is not resumed; only last saved snapshot can be read |
+| SQLite enabled and Agent restarts during background work | Unfinished scans become retryable SCAN_INTERRUPTED results. No automatic replay |
 | SQLite disabled and Agent restarts | Prior scan progress is lost |
 | Late sold refresh completes | `ScanService.refresh_late_sold(...)` must save memory and SQLite snapshot consistently |
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from threading import RLock
 from time import monotonic
 
 from flipradar_contracts import (
@@ -31,8 +32,13 @@ from .evidence_relevance import (
     EvidenceRelevanceVerifierPort,
 )
 from .graph import run_scan
-from .identity import IdentityNormalizerPort, build_pricing_query_plan
-from .jobs import ScanJobStore
+from .identity import (
+    DeterministicIdentityNormalizer,
+    IdentityNormalizerPort,
+    assess_pricing_identity,
+    build_pricing_query_plan,
+)
+from .jobs import FINAL_PROGRESS_STATES, DuplicateScanError, ScanJobStore, interrupted_progress
 from .recognition import RecognitionPort
 from .subject_crop import SubjectCropService
 from .valuation import ValuationPolicy
@@ -44,7 +50,7 @@ from .workflow.background_updates import build_background_progress_update
 from .workflow.background_updates import evaluate_background_valuation
 from .workflow.progress import FAST_PROGRESS_TERMINAL_DOWNGRADE_STATES
 from .workflow.progress import captured_progress as workflow_captured_progress
-from .workflow.progress import graph_progress
+from .workflow.progress import progress_trace_summary
 from .workflow.progress import late_sold_sequence
 from .workflow.progress import now_iso as _now
 from .workflow.progress import progress_from_scan_result as workflow_progress_from_scan_result
@@ -56,12 +62,11 @@ from .workflow.diagnostics import evidence_diagnostics_update
 from .workflow.diagnostics import provider_cache_state
 from .workflow.pricing import LATE_SOLD_BELOW_THRESHOLDS_WARNING
 from .workflow.pricing import LATE_SOLD_STILL_UNAVAILABLE_WARNING
-from .workflow.pricing import ai_refinement_failed_outcome
 from .workflow.pricing import ai_refinement_retained_outcome
 from .workflow.pricing import ai_refinement_success_outcome
 from .workflow.pricing import ai_refinement_valuation_failed_outcome
 from .workflow.pricing import background_pricing_error
-from .workflow.pricing import evidence_relevance_selection_from_result
+from .workflow.pricing import evidence_verification_error, verify_evidence_relevance
 from .workflow.pricing import identity_correction_repricing_failed_outcome
 from .workflow.pricing import identity_correction_success_outcome
 from .workflow.pricing import identity_correction_valuation_failed_outcome
@@ -87,7 +92,10 @@ class ScanService:
         provider_selection: dict[str, str | None],
         subject_crop: SubjectCropService | None = None,
         background_operation_store: BackgroundOperationStore | None = None,
+        sold_disabled: bool = False,
     ) -> None:
+        self.sold_disabled = sold_disabled
+        self._commit_lock = RLock()
         self.progress_store = progress_store
         self.job_store = job_store
         self.recognition = recognition
@@ -106,19 +114,63 @@ class ScanService:
         )
 
     def create_job(self, request: ScanRequest, *, status: str) -> None:
-        if self.job_store is None:
+        with self._commit_lock:
+            if request.scan_id in self.progress_store:
+                raise DuplicateScanError(request.scan_id)
+            if self.job_store is not None:
+                self.job_store.create_job(
+                    request,
+                    recognition_mode=self.recognition.recognition_mode,
+                    recognition_adapter=self.recognition.adapter_id,
+                    status=status,
+                )
+            self.capture(request)
+
+    def save_progress(
+        self, progress: ScanProgressResult, *, parent: ScanProgressResult | None = None
+    ) -> bool:
+        # The local agent has one worker. Never hold this lock during provider I/O.
+        with self._commit_lock:
+            if parent is not None and self._latest_progress(progress.scan_id) != parent:
+                return False
+            if self.job_store is not None and not self.job_store.save_progress(
+                progress, expected_sequence=parent.sequence if parent else None
+            ):
+                self.progress_store.pop(progress.scan_id, None)
+                return False
+            self.progress_store[progress.scan_id] = progress
+            if len(self.progress_store) > 256:
+                oldest = next((
+                    key for key, item in self.progress_store.items()
+                    if item.state in FINAL_PROGRESS_STATES and key != progress.scan_id
+                ), None)
+                if oldest is not None:
+                    del self.progress_store[oldest]
+            return True
+
+    def interrupt(self, request: ScanRequest) -> None:
+        current = self._latest_progress(request.scan_id)
+        if current is None or current.state in FINAL_PROGRESS_STATES:
             return
-        self.job_store.create_job(
-            request,
+        self.save_progress(interrupted_progress(
+            scan_id=request.scan_id,
+            execution_mode=request.execution_mode,
             recognition_mode=self.recognition.recognition_mode,
             recognition_adapter=self.recognition.adapter_id,
-            status=status,
-        )
+            previous=current,
+        ), parent=current)
 
-    def save_progress(self, progress: ScanProgressResult) -> None:
-        self.progress_store[progress.scan_id] = progress
-        if self.job_store is not None:
-            self.job_store.save_progress(progress)
+    def _commit_background(
+        self, current: ScanProgressResult, progress: ScanProgressResult, operation_id: str | None
+    ) -> ScanProgressResult:
+        if self.save_progress(progress, parent=current):
+            self.complete_background_operation(operation_id)
+            return progress
+        self.reject_stale_background_operation(
+            operation_id=operation_id,
+            validation=BackgroundWriteValidationResult(False, "parent_snapshot_changed"),
+        )
+        return self._latest_progress(current.scan_id) or current
 
     def save_background_progress_update(
         self,
@@ -131,7 +183,10 @@ class ScanService:
         extra: dict[str, object],
         sequence: int | None = None,
         operation_id: str | None = None,
+        sold_pending: bool = False,
     ) -> ScanProgressResult:
+        if sold_pending:
+            state = "fast_priced" if extra.get("valuation", current.valuation) else "verification_pending"
         progress = build_background_progress_update(
             current,
             state=state,
@@ -139,30 +194,33 @@ class ScanService:
             state_reason=state_reason,
             timings=timings,
             sequence=sequence,
-            extra=extra,
+            extra={**extra, "state": state},
         )
-        self.save_progress(progress)
-        self.complete_background_operation(operation_id)
-        return progress
+        return self._commit_background(current, progress, operation_id)
 
     def save_fast_progress(
         self,
         progress: ScanProgressResult,
         *,
         has_late_sold_provider: bool,
+        refine_evidence: bool = False,
     ) -> None:
-        if not has_late_sold_provider or not progress.candidates:
-            self.save_progress(progress)
-            return
-        if progress.state in FAST_PROGRESS_TERMINAL_DOWNGRADE_STATES:
-            progress = progress.model_copy(
-                update={
-                    "state": "fast_priced",
-                    "error": None,
-                    "updated_at": _now(),
-                }
+        sold_pending = has_late_sold_provider and _can_refresh_sold(progress)
+        ai_pending = refine_evidence and bool(progress.evidence) and progress.error is None
+        updates = {}
+        if sold_pending or self.sold_disabled:
+            diagnostics = progress.diagnostics or WorkflowDiagnostics()
+            updates["diagnostics"] = diagnostics.model_copy(
+                update={"sold_lookup_status": "pending" if sold_pending else "disabled"}
             )
-        self.save_progress(progress)
+        if (sold_pending or ai_pending) and progress.state in FAST_PROGRESS_TERMINAL_DOWNGRADE_STATES:
+            state = "fast_priced" if progress.valuation else "verification_pending"
+            updates.update(
+                state=state,
+                trace_summary=progress_trace_summary(state=state, emitted_by="scan_service"),
+                updated_at=_now(),
+            )
+        self.save_progress(progress.model_copy(update=updates))
 
     def capture(self, request: ScanRequest) -> ScanProgressResult:
         captured = _captured_progress(
@@ -287,13 +345,13 @@ class ScanService:
                     "timings": [crop_timing, *progress.timings],
                 }
             )
-            if fast_progress_for_late_sold:
-                self.save_fast_progress(
-                    progress,
-                    has_late_sold_provider=True,
-                )
-                return
-            self.save_progress(progress)
+            self.save_fast_progress(
+                progress,
+                has_late_sold_provider=fast_progress_for_late_sold,
+                refine_evidence=fast_evidence_refinement and isinstance(
+                    self.evidence_verifier, ConditionalEvidenceRelevanceVerifier
+                ),
+            )
 
         result = run_scan(
             request,
@@ -322,11 +380,17 @@ class ScanService:
                 "timings": [crop_timing, *result.timings],
             }
         )
+        if self.sold_disabled and result.diagnostics:
+            result = result.model_copy(update={
+                "diagnostics": result.diagnostics.model_copy(update={"sold_lookup_status": "disabled"})
+            })
         if result.scan_id not in self.progress_store:
             self.save_progress(_progress_from_scan_result(result))
         return result
 
-    def refresh_ai_evidence_refinement(self, request: ScanRequest) -> None:
+    def refresh_ai_evidence_refinement(
+        self, request: ScanRequest, *, has_late_sold_provider: bool = False,
+    ) -> None:
         if not isinstance(
             self.evidence_verifier,
             ConditionalEvidenceRelevanceVerifier,
@@ -335,7 +399,7 @@ class ScanService:
         current = self.progress_store.get(request.scan_id)
         if current is None and self.job_store is not None:
             current = self.job_store.get_progress(request.scan_id)
-        if current is None or not current.evidence:
+        if current is None or not current.evidence or current.error is not None:
             return
 
         operation_id = self.begin_background_operation(
@@ -350,59 +414,43 @@ class ScanService:
             else None
         )
         started = monotonic()
-        try:
-            with ai_trace_context(
-                scan_id=request.scan_id,
-                operation_id=operation_id,
-            ):
-                refined = self.evidence_verifier.verify(
-                    normalized_identity=normalized_identity,
-                    evidence=current.evidence,
-                )
-            verify_timing = _stage_timing(
-                "verify_evidence_relevance",
-                started,
-                "success",
-            )
-        except Exception:
-            if self.background_write_is_stale(
-                operation_id=operation_id,
-                original=current,
-            ):
-                return
-            outcome = ai_refinement_failed_outcome(
-                current_state=current.state,
+        with ai_trace_context(scan_id=request.scan_id, operation_id=operation_id):
+            refined_selection = verify_evidence_relevance(
+                normalized_identity=normalized_identity,
+                evidence=current.evidence,
+                verifier=self.evidence_verifier,
                 existing_warnings=current.warnings,
             )
+        verify_timing = _stage_timing(
+            "verify_evidence_relevance", started, refined_selection.timing_status
+        )
+        if self.background_write_is_stale(operation_id=operation_id, original=current):
+            return
+        if refined_selection.timing_status == "error":
             self.save_background_progress_update(
                 current,
-                state=outcome.state,
+                state="degraded",
                 emitted_by="ai_refinement",
-                state_reason=outcome.state_reason,
-                timings=[
-                    _stage_timing(
-                        "verify_evidence_relevance",
-                        started,
-                        "error",
+                state_reason="scan_degraded",
+                timings=[verify_timing],
+                extra={
+                    "error": evidence_verification_error(),
+                    "evidence": [],
+                    "valuation": None,
+                    "evidence_decisions": refined_selection.evidence_decisions,
+                    "warnings": refined_selection.warnings,
+                    "diagnostics": _refinement_diagnostics(
+                        current,
+                        evidence=[],
+                        evidence_decisions=refined_selection.evidence_decisions,
+                        verifier_provider=refined_selection.relevance.provider_id,
+                        provider_state="degraded",
+                        risk_flag="ai_evidence_refinement_failed",
                     ),
-                ],
-                extra={"warnings": outcome.warnings},
+                },
                 operation_id=operation_id,
             )
             return
-
-        if self.background_write_is_stale(
-            operation_id=operation_id,
-            original=current,
-        ):
-            return
-
-        refined_selection = evidence_relevance_selection_from_result(
-            relevance=refined,
-            evidence=current.evidence,
-            existing_warnings=current.warnings,
-            timing_status="success",
-        )
         refined_evidence = refined_selection.evidence
         refined_decisions = refined_selection.evidence_decisions
         if _same_evidence_refs(refined_evidence, current.evidence):
@@ -418,11 +466,11 @@ class ScanService:
             self.save_background_progress_update(
                 current,
                 state=outcome.state,
+                sold_pending=has_late_sold_provider,
                 emitted_by="ai_refinement",
                 state_reason=outcome.state_reason,
                 timings=[verify_timing],
                 extra={
-                    "state": outcome.state,
                     "evidence_decisions": refined_decisions,
                     "warnings": outcome.warnings,
                     "diagnostics": _refinement_diagnostics(
@@ -450,12 +498,12 @@ class ScanService:
             ):
                 return
             outcome = ai_refinement_valuation_failed_outcome(
-                current_state=current.state,
                 existing_warnings=current.warnings,
             )
             self.save_background_progress_update(
                 current,
                 state=outcome.state,
+                sold_pending=has_late_sold_provider,
                 emitted_by="ai_refinement",
                 state_reason=outcome.state_reason,
                 timings=[
@@ -463,8 +511,10 @@ class ScanService:
                     valuation_attempt.timing,
                 ],
                 extra={
-                    "state": outcome.state,
+                    "evidence": refined_evidence,
                     "evidence_decisions": refined_decisions,
+                    "valuation": None,
+                    "error": background_pricing_error(valuation_attempt.error),
                     "warnings": outcome.warnings,
                     "diagnostics": _refinement_diagnostics(
                         current,
@@ -492,6 +542,7 @@ class ScanService:
         self.save_background_progress_update(
             current,
             state=outcome.state,
+            sold_pending=has_late_sold_provider,
             emitted_by="ai_refinement",
             state_reason=outcome.state_reason,
             timings=[verify_timing, valuation_attempt.timing],
@@ -524,7 +575,7 @@ class ScanService:
         if late_sold_provider is None:
             return
         current = self.progress_store.get(request.scan_id)
-        if current is None or not current.candidates:
+        if current is None or not _can_refresh_sold(current):
             return
 
         operation_id = self.begin_background_operation(
@@ -550,176 +601,109 @@ class ScanService:
             ):
                 return
             timing = _stage_timing("retrieve_comps", started, "error")
+            warnings = list(current.warnings)
             if current.valuation is not None:
-                self.save_background_progress_update(
-                    current,
-                    state="completed",
-                    emitted_by="late_sold_refresh",
-                    state_reason="late_sold_unavailable",
-                    timings=[timing],
-                    sequence=late_sold_sequence(current.sequence),
-                    extra={
-                        "state": "completed",
-                        "warnings": [
-                            *current.warnings,
-                            LATE_SOLD_STILL_UNAVAILABLE_WARNING,
-                        ],
-                        "diagnostics": _late_sold_diagnostics(
-                            current,
-                            provider=late_sold_provider,
-                            provider_state="degraded",
-                        )
-                    },
-                    operation_id=operation_id,
-                )
-                return
-            if _has_active_evidence(current):
-                self.save_background_progress_update(
-                    current,
-                    state="degraded",
-                    emitted_by="late_sold_refresh",
-                    state_reason="late_sold_unavailable",
-                    timings=[timing],
-                    sequence=late_sold_sequence(current.sequence),
-                    extra={
-                        "state": "degraded",
-                        "error": current.error
-                        or _insufficient_active_evidence_error(),
-                        "warnings": [
-                            *current.warnings,
-                            _late_sold_unavailable_warning(error),
-                        ],
-                        "diagnostics": _late_sold_diagnostics(
-                            current,
-                            evidence=current.evidence,
-                            provider=late_sold_provider,
-                            provider_state="degraded",
-                        )
-                    },
-                    operation_id=operation_id,
-                )
-                return
+                failure = None
+                warnings.append(LATE_SOLD_STILL_UNAVAILABLE_WARNING)
+            elif _has_active_evidence(current):
+                failure = current.error or _insufficient_active_evidence_error()
+                warnings.append(_late_sold_unavailable_warning(error))
+            else:
+                failure = background_pricing_error(error)
             self.save_background_progress_update(
                 current,
-                state="degraded",
+                state="degraded" if failure else "completed",
                 emitted_by="late_sold_refresh",
                 state_reason="late_sold_unavailable",
                 timings=[timing],
                 sequence=late_sold_sequence(current.sequence),
                 extra={
-                    "state": "degraded",
-                    "error": background_pricing_error(error),
+                    "error": failure,
+                    "warnings": warnings,
                     "diagnostics": _late_sold_diagnostics(
                         current,
                         provider=late_sold_provider,
                         provider_state="degraded",
-                    )
+                        sold_status="failed",
+                    ),
                 },
                 operation_id=operation_id,
             )
             return
 
-        retrieve_timing = _stage_timing("retrieve_comps", started, "success")
-        if self.background_write_is_stale(
-            operation_id=operation_id,
-            original=current,
-        ):
+        timings = [_stage_timing("retrieve_comps", started, "success")]
+        if self.background_write_is_stale(operation_id=operation_id, original=current):
             return
-        combined_evidence = _merge_evidence(current.evidence, sold_evidence)
-        cache_warning = _late_sold_cache_warning(late_sold_provider)
-        valuation_attempt = evaluate_background_valuation(
-            policy=self.valuation_policy,
-            evidence=combined_evidence,
-            identification_confidence=current.candidates[0].confidence,
-            contemplated_bid=request.contemplated_bid,
-        )
-        if valuation_attempt.error is not None:
-            if current.valuation is not None:
-                self.save_background_progress_update(
-                    current,
-                    state="completed",
-                    emitted_by="late_sold_refresh",
-                    state_reason="late_sold_unavailable",
-                    timings=[retrieve_timing, valuation_attempt.timing],
-                    sequence=late_sold_sequence(current.sequence),
-                    extra={
-                        "state": "completed",
-                        "evidence": combined_evidence,
-                        "warnings": [
-                            *current.warnings,
-                            *([cache_warning] if cache_warning else []),
-                            LATE_SOLD_BELOW_THRESHOLDS_WARNING,
-                        ],
-                        "diagnostics": _late_sold_diagnostics(
-                            current,
-                            evidence=combined_evidence,
-                            provider=late_sold_provider,
-                            provider_state="retrieved",
-                        )
-                    },
-                    operation_id=operation_id,
-                )
-                return
-            self.save_background_progress_update(
-                current,
-                state="degraded",
-                emitted_by="late_sold_refresh",
-                state_reason="late_sold_unavailable",
-                timings=[retrieve_timing, valuation_attempt.timing],
-                sequence=late_sold_sequence(current.sequence),
-                extra={
-                    "state": "degraded",
-                    "evidence": combined_evidence,
-                    "error": background_pricing_error(valuation_attempt.error),
-                    "warnings": [
-                        *current.warnings,
-                        *([cache_warning] if cache_warning else []),
-                    ],
-                    "diagnostics": _late_sold_diagnostics(
-                        current,
-                        evidence=combined_evidence,
-                        provider=late_sold_provider,
-                        provider_state="degraded",
-                    )
-                },
-                operation_id=operation_id,
-            )
-            return
-        assert valuation_attempt.valuation is not None
-        warnings = late_sold_success_warnings(
+        verify_started = monotonic()
+        selection = verify_evidence_relevance(
+            normalized_identity=(
+                current.pricing_query_plan.primary_query if current.pricing_query_plan else None
+            ),
+            evidence=sold_evidence,
+            verifier=self.evidence_verifier,
             existing_warnings=current.warnings,
-            result=valuation_attempt.valuation,
-            cache_warning=cache_warning,
         )
-        self.save_progress(
-            graph_progress(
-                request=request,
-                recognition_mode=self.recognition.recognition_mode,
-                recognition_adapter=self.recognition.adapter_id,
-                state="completed",
-                sequence=late_sold_sequence(current.sequence),
-                candidates=current.candidates,
-                evidence=combined_evidence,
-                evidence_decisions=current.evidence_decisions,
-                valuation=valuation_attempt.valuation,
-                error=None,
-                warnings=warnings,
-                timings=[*current.timings, retrieve_timing, valuation_attempt.timing],
-                diagnostics=_late_sold_diagnostics(
-                    current,
-                    evidence=combined_evidence,
-                    provider=late_sold_provider,
-                    provider_state="valued",
-                ),
-                product_identity=current.product_identity,
-                pricing_query_plan=current.pricing_query_plan,
-                candidate_verification=current.candidate_verification,
-                emitted_by="late_sold_refresh",
-                state_reason="late_sold_completed",
-                parent_sequence=current.sequence,
+        timings.append(_stage_timing(
+            "verify_evidence_relevance", verify_started, selection.timing_status
+        ))
+        decisions = [*(current.evidence_decisions or []), *selection.evidence_decisions]
+        combined = _merge_evidence(current.evidence, selection.evidence)
+        cache_warning = _late_sold_cache_warning(late_sold_provider)
+        warnings = list(selection.warnings)
+        sold_status = "review" if sold_evidence else "unavailable"
+        valuation = current.valuation
+        if selection.timing_status == "error":
+            failure = evidence_verification_error()
+            sold_status = "failed"
+        else:
+            attempt = evaluate_background_valuation(
+                policy=self.valuation_policy,
+                evidence=combined,
+                identification_confidence=current.candidates[0].confidence,
+                contemplated_bid=request.contemplated_bid,
             )
+            timings.append(attempt.timing)
+            if attempt.error is not None:
+                failure = background_pricing_error(attempt.error)
+                if valuation is not None:
+                    warnings.append(LATE_SOLD_BELOW_THRESHOLDS_WARNING)
+            else:
+                failure = None
+                valuation = attempt.valuation
+                assert valuation is not None
+                if valuation.evidence_kind == "sold_transaction":
+                    sold_status = "available"
+                warnings = late_sold_success_warnings(
+                    existing_warnings=warnings, result=valuation
+                )
+        if cache_warning:
+            warnings.append(cache_warning)
+        self.save_background_progress_update(
+            current,
+            state="completed" if valuation else "degraded",
+            emitted_by="late_sold_refresh",
+            state_reason=(
+                "late_sold_completed" if sold_status == "available" else "late_sold_unavailable"
+            ),
+            timings=timings,
+            sequence=late_sold_sequence(current.sequence),
+            extra={
+                "evidence": combined,
+                "evidence_decisions": decisions,
+                "valuation": valuation,
+                "error": None if valuation else failure,
+                "warnings": warnings,
+                "diagnostics": _late_sold_diagnostics(
+                    current,
+                    evidence=combined,
+                    decisions=decisions,
+                    provider=late_sold_provider,
+                    provider_state="degraded" if failure else "valued",
+                    sold_status=sold_status,
+                ),
+            },
+            operation_id=operation_id,
         )
-        self.complete_background_operation(operation_id)
 
     def _has_stale_pricing_context(
         self,
@@ -751,6 +735,18 @@ class ScanService:
             raise ValueError("Identity correction requires an existing candidate.")
 
         query_plan = build_pricing_query_plan(product_identity)
+        if current.recognition_mode == "live":
+            query = query_plan.primary_query
+            corrected = current.candidates[0].model_copy(update={"display_name": query})
+            gate = assess_pricing_identity(
+                candidate=corrected,
+                normalization=DeterministicIdentityNormalizer().normalize(query),
+                identity=product_identity,
+                query_plan=query_plan,
+                candidates=[corrected],
+            )
+            if not gate.pricing_allowed:
+                raise ValueError(gate.message)
         operation_id = self.begin_background_operation(
             operation_id=(
                 f"identity-correction:{scan_id}:{current.sequence}:"
@@ -789,6 +785,9 @@ class ScanService:
                     "state": outcome.state,
                     "product_identity": product_identity,
                     "pricing_query_plan": query_plan,
+                    "evidence": [],
+                    "evidence_decisions": [],
+                    "valuation": None,
                     "error": background_pricing_error(error),
                     "warnings": outcome.warnings,
                     "diagnostics": _correction_diagnostics(
@@ -805,23 +804,47 @@ class ScanService:
             return progress
 
         verify_started = monotonic()
-        relevance = self.evidence_verifier.verify(
+        relevance_selection = verify_evidence_relevance(
             normalized_identity=query_plan.primary_query,
             evidence=evidence,
-        )
-        relevance_selection = evidence_relevance_selection_from_result(
-            relevance=relevance,
-            evidence=evidence,
+            verifier=self.evidence_verifier,
             existing_warnings=current.warnings,
-            timing_status="success",
         )
         accepted_evidence = relevance_selection.evidence
         evidence_decisions = relevance_selection.evidence_decisions
         verify_timing = _stage_timing(
             "verify_evidence_relevance",
             verify_started,
-            "success",
+            relevance_selection.timing_status,
         )
+        if relevance_selection.timing_status == "error":
+            if self.background_write_is_stale(operation_id=operation_id, original=current):
+                return self._latest_progress(scan_id) or current
+            return self.save_background_progress_update(
+                current,
+                state="degraded",
+                emitted_by="identity_correction",
+                state_reason="scan_degraded",
+                timings=[retrieve_timing, verify_timing],
+                extra={
+                    "product_identity": product_identity,
+                    "pricing_query_plan": query_plan,
+                    "error": evidence_verification_error(),
+                    "evidence": [],
+                    "valuation": None,
+                    "evidence_decisions": evidence_decisions,
+                    "warnings": relevance_selection.warnings,
+                    "diagnostics": _correction_diagnostics(
+                        current,
+                        product_identity=product_identity,
+                        query_plan=query_plan,
+                        evidence=[],
+                        evidence_decisions=evidence_decisions,
+                        provider_state="degraded",
+                    ),
+                },
+                operation_id=operation_id,
+            )
 
         valuation_attempt = evaluate_background_valuation(
             policy=self.valuation_policy,
@@ -1010,6 +1033,24 @@ def _late_sold_cache_warning(provider: CompProviderPort) -> str | None:
     return None
 
 
+def _can_refresh_sold(progress: ScanProgressResult) -> bool:
+    if not progress.candidates or progress.state in {"captured", "recognized"}:
+        return False
+    if progress.error and progress.error.code in {
+        "IDENTIFICATION_UNCERTAIN",
+        "NEEDS_CASTING_CONFIRMATION",
+        "INSUFFICIENT_IDENTITY",
+        "UNSUPPORTED_OR_UNRECOGNIZED_ITEM",
+        "RECOGNITION_TIMEOUT",
+        "RECOGNITION_ERROR",
+    }:
+        return False
+    return not any(
+        timing.stage == "verify_evidence_relevance" and timing.status == "error"
+        for timing in progress.timings
+    )
+
+
 def _has_active_evidence(progress: ScanProgressResult) -> bool:
     return any(
         item.evidence_kind == "active_listing_proxy" for item in progress.evidence
@@ -1039,14 +1080,14 @@ def _late_sold_diagnostics(
     *,
     provider: CompProviderPort,
     provider_state: str,
+    sold_status: str,
     evidence: list[PriceEvidence] | None = None,
-) -> WorkflowDiagnostics | None:
-    diagnostics = current.diagnostics
-    if diagnostics is None:
-        return None
+    decisions: list[EvidenceDecision] | None = None,
+) -> WorkflowDiagnostics:
+    diagnostics = current.diagnostics or WorkflowDiagnostics()
     merged_evidence = list(current.evidence if evidence is None else evidence)
     evidence_summary = evidence_diagnostics_summary(merged_evidence)
-    evidence_update = evidence_diagnostics_update(merged_evidence)
+    evidence_update = evidence_diagnostics_update(merged_evidence, decisions)
     raw_comp_cache_state = getattr(provider, "last_cache_state", None)
     comp_cache_state = provider_cache_state(provider)
     if raw_comp_cache_state is None or comp_cache_state == "disabled":
@@ -1061,6 +1102,7 @@ def _late_sold_diagnostics(
     return diagnostics.model_copy(
         update={
             "provider_state": provider_state,
+            "sold_lookup_status": sold_status,
             "comp_cache_state": comp_cache_state,
             **evidence_update,
             "selected_candidate_name": (
@@ -1115,6 +1157,13 @@ def _correction_diagnostics(
         update={
             "provider_state": provider_state,
             **evidence_update,
+            "sold_lookup_status": (
+                "disabled" if diagnostics.sold_lookup_status == "disabled" else None
+            ),
+            "sold_raw_count": None,
+            "sold_accepted_count": None,
+            "sold_rejected_count": None,
+            "sold_rejection_reasons": None,
             "selected_pricing_keyword": query_plan.primary_query,
             "normalized_identity": query_plan.primary_query,
             "identity_version": product_identity.identity_version,
@@ -1141,6 +1190,10 @@ def _refinement_diagnostics(
     return diagnostics.model_copy(
         update={
             "provider_state": provider_state,
+            "sold_lookup_status": (
+                None if risk_flag == "ai_evidence_refinement_failed"
+                and diagnostics.sold_lookup_status == "pending" else diagnostics.sold_lookup_status
+            ),
             "evidence_relevance_provider": verifier_provider,
             "effective_evidence_verifier_provider": verifier_provider,
             **evidence_update,

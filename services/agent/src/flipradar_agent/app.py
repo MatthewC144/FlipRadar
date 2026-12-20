@@ -60,6 +60,7 @@ def create_app(
         job_store = ScanJobStore.from_environment()
     if job_store is not None:
         job_store.initialize()
+        job_store.recover_interrupted()
     providers = build_provider_runtime(
         settings=settings,
         job_store=job_store,
@@ -82,6 +83,10 @@ def create_app(
         valuation_policy=providers.valuation_policy,
         provider_selection=providers.provider_selection,
         subject_crop=subject_crop,
+        sold_disabled=(
+            providers.active_price_provider_id not in {"none", "injected"}
+            and providers.late_sold_provider is None
+        ),
     )
     dataset_collector = dataset_collector or scan_dataset_collector_from_settings(
         settings

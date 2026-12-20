@@ -1,4 +1,5 @@
 import type {
+  IdentityCorrectionRequest,
   ScanAccepted,
   ScanProgressResult,
   ScanRequest,
@@ -76,7 +77,23 @@ export async function sendProgressRequestToServiceWorker(
   return response.progress;
 }
 
+async function sendCorrectionToServiceWorker(
+  scanId: string,
+  correction: IdentityCorrectionRequest,
+): Promise<ScanProgressResult> {
+  const response = (await chrome.runtime.sendMessage({
+    type: "FLIPRADAR_IDENTITY_CORRECTION",
+    scanId,
+    correction,
+  })) as { ok: true; progress: ScanProgressResult } | { ok: false; error: string };
+  if (!response?.ok) {
+    throw new Error(response?.error ?? "Identity correction failed.");
+  }
+  return response.progress;
+}
+
 mountManualScanUi(document, sendFrameToServiceWorker, {
+  correctionTransport: sendCorrectionToServiceWorker,
   asyncTransport: sendAsyncFrameToServiceWorker,
   progressTransport: sendProgressRequestToServiceWorker,
 });

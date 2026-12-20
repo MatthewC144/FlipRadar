@@ -27,7 +27,7 @@ AI-backed providers may improve recognition, identity, candidate selection, or e
 |---|---|---:|---|---|
 | Frame capture | Chrome extension canvas capture | local | Yes | Must complete before the scan request. Capture failures are terminal for that scan. |
 | Subject crop | Backend optional crop stage | disabled/shadow by default; target <= 800ms p95 before fast-path enablement | No | CPU Grounding DINO remains debug/shadow until measured latency meets target. Heavy crop dependencies live behind the `crop` extra. Original frame must proceed on crop failure or timeout. |
-| Recognition | Fixture, Serper Lens, SerpApi Lens, or PicImageSearch adapter | Serper/SerpApi Lens timeout is configurable; empty/0/none/off means no client-side diagnostic timeout | Yes | A scan needs a usable product candidate before pricing can be meaningfully attached. Low confidence alone must not stop pricing. |
+| Recognition | Fixture, Serper Lens, SerpApi Lens, or PicImageSearch adapter | Serper/SerpApi Lens timeout is configurable; default 10s, explicit 0/none/off disables the timeout | Yes | A scan needs a usable product candidate before pricing can be meaningfully attached. Low confidence alone must not stop pricing. |
 | Hot Wheels Fandom cleanup | Optional Fandom lookup | 1.5s default | No | Lightweight canonical cleanup may improve naming, but failure must preserve the provider candidate and continue. |
 | Identity normalization | Deterministic normalizer; optional OpenAI normalizer | deterministic local; OpenAI 4s default, bounded 1-15s | Yes for deterministic identity; optional AI must fall back | Identity/query construction is required before comps. If OpenAI is unavailable or times out, deterministic identity remains the safe path. |
 | Pricing query planning | Deterministic query planner | local | Yes | Query terms must be derived from cleaned identity, not from marketplace wrapper noise. |
@@ -42,8 +42,8 @@ AI-backed providers may improve recognition, identity, candidate selection, or e
 | Environment variable | Purpose | Current policy |
 |---|---|---|
 | `FLIPRADAR_RECOGNITION_PROVIDER` | Selects recognition adapter | Live adapters are injected behind the recognition port; fixture mode remains deterministic. |
-| `FLIPRADAR_SERPER_LENS_TIMEOUT_SECONDS` | Serper Lens client timeout | Empty/0/none/off disables client-side timeout for diagnostics. |
-| `FLIPRADAR_SERPAPI_LENS_TIMEOUT_SECONDS` | SerpApi Lens client timeout | Empty/0/none/off disables client-side timeout for diagnostics. |
+| `FLIPRADAR_SERPER_LENS_TIMEOUT_SECONDS` | Serper Lens client timeout | Defaults to 10s. Explicit 0/none/off disables the client timeout for diagnostics. |
+| `FLIPRADAR_SERPAPI_LENS_TIMEOUT_SECONDS` | SerpApi Lens client timeout | Defaults to 10s. Explicit 0/none/off disables the client timeout for diagnostics. |
 | `FLIPRADAR_ENABLE_HOTWHEELS_FANDOM_VERIFIER` | Enables Fandom cleanup | Enabled by default; failures should not block pricing. |
 | `FLIPRADAR_HOTWHEELS_FANDOM_TIMEOUT_SECONDS` | Fandom cleanup timeout | Defaults to 1.5s. |
 | `FLIPRADAR_ACTIVE_PRICE_PROVIDER` | Selects active asking provider | Recommended current value is `serper-shopping`; active evidence is proxy-only. |
