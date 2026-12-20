@@ -106,6 +106,23 @@ class ScanReliabilityTests(unittest.TestCase):
             self.store.recover_interrupted()
             self.assertEqual(self.store.get_progress(key).model_dump(), output)
 
+    def test_restart_discards_legacy_payload_outside_current_contract(self):
+        self.store.create_job(self.request)
+        self.store.save_progress(progress("recognized", 2))
+        # Older agents allowed provider titles longer than the new 256-character limit.
+        with self.store.storage.connect() as connection:
+            connection.execute(
+                """UPDATE scan_jobs SET result_json = json_set(result_json,
+                    '$.candidates', json_array(json_object('display_name', ?,
+                    'item_id', 'legacy', 'condition', 'carded', 'confidence', 0.9)))
+                    WHERE scan_id = ?""", ("x" * 300, self.request.scan_id)
+            )
+        self.store.recover_interrupted()
+        recovered = self.store.get_progress(self.request.scan_id)
+        self.assertEqual(recovered.sequence, 3)
+        self.assertEqual(recovered.error.code, "SCAN_INTERRUPTED")
+        self.assertEqual(recovered.candidates, [])
+
     def test_unexpected_worker_failure_has_terminal_snapshot(self):
         with self.client() as client, patch.object(
             ScanService, "run_scan", side_effect=RuntimeError("offline failure")

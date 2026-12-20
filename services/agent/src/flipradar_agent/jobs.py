@@ -77,20 +77,20 @@ class ScanJobStore:
         with self.storage.connect() as connection:
             rows = connection.execute(
                 "SELECT scan_id, execution_mode, recognition_mode, recognition_adapter, "
-                "result_json FROM scan_jobs WHERE completed_at IS NULL"
+                "json_extract(result_json, '$.sequence') AS sequence "
+                "FROM scan_jobs WHERE completed_at IS NULL"
             ).fetchall()
         for row in rows:
-            previous = (
-                ScanProgressResult.model_validate_json(row["result_json"])
-                if row["result_json"] else None
-            )
+            # Old snapshots can predate today's validation rules. Only the
+            # sequence is needed to atomically replace interrupted work.
+            sequence = row["sequence"]
             self.save_progress(interrupted_progress(
                 scan_id=row["scan_id"],
                 execution_mode=row["execution_mode"],
                 recognition_mode=row["recognition_mode"] or "demo",
                 recognition_adapter=row["recognition_adapter"] or "unknown",
-                previous=previous,
-            ), expected_sequence=previous.sequence if previous else -1)
+                previous_sequence=sequence,
+            ), expected_sequence=sequence if sequence is not None else -1)
 
     def save_progress(
         self, progress: ScanProgressResult, *, expected_sequence: int | None = None
@@ -191,7 +191,7 @@ class ScanJobStore:
 
 def interrupted_progress(
     *, scan_id: str, execution_mode: str, recognition_mode: str,
-    recognition_adapter: str, previous: ScanProgressResult | None,
+    recognition_adapter: str, previous_sequence: int | None,
 ) -> ScanProgressResult:
     return ScanProgressResult(
         scan_id=scan_id,
@@ -199,7 +199,7 @@ def interrupted_progress(
         recognition_mode=recognition_mode,
         recognition_adapter=recognition_adapter,
         state="degraded",
-        sequence=previous.sequence + 1 if previous else 1,
+        sequence=(previous_sequence or 0) + 1,
         candidates=[], evidence=[], valuation=None, warnings=[], timings=[],
         error=DomainError(
             code="SCAN_INTERRUPTED",
@@ -208,7 +208,7 @@ def interrupted_progress(
         ),
         trace_summary=progress_trace_summary(
             state="degraded", emitted_by="scan_service",
-            parent_sequence=previous.sequence if previous else None,
+            parent_sequence=previous_sequence,
         ),
         updated_at=_now(),
     )

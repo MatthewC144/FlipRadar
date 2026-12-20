@@ -157,7 +157,7 @@ class ScanService:
             execution_mode=request.execution_mode,
             recognition_mode=self.recognition.recognition_mode,
             recognition_adapter=self.recognition.adapter_id,
-            previous=current,
+            previous_sequence=current.sequence,
         ), parent=current)
 
     def _commit_background(
